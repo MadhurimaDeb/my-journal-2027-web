@@ -71,5 +71,32 @@ assert(box.innerHTML.includes('Checkout closed'));assert(box.innerHTML.includes(
 console.log('Passed checkout, plan, trial, proof, inbox and admin tests')
 console.log('Passed disconnect, retry and lost acknowledgment tests')
 console.log('Passed view, provider visibility, reset, OAuth routing, signup, account load and stale-save checks')
+const sample=structuredClone(fresh)
+sample.custom=[{name:'Flowers',fields:'Colour'}]
+for(const [type,spec] of Object.entries({...types,Flowers:'Colour'})){
+ const row={type,Title:'Test',Notes:'🌷',Date:'2027-02-28',done:[]}
+ for(const f of spec.split('|'))row[f.split(/[@=#]/)[0]]=f.includes('=')?f.split('=')[1].split(',')[0]:''
+ sample.rows.push(row)
+}
+const archive=await packJournal(sample)
+assert.deepEqual(await unpackJournal(js(archive)),sample)
+assert.deepEqual(await unpackJournal(js(sample)),sample)
+await assert.rejects(unpackJournal(js({...archive,version:2})))
+await assert.rejects(unpackJournal(js({...archive,journal:fresh})))
+await assert.rejects(unpackJournal('{'))
+await assert.rejects(unpackJournal(js({...sample,hidden:['Backup']})))
+await assert.rejects(unpackJournal(js({...sample,rows:[{...sample.rows[0],Date:'2027-02-29'}]})))
+user='test';dirty=busy=false;rev=4;D=structuredClone(fresh)
+const prior=vaultStamp()
+assert.throws(()=>ensureCurrent({...prior,revision:3}))
+dirty=true;assert.throws(()=>ensureCurrent(prior));dirty=false
+client.from=()=>({update(){return this},eq(){return this},select(){return this},single(){return {error:true}}})
+await assert.rejects(replaceCopy(sample,prior))
+assert.deepEqual(D,fresh);assert.equal(rev,4)
+client.from=()=>({update(){return this},eq(){return this},select(){return this},single(){return {data:{revision:rev+1}}}})
+await replaceCopy(sample,prior);assert.deepEqual(D,sample)
+await replaceCopy(structuredClone(fresh),vaultStamp());assert.deepEqual(D,fresh)
+assert.throws(()=>ensureCurrent(prior))
+console.log('Passed backup, legacy, corruption, conflict, restore and reset tests')
 })()
 `)(document,{},()=>{},assert,undefined).catch(e=>{console.error(e);process.exitCode=1})
