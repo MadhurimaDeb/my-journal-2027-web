@@ -1,1 +1,31 @@
-# my-journal-2027-web
+# My Journal 2027
+
+[Open the web app](https://madhurimadeb.github.io/my-journal-2027-web/index.html) · [Deployment history](https://github.com/MadhurimaDeb/my-journal-2027-web/actions)
+
+**Public preview.** Guest entries disappear on reload. Use sample data until account isolation and recovery have passed live tests. The source is public. Never commit journal exports, credentials, photos or private keys.
+
+## Release roadmap
+
+Each phase ends with a README update recording the shipped changes, checks, limitations and next step. A working form alone does not count as a complete feature.
+
+| Phase | Status | Completion criteria |
+| --- | --- | --- |
+| 0 · Separate web foundation | Complete | Fresh public repo, Pages deployment, dedicated Supabase project, owner policy and guest smoke test |
+| 1 · Accounts and private saving | In progress | Email signup and confirmation, Google sign-in, session restore, password recovery, sign-out, account isolation, cross-device saves and conflict tests |
+| 2 · Recovery and data ownership | Planned | Versioned backups, validated restore preview, rollback, safe reset, account export and deletion controls |
+| 3 · Personalisation | Planned | Guided onboarding, regional and lifestyle settings, illustrated seasonal scenes, dashboard ordering, creative mode and mobile accessibility |
+| 4 · Daily planning | Planned | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
+| 5 · Money | Planned | Accounts, budgets, cash-flow warnings, savings, loans, portfolio, group settlements and reconciled reports |
+| 6 · Wellness and home | Planned | Mood, sleep, movement, care, meals, groceries, home projects, garden and wardrobe schedules |
+| 7 · Learning and creating | Planned | Nested milestones, reading history, hobbies, creator pipeline and custom trackers with validated imports |
+| 8 · Travel and memories | Planned | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
+| 9 · Reviews and insights | Planned | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
+| 10 · Companion | Planned | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
+| 11 · Release checks | Planned | Physical phone and desktop tests, accessibility, storage limits, recovery rehearsal, security review and release notes |
+
+The online edition is the priority. Existing journal versions remain separate. Desktop and commercial editions are outside this release.
+
+## Verification log
+
+- **Phase 0** — [Pages deployment](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52291437860) succeeded. A guest reflection appeared on Today and cleared on refresh. Database checks confirmed row security, an owner policy and no anonymous table reads. Two-account testing remains in Phase 1.
+- **Phase 1** — Email and cloud save code exists in the preview. Live verification is pending.
