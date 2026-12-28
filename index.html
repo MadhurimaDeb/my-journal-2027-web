@@ -412,7 +412,107 @@ function calendar(){
  let first=month()+'-01',last=new Date(dt(day).getFullYear(),dt(day).getMonth()+1,0).getDate()
  return '<div class=cal>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat((dt(first).getDay()+6)%7)+range(last).map(i=>{let d=shift(first,i),n=D.rows.filter(r=>visible(r.type)&&due(r,d)).length;return btn((i+1)+'<br><small>'+(n?'• '+n:'')+'</small>','pick('+js(d)+')',d===day?'on':'')}).join('')+'</div>'
 }
-function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([js(D)],{type:'application/json'}));a.download='My-Journal-'+now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function checkJournal(j){
+ const check=x=>{if(!x)throw Error('Incomplete or incompatible journal. Choose a full web journal backup.')},str=x=>typeof x==='string',date=x=>str(x)&&/^\d{4}-\d\d-\d\d$/.test(x)&&iso(dt(x))===x
+ check(j&&canonical(Object.keys(j).sort())===canonical(Object.keys(fresh).sort()))
+ check(str(j.name)&&str(j.title)&&j.title&&['Seasonal',...Object.keys(themes)].includes(j.theme)&&'INR USD GBP EUR AUD CAD JPY SGD BDT AED'.split(' ').includes(j.currency))
+ check([j.custom,j.hidden,j.rows].every(Array.isArray))
+ const sections=Object.values(groups).flat(),schemas=new Map(Object.entries(types))
+ for(const c of j.custom){
+ check(c&&Object.keys(c).length===2&&str(c.name)&&c.name.trim()&&!(c.name in types)&&!sections.includes(c.name)&&str(c.fields))
+ const fields=c.fields.split('|')
+ check(new Set(fields).size===fields.length&&fields.every(k=>/^[A-Za-z][A-Za-z0-9 ]*$/.test(k)&&!['Title','Date','Notes','type','done','Repeat','Kind','Amount','constructor'].includes(k)))
+ sections.push(c.name);schemas.set(c.name,c.fields)
+ }
+ check(j.hidden.every(t=>sections.includes(t)&&!['Today','Settings','Backup'].includes(t)))
+ for(const r of j.rows){
+ check(r&&schemas.has(r.type)&&str(r.Title)&&r.Title&&date(r.Date)&&str(r.Notes)&&Array.isArray(r.done)&&r.done.every(date))
+ const specs=schemas.get(r.type).split('|')
+ check(Object.keys(r).length===5+specs.length)
+ for(const s of specs){
+ const [k,opts]=s.split(/[@=#]/),v=r[k]
+ check(str(v))
+ if(s.includes('='))check(opts.split(',').includes(v))
+ if(s.endsWith('#')&&v)check(Number.isFinite(+v)&&+v>=0)
+ if(s.endsWith('@date')&&v)check(date(v))
+ }
+ }
+ return j
+}
+async function digestJournal(data){
+ const bytes=new TextEncoder().encode(canonical(data))
+ return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('')
+}
+async function packJournal(j){
+ const body={format:'my-journal-web',version:1,created:new Date().toISOString(),journal:structuredClone(j)}
+ return {...body,checksum:await digestJournal(body)}
+}
+async function unpackJournal(raw){
+ let obj
+ try{obj=JSON.parse(raw)}catch{throw Error('Unreadable JSON. Try another copy.')}
+ if(obj?.format===undefined)return checkJournal(obj)
+ const {checksum,...body}=obj
+ if(body.format!=='my-journal-web'||body.version!==1)throw Error('Unsupported backup version.')
+ if(!Number.isFinite(Date.parse(body.created))||checksum!==await digestJournal(body))throw Error('Backup damaged or changed. Choose another copy.')
+ return checkJournal(body.journal)
+}
+async function backup(){
+ try{
+ const file=await packJournal(D),a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([js(file)],{type:'application/json'}));a.download='My-Journal-'+now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ }catch{alert('Export failed. Keep this page open and try again.')}
+}
+function vaultView(){
+ return '<article><h3>Keep a private copy</h3><p>'+D.rows.length+' entries · '+new Blob([js(D)]).size.toLocaleString()+' bytes · Revision '+rev+'</p><p>Includes all sections, settings and trackers. JSON files are unencrypted. Keep a copy on another device.</p>'+btn('Download backup','backup()','primary')+'</article><article><h3>Restore a journal</h3><p>Choose a JSON file for a preview. On iPhone, use Browse in Files.</p><label>Choose backup<input type=file onchange="readCopy(this.files[0]);this.value=\'\'"></label>'+btn('Browse recovery points','historyList()')+'</article><article><h3>Start fresh</h3><p>Clear entries and preferences while keeping membership and recovery history.</p>'+btn('Preview reset','previewCopy(structuredClone(fresh),"Reset","RESET")')+'</article>'
+}
+const vaultStamp=()=>({uid:user,revision:rev})
+function ensureCurrent(s){
+ if(!user||!admitted()||user!==s.uid||s.revision!==rev||busy||dirty)throw Error('Wait for saving to finish and reopen the preview.')
+}
+async function readCopy(file){
+ if(!file)return
+ const s=vaultStamp()
+ await workOn(async()=>{
+ if(file.size>32*1024*1024)throw Error('Choose a JSON file under 32 MB.')
+ const next=await unpackJournal(await file.text())
+ ensureCurrent(s);previewCopy(next,file.name)
+ })
+}
+async function historyList(id=null){
+ const s=vaultStamp()
+ await workOn(async()=>{
+ ensureCurrent(s)
+ const {data,error}=await client.rpc('journal_history',{point_id:id})
+ ensureCurrent(s)
+ if(error||!data)throw Error('Recovery point unavailable. Reconnect and reopen history.')
+ if(id!==null)return previewCopy(checkJournal(data),'Recovery point')
+ modal('Recovery points','<p>The last 10 changed versions are saved automatically. Choose one to preview.</p>'+(data.map(h=>btn('Revision '+h.rev+' · '+esc(new Date(h.saved).toLocaleString())+' · '+h.bytes+' bytes','historyList('+Number(h.id)+')')).join('')||'<p>No previous versions yet.</p>'))
+ })
+}
+function previewCopy(next,label,word='RESTORE'){
+ const s=vaultStamp()
+ try{ensureCurrent(s)}catch(e){return alert(e.message)}
+ const counts=new Map()
+ for(const r of next.rows)counts.set(r.type,(counts.get(r.type)||0)+1)
+ const same=canonical(next)===canonical(D)
+ modal('Preview · '+word,'<p>'+esc(label)+'</p><article><h3>'+esc(next.title)+'</h3><p>'+D.rows.length+' current entries → '+next.rows.length+' entries · '+next.custom.length+' trackers · '+esc(next.theme)+' · '+esc(next.currency)+'</p>'+Array.from(counts,([k,n])=>esc(k)+' · '+n).join('<br>')+'</article>'+(same?'<p>Already identical. No changes needed.</p>':'<p>This replaces all entries, trackers and settings across devices. Membership stays unchanged. Your previous saved version will be available in recovery points.</p><label>Type '+word+' to confirm<input id=confirmCopy autocomplete=off></label><button id=applyCopy disabled class=primary>Replace journal</button>'))
+ if(same)return
+ const input=$('confirmCopy'),apply=$('applyCopy')
+ input.oninput=()=>apply.disabled=input.value!==word
+ apply.onclick=()=>{if(input.value===word)workOn(()=>replaceCopy(next,s))}
+}
+async function replaceCopy(next,s){
+ ensureCurrent(s);checkJournal(next)
+ busy=true;box.oncancel=e=>e.preventDefault();box.inert=true;status='Replacing…';render()
+ try{
+ const rec={owner:user,revision:rev+1,journal:next},table=client.from('journals')
+ const {data,error}=await (rev?table.update(rec).eq('owner',user).eq('revision',rev):table.insert(rec)).select('revision').single()
+ if(error||data?.revision!==rec.revision||user!==s.uid)throw Error()
+ D=next;rev=data.revision;status='Saved · Journal replaced';page='Backup';box.close()
+ }catch{status='Replacement unconfirmed. Reload before editing.';throw Error('Could not verify replacement. Reload and check the latest revision before trying again.')}
+ finally{busy=false;box.oncancel=null;box.inert=false;render()}
+}
+
 function custom(){
  form('New tracker',field('Name','','text',true)+field('Fields separated by commas','','text',true),x=>{
  let name=x.Name.trim(),fields=x['Fields separated by commas'].split(',').map(v=>v.trim())
@@ -430,7 +530,7 @@ function view(){
  if(['Calendar','Money','Look back'].includes(page))out+='<div class=row>'+btn('‹','nextMonth(-1)')+'<h2>'+fmt(day,{month:'long',year:'numeric'})+'</h2>'+btn('›','nextMonth(1)')+'</div><br>'
  if(page==='Calendar')return out+calendar()
  if(page==='Settings')return out+btn('Personalise journal','settings()','primary')+(user?btn('Change password','passwordDialog()'):'')
- if(page==='Backup')return out+'<p>This file contains unencrypted personal entries. Store it privately.</p>'+btn('Export JSON','backup()','primary')
+ if(page==='Backup')return out+vaultView()
  if(page==='Custom trackers')return out+btn('Create tracker','custom()','primary')+D.custom.map(c=>link(c.name)).join('')
  if(page==='Companion')return out+'<p>Search all visible sections by word, date or category.</p><input placeholder="Search your journal" oninput="findRows(this.value)"><div class=grid id=results></div>'
  if(page==='Focus')out+='<article><h1 id=timer>25:00</h1>'+btn('Start 25 minutes','end=Date.now()+1500000;tick()','primary')+btn('Reset','end=0;tick()')+btn('Log session','edit("Focus",-1,{Minutes:25})')+'</article>'
