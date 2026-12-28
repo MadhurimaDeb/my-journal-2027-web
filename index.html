@@ -1,6 +1,7 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>My Journal · 2027</title>
 <style>
 *{box-sizing:border-box}body{--a:#99556b;--b:#f8e5e8;--paper:#fffaf7;margin:0;color:#44373c;background:var(--paper);font:15px/1.55 system-ui}button,input,select,textarea{font:inherit;color:inherit;border:none;border-radius:13px;padding:10px;background:#fff}button{cursor:pointer;background:transparent;transition:.2s;font-size:14px}button:hover,.on{background:var(--b);color:var(--a)}button:active{transform:scale(.97)}.primary,.primary:hover{background:var(--a);color:white;padding:11px 19px;border-radius:30px}header,.row,nav,.week{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header{padding:16px 4%;border-bottom:1px solid #87452215;background:#ffffff99}b.logo,h1,h2,h3{font:normal 26px Georgia;margin:0;letter-spacing:-.03em}.logo{margin-right:3%}.push{margin-left:auto}main{width:min(1150px,94%);margin:24px auto 100px}.hero{position:relative;isolation:isolate;border-radius:26px;overflow:hidden;padding:46px 5%;background:var(--b)}.hero svg{position:absolute;right:0;bottom:0;height:100%;width:78%;z-index:-2}.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--b) 23%,transparent 71%);z-index:-1}h1{font-size:clamp(31px,4vw,52px);margin:12px 0}h2{font-size:25px}h3{font-size:21px}small,.muted{color:#796970;font-size:13px}.label{font-weight:600;letter-spacing:2px;font-size:11px;text-transform:uppercase;color:var(--a)}.week{justify-content:space-around;flex-wrap:nowrap;margin:16px auto;max-width:860px;gap:0}.week button{padding:8px 2%;border-radius:23px;font-size:12px}.week b{display:block;font:21px Georgia}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;margin:16px 0}article,dialog{background:#ffffffed;border:1px solid #8051431a;box-shadow:0 5px 20px #61342d06;border-radius:22px;padding:22px;min-width:0;overflow-wrap:anywhere}article>.row:first-child{margin-bottom:12px}article:nth-child(3n+2){background:color-mix(in srgb,var(--b) 32%,white)}.item{border-top:1px solid #81737120;padding:8px 0;flex-wrap:nowrap}.grow{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.check{border:1px solid var(--a);color:var(--a);border-radius:50%;width:24px;height:24px;flex:none;padding:0}.done{text-decoration:line-through;opacity:.6}dialog{width:min(510px,96%);max-height:90dvh}dialog::backdrop{background:#37263455;backdrop-filter:blur(4px)}label{display:block;margin:12px 0;font-size:14px}input,textarea,select{width:100%;border:1px solid #87645033;display:block;margin-top:4px}input[type=checkbox]{display:inline;width:auto}textarea{min-height:110px;resize:vertical}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal button{min-height:75px;padding:4px;background:#fff;border:1px solid #87645022}.cal .on{background:var(--b)}progress{width:100%;accent-color:var(--a)}img{width:100%;max-height:330px;object-fit:contain;border-radius:14px}.note{white-space:pre-wrap}.cloud{animation:float 16s ease-in-out infinite alternate}@keyframes float{to{transform:translateX(45px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}@media(max-width:780px){nav{order:5;width:100%;flex-wrap:nowrap;overflow:auto}header{gap:2px;padding:10px 3%}header button{padding:9px 7px}.logo{max-width:44%;overflow:hidden}main{margin-top:10px}.hero{padding:22px 6% 130px}.hero svg{height:155px;width:100%}.hero:after{background:linear-gradient(var(--b) calc(100% - 156px),transparent calc(100% - 88px))}.week button{padding:7px 1.4%}.cal button{min-height:54px}article{padding:17px}}
+.club{display:grid;gap:12px;margin:16px 0;min-width:0}.club article{padding:15px;background:var(--paper);border-radius:16px}.club p,.club h3{margin:4px 0}.club h3{margin-top:10px}dialog:has(.club){width:min(680px,96%)}dialog{overflow-wrap:anywhere}a{color:var(--a)}.club button{margin:3px 2px}.club summary{cursor:pointer;color:var(--a);padding:8px 0}dialog input,dialog select{min-width:0;max-width:100%}dialog img,.club img{display:block;margin:10px auto;max-height:45vh;object-fit:contain}dialog form{min-width:0}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -47,25 +48,189 @@ async function permission(){
 function limited(){
  $('head').innerHTML='<b class=logo>❀ My Journal</b>'+btn(identity?'Sign out':'Sign in','account()','push')
  const pending=access==='pending'
- const action=!identity?btn('Sign in or create an account','account()','primary'):pending?btn('Check approval','refreshGate()','primary'):btn('Submit payment reference','referenceForm()','primary')
+ const action=!identity?btn('Sign in or create an account','account()','primary'):btn('My membership · Inbox','membership()','primary')
  const title={guest:'A little space for every day',locked:'Request journal access',pending:'Awaiting admin approval',declined:'Payment could not be verified',revoked:'Access has been revoked',offline:'Access check unavailable'}[access]||'Checking access'
  app.innerHTML='<section class=hero>'+scene(new Date().getHours(),new Date().getMonth())+'<div class=label>My Journal · 2027</div><h1 style="max-width:55%;font-size:clamp(26px,3.4vw,42px)">'+title+'</h1>'+(access==='offline'?btn('Try again','refreshGate()','primary'):action)+'</section>'+
- '<article style="margin:18px 0"><h3>Full journal access</h3><p>'+(pending?'Your reference is with the administrator. Check back here after they confirm receipt and approve your account.':'Arrange payment directly with the administrator. After paying, sign in and submit your transaction reference. The administrator must verify receipt and approve your account before you can open the journal.')+'</p><small>This site does not collect payments. Never share a PIN, password or one-time code.</small></article>'+
+ (pending?'<p>Awaiting review. Open My membership to check your request.</p>':'')+plansCard()+
  '<div class=label>Sample day · Fictional entries · Read only</div><div class=grid><article><h2>Priorities</h2><p>✓　Pick up fresh flowers</p><p>○　Plan a weekend walk</p></article><article><h2>Daily rituals</h2><p>2 of 3 complete</p><progress value=2 max=3></progress><p>Stretch　·　Read　·　Reflect</p></article><article><h2>Reflections</h2><p>“The first jasmine bloomed today. I took my tea outside and stayed until sunset.”</p></article></div>'
 }
-function referenceForm(){
- modal('Payment reference',`<form onsubmit="event.preventDefault();submitRef(this)"><p>Submit only the transaction reference from your completed payment. The administrator will see your account email, reference and request date.</p><label>Transaction reference<input name=ref minlength=4 maxlength=80 required autocomplete=off></label><small>4–80 letters, numbers, dots, dashes, underscores or slashes.</small><p id=feedback role=status></p><button class=primary>Send for review</button></form>`)
+const prices={trial:'7-day trial · Free',monthly:'Monthly · ₹199',lifetime:'Lifetime · ₹3,999'}
+const contact='debmadhurima370@gmail.com',feedbackLink='https://docs.google.com/forms/d/e/1FAIpQLSfzSC5KGuzPFpwSodB0w9dLpW2TdT65TNctuISmmCwaUdTEQQ/viewform'
+let offer={},profile={},directory={},mailToken='',currentPlan='monthly'
+const stamp=x=>x?new Date(x).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'No expiry'
+function timeLeft(x){let mins=Math.ceil((Date.parse(x)-Date.now())/60000);return mins<=0?'Expired':Math.floor(mins/1440)+'d '+Math.floor(mins%1440/60)+'h '+mins%60+'m left'}
+function deadline(x){return x?esc(stamp(x))+' · <strong data-end="'+esc(x)+'">'+timeLeft(x)+'</strong>':'No expiry'}
+setInterval(()=>document.querySelectorAll('[data-end]').forEach(el=>el.textContent=timeLeft(el.dataset.end)),30000)
+const jump=(label,fn,...args)=>btn(esc(label),fn+'('+args.map(x=>js(x)).join(',')+')','on')
+const draft=(subject,body,label='Open email draft')=>'<a href="mailto:'+contact+'?subject='+encodeURIComponent(subject)+'&amp;body='+encodeURIComponent(body)+'">'+esc(label)+'</a>'
+const feedback='<a target="_blank" rel="noopener" href="'+feedbackLink+'">Share feedback</a>'
+const validPicture=v=>typeof v==='string'&&/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(v)
+const picture=v=>validPicture(v)?'<img alt="Payment image" src="'+v+'">':''
+async function club(op,p={}){
+ const {data,error}=await client.rpc('club',{op,p})
+ if(error)throw Error(error.code==='23505'?'This reference or trial has already been used.':error.message)
+ return data
 }
-async function submitRef(f){
- const ref=f.ref.value.trim(),msg=$('feedback')
- if(!/^[a-zA-Z0-9._/-]{4,80}$/.test(ref)){msg.textContent='Enter a valid transaction reference.';return}
+async function workOn(fn){
  if(reviewing)return
  reviewing=true
+ try{await fn()}catch(e){alert(e.message||'Please reconnect and try again.')}finally{reviewing=false}
+}
+async function imageData(file){
+ if(!file?.size)return null
+ if(file.size>5000000||!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error('Choose a PNG, JPEG or WebP under 5 MB.')
+ const im=await createImageBitmap(file),c=document.createElement('canvas'),scale=Math.min(1,1152/Math.max(im.width,im.height))
+ c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale))
+ const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);im.close()
+ let out=c.toDataURL('image/jpeg',.88)
+ if(out.length>700000)throw Error('Crop the image to just the payment details and try again.')
+ return out
+}
+const upload='<input type=file name=photo accept="image/png,image/jpeg,image/webp">'
+async function fetchOffer(){
+ const c=await connect(),r=await c.rpc('journal_offer')
+ if(r.error)throw Error('Checkout unavailable. Please try again.')
+ offer=r.data||{}
+}
+function plansCard(){
+ return '<article class=club><span class=label>Membership</span><h2>Make this journal yours</h2><p>7-day trial · ₹199 monthly · ₹3,999 lifetime</p><p>All plans need approval. No automatic debit. One trial per Gmail identity, starting on approval.</p><div id=offerInfo>'+offerInfo()+'</div><p>'+draft('My Journal membership','Hi, I have a question about My Journal.','Contact the administrator')+' · '+feedback+'</p></article>'
+}
+function offerInfo(){
+ return offer.upi&&offer.qr?'<details><summary>View payment QR and UPI ID</summary>'+picture(offer.qr)+'<b>'+esc(offer.upi)+'</b><p>Verify the payee before paying. Sign in to submit your reference.</p></details>':'<small>UPI checkout is closed. Please wait before paying.</small>'
+}
+function feedbackDraft(k,email){
+ return draft('My Journal · '+prices[k],'Hi,\n\nPlease review my '+prices[k]+' request for '+email+'.'+(k==='trial'?'':' I have paid via UPI. My reference is [enter reference]. I am attaching my payment screenshot.')+'\n\nThank you.',k==='trial'?'Request trial by email':'Email payment details')
+}
+async function membership(){
+ if(!identity)return account()
+ await workOn(async()=>{
+ await fetchOffer();profile=await club('home')
+ let m=profile.member||{},orders=profile.orders||[],messages=profile.messages||[],pending=orders.find(o=>o.state==='pending'),paid=!!(offer.upi&&offer.qr)
+ const active=access==='approved'
+ modal('My membership','<div class=club><p>'+esc(profile.email)+'</p><article><h3>'+esc(prices[m.plan]||'Choose a plan')+'</h3><p>'+(m.plan?(m.paused?'Paused':m.cancelled?'Cancelled · access through period end':active?'Active':'Expired')+' · '+deadline(m.ends):'No automatic debit. Approval required.')+'</p>'+
+ (pending?'<p>Awaiting review · '+prices[pending.plan]+'</p>'+feedbackDraft(pending.plan,profile.email)+btn('Check approval','checkNow()'):
+ (profile.trial?jump('Request free trial','applyForm','trial'):'')+
+ (paid&&!(active&&m.plan==='lifetime')?jump(active?'Renew monthly · ₹199':'Monthly · ₹199','applyForm','monthly')+jump('Lifetime · ₹3,999','applyForm','lifetime'):paid?'':'<p>Checkout is closed. Please wait before paying.</p>'))+
+ (active&&!m.cancelled?btn(m.plan==='trial'?'End trial':'Cancel plan','cancelMember()'):'')+'</article>'+
+ '<h3>Inbox · '+messages.filter(x=>!x.from_member&&(!m.seen||x.created>m.seen)).length+' new</h3>'+btn('Message admin','compose("message")','on')+btn('Mark all read','memberUpdate("seen",{})')+messages.map(x=>notice(x,false)).join('')+
+ '<h3>Request and payment history</h3>'+orders.map(x=>orderCard(x,false)).join('')+
+ '<p>Optional product news, offers and referral emails can continue after membership ends. Service notices are separate.</p>'+jump(m.news?'Unsubscribe from offers':'Subscribe to offers','memberUpdate','news',{yes:!m.news})+' '+feedback+'</div>')
+ })
+}
+async function checkNow(){box.close();await refreshGate();if(!admitted())await membership()}
+async function memberUpdate(op,p){
+ try{await club(op,p);await membership()}catch(e){alert(e.message)}
+}
+async function cancelMember(){
+ if(!confirm(profile.member.plan==='monthly'?'Cancel at the end of your current paid period?':'Pause access immediately? Saved entries will remain.'))return
+ if(dirty||busy)return alert('Finish saving first.')
+ try{await club('cancel');box.close();await refreshGate();await membership()}catch(e){alert(e.message)}
+}
+function applyForm(k){
+ currentPlan=k
+ modal(prices[k],'<form class=club onsubmit="event.preventDefault();applyPlan(this)">'+(k==='trial'?'<p>Your seven days start on approval. A protected identifier is retained to prevent repeat trials.</p>':picture(offer.qr)+'<p>UPI · <b>'+esc(offer.upi)+'</b></p><p>Verify the payee, then pay the selected amount. No automatic debit.</p><label>Transaction reference<input name=ref required minlength=4 maxlength=80></label><label>Payment screenshot (optional)'+upload+'</label><p>Crop out balances and unrelated details. Only the reviewer can retrieve the picture. It is removed 30 days after review.</p>')+'<button class=primary>Submit for review</button><p>'+feedbackDraft(k,profile.email)+'</p><small>If emailing instead, send the draft yourself and attach any payment screenshot manually. Never share a PIN or OTP.</small></form>')
+}
+async function applyPlan(f){
+ const plan=currentPlan
+ await workOn(async()=>{const proof=await imageData(f.photo?.files[0]);await club('apply',{plan,ref:f.ref?.value.trim(),proof});box.close();if(!admitted())access='pending';render();alert('Request submitted. Check My membership for the decision.')})
+}
+function notice(x,admin){
+ return '<article><small>'+esc(x.from_member?'Member':x.kind)+' · '+stamp(x.created)+'</small><h3>'+esc(x.subject)+'</h3><p class=note>'+esc(x.body)+'</p>'+(admin&&!x.from_member?(x.mailed?'Email sent · '+stamp(x.mailed):jump('Send by Gmail','emailNotice',x.id)):'')+'</article>'
+}
+function orderCard(o,admin){
+ const pending=admin&&o.state==='pending'
+ return '<article><b>'+esc(prices[o.plan])+'</b><p>'+stamp(o.submitted)+' · '+esc(o.state)+'</p>'+(o.ref?'<p>Reference · '+esc(o.ref)+'</p>':'')+(o.decided?'<small>Reviewed '+stamp(o.decided)+'</small>':'')+(admin&&o.picture?jump('See proof','showProof',o.id):'')+(pending?jump(o.plan==='trial'?'Approve trial':'Verify and approve','decision',o.id,'approve')+jump('Decline','decision',o.id,'decline'):'')+'</article>'
+}
+async function reviews(){
+ if(access!=='owner')return
  try{
- const {error}=await client.rpc('request_access',{payment_ref:ref})
- if(error){msg.textContent='Unable to submit. Check your access status or contact the administrator.';return}
- access='pending';box.close();render()
- }finally{reviewing=false}
+ await fetchOffer();let d=await club('admin')
+ directory={members:d.members||[],orders:d.orders||[],messages:d.messages||[]}
+ let {members,orders,messages}=directory,pending=orders.filter(x=>x.state==='pending'),active=members.filter(x=>x.active),trials=active.filter(x=>x.plan==='trial')
+ modal('Admin · Members and payments','<div class=club><div class=row>'+btn('Refresh','reviews()')+btn('Grant access','grantForm()','primary')+btn('Checkout','checkoutForm()')+btn('Community','compose("broadcast")')+btn(mailToken?'Gmail connected':'Connect Gmail','connectMail()','on')+'</div><p>'+pending.length+' pending · '+(active.length-trials.length)+' paid · '+trials.length+' trials · '+members.filter(x=>x.plan&&!x.active).length+' expired or paused · '+members.filter(x=>x.news).length+' subscribers</p><p>'+ (offer.upi?'Checkout open · '+esc(offer.upi):'Checkout closed')+' · <a target="_blank" rel="noopener" href="https://docs.google.com/forms/d/1ZE-RzXrRHzoexwMXDR0T1l3e60sq1zJQpLHUBnBvCJ8/edit#responses">Feedback responses</a></p><label>Find a member or reference<input type=search oninput="directoryList(this.value)"></label><div id=directoryList></div><h3>Latest inbox activity</h3>'+messages.slice(0,60).map(x=>'<p>'+jump(memberName(x.uid),'memberThread',x.uid)+'</p>'+notice(x,true)).join('')+'</div>')
+ directoryList('')
+ }catch(e){alert(e.message)}
+}
+function memberName(uid){return directory.members.find(m=>m.uid===uid)?.email||'Member'}
+function directoryList(q){
+ let query=q.trim().toLowerCase()
+ $('directoryList').innerHTML=directory.members.map(m=>({...m,history:directory.orders.filter(o=>o.uid===m.uid)})).filter(m=>[m.email,m.plan,...m.history.map(o=>o.ref)].join(' ').toLowerCase().includes(query)).sort((a,b)=>Number(b.history.some(o=>o.state==='pending'))-Number(a.history.some(o=>o.state==='pending'))).map(m=>
+ '<article><h3>'+esc(m.email)+'</h3><p>'+esc(prices[m.plan]||'No membership')+' · '+(m.paused?'Paused':m.active?(m.cancelled?'Ending':'Active'):m.plan?'Expired':'Applicant')+'</p><small>'+(m.started?'Approved '+stamp(m.started)+'<br>'+deadline(m.ends)+'<br>':'')+(m.news?'Offers enabled':'Service only')+'</small><div class=row>'+jump('Messages','memberThread',m.uid)+jump('Grant or renew','grantForm',m.email)+(m.active?jump('Pause','manage','pause',m.uid):m.paused&&(!m.ends||Date.parse(m.ends)>Date.now())?jump('Resume','manage','resume',m.uid):'')+'</div>'+m.history.filter(o=>o.state==='pending').map(o=>orderCard(o,true)).join('')+'<details><summary>History</summary>'+m.history.filter(o=>o.state!=='pending').map(o=>orderCard(o,true)).join('')+'</details></article>').join('')||'<p>No matching members.</p>'
+}
+async function memberThread(uid){
+ try{let a=await club('thread',{uid});modal(memberName(uid),'<div class=club>'+btn('Back','reviews()')+jump('Write message','compose','reply',uid)+(a||[]).map(x=>notice(x,true)).join('')+'</div>')}catch(e){alert(e.message)}
+}
+async function showProof(id){try{modal('Payment proof',picture(await club('proof',{id})) + btn('Back to reviews','reviews()'))}catch(e){alert(e.message)}}
+function adminWrite(op,p){return workOn(async()=>{await club(op,p);await reviews()})}
+function decision(id,op){
+ const o=directory.orders.find(x=>x.id===id),paid=o.plan!=='trial'
+ if(confirm((op==='decline'?'Decline':paid?'I verified receipt in full. Approve':'Approve')+' '+prices[o.plan]+' for '+memberName(o.uid)+'?'))adminWrite(op,{id,paid:paid&&op==='approve'})
+}
+function manage(op,uid){if(confirm(op+' access for '+memberName(uid)+'? Entries will be retained.'))adminWrite(op,{uid})}
+function grantForm(email=''){
+ modal('Grant access','<form onsubmit="event.preventDefault();grantPlan(this)"><p>For a registered, verified account. Review any pending request first.</p>'+field('Email',email,'email',true)+'<label>Plan<select name=plan required><option value="">Choose plan</option>'+Object.entries(prices).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></label><label>Reference for a paid plan<input name=ref maxlength=80></label><button class=primary>Review grant</button></form>')
+}
+function grantPlan(f){
+ let plan=f.plan.value,email=f.elements.namedItem('Email').value.trim(),paid=plan!=='trial'
+ if(paid&&!f.ref.value.trim())return alert('Payment reference required.')
+ if(confirm((paid?'I verified payment in full. ':'')+'Grant '+prices[plan]+' to '+email+'?'))adminWrite('grant',{email,plan,ref:f.ref.value.trim(),paid})
+}
+function checkoutForm(){
+ modal('Public checkout','<form onsubmit="event.preventDefault();previewOffer(this)"><p>₹199 monthly · ₹3,999 lifetime</p>'+field('UPI',offer.upi||'','text',true)+'<label>QR image'+upload+'</label><button class=primary>Preview</button></form>'+(offer.upi?btn('Close checkout','if(confirm("Disable checkout and remove the public QR?"))adminWrite("close",{})'):''))
+}
+let proposed
+async function previewOffer(f){
+ try{
+ let upi=f.elements.namedItem('UPI').value.trim(),proof=await imageData(f.photo.files[0])||(upi===offer.upi?offer.qr:null)
+ if(!proof)throw Error('Add a matching QR image for this UPI ID.')
+ proposed={upi,proof}
+ modal('Review public checkout',picture(proof)+'<p>'+esc(upi)+'</p><p>Scan this preview to verify the payee. Publishing shows this QR and UPI ID to everyone.</p>'+btn('Publish and open checkout','adminWrite("offer",proposed)','primary')+btn('Back','checkoutForm()'))
+ }catch(e){alert(e.message)}
+}
+const templates={
+ 'Service update':['service','Journal service update','We have a service update for you.'],
+ 'Product news':['promotion','What’s new in My Journal','Here’s what you can explore this month.'],
+ 'Festive offer':['promotion','A festive offer for you','Celebrate the season with My Journal.'],
+ 'Referral':['promotion','Invite a friend','Know someone who loves journaling? Share our seven-day trial with them.'],
+ 'Custom offer':['promotion','','']
+}
+function compose(op,uid=''){
+ let many=op==='broadcast'
+ modal(many?'Community inbox':op==='message'?'Message admin':memberName(uid),'<form id=noteform>'+(many?'<label>Template<select name=template onchange="chooseTemplate(this.form)">'+Object.keys(templates).map(t=>'<option>'+t+'</option>').join('')+'</select></label><p id=audience></p>':'')+'<label>Subject<input required name=subject maxlength=140></label><label>Message<textarea name=body required maxlength=3000></textarea></label><p>Messages go to the in-app inbox. Email is a separate action.</p><button class=primary>Send to inbox</button></form>')
+ const f=$('noteform')
+ if(many)chooseTemplate(f)
+ f.onsubmit=async e=>{e.preventDefault();let kind=many?templates[f.template.value][0]:'support'
+ if(!confirm('Send this inbox message to '+(many?kind==='service'?'all active members':'all opted-in subscribers':op==='message'?'the administrator':memberName(uid))+'?'))return
+ await workOn(async()=>{let n=await club(op,{uid,kind,body:f.body.value,subject:f.subject.value});box.close();alert(many?'Delivered to '+n+' inboxes.':'Message sent.')})
+ }
+}
+function chooseTemplate(f){
+ let [kind,s,b]=templates[f.template.value],service=kind==='service'
+ f.subject.value=s;f.body.value=b
+ $('audience').textContent=directory.members.filter(x=>service?x.active:x.news).length+(service?' active members · service notices only':' promotional subscribers · includes expired members')
+}
+async function connectMail(){
+ if(mailToken)return alert('Gmail is connected for this page session.')
+ if(dirty||busy||access!=='owner')return
+ if(!confirm('Connect your owner Gmail for sending notices? Google will ask for send permission. No email is sent now.'))return
+ sessionStorage.setItem('journal-mail','yes')
+ const {error}=await client.auth.signInWithOAuth({provider:'google',options:{scopes:'https://www.googleapis.com/auth/gmail.send',redirectTo:home,queryParams:{login_hint:contact,prompt:'consent'}}})
+ if(error){sessionStorage.removeItem('journal-mail');alert(error.message)}
+}
+function mail64(s){return btoa(Array.from(new TextEncoder().encode(s),x=>String.fromCharCode(x)).join(''))}
+async function emailNotice(id){
+ if(!mailToken||access!=='owner')return alert('Connect Gmail first.')
+ await workOn(async()=>{
+ const letter=await club('mail',{id})
+ if(!letter||!/^[-a-zA-Z0-9._+]+@[a-zA-Z0-9.-]+$/.test(letter.email))throw Error('Recipient unavailable, opted out or already sent.')
+ const body='Hello,\n\n'+letter.body+'\n\nMy Journal · '+home+'\nManage email preferences in My membership.\n\nMaddy'
+ if(!confirm('Email '+letter.email+'?\n\n'+letter.subject+'\n\n'+body))return
+ let raw=mail64('To: '+letter.email+'\r\nSubject: =?UTF-8?B?'+mail64(letter.subject)+'?=\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n'+mail64(body)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+ let response=await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send',{method:'POST',headers:{Authorization:'Bearer '+mailToken,'Content-Type':'application/json'},body:JSON.stringify({raw})})
+ if(!response.ok){mailToken='';throw Error('Gmail did not confirm sending. Check Sent before reconnecting.')}
+ try{await club('mailed',{id})}catch{throw Error('Email sent. Status could not be recorded. Do not resend.')}
+ await reviews()
+ })
 }
 async function refreshGate(){
  if(!identity||busy||reviewing)return
@@ -78,23 +243,6 @@ async function refreshGate(){
  }else if(!admitted())await openJournal(identity)
  }catch(e){if(!admitted()){access='offline';render()}}
  finally{busy=false}
-}
-async function reviews(){
- if(access!=='owner')return
- modal('Payment reviews','<p>Loading requests…</p>')
- const {data,error}=await client.rpc('review_queue')
- if(!box.open||access!=='owner')return
- modal('Payment reviews',error?'<p>Could not load requests. Try again.</p>':'<p>Check the amount, reference and settled payment in your payment records before approving. Approvals stay active until revoked.</p>'+btn('Refresh','reviews()')+(data.length?data.map(r=>{
- let action=s=>btn(s==='approved'?'Verify and approve':s==='declined'?'Decline':'Revoke access','decide('+js(r.request_id)+','+js(s)+')',s==='approved'?'primary':'')
- return '<article style="margin:12px 0"><b>'+esc(r.email)+'</b><p>'+esc(r.reference)+'</p><small>'+esc(new Date(r.submitted_at).toLocaleString())+' · '+esc(r.decision)+'</small><div class=row>'+(r.decision==='pending'?action('approved')+action('declined'):r.decision==='approved'?action('revoked'):'')+'</div></article>'
- }).join(''):'<p>No requests yet.</p>'))
-}
-async function decide(ticket,action){
- if(reviewing||access!=='owner'||!confirm(action==='approved'?'I verified this payment was received in full. Approve this account?':action==='declined'?'Decline this request?':'Revoke journal access? Saved entries will be retained.'))return
- reviewing=true
- try{const {error}=await client.rpc('review_access',{ticket,action,paid:action==='approved'})
- if(error)alert(error.code==='23505'?'This payment has already been used.':'Decision failed. Refresh and check the request.')
- await reviews()}finally{reviewing=false}
 }
 setInterval(()=>{if(identity&&(admitted()||!box.open))refreshGate()},45000)
 async function openJournal(session){
@@ -121,7 +269,15 @@ async function start(){
    sessionStorage.setItem('journal-recovery','1')
    modal('Choose a new password','<form onsubmit="event.preventDefault();changePassword(this)"><label>New password<input name=password required minlength=8 type=password autocomplete=new-password></label><button class=primary>Update password</button><p id=message role=status></p></form>')
    box.onclose=()=>{box.onclose=null;if(sessionStorage.getItem('journal-recovery'))logout()}
-  }else await openJournal(data.session)
+   }else {
+   const mailRequested=sessionStorage.getItem('journal-mail')==='yes'
+   sessionStorage.removeItem('journal-mail')
+   await openJournal(data.session)
+   if(mailRequested&&access==='owner'&&data.session.user.email===contact){
+    mailToken=data.session.provider_token||''
+    await reviews()
+   }
+  }
  }catch(e){alert(e.message)}finally{
   if(hash.has('access_token')||hash.has('error'))history.replaceState(null,'',location.pathname)
   busy=false;app.inert=false;$('head').inert=false
@@ -289,10 +445,12 @@ function render(){
  if(!admitted())return limited()
  let palette=themes[D.theme]||Object.values(themes)[dt(day).getMonth()%5]
  palette.forEach((v,i)=>document.body.style.setProperty(['--a','--b','--paper'][i],v))
- $('head').innerHTML='<b class=logo>❀ '+esc(D.title)+'</b><nav>'+['Today','Calendar','Journal','Money','Focus'].filter(visible).map(link).join('')+btn('Explore ▾','menu()')+'</nav>'+(access==='owner'?btn('Payment reviews','reviews()','on'):'')+btn('Sign out','account()','push')+btn('＋ Add','menu(true)','primary')
+ $('head').innerHTML='<b class=logo>❀ '+esc(D.title)+'</b><nav>'+['Today','Calendar','Journal','Money','Focus'].filter(visible).map(link).join('')+btn('Explore ▾','menu()')+'</nav>'+(access==='owner'?btn('Admin · Payment reviews','reviews()','on'):btn('My membership · Inbox','membership()','on'))+btn('Sign out','account()','push')+btn('＋ Add','menu(true)','primary')
  app.innerHTML='<div class=row style="margin-bottom:12px"><small role=status>'+(user?esc(status):'Guest preview · Entries disappear on refresh. Sign in before writing to save online.')+'</small>'+btn('Personalise','settings()','push')+(dirty&&!busy?btn('Export','backup()')+btn('Retry','sync()'):'')+'</div>'+view()
  tick()
 }
 render()
-if(typeof location!=='undefined')start()
+if(typeof location!=='undefined'){
+ start().then(async()=>{if(!identity){try{await fetchOffer();if($('offerInfo'))$('offerInfo').innerHTML=offerInfo()}catch{}}})
+}
 </script></html>
