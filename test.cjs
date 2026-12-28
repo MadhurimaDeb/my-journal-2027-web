@@ -27,8 +27,18 @@ await login(f,'reset');await login(f,'google');await login(f,'signup')
 assert.match($('message').textContent,/confirm/)
 await login(f,'signin');assert.equal(rev,4)
 dirty=true;await sync();assert(dirty);assert.equal(rev,4)
-assert.deepEqual(calls,[home,'google',['owner','test'],['owner','test'],['revision',4]])
+assert.deepEqual(calls,[home,'google',['owner','test'],['owner','test'],['revision',4],['owner','test']])
 assert.match(status,/Save failed/)
+let net='down',stored
+client.from=()=>({select(){return this},eq(){return this},update(r){stored=r;return this},
+single:async()=>{if(net==='down')throw Error('connection lost');return net==='lost'?{error:true}:{data:{revision:stored.revision}}},
+maybeSingle:async()=>({data:stored})})
+D.rows=[{Title:'Offline edit',Date:day,type:'Journal',done:[]}]
+dirty=true;await sync();assert(dirty);assert.equal(rev,4);assert.equal(D.rows.length,1)
+net='up';await sync();assert(!dirty);assert.equal(rev,5)
+net='lost';dirty=true;await sync();assert(!dirty);assert.equal(rev,6)
+assert.equal(canonical({a:1,b:2}),canonical({b:2,a:1}))
+console.log('Passed disconnect, retry and lost acknowledgment tests')
 console.log('Passed view, provider visibility, reset, OAuth routing, signup, account load and stale-save checks')
 })()
 `)(document,{},()=>{},assert,undefined).catch(e=>{console.error(e);process.exitCode=1})
