@@ -85,4 +85,12 @@ The database keeps the previous 10 changed versions per user, including changes 
 
 **Browse recovery points** groups recent changes, 30 daily snapshots and 24 monthly snapshots. Supabase runs the job at 11:55 pm IST (18:25 UTC), even when the app is closed. Each month retains its latest successful capture. History starts at activation and lives in the same database, so keep an independent download too. Initial snapshots were created and the active schedule verified. A rollback-only test simulated 33 months, repeated captures, India date boundaries and 12 edits across two isolated accounts.
 
-Still planned are backup reminders, account data retrieval during paused access, account deletion controls, migration from other editions and photo support. Physical-device restore testing remains open.
+### My data
+
+Open **Explore → Backup → My data** or use **My data** on the signed-in limited dashboard. Paused members can download their own last synced journal, preferences, membership, requests, payment records and messages. The account JSON is unencrypted. Restoring it imports only the journal. Recovery copies are separate.
+
+In-app reminders default to seven days. Choose 30 days or Off and select **I saved my copy** after checking the download. Preferences sync on sign-in. Storage shows approximate uncompressed sizes for journal data, snapshots and payment images. Typing CLEAR permanently removes recent revisions only.
+
+Members can type DELETE to schedule account removal and cancel in My data for seven days. An hourly job removes due accounts, including sign-in, journal, snapshots, membership, payment records and inbox. The owner is protected. Trial eligibility fingerprints, delivered email and downloaded files remain. Rollback-only database tests used fictional members for export isolation, clearing history, cancellation and expiry.
+
+Still planned are migration from other editions and photo support. Physical-device restore testing remains open.
