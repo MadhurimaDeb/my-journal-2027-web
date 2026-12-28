@@ -6,6 +6,11 @@ const elements=new Map()
 const document={getElementById(id){if(!elements.has(id))elements.set(id,{close(){},showModal(){}});return elements.get(id)},body:{style:{setProperty(){}}}}
 new Function('document','window','setInterval','assert','location',script+`
 return (async()=>{
+assert(!mailCallback(new URLSearchParams(''),'yes'))
+assert(!mailCallback(new URLSearchParams('access_token=demo'),'yes'))
+assert(!mailCallback(new URLSearchParams('access_token=demo&provider_token=sample&error=denied'),'yes'))
+assert(!mailCallback(new URLSearchParams('access_token=demo&provider_token=sample'),null))
+assert(mailCallback(new URLSearchParams('access_token=demo&provider_token=sample'),'yes'))
 assert(app.innerHTML.includes('Fictional entries'))
 assert(!app.innerHTML.includes('Write a reflection'))
 assert.equal(view(),'')
