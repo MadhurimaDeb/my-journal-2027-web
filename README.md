@@ -93,4 +93,10 @@ In-app reminders default to seven days. Choose 30 days or Off and select **I sav
 
 Members can type DELETE to schedule account removal and cancel in My data for seven days. An hourly job removes due accounts, including sign-in, journal, snapshots, membership, payment records and inbox. The owner is protected. Trial eligibility fingerprints, delivered email and downloaded files remain. Rollback-only database tests used fictional members for export isolation, clearing history, cancellation and expiry.
 
-Still planned are migration from other editions and photo support. Physical-device restore testing remains open.
+### Photos and migration
+
+Entries accept one JPEG, PNG or WebP up to 5 MB. The app saves a compressed JPEG inside the journal, including in snapshots and exports. Keep original photos separately. Embedded pictures increase storage and sync traffic. File imports are limited to 32 MiB and converted journals to 30 MiB.
+
+Use **Explore → Backup → Choose backup** for web exports or the V2 repository’s version 1 my-journal-backup format. Only import your own files. The importer checks structure and checksum, but IDs differ between projects so it cannot verify ownership. It converts journal pages, tasks, events as tasks, memories, vision boards and books. The V2 archive remains downloadable with all unmapped details, including finance and custom trackers. Replacing the journal does not merge entries. Download a current copy first.
+
+**Practice restore** uses a fictional Blue lotus entry with an embedded image. Download the practice file and reopen it under Open practice file. This exercises file reading, validation and image decoding without saving to the account. Physical-device verification remains open.
