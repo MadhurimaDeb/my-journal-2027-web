@@ -37,11 +37,74 @@ async function connect(){
  }
  return client
 }
+let access='guest',identity=null,reviewing=false
+const admitted=()=>access==='owner'||access==='approved'
+async function permission(){
+ const {data,error}=await client.rpc('journal_access')
+ if(error||!['owner','approved','locked','pending','declined','revoked'].includes(data))throw Error('Cannot verify access. Reconnect and try again.')
+ return data
+}
+function limited(){
+ $('head').innerHTML='<b class=logo>❀ My Journal</b>'+btn(identity?'Sign out':'Sign in','account()','push')
+ const pending=access==='pending'
+ const action=!identity?btn('Sign in or create an account','account()','primary'):pending?btn('Check approval','refreshGate()','primary'):btn('Submit payment reference','referenceForm()','primary')
+ const title={guest:'A little space for every day',locked:'Request journal access',pending:'Awaiting admin approval',declined:'Payment could not be verified',revoked:'Access has been revoked',offline:'Access check unavailable'}[access]||'Checking access'
+ app.innerHTML='<section class=hero>'+scene(new Date().getHours(),new Date().getMonth())+'<div class=label>My Journal · 2027</div><h1 style="max-width:55%;font-size:clamp(26px,3.4vw,42px)">'+title+'</h1>'+(access==='offline'?btn('Try again','refreshGate()','primary'):action)+'</section>'+
+ '<article style="margin:18px 0"><h3>Full journal access</h3><p>'+(pending?'Your reference is with the administrator. Check back here after they confirm receipt and approve your account.':'Arrange payment directly with the administrator. After paying, sign in and submit your transaction reference. The administrator must verify receipt and approve your account before you can open the journal.')+'</p><small>This site does not collect payments. Never share a PIN, password or one-time code.</small></article>'+
+ '<div class=label>Sample day · Fictional entries · Read only</div><div class=grid><article><h2>Priorities</h2><p>✓　Pick up fresh flowers</p><p>○　Plan a weekend walk</p></article><article><h2>Daily rituals</h2><p>2 of 3 complete</p><progress value=2 max=3></progress><p>Stretch　·　Read　·　Reflect</p></article><article><h2>Reflections</h2><p>“The first jasmine bloomed today. I took my tea outside and stayed until sunset.”</p></article></div>'
+}
+function referenceForm(){
+ modal('Payment reference',`<form onsubmit="event.preventDefault();submitRef(this)"><p>Submit only the transaction reference from your completed payment. The administrator will see your account email, reference and request date.</p><label>Transaction reference<input name=ref minlength=4 maxlength=80 required autocomplete=off></label><small>4–80 letters, numbers, dots, dashes, underscores or slashes.</small><p id=feedback role=status></p><button class=primary>Send for review</button></form>`)
+}
+async function submitRef(f){
+ const ref=f.ref.value.trim(),msg=$('feedback')
+ if(!/^[a-zA-Z0-9._/-]{4,80}$/.test(ref)){msg.textContent='Enter a valid transaction reference.';return}
+ if(reviewing)return
+ reviewing=true
+ try{
+ const {error}=await client.rpc('request_access',{payment_ref:ref})
+ if(error){msg.textContent='Unable to submit. Check your access status or contact the administrator.';return}
+ access='pending';box.close();render()
+ }finally{reviewing=false}
+}
+async function refreshGate(){
+ if(!identity||busy||reviewing)return
+ busy=true
+ try{
+ const next=await permission()
+ if(!['approved','owner'].includes(next)){
+ if(!admitted()&&access===next)return; if(admitted()&&dirty)alert('Access changed. Unsaved changes cannot be synced.')
+ access=next;user=null;D=structuredClone(fresh);rev=0;dirty=false;box.close();render()
+ }else if(!admitted())await openJournal(identity)
+ }catch(e){if(!admitted()){access='offline';render()}}
+ finally{busy=false}
+}
+async function reviews(){
+ if(access!=='owner')return
+ modal('Payment reviews','<p>Loading requests…</p>')
+ const {data,error}=await client.rpc('review_queue')
+ if(!box.open||access!=='owner')return
+ modal('Payment reviews',error?'<p>Could not load requests. Try again.</p>':'<p>Check the amount, reference and settled payment in your payment records before approving. Approvals stay active until revoked.</p>'+btn('Refresh','reviews()')+(data.length?data.map(r=>{
+ let action=s=>btn(s==='approved'?'Verify and approve':s==='declined'?'Decline':'Revoke access','decide('+js(r.request_id)+','+js(s)+')',s==='approved'?'primary':'')
+ return '<article style="margin:12px 0"><b>'+esc(r.email)+'</b><p>'+esc(r.reference)+'</p><small>'+esc(new Date(r.submitted_at).toLocaleString())+' · '+esc(r.decision)+'</small><div class=row>'+(r.decision==='pending'?action('approved')+action('declined'):r.decision==='approved'?action('revoked'):'')+'</div></article>'
+ }).join(''):'<p>No requests yet.</p>'))
+}
+async function decide(ticket,action){
+ if(reviewing||access!=='owner'||!confirm(action==='approved'?'I verified this payment was received in full. Approve this account?':action==='declined'?'Decline this request?':'Revoke journal access? Saved entries will be retained.'))return
+ reviewing=true
+ try{const {error}=await client.rpc('review_access',{ticket,action,paid:action==='approved'})
+ if(error)alert(error.code==='23505'?'This payment has already been used.':'Decision failed. Refresh and check the request.')
+ await reviews()}finally{reviewing=false}
+}
+setInterval(()=>{if(identity&&(admitted()||!box.open))refreshGate()},45000)
 async function openJournal(session){
+ identity={user:{id:session.user.id}}
+ const next=await permission()
+ if(!['owner','approved'].includes(next)){access=next;box.close();render();return}
  const u=session.user.id
  const {data,error}=await client.from('journals').select('revision,journal').eq('owner',u).maybeSingle()
  if(error)throw error
- user=u;rev=data?.revision||0;D=data?.journal||structuredClone(fresh);status='Connected';box.close();go('Today');if(!data)settings()
+ access=next;user=u;rev=data?.revision||0;D=data?.journal||structuredClone(fresh);status='Connected';box.close();go('Today');if(!data)settings()
 }
 async function start(){
  const hash=new URLSearchParams(location.hash.slice(1))
@@ -104,7 +167,7 @@ async function login(f,mode){
  }catch(e){message.textContent=/rate limit/i.test(e.message)?"Email limit reached. Try again later, or sign in with your existing password.":e.message}finally{busy=false}
 }
 function account(){
- if(user)return logout()
+ if(identity)return logout()
  if(D.rows.length&&!confirm('Signing in replaces the guest session. Export your guest entries first if needed. Continue?'))return
  modal('Your journal',`<p>Your session survives refreshes in this tab. Sign out on shared devices.</p>
  <form onsubmit="event.preventDefault();login(this,'signin')">
@@ -151,6 +214,7 @@ function field(k,v='',type='text',req=false){return '<label>'+esc(k)+(Array.isAr
 function form(title,fields,cb){modal(title,'<form id=details>'+fields+'<button class=primary>Save</button></form>');$('details').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);if(cb(Object.fromEntries(f),f)===false)return;box.close();save()}}
 function settings(){form('Make it yours',field('name',D.name)+field('title',D.title,'text',true)+field('currency',D.currency,['INR','USD','GBP','EUR','AUD','CAD','JPY','SGD','BDT','AED'])+field('theme',D.theme,['Seasonal',...Object.keys(themes)])+'<details><summary>Choose visible sections</summary>'+all().filter(t=>!['Today','Settings','Backup'].includes(t)).map(t=>'<label><input type=checkbox name=show value="'+esc(t)+'" '+(visible(t)?'checked':'')+'> '+esc(t)+'</label>').join('')+'</details><br>',({name,title,currency,theme},f)=>Object.assign(D,{name,title,currency,theme,hidden:all().filter(t=>!['Today','Settings','Backup'].includes(t)&&!f.getAll('show').includes(t))}))}
 function edit(t,i=-1,seed={}){
+ if(!admitted())return
  let old=D.rows[i],r=old||{Date:day,...seed}
  let fields=schema(t).split('|').map(s=>{let [k,x]=s.split(/[@=#]/);return field(k,r[k],s.includes('=')?x.split(','):s.endsWith('#')?'number':x||'text',k==='Amount')}).join('')
  form(t,(t==='Accounts'?'<p>Never enter passwords or security codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label>'+(old?btn('Delete','removeRow('+i+')'):''),
@@ -178,6 +242,7 @@ function item(r,full=false){
 function pick(d){day=d;page='Today';render()}
 const month=()=>day.slice(0,7),monthRows=()=>D.rows.filter(r=>r.Date.startsWith(month())),range=n=>Array.from({length:n},(_,i)=>i)
 function dashboard(){
+ if(!admitted())return ""
  let h=new Date().getHours(),m=dt(day).getMonth(),start=shift(day,-((dt(day).getDay()+6)%7)),today=D.rows.filter(r=>due(r,day)&&visible(r.type))
  return '<section class=hero>'+scene(h,m)+'<div class=label>'+fmt(day)+'</div><h1>'+(day===now()?'Good '+(h<12?'morning':h<17?'afternoon':'evening')+(D.name?', '+esc(D.name):''):'Your day')+'</h1><p>A little progress every day.</p>'+btn('Write a reflection','edit("Journal")','primary')+'</section><div class=week>'+btn('‹','pick(shift(day,-7))')+range(7).map(i=>{let d=shift(start,i);return btn(fmt(d,{weekday:'short'})+'<b>'+dt(d).getDate()+'</b>','pick('+js(d)+')',day===d?'on':'')}).join('')+btn('›','pick(shift(day,7))')+'</div><div class=grid>'+['Tasks','Rituals','Journal','Money','Wellness','Kitchen'].filter(visible).map((t,i)=>{
  let rs=today.filter(r=>r.type===t).sort((a,b)=>(a.Time||'').localeCompare(b.Time||'')),n=rs.filter(r=>r.done.includes(day)).length
@@ -200,6 +265,7 @@ function tick(){if($('timer')){let s=end?Math.max(0,Math.ceil((end-Date.now())/1
 setInterval(tick,1000)
 function findRows(q){$('results').innerHTML=D.rows.filter(r=>visible(r.type)&&js(r).toLowerCase().includes(q.toLowerCase())).map(r=>item(r,true)).join('')||'No matches'}
 function view(){
+ if(!admitted())return ""
  if(page==='Today')return dashboard()
  let rs=rows(page).sort((a,b)=>b.Date.localeCompare(a.Date)),out='<div class=row><h1>'+esc(page)+'</h1><span class=push></span>'+(schema(page)?add(page):'')+'</div>'
  if(['Calendar','Money','Look back'].includes(page))out+='<div class=row>'+btn('‹','nextMonth(-1)')+'<h2>'+fmt(day,{month:'long',year:'numeric'})+'</h2>'+btn('›','nextMonth(1)')+'</div><br>'
@@ -220,9 +286,10 @@ function view(){
  return out+'<div class=grid>'+(rs.map(r=>item(r,true)).join('')||'<article>No entries yet. '+(schema(page)?add(page):'')+'</article>')+'</div>'
 }
 function render(){
+ if(!admitted())return limited()
  let palette=themes[D.theme]||Object.values(themes)[dt(day).getMonth()%5]
  palette.forEach((v,i)=>document.body.style.setProperty(['--a','--b','--paper'][i],v))
- $('head').innerHTML='<b class=logo>❀ '+esc(D.title)+'</b><nav>'+['Today','Calendar','Journal','Money','Focus'].filter(visible).map(link).join('')+btn('Explore ▾','menu()')+'</nav>'+btn(user?'Sign out':'Sign in','account()','push')+btn('＋ Add','menu(true)','primary')
+ $('head').innerHTML='<b class=logo>❀ '+esc(D.title)+'</b><nav>'+['Today','Calendar','Journal','Money','Focus'].filter(visible).map(link).join('')+btn('Explore ▾','menu()')+'</nav>'+(access==='owner'?btn('Payment reviews','reviews()','on'):'')+btn('Sign out','account()','push')+btn('＋ Add','menu(true)','primary')
  app.innerHTML='<div class=row style="margin-bottom:12px"><small role=status>'+(user?esc(status):'Guest preview · Entries disappear on refresh. Sign in before writing to save online.')+'</small>'+btn('Personalise','settings()','push')+(dirty&&!busy?btn('Export','backup()')+btn('Retry','sync()'):'')+'</div>'+view()
  tick()
 }
