@@ -1,0 +1,150 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>My Journal · 2027</title>
+<style>
+*{box-sizing:border-box}body{--a:#99556b;--b:#f8e5e8;--paper:#fffaf7;margin:0;color:#44373c;background:var(--paper);font:15px/1.55 system-ui}button,input,select,textarea{font:inherit;color:inherit;border:none;border-radius:13px;padding:10px;background:#fff}button{cursor:pointer;background:transparent;transition:.2s;font-size:14px}button:hover,.on{background:var(--b);color:var(--a)}button:active{transform:scale(.97)}.primary,.primary:hover{background:var(--a);color:white;padding:11px 19px;border-radius:30px}header,.row,nav,.week{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header{padding:16px 4%;border-bottom:1px solid #87452215;background:#ffffff99}b.logo,h1,h2,h3{font:normal 26px Georgia;margin:0;letter-spacing:-.03em}.logo{margin-right:3%}.push{margin-left:auto}main{width:min(1150px,94%);margin:24px auto 100px}.hero{position:relative;isolation:isolate;border-radius:26px;overflow:hidden;padding:46px 5%;background:var(--b)}.hero svg{position:absolute;right:0;bottom:0;height:100%;width:78%;z-index:-2}.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,var(--b) 23%,transparent 71%);z-index:-1}h1{font-size:clamp(31px,4vw,52px);margin:12px 0}h2{font-size:25px}h3{font-size:21px}small,.muted{color:#796970;font-size:13px}.label{font-weight:600;letter-spacing:2px;font-size:11px;text-transform:uppercase;color:var(--a)}.week{justify-content:space-around;flex-wrap:nowrap;margin:16px auto;max-width:860px;gap:0}.week button{padding:8px 2%;border-radius:23px;font-size:12px}.week b{display:block;font:21px Georgia}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;margin:16px 0}article,dialog{background:#ffffffed;border:1px solid #8051431a;box-shadow:0 5px 20px #61342d06;border-radius:22px;padding:22px;min-width:0;overflow-wrap:anywhere}article>.row:first-child{margin-bottom:12px}article:nth-child(3n+2){background:color-mix(in srgb,var(--b) 32%,white)}.item{border-top:1px solid #81737120;padding:8px 0;flex-wrap:nowrap}.grow{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.check{border:1px solid var(--a);color:var(--a);border-radius:50%;width:24px;height:24px;flex:none;padding:0}.done{text-decoration:line-through;opacity:.6}dialog{width:min(510px,96%);max-height:90dvh}dialog::backdrop{background:#37263455;backdrop-filter:blur(4px)}label{display:block;margin:12px 0;font-size:14px}input,textarea,select{width:100%;border:1px solid #87645033;display:block;margin-top:4px}input[type=checkbox]{display:inline;width:auto}textarea{min-height:110px;resize:vertical}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal button{min-height:75px;padding:4px;background:#fff;border:1px solid #87645022}.cal .on{background:var(--b)}progress{width:100%;accent-color:var(--a)}img{width:100%;max-height:330px;object-fit:contain;border-radius:14px}.note{white-space:pre-wrap}.cloud{animation:float 16s ease-in-out infinite alternate}@keyframes float{to{transform:translateX(45px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}@media(max-width:780px){nav{order:5;width:100%;flex-wrap:nowrap;overflow:auto}header{gap:2px;padding:10px 3%}header button{padding:9px 7px}.logo{max-width:44%;overflow:hidden}main{margin-top:10px}.hero{padding:22px 6% 130px}.hero svg{height:155px;width:100%}.hero:after{background:linear-gradient(var(--b) calc(100% - 156px),transparent calc(100% - 88px))}.week button{padding:7px 1.4%}.cal button{min-height:54px}article{padding:17px}}
+</style>
+<header id="head"></header><main id="app"></main><dialog id="box"></dialog>
+<script>
+const $=id=>document.getElementById(id),app=$('app'),box=$('box'),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),now=()=>iso(new Date),dt=s=>new Date(s+'T12:00:00'),shift=(s,n)=>{let d=dt(s);d.setDate(d.getDate()+n);return iso(d)},fmt=(s,opt={weekday:'long',day:'numeric',month:'long',year:'numeric'})=>dt(s).toLocaleDateString('en-GB',opt)
+let day=now(),page='Today',db,D={name:'',title:'My Journal',currency:'INR',theme:'Seasonal',hidden:[],custom:[],rows:[]}
+const themes={Rose:['#945168','#fae4ea','#fff9f7'],Sage:['#46695d','#dcece1','#f7faf6'],Lavender:['#695785','#ebe4fa','#faf8ff'],Apricot:['#924f38','#fbe6d4','#fffaf4'],Sky:['#43677e','#deedf7','#f6faff']}
+const types={
+Tasks:'Priority=Normal,High,Low|Time@time|Repeat=Once,Daily,Weekdays,Weekly,Monthly|Project|Trip',
+Rituals:'Repeat=Daily,Weekdays,Weekly,Monthly|Time@time|Period=Morning,Afternoon,Evening,Anytime',
+Journal:'Mood=Unspecified,Joyful,Calm,Okay,Low,Anxious|Gratitude|Tomorrow|Sticker=None,🌷,🌙,✨,🍃',
+Money:'Kind=Expense,Income|Amount#|Category|Account|Trip',
+Savings:'Target#|Saved#|Deadline@date',Loans:'Principal#|Paid#|Annual rate (%)#|Monthly payment#|Due@date',
+Portfolio:'Units#|Unit cost#|Current price#|Account',Shared:'Amount#|Paid by|Participants (comma separated)|Trip',
+Wellness:'Sleep hours#|Water glasses#|Energy=Medium,High,Low|Movement minutes#',Movement:'Activity|Minutes#|Intensity=Gentle,Moderate,Intense',
+'Personal care':'Product|Routine|Expiry@date',Kitchen:'Type=Breakfast,Lunch,Dinner,Snack,Groceries,Pantry,Recipe|Ingredients|Quantity|Expiry@date',Home:'Room|Budget#|Status=Idea,Planned,In progress,Done',Garden:'Location|Water every (days)#|Last watered@date',Wardrobe:'Category|Season|Colour|Wears#|Cost#',
+Learning:'Course|Module|Hours#|Resource',Reading:'Author|Status=Yet to buy,Yet to read,Reading,Completed|Total pages#|Current page#|Rating#',
+Hobbies:'Project|Minutes#|Materials','Creator studio':'Platform|Stage=Idea,Draft,Editing,Scheduled,Published|Link',
+Travel:'End@date|Budget#|Travellers|Stage=Idea,Planning,Booked,Travelling,Completed|Itinerary|Packing',
+'Bucket list':'Category|Owner|Target#|Completed#|Status=Active,Achieved,Retired','Vision board':'Category|Intention',Memories:'Place|People|Trip',Accounts:'Website|Login hint|Password manager reference|Review@date',Focus:'Minutes#'}
+const groups={'Plan':['Today','Calendar','Tasks','Rituals','Focus','Journal'],'Finances':['Money','Savings','Loans','Portfolio','Shared'],'Daily life':['Wellness','Movement','Personal care','Kitchen','Home','Garden','Wardrobe'],'Grow':['Learning','Reading','Hobbies','Creator studio'],'Explore':['Travel','Bucket list','Vision board','Memories','Look back'],'Tools':['Accounts','Companion','Custom trackers','Settings','Backup']}
+const rows=t=>D.rows.filter(r=>r.type===t),schema=t=>types[t]||D.custom.find(c=>c.name===t)?.fields||'',all=()=>[...Object.values(groups).flat(),...D.custom.map(c=>c.name)]
+function scene(h,m){
+let night=h<6||h>=20,sky=night?'#696a97':h>=17?'#f2aaaa':'#afd5e0',leaf=['#af94a8','#e4959f','#719d80','#c88053'][Math.floor(m/3)]
+return `<svg aria-hidden="true" viewBox="0 0 850 250" preserveAspectRatio="xMaxYMid slice"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".73" stop-color="#ffe5cc"/></linearGradient><g id="tree"><path d="M0 0V-70" stroke="#765055" stroke-width="5"/><path d="M0-109Q-70-7 0-20Q67-7 0-109" fill="${leaf}"/></g></defs><rect width="850" height="250" fill="url(#sky)"/><circle cx="619" cy="66" r="37" fill="#fff4cf"/><g class="cloud" fill="#fff" opacity=".55"><path d="M350 68q22-22 47-15q30-49 70-4q26-6 41 19Z M667 40q21-16 33-10q18-29 44-6q26-4 40 16Z"/></g><path fill="#b3a6bb" d="M0 187L350 90L435 130L536 77L650 148L780 78L850 110V250H0"/><path fill="#899b9e" d="M0 198Q313 73 539 156Q687 92 850 120V250H0"/><path fill="#acc5bc" d="M200 151H850V250H200"/><path fill="none" stroke="#fff3dc" stroke-width="3" d="M478 169h69m-37 11h91m-49-18h53"/><path fill="#8aa288" d="M0 210Q300 130 491 205Q670 142 850 159V250H0"/><use href="#tree" x="784" y="173"/><use href="#tree" x="837" y="154"/><path fill="#ffeacc" d="M618 177v-46l36-34 34 31h56v49"/><path fill="#a75a59" d="M606 136l46-48h64l40 48h-72l-32-36-35 36z"/><path stroke="#704955" stroke-width="5" fill="#ffd47b" d="M644 177v-26h15v26m41-17v-14h22v14z"/><circle cx="652" cy="128" r="7" fill="#b97769"/><path fill="#efceab" d="M644 176q-103 34-27 74h130q-167-45-87-74"/><path fill="#617f70" d="M0 225Q375 145 628 250H0M690 250Q796 180 850 180V250"/>${Array.from({length:65},(_,i)=>`<g transform="translate(${i%2?370+i*3:700+i*2.4} ${246-i*17%35})"><path stroke="#486b59" d="M0 0l4 17"/><circle r="${3+i%4}" fill="${['#ffdfab','#f9b5be','#fcf3eb'][i%3]}"/><circle r="2" fill="#cb8951"/></g>`).join('')}</svg>`}
+const fresh=structuredClone(D),url='https://astvgpkxaoqyeyxpeziz.supabase.co',key='sb_publishable_UsNOBTSSVUpiuzXp7Vq_tQ_3nm4jQ81'
+let user,rev=0,busy=false,dirty=false,status='',client
+async function connect(){
+ if(!client){let {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');client=createClient(url,key,{auth:{persistSession:false,detectSessionInUrl:false}})}
+ return client
+}
+async function login(f,signup){
+ let message=$('message')
+ if(busy||!f.reportValidity())return
+ busy=true;message.textContent='Connecting…'
+ try{
+ let c=await connect(),auth=await c.auth[signup?'signUp':'signInWithPassword']({email:f.email.value.trim(),password:f.password.value,...(signup?{options:{emailRedirectTo:location.href}}:{})})
+ if(auth.error)throw auth.error
+ if(!auth.data.session){message.textContent='Check your email to confirm your account, then return here to sign in.';return}
+ let u=auth.data.user.id,{data,error}=await c.from('journals').select('revision,journal').eq('owner',u).maybeSingle()
+ if(error)throw error
+ user=u;rev=data?.revision||0;D=data?.journal||structuredClone(fresh);status='Connected';box.close();go('Today');if(!data)settings()
+ }catch(e){message.textContent=e.message}finally{busy=false}
+}
+function account(){
+ if(user){if(busy||dirty)return alert('Finish saving or export your changes first.');client.auth.signOut({scope:'local'});location.reload();return}
+ if(D.rows.length&&!confirm('Signing in replaces the guest session. Export your guest entries first if needed. Continue?'))return
+ modal('Your journal','<p>Sign in for private cloud storage. Sign in again after refreshing.</p><form onsubmit="event.preventDefault();login(this,false)"><label>Email<input required name=email type=email autocomplete=email></label><label>Password<input required type=password name=password minlength=8 autocomplete=current-password></label><button class=primary>Sign in</button> <button type=button onclick="login(this.form,true)">Create account</button><p id=message role=status></p></form>')
+}
+function save(){if(user){dirty=true;sync()}render()}
+async function sync(){
+ if(busy||!user)return
+ busy=true
+ try{while(dirty){
+ dirty=false;status='Saving…';render()
+ const rec={owner:user,journal:structuredClone(D),revision:rev+1},table=client.from('journals')
+ let {data,error}=await (rev?table.update(rec).eq('owner',user).eq('revision',rev):table.insert(rec)).select('revision').single()
+ if(error||!data)throw Error('Save failed or another tab changed the journal. Export before reloading.')
+ rev=data.revision;status='Saved'
+ }}catch(e){dirty=true;status=e.message}finally{busy=false;render()}
+}
+window.onbeforeunload=e=>{if(dirty||busy){e.preventDefault();e.returnValue=true}}
+const btn=(label,action,cls='')=>'<button type=button class="'+cls+'" onclick="'+esc(action)+'">'+label+'</button>',js=JSON.stringify,link=t=>btn(esc(t),'go('+js(t)+')',t===page?'on':''),add=t=>btn('＋ Add','edit('+js(t)+')','on'),visible=t=>!D.hidden.includes(t)
+function go(t){box.close();page=t;if(t==='Today')day=now();render();scrollTo(0,0)}
+function modal(title,body){box.innerHTML='<div class=row><h2>'+esc(title)+'</h2>'+btn('Close','box.close()','push')+'</div>'+body;if(!box.open)box.showModal();box.scrollTop=0}
+function menu(adding=false){modal(adding?'Add to your journal':'Explore',Object.entries({...groups,'My trackers':D.custom.map(c=>c.name)}).map(([g,ts])=>'<p class=label>'+g+'</p>'+ts.filter(visible).filter(t=>!adding||schema(t)).map(t=>adding?btn(esc(t),'edit('+js(t)+')'):link(t)).join('')).join(''))}
+function field(k,v='',type='text',req=false){return '<label>'+esc(k)+(Array.isArray(type)?'<select name="'+esc(k)+'">'+type.map(x=>'<option '+(v===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':'<input '+(req?'required ':'')+'name="'+esc(k)+'" type="'+type+'" '+(type==='number'?'min=0 step=any':'')+' value="'+esc(v)+'">')+'</label>'}
+function form(title,fields,cb){modal(title,'<form id=details>'+fields+'<button class=primary>Save</button></form>');$('details').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);if(cb(Object.fromEntries(f),f)===false)return;box.close();save()}}
+function settings(){form('Make it yours',field('name',D.name)+field('title',D.title,'text',true)+field('currency',D.currency,['INR','USD','GBP','EUR','AUD','CAD','JPY','SGD','BDT','AED'])+field('theme',D.theme,['Seasonal',...Object.keys(themes)])+'<details><summary>Choose visible sections</summary>'+all().filter(t=>!['Today','Settings','Backup'].includes(t)).map(t=>'<label><input type=checkbox name=show value="'+esc(t)+'" '+(visible(t)?'checked':'')+'> '+esc(t)+'</label>').join('')+'</details><br>',({name,title,currency,theme},f)=>Object.assign(D,{name,title,currency,theme,hidden:all().filter(t=>!['Today','Settings','Backup'].includes(t)&&!f.getAll('show').includes(t))}))}
+function edit(t,i=-1,seed={}){
+ let old=D.rows[i],r=old||{Date:day,...seed}
+ let fields=schema(t).split('|').map(s=>{let [k,x]=s.split(/[@=#]/);return field(k,r[k],s.includes('=')?x.split(','):s.endsWith('#')?'number':x||'text',k==='Amount')}).join('')
+ form(t,(t==='Accounts'?'<p>Never enter passwords or security codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label>'+(old?btn('Delete','removeRow('+i+')'):''),
+ x=>{if(t==='Reading'&&+x['Total pages']&&+x['Current page']>+x['Total pages'])return alert('Check the page count.'),false
+ let record={...x,type:t,done:old?.done||[]};if(old)D.rows[i]=record;else D.rows.unshift(record)})
+}
+function removeRow(i){if(confirm('Delete this entry and its history?')){D.rows.splice(i,1);box.close();save()}}
+function due(r,d){if(r.Date===d)return true;if(r.Date>d)return false
+ let a=dt(r.Date),b=dt(d)
+ return r.Repeat==='Daily'||r.Repeat==='Weekly'&&a.getDay()===b.getDay()||r.Repeat==='Weekdays'&&![0,6].includes(b.getDay())||r.Repeat==='Monthly'&&a.getDate()===b.getDate()||r.type==='Travel'&&r.End>=d}
+function toggle(i,d){let r=D.rows[i];r.done=r.done.includes(d)?r.done.filter(x=>x!==d):[...r.done,d];save()}
+const cash=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:D.currency}).format(n),sum=(rs,k)=>rs.reduce((n,r)=>n+(+r[k]||0),0),expenses=rs=>sum(rs.filter(r=>r.Kind==='Expense'),'Amount')
+function item(r,full=false){
+ let i=D.rows.indexOf(r),d=due(r,day)?day:r.Date,done=r.done.includes(d),check=['Tasks','Rituals','Learning'].includes(r.type)
+ let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date'].includes(k)).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
+ let out='<div class="row item">'+(check?btn(done?'✓':'','toggle('+i+','+js(d)+')','check'):'')+btn('<strong>'+esc(r.Title)+'</strong><br><small>'+info+'</small>','edit('+js(r.type)+','+i+')','grow '+(done?'done':''))+'</div>'
+ if(!full)return out
+ let extra='',pair={Reading:['Current page','Total pages'],Savings:['Saved','Target'],Loans:['Paid','Principal'],'Bucket list':['Completed','Target']}[r.type]
+ if(pair&&+r[pair[1]]){let p=Math.round(100*r[pair[0]]/r[pair[1]]);extra='<progress max=100 value="'+p+'"></progress>'+p+'%'}
+ if(r.type==='Portfolio')extra='Value '+cash(r.Units*r['Current price'])+' · Change '+cash(r.Units*(r['Current price']-r['Unit cost']))
+ if(r.type==='Shared'){let n=new Set(r['Participants (comma separated)'].split(',').map(x=>x.trim()).filter(Boolean)).size;if(n)extra=cash(r.Amount/n)+' each'}
+ if(r.type==='Travel'){let cost=expenses(rows('Money').filter(x=>x.Trip===r.Title));extra='Spent '+cash(cost)+' · Remaining '+cash(r.Budget-cost)+btn('Log expense','edit("Money",-1,'+js({Trip:r.Title})+')')}
+ return '<article><small>'+esc(r.type)+' · '+esc(r.Date)+'</small>'+out+extra+'<div class=note>'+esc(r.Notes)+'</div></article>'
+}
+function pick(d){day=d;page='Today';render()}
+const month=()=>day.slice(0,7),monthRows=()=>D.rows.filter(r=>r.Date.startsWith(month())),range=n=>Array.from({length:n},(_,i)=>i)
+function dashboard(){
+ let h=new Date().getHours(),m=dt(day).getMonth(),start=shift(day,-((dt(day).getDay()+6)%7)),today=D.rows.filter(r=>due(r,day)&&visible(r.type))
+ return '<section class=hero>'+scene(h,m)+'<div class=label>'+fmt(day)+'</div><h1>'+(day===now()?'Good '+(h<12?'morning':h<17?'afternoon':'evening')+(D.name?', '+esc(D.name):''):'Your day')+'</h1><p>A little progress every day.</p>'+btn('Write a reflection','edit("Journal")','primary')+'</section><div class=week>'+btn('‹','pick(shift(day,-7))')+range(7).map(i=>{let d=shift(start,i);return btn(fmt(d,{weekday:'short'})+'<b>'+dt(d).getDate()+'</b>','pick('+js(d)+')',day===d?'on':'')}).join('')+btn('›','pick(shift(day,7))')+'</div><div class=grid>'+['Tasks','Rituals','Journal','Money','Wellness','Kitchen'].filter(visible).map((t,i)=>{
+ let rs=today.filter(r=>r.type===t).sort((a,b)=>(a.Time||'').localeCompare(b.Time||'')),n=rs.filter(r=>r.done.includes(day)).length
+ return '<article><div class=row><h2>'+(({Tasks:'Priorities',Rituals:'Daily rituals',Journal:'Reflections',Kitchen:'On the menu'})[t]||t)+'</h2><span class=push>'+add(t)+'</span></div>'+(rs.length&&['Tasks','Rituals'].includes(t)?n+' / '+rs.length+' complete<progress value="'+n+'" max="'+rs.length+'"></progress>':'')+(t==='Money'?'<h3>'+cash(expenses(rs))+' spent</h3>':'')+(rs.map(r=>item(r)).join('')||'<p class=muted>'+({Tasks:'What matters most today?',Rituals:'Start a habit you’d like to keep.',Journal:'What made you smile today?',Money:'Log a purchase or income.',Wellness:'Check in with your body.',Kitchen:'Plan your next meal.'})[t]+'</p>')+link(t)+'</article>'}).join('')+'</div>'+today.filter(r=>!['Tasks','Rituals','Journal','Money','Wellness','Kitchen'].includes(r.type)).map(r=>item(r)).join('')
+}
+function nextMonth(n){let d=dt(month()+'-01');d.setMonth(d.getMonth()+n);day=iso(d);render()}
+function calendar(){
+ let first=month()+'-01',last=new Date(dt(day).getFullYear(),dt(day).getMonth()+1,0).getDate()
+ return '<div class=cal>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat((dt(first).getDay()+6)%7)+range(last).map(i=>{let d=shift(first,i),n=D.rows.filter(r=>visible(r.type)&&due(r,d)).length;return btn((i+1)+'<br><small>'+(n?'• '+n:'')+'</small>','pick('+js(d)+')',d===day?'on':'')}).join('')+'</div>'
+}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([js(D)],{type:'application/json'}));a.download='My-Journal-'+now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function custom(){
+ form('New tracker',field('Name','','text',true)+field('Fields separated by commas','','text',true),x=>{
+ let name=x.Name.trim(),fields=x['Fields separated by commas'].split(',').map(v=>v.trim())
+ if(!name||name in types||all().includes(name)||new Set(fields).size!==fields.length||fields.some(k=>!/^([A-Za-z][A-Za-z0-9 ]*)$/.test(k)||['Title','Date','Notes','type','done','Repeat','Kind','Amount','constructor'].includes(k)))return alert('Use a unique name and simple, distinct field names.'),false
+ D.custom.push({name,fields:fields.join('|')});page=name})
+}
+let end=0
+function tick(){if($('timer')){let s=end?Math.max(0,Math.ceil((end-Date.now())/1000)):1500;$('timer').textContent=s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Time for a break'}}
+setInterval(tick,1000)
+function findRows(q){$('results').innerHTML=D.rows.filter(r=>visible(r.type)&&js(r).toLowerCase().includes(q.toLowerCase())).map(r=>item(r,true)).join('')||'No matches'}
+function view(){
+ if(page==='Today')return dashboard()
+ let rs=rows(page).sort((a,b)=>b.Date.localeCompare(a.Date)),out='<div class=row><h1>'+esc(page)+'</h1><span class=push></span>'+(schema(page)?add(page):'')+'</div>'
+ if(['Calendar','Money','Look back'].includes(page))out+='<div class=row>'+btn('‹','nextMonth(-1)')+'<h2>'+fmt(day,{month:'long',year:'numeric'})+'</h2>'+btn('›','nextMonth(1)')+'</div><br>'
+ if(page==='Calendar')return out+calendar()
+ if(page==='Settings')return out+btn('Personalise journal','settings()','primary')
+ if(page==='Backup')return out+'<p>This file contains unencrypted personal entries. Store it privately.</p>'+btn('Export JSON','backup()','primary')
+ if(page==='Custom trackers')return out+btn('Create tracker','custom()','primary')+D.custom.map(c=>link(c.name)).join('')
+ if(page==='Companion')return out+'<p>Search all visible sections by word, date or category.</p><input placeholder="Search your journal" oninput="findRows(this.value)"><div class=grid id=results></div>'
+ if(page==='Focus')out+='<article><h1 id=timer>25:00</h1>'+btn('Start 25 minutes','end=Date.now()+1500000;tick()','primary')+btn('Reset','end=0;tick()')+btn('Log session','edit("Focus",-1,{Minutes:25})')+'</article>'
+ if(page==='Money'||page==='Look back'){
+ rs=monthRows().filter(r=>page==='Money'?r.type==='Money':visible(r.type))
+ let income=sum(rs.filter(r=>r.Kind==='Income'),'Amount'),spent=expenses(rs)
+ out+='<div class=grid>'+[['Income',income],['Spending',spent],['Net',income-spent]].map(([k,v])=>'<article>'+k+'<h2>'+cash(v)+'</h2></article>').join('')+'</div>'
+ if(page==='Money')out+=groups.Finances.filter(visible).map(link).join('')
+ else out+='<p>'+rs.length+' entries · '+sum(rs.filter(r=>r.type==='Focus'),'Minutes')+' focus minutes · '+rs.filter(r=>r.type==='Journal').length+' reflections</p>'
+ }
+ if(page==='Learning'){let courses=[...new Set(rs.map(r=>r.Course))];out+=courses.map(c=>{let a=rs.filter(r=>r.Course===c);return '<p>'+esc(c||'Other')+' · '+a.filter(r=>r.done.length).length+' / '+a.length+' topics complete</p>'}).join('')}
+ return out+'<div class=grid>'+(rs.map(r=>item(r,true)).join('')||'<article>No entries yet. '+(schema(page)?add(page):'')+'</article>')+'</div>'
+}
+function render(){
+ let palette=themes[D.theme]||Object.values(themes)[dt(day).getMonth()%5]
+ palette.forEach((v,i)=>document.body.style.setProperty(['--a','--b','--paper'][i],v))
+ $('head').innerHTML='<b class=logo>❀ '+esc(D.title)+'</b><nav>'+['Today','Calendar','Journal','Money','Focus'].filter(visible).map(link).join('')+btn('Explore ▾','menu()')+'</nav>'+btn(user?'Sign out':'Sign in','account()','push')+btn('＋ Add','menu(true)','primary')
+ app.innerHTML='<div class=row style="margin-bottom:12px"><small role=status>'+(user?esc(status):'Guest preview · Entries disappear on refresh. Sign in before writing to save online.')+'</small>'+btn('Personalise','settings()','push')+(dirty&&!busy?btn('Export','backup()')+btn('Retry','sync()'):'')+'</div>'+view()
+ tick()
+}
+render()
+</script></html>
