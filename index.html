@@ -28,27 +28,90 @@ let night=h<6||h>=20,sky=night?'#696a97':h>=17?'#f2aaaa':'#afd5e0',leaf=['#af94a
 return `<svg aria-hidden="true" viewBox="0 0 850 250" preserveAspectRatio="xMaxYMid slice"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".73" stop-color="#ffe5cc"/></linearGradient><g id="tree"><path d="M0 0V-70" stroke="#765055" stroke-width="5"/><path d="M0-109Q-70-7 0-20Q67-7 0-109" fill="${leaf}"/></g></defs><rect width="850" height="250" fill="url(#sky)"/><circle cx="619" cy="66" r="37" fill="#fff4cf"/><g class="cloud" fill="#fff" opacity=".55"><path d="M350 68q22-22 47-15q30-49 70-4q26-6 41 19Z M667 40q21-16 33-10q18-29 44-6q26-4 40 16Z"/></g><path fill="#b3a6bb" d="M0 187L350 90L435 130L536 77L650 148L780 78L850 110V250H0"/><path fill="#899b9e" d="M0 198Q313 73 539 156Q687 92 850 120V250H0"/><path fill="#acc5bc" d="M200 151H850V250H200"/><path fill="none" stroke="#fff3dc" stroke-width="3" d="M478 169h69m-37 11h91m-49-18h53"/><path fill="#8aa288" d="M0 210Q300 130 491 205Q670 142 850 159V250H0"/><use href="#tree" x="784" y="173"/><use href="#tree" x="837" y="154"/><path fill="#ffeacc" d="M618 177v-46l36-34 34 31h56v49"/><path fill="#a75a59" d="M606 136l46-48h64l40 48h-72l-32-36-35 36z"/><path stroke="#704955" stroke-width="5" fill="#ffd47b" d="M644 177v-26h15v26m41-17v-14h22v14z"/><circle cx="652" cy="128" r="7" fill="#b97769"/><path fill="#efceab" d="M644 176q-103 34-27 74h130q-167-45-87-74"/><path fill="#617f70" d="M0 225Q375 145 628 250H0M690 250Q796 180 850 180V250"/>${Array.from({length:65},(_,i)=>`<g transform="translate(${i%2?370+i*3:700+i*2.4} ${246-i*17%35})"><path stroke="#486b59" d="M0 0l4 17"/><circle r="${3+i%4}" fill="${['#ffdfab','#f9b5be','#fcf3eb'][i%3]}"/><circle r="2" fill="#cb8951"/></g>`).join('')}</svg>`}
 const fresh=structuredClone(D),url='https://astvgpkxaoqyeyxpeziz.supabase.co',key='sb_publishable_UsNOBTSSVUpiuzXp7Vq_tQ_3nm4jQ81'
 let user,rev=0,busy=false,dirty=false,status='',client
+const home='https://madhurimadeb.github.io/my-journal-2027-web/'
+let google=false
 async function connect(){
- if(!client){let {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm');client=createClient(url,key,{auth:{persistSession:false,detectSessionInUrl:false}})}
+ if(!client){
+  const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm')
+  client=createClient(url,key,{auth:{storage:sessionStorage,storageKey:'journal-web-session',persistSession:true,detectSessionInUrl:true}})
+ }
  return client
 }
-async function login(f,signup){
- let message=$('message')
- if(busy||!f.reportValidity())return
- busy=true;message.textContent='Connecting…'
- try{
- let c=await connect(),auth=await c.auth[signup?'signUp':'signInWithPassword']({email:f.email.value.trim(),password:f.password.value,...(signup?{options:{emailRedirectTo:location.href}}:{})})
- if(auth.error)throw auth.error
- if(!auth.data.session){message.textContent='Check your email to confirm your account, then return here to sign in.';return}
- let u=auth.data.user.id,{data,error}=await c.from('journals').select('revision,journal').eq('owner',u).maybeSingle()
+async function openJournal(session){
+ const u=session.user.id
+ const {data,error}=await client.from('journals').select('revision,journal').eq('owner',u).maybeSingle()
  if(error)throw error
  user=u;rev=data?.revision||0;D=data?.journal||structuredClone(fresh);status='Connected';box.close();go('Today');if(!data)settings()
+}
+async function start(){
+ const hash=new URLSearchParams(location.hash.slice(1))
+ const recovery=hash.get('type')==='recovery'||sessionStorage.getItem('journal-recovery')
+ fetch(url+'/auth/v1/settings',{headers:{apikey:key}}).then(r=>r.json()).then(s=>{google=s.external?.google===true;if($('google'))$('google').hidden=!google}).catch(()=>{})
+ if(!hash.has('access_token')&&!hash.has('error')&&!sessionStorage.getItem('journal-web-session'))return
+ busy=true;app.inert=true;$('head').inert=true
+ try{
+  if(hash.has('error'))throw Error('This link could not be verified. Request a new email.')
+  const c=await connect(),{data,error}=await c.auth.getSession()
+  if(error)throw error
+  if(!data.session){sessionStorage.removeItem('journal-recovery');throw Error('Please sign in again.')}
+  if(recovery){
+   sessionStorage.setItem('journal-recovery','1')
+   modal('Choose a new password','<form onsubmit="event.preventDefault();changePassword(this)"><label>New password<input name=password required minlength=8 type=password autocomplete=new-password></label><button class=primary>Update password</button><p id=message role=status></p></form>')
+   box.onclose=()=>{box.onclose=null;if(sessionStorage.getItem('journal-recovery'))logout()}
+  }else await openJournal(data.session)
+ }catch(e){alert(e.message)}finally{
+  if(hash.has('access_token')||hash.has('error'))history.replaceState(null,'',location.pathname)
+  busy=false;app.inert=false;$('head').inert=false
+ }
+}
+async function changePassword(f){
+ if(busy)return
+ busy=true
+ try{
+ const {error}=await client.auth.updateUser({password:f.password.value})
+ if(error)throw error
+ sessionStorage.removeItem('journal-recovery');alert('Password updated. Please sign in again.');busy=false;await logout()
+ }catch(e){if($('message'))$('message').textContent=e.message}finally{busy=false}
+}
+async function logout(){
+ if(busy||dirty)return alert('Finish saving before signing out. Export a copy if saving failed.')
+ busy=true
+ try{await client.auth.signOut({scope:'local'})}finally{
+ sessionStorage.removeItem('journal-web-session');sessionStorage.removeItem('journal-recovery');busy=false;location.replace(location.pathname)
+ }
+}
+async function login(f,mode){
+ let message=$('message')
+ if(busy||mode!=='google'&&!(mode==='reset'?f.email:f).reportValidity())return
+ busy=true;message.textContent='Connecting…'
+ try{
+ let c=await connect(),email=f.email.value.trim()
+ if(mode==='reset'){
+  let {error}=await c.auth.resetPasswordForEmail(email,{redirectTo:home})
+  if(error)throw error
+  message.textContent='If the account exists, check your email for a reset link.';return
+ }
+ if(mode==='google'){
+  let {error}=await c.auth.signInWithOAuth({provider:'google',options:{redirectTo:home}})
+  if(error)throw error
+  return
+ }
+ let auth=await c.auth[mode==='signup'?'signUp':'signInWithPassword']({email,password:f.password.value,...(mode==='signup'?{options:{emailRedirectTo:home}}:{})})
+ if(auth.error)throw auth.error
+ if(!auth.data.session){message.textContent='Check your email to confirm your account.';return}
+ await openJournal(auth.data.session)
  }catch(e){message.textContent=e.message}finally{busy=false}
 }
 function account(){
- if(user){if(busy||dirty)return alert('Finish saving or export your changes first.');client.auth.signOut({scope:'local'});location.reload();return}
+ if(user)return logout()
  if(D.rows.length&&!confirm('Signing in replaces the guest session. Export your guest entries first if needed. Continue?'))return
- modal('Your journal','<p>Sign in for private cloud storage. Sign in again after refreshing.</p><form onsubmit="event.preventDefault();login(this,false)"><label>Email<input required name=email type=email autocomplete=email></label><label>Password<input required type=password name=password minlength=8 autocomplete=current-password></label><button class=primary>Sign in</button> <button type=button onclick="login(this.form,true)">Create account</button><p id=message role=status></p></form>')
+ modal('Your journal',`<p>Your session survives refreshes in this tab. Sign out on shared devices.</p>
+ <form onsubmit="event.preventDefault();login(this,'signin')">
+ <button type=button id=google class=on ${google?'':'hidden'} onclick="login(this.form,'google')">Continue with Google</button>
+ <label>Email<input required name=email type=email autocomplete=email></label>
+ <label>Password<input required type=password name=password minlength=8 autocomplete=current-password></label>
+ <button class=primary>Sign in</button> <button type=button onclick="login(this.form,'signup')">Create account</button>
+ <button type=button onclick="login(this.form,'reset')">Forgot password?</button><p id=message role=status></p></form>`)
 }
 function save(){if(user){dirty=true;sync()}render()}
 async function sync(){
@@ -62,7 +125,7 @@ async function sync(){
  rev=data.revision;status='Saved'
  }}catch(e){dirty=true;status=e.message}finally{busy=false;render()}
 }
-window.onbeforeunload=e=>{if(dirty||busy){e.preventDefault();e.returnValue=true}}
+window.onbeforeunload=e=>{if(dirty||(user&&busy)){e.preventDefault();e.returnValue=true}}
 const btn=(label,action,cls='')=>'<button type=button class="'+cls+'" onclick="'+esc(action)+'">'+label+'</button>',js=JSON.stringify,link=t=>btn(esc(t),'go('+js(t)+')',t===page?'on':''),add=t=>btn('＋ Add','edit('+js(t)+')','on'),visible=t=>!D.hidden.includes(t)
 function go(t){box.close();page=t;if(t==='Today')day=now();render();scrollTo(0,0)}
 function modal(title,body){box.innerHTML='<div class=row><h2>'+esc(title)+'</h2>'+btn('Close','box.close()','push')+'</div>'+body;if(!box.open)box.showModal();box.scrollTop=0}
@@ -147,4 +210,5 @@ function render(){
  tick()
 }
 render()
+if(typeof location!=='undefined')start()
 </script></html>
