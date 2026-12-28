@@ -37,7 +37,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 0 · Separate web foundation | Complete | Fresh public repo, Pages deployment, dedicated Supabase project, owner policy and guest smoke test |
 | 1 · Accounts, paid access and private saving | Complete | Email signup and confirmation, Google sign-in, session restore, password recovery, sign-out, account isolation, cross-device saves and conflict tests |
 | 2 · Recovery and data ownership | Complete | Versioned backups, validated restore preview, rollback, safe reset, account export and deletion controls |
-| 3 · Personalisation | Planned | Guided onboarding, regional and lifestyle settings, illustrated seasonal scenes, dashboard ordering, creative mode and mobile accessibility |
+| 3 · Personalisation | In progress | Guided onboarding, regional and lifestyle settings, illustrated seasonal scenes, dashboard ordering, creative mode and mobile accessibility |
 | 4 · Daily planning | Planned | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
 | 5 · Money | Planned | Accounts, budgets, cash-flow warnings, savings, loans, portfolio, group settlements and reconciled reports |
 | 6 · Wellness and home | Planned | Mood, sleep, movement, care, meals, groceries, home projects, garden and wardrobe schedules |
@@ -100,3 +100,13 @@ Entries accept one JPEG, PNG or WebP up to 5 MB. The app saves a compressed JPEG
 Use **Explore → Backup → Choose backup** for web exports or the V2 repository’s version 1 my-journal-backup format. Only import your own files. The importer checks structure and checksum, but IDs differ between projects so it cannot verify ownership. It converts journal pages, tasks, events as tasks, memories, vision boards and books. The V2 archive remains downloadable with all unmapped details, including finance and custom trackers. Replacing the journal does not merge entries. Download a current copy first.
 
 **Practice restore** uses a fictional Blue lotus entry with an embedded image. Download the practice file and reopen it under Open practice file. This exercises file reading, validation and image decoding without saving to the account. The Mac browser passed the live download and file-picker round trip with the Blue lotus image on [release 33](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52385182375). The owner confirmed the same practice restore and image on a physical iPhone. No live journal was replaced.
+
+## Phase 3 · Personalisation
+
+New journals open a five-step guide. Existing members can choose **Personalise**. Closing discards the draft. Saving syncs preferences with the journal and includes them in backups.
+
+- **Welcome** sets name, title, country, time zone, currency and the language for greetings and dates (English, Bengali or Hindi). Menus remain English. Currency changes display only.
+- **Daily life** captures lifestyle, household, schedule, commute and routine prompts. Prompts appear on Today, with a weekdays-only option.
+- **Details** stores optional planning notes about finances, interests and wellness. These notes do not create transactions or medical records.
+- **Appearance** includes twelve seasonal palettes with monthly overrides, animated scenery, a cover photo, Everyday and Creative modes, large text and reduced motion.
+- **Today** lets you apply a lifestyle order, move six cards or hide sections. Hiding a section keeps its history.
