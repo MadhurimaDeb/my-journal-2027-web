@@ -2,16 +2,31 @@
 
 [Open the web app](https://madhurimadeb.github.io/my-journal-2027-web/index.html) · [Deployment history](https://github.com/MadhurimaDeb/my-journal-2027-web/actions)
 
-**Members only.** Visitors see a read-only fictional day. After arranging payment directly with the administrator, sign in and submit the transaction reference. Do not enter banking credentials, card numbers, PINs or verification codes. The site does not process payments. Keep personal data, credentials and journal exports out of this public repository.
+**Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## Membership
+## Membership and payment
 
-1. Sign in to the account you want to use. Submit the reference from your completed payment.
-2. The administrator checks the settled payment outside the app, then selects **Payment reviews → Verify and approve** or **Decline**. A reference alone never unlocks the journal.
-3. Choose **Check approval** or sign in again. Declined members can resubmit. Access continues until revoked.
-4. The owner can revoke membership without deleting the journal. Reload an older open tab to pick up the latest interface. Revocation blocks subsequent database access. Content already viewed or downloaded cannot be recalled.
+| Plan | Terms |
+| --- | --- |
+| Trial | One seven-day trial per verified Gmail identity, starting when approved. A fingerprint of the normalized Gmail address prevents repeated trials. |
+| Monthly | ₹199 for one calendar month. Renewal extends the current paid period. Cancellation preserves the remaining paid time. |
+| Lifetime | ₹3,999 once. No scheduled expiry. |
 
-The owner signs in with the designated Google identity. Reviews show email, transaction reference, submission time and decision. The review role cannot read other members’ journal entries through the application. Supabase enforces ownership and membership independently. The frontend source remains public.
+There is no automatic debit. Checkout starts closed. Only pay when the owner has published both the UPI ID and matching QR. Verify the recipient first.
+
+1. Sign in and open **My membership · Inbox**. Request a trial or select a paid plan when available.
+2. Submit the transaction reference. A cropped screenshot is optional. Only the owner can retrieve it through the review screen. Reviewed proof is removed after 30 days. References and decisions remain in history.
+3. Alternatively, open an email draft, attach payment evidence manually and send it. Email does not grant access. The owner must review it and grant access to the same registered account.
+4. Check the inbox for decisions or send a message to the administrator. Entries stay private when access ends. Ending a trial or cancelling lifetime access pauses it immediately. Sign in with the same account when returning.
+
+## Owner guide
+
+- Open **Admin · Payment reviews → Checkout** to enter a UPI ID and QR, verify the preview, and publish. Closing checkout removes both public details.
+- Search by email, plan or reference. Review pending requests against actual settled payments. Use **Grant access** for email requests. Paid approvals require verification. Access can be paused and resumed separately from deletion.
+- Use **Messages** for individual conversations. **Community** sends in-app service notices to active members. Product, festive, referral and custom promotional messages go only to subscribers, including those whose access has ended. Members can unsubscribe in their inbox.
+- A database job checks every 15 minutes for expiry within 24 hours and for ended access. Reminders are in-app. Authorization checks use the actual deadline independently of this job.
+- **Connect Gmail** requests send permission from the owner. Use **Send by Gmail** on a notice to review and confirm an individual email. No unattended email delivery. Check Sent if a delivery result is uncertain. Feedback uses the existing Google Form.
+- The owner can see membership metadata, proof and support conversations. Journal data still requires ownership. Previously downloaded information cannot be recalled.
 
 ## Release roadmap
 
@@ -40,6 +55,11 @@ The online edition is the priority. Existing journal versions remain separate. D
 - **Phase 1** — [Account update](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/8ae6fa9e6fae0c2be94c31be75baee9b9d11adab) deployed. The live dialog shows password recovery and same-tab session information. Google sign-in is enabled through a dedicated Google Cloud project. The public sign-in button reached Google’s account chooser. Supabase recorded a successful Google sign-in. The email confirmation callback opened onboarding and the test account saved a reflection.
 
 ### Phase 1 verification checklist
+
+- [x] Test trial approval, repeat trials, self-approval, paid verification, pause and resume, cancellation, proof submission, plan upgrade, opt-in filtering, private messages and reminder deduplication in rolled-back database transactions.
+- [x] Confirm checkout starts closed and the reminder job is registered. Test portal rendering and access states with `node test.cjs`.
+- [ ] Verify a real owner Gmail authorization and delivery with an explicitly authorized recipient. No live campaign was sent.
+
 
 - [x] Run `node test.cjs` with Node 22+ for view rendering, provider visibility, recovery routing, OAuth routing, signup handling, account loading and stale-save rejection using mocks.
 - [x] Verify the published sign-in dialog and recovery controls.
