@@ -58,7 +58,8 @@ The online edition is the priority. Existing journal versions remain separate. D
 
 - [x] Test trial approval, repeat trials, self-approval, paid verification, pause and resume, cancellation, proof submission, plan upgrade, opt-in filtering, private messages and reminder deduplication in rolled-back database transactions.
 - [x] Confirm checkout starts closed and the reminder job is registered. Test portal rendering and access states with `node test.cjs`.
-- [ ] Verify a real owner Gmail authorization and delivery with an explicitly authorized recipient. No live campaign was sent.
+- [x] Authorize the owner for Gmail sending and verify one test message to a dedicated alias. The portal recorded delivery, removed the send button and Gmail showed a single message in Sent and Inbox. No campaign was sent. The Google project remains in testing mode.
+- [x] [Release 19](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52342683044) adds callback checks for stale or denied Gmail connections. Automated tests passed. A previously cached callback page displayed the earlier connection label.
 - [x] Run `node test.cjs` with Node 22+ for view rendering, provider visibility, recovery routing, OAuth routing, signup handling, account loading and stale-save rejection using mocks.
 - [x] Verify the published sign-in dialog and recovery controls.
 - [x] Configure Google OAuth and reach the live Google account chooser.
@@ -72,6 +73,6 @@ The online edition is the priority. Existing journal versions remain separate. D
 - [x] Run automated guest, pending, approved, owner and revocation interface tests.
 - [x] Verify live recovery email delivery, password update, automatic sign-out and independent sign-in using the new password on a test account.
 - [x] Check [Pages release 16](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52299356326). Guests see a fictional day, unapproved members see their inbox and trial request, and the owner sees checkout, member search and campaign templates. UPI remains closed.
-- [ ] Verify a second physical device reads the saved entry. Two tabs on one device were used for the conflict test.
+- [ ] **Remaining Phase 1 check** — On a computer, save a fictional reflection and wait for Saved. Open the web app on a phone, sign in with the same approved account and check Journal for that reflection. Two tabs on one device were used for the conflict test. Phase 2 stays on hold until this check passes.
 
 Keep OAuth secrets in Supabase’s provider settings. Never paste them into an issue, source file, test fixture or commit.
