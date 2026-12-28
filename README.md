@@ -35,8 +35,8 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | Phase | Status | Completion criteria |
 | --- | --- | --- |
 | 0 · Separate web foundation | Complete | Fresh public repo, Pages deployment, dedicated Supabase project, owner policy and guest smoke test |
-| 1 · Accounts, paid access and private saving | In progress | Email signup and confirmation, Google sign-in, session restore, password recovery, sign-out, account isolation, cross-device saves and conflict tests |
-| 2 · Recovery and data ownership | Planned | Versioned backups, validated restore preview, rollback, safe reset, account export and deletion controls |
+| 1 · Accounts, paid access and private saving | Complete | Email signup and confirmation, Google sign-in, session restore, password recovery, sign-out, account isolation, cross-device saves and conflict tests |
+| 2 · Recovery and data ownership | In progress | Versioned backups, validated restore preview, rollback, safe reset, account export and deletion controls |
 | 3 · Personalisation | Planned | Guided onboarding, regional and lifestyle settings, illustrated seasonal scenes, dashboard ordering, creative mode and mobile accessibility |
 | 4 · Daily planning | Planned | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
 | 5 · Money | Planned | Accounts, budgets, cash-flow warnings, savings, loans, portfolio, group settlements and reconciled reports |
@@ -73,6 +73,6 @@ The online edition is the priority. Existing journal versions remain separate. D
 - [x] Run automated guest, pending, approved, owner and revocation interface tests.
 - [x] Verify live recovery email delivery, password update, automatic sign-out and independent sign-in using the new password on a test account.
 - [x] Check [Pages release 16](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52299356326). Guests see a fictional day, unapproved members see their inbox and trial request, and the owner sees checkout, member search and campaign templates. UPI remains closed.
-- [ ] **Remaining Phase 1 check** — On a computer, save a fictional reflection and wait for Saved. Open the web app on a phone, sign in with the same approved account and check Journal for that reflection. Two tabs on one device were used for the conflict test. Phase 2 stays on hold until this check passes.
+- [x] Physical cross-device sync verified. A sample reflection saved on the Mac was confirmed in Journal on the owner’s iPhone.
 
 Keep OAuth secrets in Supabase’s provider settings. Never paste them into an issue, source file, test fixture or commit.
