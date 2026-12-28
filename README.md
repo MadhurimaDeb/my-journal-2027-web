@@ -76,3 +76,11 @@ The online edition is the priority. Existing journal versions remain separate. D
 - [x] Physical cross-device sync verified. A sample reflection saved on the Mac was confirmed in Journal on the owner’s iPhone.
 
 Keep OAuth secrets in Supabase’s provider settings. Never paste them into an issue, source file, test fixture or commit.
+
+## Phase 2 progress
+
+Open **Explore → Backup** while signed in with journal access. Download a private, unencrypted JSON copy and store it separately. Version 1 uses a SHA-256 checksum to detect accidental changes. Earlier unversioned exports from this web app receive structural checks only. Imports up to 32 MiB replace the journal after preview and typed confirmation. They cannot change membership. Reset clears journal settings and entries.
+
+The database keeps the previous 10 changed versions per user, including changes from restore and reset. Replacing a journal checks the current revision. If a response is interrupted, reload to verify the latest saved version. Run `node test.cjs` for simulated restore, reset, corruption and concurrent-write checks. A rolled-back database test checked retention and isolation with two fictional members.
+
+Still planned are 30 daily and 24 monthly snapshots, backup reminders, account data retrieval during paused access, account deletion controls, migration from other editions and photo support. Physical-device restore testing remains open.
