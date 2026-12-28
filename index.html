@@ -68,6 +68,7 @@ async function changePassword(f){
  if(busy)return
  busy=true
  try{
+ if(f.repeat&&f.password.value!==f.repeat.value)throw Error('Passwords do not match.')
  const {error}=await client.auth.updateUser({password:f.password.value})
  if(error)throw error
  sessionStorage.removeItem('journal-recovery');alert('Password updated. Please sign in again.');busy=false;await logout()
@@ -100,7 +101,7 @@ async function login(f,mode){
  if(auth.error)throw auth.error
  if(!auth.data.session){message.textContent='Check your email to confirm your account.';return}
  await openJournal(auth.data.session)
- }catch(e){message.textContent=e.message}finally{busy=false}
+ }catch(e){message.textContent=/rate limit/i.test(e.message)?"Email limit reached. Try again later, or sign in with your existing password.":e.message}finally{busy=false}
 }
 function account(){
  if(user)return logout()
@@ -113,7 +114,14 @@ function account(){
  <button class=primary>Sign in</button> <button type=button onclick="login(this.form,'signup')">Create account</button>
  <button type=button onclick="login(this.form,'reset')">Forgot password?</button><p id=message role=status></p></form>`)
 }
+function passwordDialog(){
+ if(busy||dirty)return alert('Finish saving before changing your password.')
+ modal('Change password','<form onsubmit="event.preventDefault();changePassword(this)"><p>You will be signed out after this change.</p><label>New password<input name=password required minlength=8 type=password autocomplete=new-password></label><label>Repeat password<input name=repeat required minlength=8 type=password autocomplete=new-password></label><button class=primary>Update password</button><p id=message role=status></p></form>')
+}
 function save(){if(user){dirty=true;sync()}render()}
+function canonical(value){
+ return JSON.stringify(value,(key,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)
+}
 async function sync(){
  if(busy||!user)return
  busy=true
@@ -121,9 +129,18 @@ async function sync(){
  dirty=false;status='Saving…';render()
  const rec={owner:user,journal:structuredClone(D),revision:rev+1},table=client.from('journals')
  let {data,error}=await (rev?table.update(rec).eq('owner',user).eq('revision',rev):table.insert(rec)).select('revision').single()
- if(error||!data)throw Error('Save failed or another tab changed the journal. Export before reloading.')
+ if(error||!data){
+ // A lost response can mean a successful commit. Read back before retrying.
+ const check=await client.from('journals').select('revision,journal').eq('owner',user).maybeSingle()
+ if(check.error)throw Error('Save failed. Keep this tab open and retry when connected, or export a copy.')
+ if(check.data?.revision===rec.revision&&canonical(check.data.journal)===canonical(rec.journal)){
+ rev=rec.revision;status='Saved';continue
+ }
+ if((check.data?.revision||0)!==rev)throw Error('Save failed. Another session saved changes. Export your edits before reloading.')
+ throw Error('Save failed. Keep this tab open and retry, or export a copy.')
+ }
  rev=data.revision;status='Saved'
- }}catch(e){dirty=true;status=e.message}finally{busy=false;render()}
+ }}catch(e){dirty=true;status=e.message.startsWith("Save failed")?e.message:"Save failed. Keep this tab open and retry, or export a copy."}finally{busy=false;render()}
 }
 window.onbeforeunload=e=>{if(dirty||(user&&busy)){e.preventDefault();e.returnValue=true}}
 const btn=(label,action,cls='')=>'<button type=button class="'+cls+'" onclick="'+esc(action)+'">'+label+'</button>',js=JSON.stringify,link=t=>btn(esc(t),'go('+js(t)+')',t===page?'on':''),add=t=>btn('＋ Add','edit('+js(t)+')','on'),visible=t=>!D.hidden.includes(t)
@@ -187,7 +204,7 @@ function view(){
  let rs=rows(page).sort((a,b)=>b.Date.localeCompare(a.Date)),out='<div class=row><h1>'+esc(page)+'</h1><span class=push></span>'+(schema(page)?add(page):'')+'</div>'
  if(['Calendar','Money','Look back'].includes(page))out+='<div class=row>'+btn('‹','nextMonth(-1)')+'<h2>'+fmt(day,{month:'long',year:'numeric'})+'</h2>'+btn('›','nextMonth(1)')+'</div><br>'
  if(page==='Calendar')return out+calendar()
- if(page==='Settings')return out+btn('Personalise journal','settings()','primary')
+ if(page==='Settings')return out+btn('Personalise journal','settings()','primary')+(user?btn('Change password','passwordDialog()'):'')
  if(page==='Backup')return out+'<p>This file contains unencrypted personal entries. Store it privately.</p>'+btn('Export JSON','backup()','primary')
  if(page==='Custom trackers')return out+btn('Create tracker','custom()','primary')+D.custom.map(c=>link(c.name)).join('')
  if(page==='Companion')return out+'<p>Search all visible sections by word, date or category.</p><input placeholder="Search your journal" oninput="findRows(this.value)"><div class=grid id=results></div>'
