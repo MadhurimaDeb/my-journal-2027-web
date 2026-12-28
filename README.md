@@ -36,7 +36,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | --- | --- | --- |
 | 0 · Separate web foundation | Complete | Fresh public repo, Pages deployment, dedicated Supabase project, owner policy and guest smoke test |
 | 1 · Accounts, paid access and private saving | Complete | Email signup and confirmation, Google sign-in, session restore, password recovery, sign-out, account isolation, cross-device saves and conflict tests |
-| 2 · Recovery and data ownership | In progress | Versioned backups, validated restore preview, rollback, safe reset, account export and deletion controls |
+| 2 · Recovery and data ownership | Complete | Versioned backups, validated restore preview, rollback, safe reset, account export and deletion controls |
 | 3 · Personalisation | Planned | Guided onboarding, regional and lifestyle settings, illustrated seasonal scenes, dashboard ordering, creative mode and mobile accessibility |
 | 4 · Daily planning | Planned | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
 | 5 · Money | Planned | Accounts, budgets, cash-flow warnings, savings, loans, portfolio, group settlements and reconciled reports |
@@ -77,7 +77,7 @@ The online edition is the priority. Existing journal versions remain separate. D
 
 Keep OAuth secrets in Supabase’s provider settings. Never paste them into an issue, source file, test fixture or commit.
 
-## Phase 2 progress
+## Phase 2 · Completed and verified
 
 Open **Explore → Backup** while signed in with journal access. Download a private, unencrypted JSON copy and store it separately. Version 1 uses a SHA-256 checksum to detect accidental changes. Earlier unversioned exports from this web app receive structural checks only. Imports up to 32 MiB replace the journal after preview and typed confirmation. They cannot change membership. Reset clears journal settings and entries.
 
@@ -99,4 +99,4 @@ Entries accept one JPEG, PNG or WebP up to 5 MB. The app saves a compressed JPEG
 
 Use **Explore → Backup → Choose backup** for web exports or the V2 repository’s version 1 my-journal-backup format. Only import your own files. The importer checks structure and checksum, but IDs differ between projects so it cannot verify ownership. It converts journal pages, tasks, events as tasks, memories, vision boards and books. The V2 archive remains downloadable with all unmapped details, including finance and custom trackers. Replacing the journal does not merge entries. Download a current copy first.
 
-**Practice restore** uses a fictional Blue lotus entry with an embedded image. Download the practice file and reopen it under Open practice file. This exercises file reading, validation and image decoding without saving to the account. The Mac browser passed the live download and file-picker round trip with the Blue lotus image on [release 33](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52385182375). iPhone verification remains open. No live journal was replaced.
+**Practice restore** uses a fictional Blue lotus entry with an embedded image. Download the practice file and reopen it under Open practice file. This exercises file reading, validation and image decoding without saving to the account. The Mac browser passed the live download and file-picker round trip with the Blue lotus image on [release 33](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52385182375). The owner confirmed the same practice restore and image on a physical iPhone. No live journal was replaced.
