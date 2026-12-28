@@ -28,4 +28,16 @@ The online edition is the priority. Existing journal versions remain separate. D
 ## Verification log
 
 - **Phase 0** — [Pages deployment](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52291437860) succeeded. A guest reflection appeared on Today and cleared on refresh. Database checks confirmed row security, an owner policy and no anonymous table reads. Two-account testing remains in Phase 1.
-- **Phase 1** — Email and cloud save code exists in the preview. Live verification is pending.
+- **Phase 1** — [Account update](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/8ae6fa9e6fae0c2be94c31be75baee9b9d11adab) deployed. The live dialog shows password recovery and same-tab session information. Google Cloud has a separate project. The Google button stays hidden while the provider is disabled.
+
+### Phase 1 verification checklist
+
+- [x] Run `node test.cjs` with Node 22+ for view rendering, provider visibility, recovery routing, OAuth routing, signup handling, account loading and stale-save rejection using mocks.
+- [x] Verify the published sign-in dialog and recovery controls.
+- [ ] Configure Google OAuth and verify the return to the journal.
+- [ ] Confirm a real signup email, password change, refresh and logout.
+- [ ] Save sample data on one device and read it on another.
+- [ ] Verify account B cannot read or overwrite account A’s rows.
+- [ ] Test simultaneous edits and failed network requests with recovery.
+
+Keep OAuth secrets in Supabase’s provider settings. Never paste them into an issue, source file, test fixture or commit.
