@@ -2,7 +2,16 @@
 
 [Open the web app](https://madhurimadeb.github.io/my-journal-2027-web/index.html) · [Deployment history](https://github.com/MadhurimaDeb/my-journal-2027-web/actions)
 
-**Public preview.** Guest entries disappear on reload. Use sample data until account isolation and recovery have passed live tests. The source is public. Never commit journal exports, credentials, photos or private keys.
+**Members only.** Visitors see a read-only fictional day. After arranging payment directly with the administrator, sign in and submit the transaction reference. Do not enter banking credentials, card numbers, PINs or verification codes. The site does not process payments. Keep personal data, credentials and journal exports out of this public repository.
+
+## Membership
+
+1. Sign in to the account you want to use. Submit the reference from your completed payment.
+2. The administrator checks the settled payment outside the app, then selects **Payment reviews → Verify and approve** or **Decline**. A reference alone never unlocks the journal.
+3. Choose **Check approval** or sign in again. Declined members can resubmit. Access continues until revoked.
+4. The owner can revoke membership without deleting the journal. Reload an older open tab to pick up the latest interface. Revocation blocks subsequent database access. Content already viewed or downloaded cannot be recalled.
+
+The owner signs in with the designated Google identity. Reviews show email, transaction reference, submission time and decision. The review role cannot read other members’ journal entries through the application. Supabase enforces ownership and membership independently. The frontend source remains public.
 
 ## Release roadmap
 
@@ -11,7 +20,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | Phase | Status | Completion criteria |
 | --- | --- | --- |
 | 0 · Separate web foundation | Complete | Fresh public repo, Pages deployment, dedicated Supabase project, owner policy and guest smoke test |
-| 1 · Accounts and private saving | In progress | Email signup and confirmation, Google sign-in, session restore, password recovery, sign-out, account isolation, cross-device saves and conflict tests |
+| 1 · Accounts, paid access and private saving | In progress | Email signup and confirmation, Google sign-in, session restore, password recovery, sign-out, account isolation, cross-device saves and conflict tests |
 | 2 · Recovery and data ownership | Planned | Versioned backups, validated restore preview, rollback, safe reset, account export and deletion controls |
 | 3 · Personalisation | Planned | Guided onboarding, regional and lifestyle settings, illustrated seasonal scenes, dashboard ordering, creative mode and mobile accessibility |
 | 4 · Daily planning | Planned | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
@@ -40,7 +49,9 @@ The online edition is the priority. Existing journal versions remain separate. D
 - [x] Test owner-only reads and writes with two authenticated identities in a rolled-back transaction.
 - [x] Race two live sessions. The first save succeeded and the stale save was rejected.
 - [x] Simulate disconnection, retry and a lost server acknowledgment in `node test.cjs`.
-- [ ] Verify the Google callback in the signed-in UI.
+- [x] Verify the Google callback opened onboarding with a Sign out control.
+- [x] Enforce membership and ownership in Supabase. Live rollback tests covered pending writes, self-approval, approval without payment verification, approved access, owner privacy and revoked reads.
+- [x] Run automated guest, pending, approved, owner and revocation interface tests.
 - [ ] Verify password reset delivery, password update and subsequent login. Supabase returned its email rate limit on both attempts.
 - [ ] Verify a second physical device reads the saved entry. Two tabs on one device were used for the conflict test.
 
