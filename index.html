@@ -147,7 +147,7 @@ async function reviews(){
  await fetchOffer();let d=await club('admin')
  directory={members:d.members||[],orders:d.orders||[],messages:d.messages||[]}
  let {members,orders,messages}=directory,pending=orders.filter(x=>x.state==='pending'),active=members.filter(x=>x.active),trials=active.filter(x=>x.plan==='trial')
- modal('Admin · Members and payments','<div class=club><div class=row>'+btn('Refresh','reviews()')+btn('Grant access','grantForm()','primary')+btn('Checkout','checkoutForm()')+btn('Community','compose("broadcast")')+btn(mailToken?'Gmail connected':'Connect Gmail','connectMail()','on')+'</div><p>'+pending.length+' pending · '+(active.length-trials.length)+' paid · '+trials.length+' trials · '+members.filter(x=>x.plan&&!x.active).length+' expired or paused · '+members.filter(x=>x.news).length+' subscribers</p><p>'+ (offer.upi?'Checkout open · '+esc(offer.upi):'Checkout closed')+' · <a target="_blank" rel="noopener" href="https://docs.google.com/forms/d/1ZE-RzXrRHzoexwMXDR0T1l3e60sq1zJQpLHUBnBvCJ8/edit#responses">Feedback responses</a></p><label>Find a member or reference<input type=search oninput="directoryList(this.value)"></label><div id=directoryList></div><h3>Latest inbox activity</h3>'+messages.slice(0,60).map(x=>'<p>'+jump(memberName(x.uid),'memberThread',x.uid)+'</p>'+notice(x,true)).join('')+'</div>')
+ modal('Admin · Members and payments','<div class=club><div class=row>'+btn('Refresh','reviews()')+btn('Grant access','grantForm()','primary')+btn('Checkout','checkoutForm()')+btn('Community','compose("broadcast")')+btn(mailToken?'Gmail authorized for this session':'Connect Gmail','connectMail()','on')+'</div><p>'+pending.length+' pending · '+(active.length-trials.length)+' paid · '+trials.length+' trials · '+members.filter(x=>x.plan&&!x.active).length+' expired or paused · '+members.filter(x=>x.news).length+' subscribers</p><p>'+ (offer.upi?'Checkout open · '+esc(offer.upi):'Checkout closed')+' · <a target="_blank" rel="noopener" href="https://docs.google.com/forms/d/1ZE-RzXrRHzoexwMXDR0T1l3e60sq1zJQpLHUBnBvCJ8/edit#responses">Feedback responses</a></p><label>Find a member or reference<input type=search oninput="directoryList(this.value)"></label><div id=directoryList></div><h3>Latest inbox activity</h3>'+messages.slice(0,60).map(x=>'<p>'+jump(memberName(x.uid),'memberThread',x.uid)+'</p>'+notice(x,true)).join('')+'</div>')
  directoryList('')
  }catch(e){alert(e.message)}
 }
@@ -254,8 +254,13 @@ async function openJournal(session){
  if(error)throw error
  access=next;user=u;rev=data?.revision||0;D=data?.journal||structuredClone(fresh);status='Connected';box.close();go('Today');if(!data)settings()
 }
+function mailCallback(hash,requested){
+ return requested==='yes'&&!!hash.get('access_token')&&!!hash.get('provider_token')&&!hash.has('error')&&!hash.has('error_description')
+}
 async function start(){
  const hash=new URLSearchParams(location.hash.slice(1))
+ const mailRequested=mailCallback(hash,sessionStorage.getItem('journal-mail'))
+ sessionStorage.removeItem('journal-mail')
  const recovery=hash.get('type')==='recovery'||sessionStorage.getItem('journal-recovery')
  fetch(url+'/auth/v1/settings',{headers:{apikey:key}}).then(r=>r.json()).then(s=>{google=s.external?.google===true;if($('google'))$('google').hidden=!google}).catch(()=>{})
  if(!hash.has('access_token')&&!hash.has('error')&&!sessionStorage.getItem('journal-web-session'))return
@@ -270,11 +275,9 @@ async function start(){
    modal('Choose a new password','<form onsubmit="event.preventDefault();changePassword(this)"><label>New password<input name=password required minlength=8 type=password autocomplete=new-password></label><button class=primary>Update password</button><p id=message role=status></p></form>')
    box.onclose=()=>{box.onclose=null;if(sessionStorage.getItem('journal-recovery'))logout()}
    }else {
-   const mailRequested=sessionStorage.getItem('journal-mail')==='yes'
-   sessionStorage.removeItem('journal-mail')
    await openJournal(data.session)
    if(mailRequested&&access==='owner'&&data.session.user.email===contact){
-    mailToken=data.session.provider_token||''
+    mailToken=data.session.provider_token===hash.get('provider_token')?data.session.provider_token:''
     await reviews()
    }
   }
