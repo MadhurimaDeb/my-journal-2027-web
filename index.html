@@ -51,7 +51,7 @@ function limited(){
  const action=!identity?btn('Sign in or create an account','account()','primary'):btn('My membership · Inbox','membership()','primary')
  const title={guest:'A little space for every day',locked:'Request journal access',pending:'Awaiting admin approval',declined:'Payment could not be verified',revoked:'Access has been revoked',offline:'Access check unavailable'}[access]||'Checking access'
  app.innerHTML='<section class=hero>'+scene(new Date().getHours(),new Date().getMonth())+'<div class=label>My Journal · 2027</div><h1 style="max-width:55%;font-size:clamp(26px,3.4vw,42px)">'+title+'</h1>'+(access==='offline'?btn('Try again','refreshGate()','primary'):action)+'</section>'+
- (pending?'<p>Awaiting review. Open My membership to check your request.</p>':'')+plansCard()+
+ (identity?dataNotice()+btn('My data','dataPanel()','on'):'')+(pending?'<p>Awaiting review. Open My membership to check your request.</p>':'')+plansCard()+
  '<div class=label>Sample day · Fictional entries · Read only</div><div class=grid><article><h2>Priorities</h2><p>✓　Pick up fresh flowers</p><p>○　Plan a weekend walk</p></article><article><h2>Daily rituals</h2><p>2 of 3 complete</p><progress value=2 max=3></progress><p>Stretch　·　Read　·　Reflect</p></article><article><h2>Reflections</h2><p>“The first jasmine bloomed today. I took my tea outside and stayed until sunset.”</p></article></div>'
 }
 const prices={trial:'7-day trial · Free',monthly:'Monthly · ₹199',lifetime:'Lifetime · ₹3,999'}
@@ -246,13 +246,13 @@ async function refreshGate(){
 }
 setInterval(()=>{if(identity&&(admitted()||!box.open))refreshGate()},45000)
 async function openJournal(session){
- identity={user:{id:session.user.id}}
+ identity={user:{id:session.user.id}};backupPrefs=null
  const next=await permission()
- if(!['owner','approved'].includes(next)){access=next;box.close();render();return}
+ if(!['owner','approved'].includes(next)){access=next;box.close();render();loadNotice();return}
  const u=session.user.id
  const {data,error}=await client.from('journals').select('revision,journal').eq('owner',u).maybeSingle()
  if(error)throw error
- access=next;user=u;rev=data?.revision||0;D=data?.journal||structuredClone(fresh);status='Connected';box.close();go('Today');if(!data)settings()
+ access=next;user=u;rev=data?.revision||0;D=data?.journal||structuredClone(fresh);status='Connected';box.close();go('Today');if(!data)settings();loadNotice()
 }
 function mailCallback(hash,requested){
  return requested==='yes'&&!!hash.get('access_token')&&!!hash.get('provider_token')&&!hash.has('error')&&!hash.has('error_description')
@@ -456,14 +456,75 @@ async function unpackJournal(raw){
  if(!Number.isFinite(Date.parse(body.created))||checksum!==await digestJournal(body))throw Error('Backup damaged or changed. Choose another copy.')
  return checkJournal(body.journal)
 }
+let backupPrefs=null
+function dueBackup(p){
+ return !!p?.days&&(!p.backed||Date.now()-Date.parse(p.backed)>=p.days*86400000)
+}
+function dataNotice(){
+ if(backupPrefs?.erase_after)return '<article role=status>Account deletion scheduled after '+esc(stamp(backupPrefs.erase_after))+' '+btn('Review or cancel','dataPanel()','on')+'</article>'
+ return user&&rev&&dueBackup(backupPrefs)?'<article role=status>Time for a private backup. '+btn('Review backup','dataPanel()','on')+'</article>':''
+}
+async function myData(action,choice=''){
+ const id=identity?.user.id
+ if(!id)throw Error('Please sign in again.')
+ const {data,error}=await client.rpc('my_data',{action,choice})
+ if(error||!data||identity?.user.id!==id)throw Error('Could not verify this action. Reopen My data to check your account.')
+ return data
+}
+async function loadNotice(){
+ backupPrefs=null
+ try{backupPrefs=await myData('notice');render()}catch{}
+}
+function downloadCopy(file,prefix){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([js(file)],{type:'application/json'}));a.download=prefix+now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+async function exportAccount(){
+ await workOn(async()=>{
+ const {journal,...accountData}=await myData('export')
+ const body=await packJournal(journal??fresh)
+ delete body.checksum
+ body.account=accountData
+ body.checksum=await digestJournal(body)
+ downloadCopy(body,'My-Journal-Account-')
+ showData(backupPrefs,'Check your downloads. Keep the file private and confirm below once saved.')
+ })
+}
+function dataPanel(action='status',choice=''){
+ return workOn(async()=>{
+ const p=await myData(action,choice)
+ backupPrefs=p;render()
+ showData(p,action==='status'?'':'Account updated.')
+ })
+}
+function dataChallenge(action){
+ const erase=action==='erase',word=erase?'DELETE':'CLEAR'
+ if(erase&&(backupPrefs?.protected||dirty||busy))return alert('Account protected or changes still saving.')
+ modal(erase?'Delete my account':'Clear recent versions','<p>'+(erase?'After seven days your journal, snapshots, messages, payment records and login will be permanently removed from this app. Export first. Trial eligibility stays recorded. Emails already sent are unaffected. Sign in and open My data to cancel before the deadline.':'Permanently remove all recent revisions, including any saved on other devices before confirmation. Your current journal and daily and monthly snapshots will stay.')+'</p><label>Type '+word+' to confirm<input id=dataWord autocomplete=off></label><button id=dataAccept disabled class=primary>'+(erase?'Schedule deletion':'Remove recent versions')+'</button>')
+ const input=$('dataWord'),submit=$('dataAccept')
+ input.oninput=()=>submit.disabled=input.value!==word
+ submit.onclick=()=>{if(input.value===word)dataPanel(action,word)}
+}
+function showData(p,msg=''){
+ const bytes=n=>Number(n||0).toLocaleString()+' bytes',c=p.copies||{}
+ const usage=[['Current journal',p.journalBytes],['Recent versions',c.recent],['Daily snapshots',c.daily],['Monthly snapshots',c.monthly],['Payment images',p.proofBytes]]
+ const erase=p.protected?'<p>Owner account protected from deletion.</p>':p.erase_after?'<p>Deletion scheduled after '+esc(stamp(p.erase_after))+'.</p>'+btn('Cancel deletion','dataPanel("cancel")','on'):btn('Delete my account','dataChallenge("erase")')
+ modal('My data','<p role=status>'+esc(msg)+'</p>'+erase+
+ '<article><h3>Private downloads</h3><p>Account export includes your last synced journal, membership, messages, requests and payment details. Historical copies are separate. Restoring this file imports only the journal. Files are unencrypted.</p>'+
+ (user?btn('Download journal','backup()'):'')+btn('Download account data','exportAccount()','primary')+'</article>'+
+ '<article><h3>Backup reminders</h3><p>Last confirmed copy · '+(p.backed?esc(stamp(p.backed)):'None yet')+'</p>'+
+ btn('I saved my copy','dataPanel("confirmed")','on')+'<p>Show a reminder in the journal after</p>'+[[7,'7 days'],[30,'30 days'],[0,'Off']].map(([n,t])=>btn((n===p.days?'✓ ':'')+t,'dataPanel("interval","'+n+'")',n===p.days?'on':'')).join('')+'</article>'+
+ '<article><h3>Storage · '+bytes(usage.reduce((sum,[,n])=>sum+Number(n||0),0))+'</h3><p>Estimated data size before compression. Excludes account metadata and messages.</p>'+usage.map(([label,n])=>'<div class=row>'+label+'<small class=push>'+bytes(n)+'</small></div>').join('')+(c.recent?btn('Clear recent versions','dataChallenge("clear")'):'')+'</article>')
+}
+
 async function backup(){
  try{
- const file=await packJournal(D),a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([js(file)],{type:'application/json'}));a.download='My-Journal-'+now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ downloadCopy(await packJournal(D),'My-Journal-')
+ if(page==='Backup'&&!box.open)dataPanel()
  }catch{alert('Export failed. Keep this page open and try again.')}
 }
 function vaultView(){
- return '<article><h3>Keep a private copy</h3><p>'+D.rows.length+' entries · '+new Blob([js(D)]).size.toLocaleString()+' bytes · Revision '+rev+'</p><p>Includes all sections, settings and trackers. JSON files are unencrypted. Keep a copy on another device.</p>'+btn('Download backup','backup()','primary')+'</article><article><h3>Restore a journal</h3><p>Choose a JSON file for a preview. On iPhone, use Browse in Files.</p><label>Choose backup<input type=file onchange="readCopy(this.files[0]);this.value=\'\'"></label>'+btn('Browse recovery points','historyList()')+'</article><article><h3>Start fresh</h3><p>Clear entries and preferences while keeping membership and recovery history.</p>'+btn('Preview reset','previewCopy(structuredClone(fresh),"Reset","RESET")')+'</article>'
+ return btn('My data · Storage and reminders','dataPanel()','on')+'<article><h3>Keep a private copy</h3><p>'+D.rows.length+' entries · '+new Blob([js(D)]).size.toLocaleString()+' bytes · Revision '+rev+'</p><p>Includes all sections, settings and trackers. JSON files are unencrypted. Keep a copy on another device.</p>'+btn('Download backup','backup()','primary')+'</article><article><h3>Restore a journal</h3><p>Choose a JSON file for a preview. On iPhone, use Browse in Files.</p><label>Choose backup<input type=file onchange="readCopy(this.files[0]);this.value=\'\'"></label>'+btn('Browse recovery points','historyList()')+'</article><article><h3>Start fresh</h3><p>Clear entries and preferences while keeping membership and recovery history.</p>'+btn('Preview reset','previewCopy(structuredClone(fresh),"Reset","RESET")')+'</article>'
 }
 const vaultStamp=()=>({uid:user,revision:rev})
 function ensureCurrent(s){
@@ -558,7 +619,7 @@ function render(){
  let palette=themes[D.theme]||Object.values(themes)[dt(day).getMonth()%5]
  palette.forEach((v,i)=>document.body.style.setProperty(['--a','--b','--paper'][i],v))
  $('head').innerHTML='<b class=logo>❀ '+esc(D.title)+'</b><nav>'+['Today','Calendar','Journal','Money','Focus'].filter(visible).map(link).join('')+btn('Explore ▾','menu()')+'</nav>'+(access==='owner'?btn('Admin · Payment reviews','reviews()','on'):btn('My membership · Inbox','membership()','on'))+btn('Sign out','account()','push')+btn('＋ Add','menu(true)','primary')
- app.innerHTML='<div class=row style="margin-bottom:12px"><small role=status>'+(user?esc(status):'Guest preview · Entries disappear on refresh. Sign in before writing to save online.')+'</small>'+btn('Personalise','settings()','push')+(dirty&&!busy?btn('Export','backup()')+btn('Retry','sync()'):'')+'</div>'+view()
+ app.innerHTML='<div class=row style="margin-bottom:12px"><small role=status>'+(user?esc(status):'Guest preview · Entries disappear on refresh. Sign in before writing to save online.')+'</small>'+btn('Personalise','settings()','push')+(dirty&&!busy?btn('Export','backup()')+btn('Retry','sync()'):'')+'</div>'+dataNotice()+view()
  tick()
 }
 render()
