@@ -374,11 +374,15 @@ function form(title,fields,cb){modal(title,'<form id=details>'+fields+'<button c
 function settings(){form('Make it yours',field('name',D.name)+field('title',D.title,'text',true)+field('currency',D.currency,['INR','USD','GBP','EUR','AUD','CAD','JPY','SGD','BDT','AED'])+field('theme',D.theme,['Seasonal',...Object.keys(themes)])+'<details><summary>Choose visible sections</summary>'+all().filter(t=>!['Today','Settings','Backup'].includes(t)).map(t=>'<label><input type=checkbox name=show value="'+esc(t)+'" '+(visible(t)?'checked':'')+'> '+esc(t)+'</label>').join('')+'</details><br>',({name,title,currency,theme},f)=>Object.assign(D,{name,title,currency,theme,hidden:all().filter(t=>!['Today','Settings','Backup'].includes(t)&&!f.getAll('show').includes(t))}))}
 function edit(t,i=-1,seed={}){
  if(!admitted())return
- let old=D.rows[i],r=old||{Date:day,...seed}
+ let getPhoto,old=D.rows[i],r=old||{Date:day,...seed}
  let fields=schema(t).split('|').map(s=>{let [k,x]=s.split(/[@=#]/);return field(k,r[k],s.includes('=')?x.split(','):s.endsWith('#')?'number':x||'text',k==='Amount')}).join('')
- form(t,(t==='Accounts'?'<p>Never enter passwords or security codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label>'+(old?btn('Delete','removeRow('+i+')'):''),
+ form(t,(t==='Accounts'?'<p>Never enter passwords or security codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Photo · optional<input id=entryPhoto type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Remove photo</button>'+(old?btn('Delete','removeRow('+i+')'):''),
  x=>{if(t==='Reading'&&+x['Total pages']&&+x['Current page']>+x['Total pages'])return alert('Check the page count.'),false
- let record={...x,type:t,done:old?.done||[]};if(old)D.rows[i]=record;else D.rows.unshift(record)})
+ let record={...x,type:t,done:old?.done||[]};const photo=getPhoto();if(photo===false)return false
+ if(photo)record._photo=photo
+ if(photo&&new Blob([js(D)]).size+photo.length-(old?._photo?.length||0)>30000000){alert('Journal too large. Remove a photo first.');return false}
+ if(old)D.rows[i]=record;else D.rows.unshift(record)})
+ getPhoto=entryPhoto(r._photo)
 }
 function removeRow(i){if(confirm('Delete this entry and its history?')){D.rows.splice(i,1);box.close();save()}}
 function due(r,d){if(r.Date===d)return true;if(r.Date>d)return false
@@ -388,7 +392,7 @@ function toggle(i,d){let r=D.rows[i];r.done=r.done.includes(d)?r.done.filter(x=>
 const cash=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:D.currency}).format(n),sum=(rs,k)=>rs.reduce((n,r)=>n+(+r[k]||0),0),expenses=rs=>sum(rs.filter(r=>r.Kind==='Expense'),'Amount')
 function item(r,full=false){
  let i=D.rows.indexOf(r),d=due(r,day)?day:r.Date,done=r.done.includes(d),check=['Tasks','Rituals','Learning'].includes(r.type)
- let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date'].includes(k)).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
+ let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo'].includes(k)).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
  let out='<div class="row item">'+(check?btn(done?'✓':'','toggle('+i+','+js(d)+')','check'):'')+btn('<strong>'+esc(r.Title)+'</strong><br><small>'+info+'</small>','edit('+js(r.type)+','+i+')','grow '+(done?'done':''))+'</div>'
  if(!full)return out
  let extra='',pair={Reading:['Current page','Total pages'],Savings:['Saved','Target'],Loans:['Paid','Principal'],'Bucket list':['Completed','Target']}[r.type]
@@ -396,7 +400,7 @@ function item(r,full=false){
  if(r.type==='Portfolio')extra='Value '+cash(r.Units*r['Current price'])+' · Change '+cash(r.Units*(r['Current price']-r['Unit cost']))
  if(r.type==='Shared'){let n=new Set(r['Participants (comma separated)'].split(',').map(x=>x.trim()).filter(Boolean)).size;if(n)extra=cash(r.Amount/n)+' each'}
  if(r.type==='Travel'){let cost=expenses(rows('Money').filter(x=>x.Trip===r.Title));extra='Spent '+cash(cost)+' · Remaining '+cash(r.Budget-cost)+btn('Log expense','edit("Money",-1,'+js({Trip:r.Title})+')')}
- return '<article><small>'+esc(r.type)+' · '+esc(r.Date)+'</small>'+out+extra+'<div class=note>'+esc(r.Notes)+'</div></article>'
+ return '<article><small>'+esc(r.type)+' · '+esc(r.Date)+'</small>'+out+extra+entryPicture(r._photo)+'<div class=note>'+esc(r.Notes)+'</div></article>'
 }
 function pick(d){day=d;page='Today';render()}
 const month=()=>day.slice(0,7),monthRows=()=>D.rows.filter(r=>r.Date.startsWith(month())),range=n=>Array.from({length:n},(_,i)=>i)
@@ -412,9 +416,133 @@ function calendar(){
  let first=month()+'-01',last=new Date(dt(day).getFullYear(),dt(day).getMonth()+1,0).getDate()
  return '<div class=cal>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat((dt(first).getDay()+6)%7)+range(last).map(i=>{let d=shift(first,i),n=D.rows.filter(r=>visible(r.type)&&due(r,d)).length;return btn((i+1)+'<br><small>'+(n?'• '+n:'')+'</small>','pick('+js(d)+')',d===day?'on':'')}).join('')+'</div>'
 }
+function validateV2(v){
+  const week = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const record = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  const dayKey = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const timeKey = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+  const collections = ['routines','todos','events','projects','plants','wardrobe','inventory','products','hobbies','learning','achievements','bucket','creator','memories','vision','goals','custom','health','periods','weight','habits'];
+  const maps = ['logs','work','meals','journal','reviews','monthThemes','privateSettings','settings'];
+  const optionalCollections = ['books','medicines','resets','banks','assets','ledger','loans','trips','recipes','palettes','workHistory','focusSessions'];
+  const optionalMaps = ['care','historyChart','layout','focus'];
+function validateState(v) {
+    if(!record(v)||v.version!==1||typeof v.title!=='string'||typeof v.name!=='string'||!dayKey(v.start))throw Error('Unsupported journal format.');
+    let count=0;const visit=(o,depth=0)=>{
+      if(++count>650000||depth>40)throw Error('Archive is too complex.');
+      if(o===null||typeof o==='string'||typeof o==='boolean')return;
+      if(typeof o==='number'){if(!Number.isFinite(o))throw Error('Invalid number.');return}
+      if(typeof o!=='object')throw Error('Invalid archive value.');
+      for(const k of Object.keys(o)){
+        if(['__proto__','prototype','constructor'].includes(k))throw Error('Unsafe archive field.');
+        if(k==='id' && typeof o[k]==='string' && !/^[A-Za-z0-9_-]{1,120}$/.test(o[k]))throw Error('Invalid record identifier.');
+        visit(o[k],depth+1);
+      }
+    };visit(v);
+    const objects=a=>Array.isArray(a)&&a.every(record);
+    for(const k of collections)if(!objects(v[k]))throw Error('Invalid collection: '+k);
+    for(const k of maps)if(!record(v[k]))throw Error('Invalid section: '+k);
+    for(const k of optionalCollections)if(k in v&&!objects(v[k]))throw Error('Invalid collection: '+k);
+    for(const book of v.books||[]){
+      if(typeof book.title!=='string'||!book.id||!Number.isSafeInteger(book.pages)||!Number.isSafeInteger(book.read)||book.read<0||book.pages<book.read||!record(book.history))throw Error('Invalid reading progress.');
+    }
+    for(const k of optionalMaps)if(k in v&&!record(v[k]))throw Error('Invalid section: '+k);
+    const f=v.finance;
+    if(!record(f)||!record(f.settings)||!record(f.months)||!['cards','revisions','daily','snapshots'].every(k=>objects(f[k])))throw Error('Invalid finance records.');
+    if(!Array.isArray(v.workDays)||!v.workDays.every(x=>week.includes(x))||typeof v.workStart!=='string'||typeof v.workEnd!=='string')throw Error('Invalid work schedule.');
+    if(v.layout&&!['views','daily','widgets'].every(k=>Array.isArray(v.layout[k])&&v.layout[k].every(x=>typeof x==='string')))throw Error('Invalid view preferences.');
+    for(const x of v.medicines||[])if(!Array.isArray(x.days)||!Array.isArray(x.slots)||!x.slots.every(t=>t===''||timeKey(t)))throw Error('Invalid medicine schedule.');
+    for(const x of v.projects)if(!objects(x.tasks)||!objects(x.photos))throw Error('Invalid project records.');
+    for(const x of v.custom)if(!objects(x.fields)||!objects(x.records))throw Error('Invalid custom tracker.');
+    return v;
+  }
+  
+return validateState(v)
+}
+const validPhoto=x=>typeof x==='string'&&x.length<5000000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(x)
+function entryPicture(src){
+ return validPhoto(src)?'<img alt="Attached photo" loading=lazy style="display:block;width:100%;max-height:320px;object-fit:contain;border-radius:14px;margin:10px auto" src="'+src+'">':''
+}
+function entryPhoto(initial){
+ let photo=initial,pending=false,change=0
+ const input=$('entryPhoto'),preview=$('photoView'),submit=$('details').querySelector('button:not([type=button])')
+ preview.innerHTML=entryPicture(photo)
+ $('dropPhoto').onclick=()=>{change++;pending=false;submit.disabled=false;photo='';input.value='';preview.innerHTML=''}
+ input.onchange=async()=>{
+ const file=input.files[0];if(!file)return
+ const id=++change
+ pending=true;submit.disabled=true;preview.textContent='Preparing photo…'
+ try{const src=await imageData(file);if(id===change)photo=src}
+ catch{if(id===change){input.value='';alert('Choose a smaller JPEG, PNG or WebP under 5 MB.')}}
+ finally{if(id===change){pending=false;submit.disabled=false;preview.innerHTML=entryPicture(photo)}}
+ }
+ return ()=>pending?false:photo
+}
+function makeRow(type,Title,Date,Notes=''){
+ const r={type,Title,Date,Notes,done:[]}
+ for(const s of types[type].split('|'))r[s.split(/[@=#]/)[0]]=s.includes('=')?s.split('=')[1].split(',')[0]:''
+ return r
+}
+async function migrateV2(a){
+ if(a.archiveVersion!==1||!a.owner||typeof a.owner!=='string'||!Number.isSafeInteger(a.revision)||a.revision<0||!a.state||'pinHash' in a.state)throw Error('Unsupported V2 backup.')
+ const v=validateV2(a.state)
+ if(await hashText(js(v))!==a.checksum)throw Error('V2 checksum failed. Choose the original export.')
+ const j={...structuredClone(fresh),title:v.title||fresh.title,name:v.name,legacy:js(a)}
+ const text=x=>typeof x==='string'?x:''
+ const add=(type,x,date,title)=>{
+ const r=makeRow(type,text(title)||type,date||v.start,text(x.note)||text(x.notes))
+ const src=x.photo||x.src
+ if(validPhoto(src))r._photo=src
+ j.rows.push(r);return r
+ }
+ for(const [date,x] of Object.entries(v.journal))add('Journal',x,date,x.title||'Reflection')
+ for(const x of v.todos){
+ const r=add('Tasks',x,x.date||x.created,x.text)
+ if(x.done)r.done=[r.Date]
+ }
+ for(const x of v.events)add('Tasks',x,x.date,x.title)
+ for(const x of v.memories)add('Memories',x,x.date,x.caption)
+ for(const x of v.vision)add('Vision board',x,x.date,x.caption)
+ for(const x of v.books||[]){
+ const r=add('Reading',x,x.date,x.title)
+ r.Author=text(x.author);r['Total pages']=String(x.pages);r['Current page']=String(x.read)
+ r.Status=x.pages&&x.read===x.pages?'Completed':x.read?'Reading':'Yet to read'
+ }
+ return checkJournal(j)
+}
+function legacyNote(j){
+ return j.legacy?'<p>V2 archive included. Journal pages, tasks, events (as tasks), memories, vision boards and books have editable fields. Undated items use the journal start date when no creation date exists. Other sections and unmapped details remain in the original V2 export. Only import your own file.</p>':''
+}
+async function sampleRestore(){
+ const r=makeRow('Memories','Blue lotus','2027-01-01','Practice only')
+ const canvas=document.createElement('canvas');canvas.width=240;canvas.height=120
+ const g=canvas.getContext('2d');g.fillStyle='#e2ebff';g.fillRect(0,0,240,120);g.fillStyle='#3155a3';g.font='32px Georgia';g.fillText('Blue lotus',48,70)
+ r._photo=canvas.toDataURL()
+ const f=await packJournal({...fresh,title:'Practice copy',rows:[r]})
+ downloadCopy({...f,practice:true},'Practice-')
+}
+async function practiceFile(file){
+ if(!file)return
+ await workOn(async()=>{
+ if(file.size>1000000)throw Error('Choose the small Practice file.')
+ const f=JSON.parse(await file.text())
+ if(f.practice!==true)throw Error('Choose the Practice file.')
+ delete f.practice
+ const restored=await unpackJournal(js(f)),r=restored.rows[0]
+ if(r?.Title!=='Blue lotus'||!validPhoto(r._photo))throw Error('Invalid sample.')
+ await verifyPictures(restored)
+ modal('Practice restore passed','<p>The sample entry and photo reopened. Your journal is unchanged.</p>'+entryPicture(r._photo))
+ })
+}
+async function verifyPictures(j){
+ for(const r of j.rows)if(r._photo){
+ const image=new Image();image.src=r._photo
+ try{await image.decode()}catch{throw Error('Unreadable photo. Choose another backup.')}
+ }
+}
+
 function checkJournal(j){
  const check=x=>{if(!x)throw Error('Incomplete or incompatible journal. Choose a full web journal backup.')},str=x=>typeof x==='string',date=x=>str(x)&&/^\d{4}-\d\d-\d\d$/.test(x)&&iso(dt(x))===x
- check(j&&canonical(Object.keys(j).sort())===canonical(Object.keys(fresh).sort()))
+ check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='legacy').sort())===canonical(Object.keys(fresh).sort()))
  check(str(j.name)&&str(j.title)&&j.title&&['Seasonal',...Object.keys(themes)].includes(j.theme)&&'INR USD GBP EUR AUD CAD JPY SGD BDT AED'.split(' ').includes(j.currency))
  check([j.custom,j.hidden,j.rows].every(Array.isArray))
  const sections=Object.values(groups).flat(),schemas=new Map(Object.entries(types))
@@ -428,7 +556,8 @@ function checkJournal(j){
  for(const r of j.rows){
  check(r&&schemas.has(r.type)&&str(r.Title)&&r.Title&&date(r.Date)&&str(r.Notes)&&Array.isArray(r.done)&&r.done.every(date))
  const specs=schemas.get(r.type).split('|')
- check(Object.keys(r).length===5+specs.length)
+ check(!Object.hasOwn(r,'_photo')||validPhoto(r._photo))
+ check(Object.keys(r).length===5+specs.length+(r._photo?1:0))
  for(const s of specs){
  const [k,opts]=s.split(/[@=#]/),v=r[k]
  check(str(v))
@@ -439,8 +568,9 @@ function checkJournal(j){
  }
  return j
 }
-async function digestJournal(data){
- const bytes=new TextEncoder().encode(canonical(data))
+const digestJournal=data=>hashText(canonical(data))
+async function hashText(data){
+ const bytes=new TextEncoder().encode(data)
  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('')
 }
 async function packJournal(j){
@@ -450,6 +580,8 @@ async function packJournal(j){
 async function unpackJournal(raw){
  let obj
  try{obj=JSON.parse(raw)}catch{throw Error('Unreadable JSON. Try another copy.')}
+ if(obj?.practice)throw Error('Open the sample under Practice restore.')
+ if(obj?.format==='my-journal-backup')return migrateV2(obj)
  if(obj?.format===undefined)return checkJournal(obj)
  const {checksum,...body}=obj
  if(body.format!=='my-journal-web'||body.version!==1)throw Error('Unsupported backup version.')
@@ -524,7 +656,7 @@ async function backup(){
  }catch{alert('Export failed. Keep this page open and try again.')}
 }
 function vaultView(){
- return btn('My data · Storage and reminders','dataPanel()','on')+'<article><h3>Keep a private copy</h3><p>'+D.rows.length+' entries · '+new Blob([js(D)]).size.toLocaleString()+' bytes · Revision '+rev+'</p><p>Includes all sections, settings and trackers. JSON files are unencrypted. Keep a copy on another device.</p>'+btn('Download backup','backup()','primary')+'</article><article><h3>Restore a journal</h3><p>Choose a JSON file for a preview. On iPhone, use Browse in Files.</p><label>Choose backup<input type=file onchange="readCopy(this.files[0]);this.value=\'\'"></label>'+btn('Browse recovery points','historyList()')+'</article><article><h3>Start fresh</h3><p>Clear entries and preferences while keeping membership and recovery history.</p>'+btn('Preview reset','previewCopy(structuredClone(fresh),"Reset","RESET")')+'</article>'
+ return (D.legacy?legacyNote(D)+btn('Download original V2 export','downloadCopy(JSON.parse(D.legacy),"Original-V2-")'):'')+btn('My data · Storage and reminders','dataPanel()','on')+'<article><h3>Keep a private copy</h3><p>'+D.rows.length+' entries · '+new Blob([js(D)]).size.toLocaleString()+' bytes · Revision '+rev+'</p><p>Includes all sections, settings and trackers. JSON files are unencrypted. Keep a copy on another device.</p>'+btn('Download backup','backup()','primary')+'</article><article><h3>Restore a journal</h3><p>Choose a web or V2 JSON file for a preview. Photos are included. On iPhone, use Browse in Files.</p><label>Choose backup<input type=file onchange="readCopy(this.files[0]);this.value=\'\'"></label>'+btn('Browse recovery points','historyList()')+'</article><article><h3>Practice restore</h3><p>Download a fictional entry with a photo, then reopen it here. This test cannot replace your journal.</p>'+btn('Download practice file','sampleRestore()')+'<label>Open practice file<input type=file onchange="practiceFile(this.files[0])"></label></article><article><h3>Start fresh</h3><p>Clear entries and preferences while keeping membership and recovery history.</p>'+btn('Preview reset','previewCopy(structuredClone(fresh),"Reset","RESET")')+'</article>'
 }
 const vaultStamp=()=>({uid:user,revision:rev})
 function ensureCurrent(s){
@@ -536,6 +668,9 @@ async function readCopy(file){
  await workOn(async()=>{
  if(file.size>32*1024*1024)throw Error('Choose a JSON file under 32 MB.')
  const next=await unpackJournal(await file.text())
+ if(next.legacy)await migrateV2(JSON.parse(next.legacy))
+ if(new Blob([js(next)]).size>30*1024*1024)throw Error('Converted journal exceeds 30 MB. Nothing replaced.')
+ await verifyPictures(next)
  ensureCurrent(s);previewCopy(next,file.name)
  })
 }
@@ -565,7 +700,7 @@ function previewCopy(next,label,word='RESTORE'){
  const counts=new Map()
  for(const r of next.rows)counts.set(r.type,(counts.get(r.type)||0)+1)
  const same=canonical(next)===canonical(D)
- modal('Preview · '+word,'<p>'+esc(label)+'</p><article><h3>'+esc(next.title)+'</h3><p>'+D.rows.length+' current entries → '+next.rows.length+' entries · '+next.custom.length+' trackers · '+esc(next.theme)+' · '+esc(next.currency)+'</p>'+Array.from(counts,([k,n])=>esc(k)+' · '+n).join('<br>')+'</article>'+(same?'<p>Already identical. No changes needed.</p>':'<p>This replaces all entries, trackers and settings across devices. Membership stays unchanged. Your previous saved version will be available in recovery points.</p><label>Type '+word+' to confirm<input id=confirmCopy autocomplete=off></label><button id=applyCopy disabled class=primary>Replace journal</button>'))
+ modal('Preview · '+word,'<p>'+esc(label)+'</p>'+legacyNote(next)+'<article><h3>'+esc(next.title)+'</h3><p>'+D.rows.length+' current entries → '+next.rows.length+' entries · '+next.rows.filter(r=>r._photo).length+' photos · '+next.custom.length+' trackers · '+esc(next.theme)+' · '+esc(next.currency)+'</p>'+Array.from(counts,([k,n])=>esc(k)+' · '+n).join('<br>')+'</article>'+(same?'<p>Already identical. No changes needed.</p>':'<p>This replaces all entries, trackers and settings across devices. Membership stays unchanged. Your previous saved version will be available in recovery points.</p><label>Type '+word+' to confirm<input id=confirmCopy autocomplete=off></label><button id=applyCopy disabled class=primary>Replace journal</button>'))
  if(same)return
  const input=$('confirmCopy'),apply=$('applyCopy')
  input.oninput=()=>apply.disabled=input.value!==word
