@@ -486,7 +486,16 @@ async function historyList(id=null){
  ensureCurrent(s)
  if(error||!data)throw Error('Recovery point unavailable. Reconnect and reopen history.')
  if(id!==null)return previewCopy(checkJournal(data),'Recovery point')
- modal('Recovery points','<p>The last 10 changed versions are saved automatically. Choose one to preview.</p>'+(data.map(h=>btn('Revision '+h.rev+' · '+esc(new Date(h.saved).toLocaleString())+' · '+h.bytes+' bytes','historyList('+Number(h.id)+')')).join('')||'<p>No previous versions yet.</p>'))
+ const groups=[['daily','Daily snapshots',30],['monthly','Monthly snapshots',24],['recent','Recent changes',10]]
+ const sections=groups.map(([kind,title,limit])=>{
+ const points=data.filter(h=>(h.kind||'recent')===kind)
+ return '<article><h3>'+title+' · '+points.length+' / '+limit+'</h3>'+ (points.map(h=>{
+ const when=new Date(h.saved).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})
+ const label=kind==='monthly'?dt(h.period).toLocaleDateString('en-IN',{month:'long',year:'numeric'})+' · ':''
+ return '<div>'+btn(esc(label+'Revision '+h.rev)+'<br><small>'+esc(when)+' IST · '+Number(h.bytes).toLocaleString()+' bytes</small>','historyList('+Number(h.id)+')')+'</div>'
+ }).join('')||'<p>No copies yet.</p>')+'</article>'
+ }).join('')
+ modal('Recovery points','<p>Choose a copy to preview. Daily snapshots run at 11:55 pm IST. Each month keeps its latest snapshot.</p>'+sections)
  })
 }
 function previewCopy(next,label,word='RESTORE'){
