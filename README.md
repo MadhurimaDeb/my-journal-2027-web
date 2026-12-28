@@ -37,7 +37,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 0 · Separate web foundation | Complete | Fresh public repo, Pages deployment, dedicated Supabase project, owner policy and guest smoke test |
 | 1 · Accounts, paid access and private saving | Complete | Email signup and confirmation, Google sign-in, session restore, password recovery, sign-out, account isolation, cross-device saves and conflict tests |
 | 2 · Recovery and data ownership | Complete | Versioned backups, validated restore preview, rollback, safe reset, account export and deletion controls |
-| 3 · Personalisation | In progress | Guided onboarding, regional and lifestyle settings, illustrated seasonal scenes, dashboard ordering, creative mode and mobile accessibility |
+| 3 · Personalisation | Complete | Guided onboarding, regional and lifestyle settings, illustrated seasonal scenes, dashboard ordering, creative mode and mobile accessibility |
 | 4 · Daily planning | Planned | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
 | 5 · Money | Planned | Accounts, budgets, cash-flow warnings, savings, loans, portfolio, group settlements and reconciled reports |
 | 6 · Wellness and home | Planned | Mood, sleep, movement, care, meals, groceries, home projects, garden and wardrobe schedules |
@@ -110,3 +110,5 @@ New journals open a five-step guide. Existing members can choose **Personalise**
 - **Details** stores optional planning notes about finances, interests and wellness. These notes do not create transactions or medical records.
 - **Appearance** includes twelve seasonal palettes with monthly overrides, animated scenery, a cover photo, Everyday and Creative modes, large text and reduced motion.
 - **Today** lets you apply a lifestyle order, move six cards or hide sections. Hiding a section keeps its history.
+
+[Phase 3 release](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52386385490) verified in the live setup wizard. Tested navigation, Creative and Lavender preview, monthly controls, moving a dashboard card and closing without saving. Checked widths of 390, 693 and 1280 CSS pixels. Automated tests cover time zones, greetings, palette overrides, visibility and preference backup round trips. Saving a new profile on a physical phone was not tested.
