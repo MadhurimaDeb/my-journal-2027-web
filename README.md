@@ -27,18 +27,21 @@ The online edition is the priority. Existing journal versions remain separate. D
 
 ## Verification log
 
-- **Phase 0** — [Pages deployment](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52291437860) succeeded. A guest reflection appeared on Today and cleared on refresh. Database checks confirmed row security, an owner policy and no anonymous table reads. Two-account testing remains in Phase 1.
-- **Phase 1** — [Account update](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/8ae6fa9e6fae0c2be94c31be75baee9b9d11adab) deployed. The live dialog shows password recovery and same-tab session information. Google sign-in is enabled through a dedicated Google Cloud project. The public sign-in button reached Google’s account chooser. The authenticated return and account-specific data still need live verification.
+- **Phase 0** — [Pages deployment](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52291437860) succeeded. A guest reflection appeared on Today and cleared on refresh. Database checks confirmed row security, an owner policy and no anonymous table reads. The Phase 1 isolation test used two temporary identities and rolled back the transaction.
+- **Phase 1** — [Account update](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/8ae6fa9e6fae0c2be94c31be75baee9b9d11adab) deployed. The live dialog shows password recovery and same-tab session information. Google sign-in is enabled through a dedicated Google Cloud project. The public sign-in button reached Google’s account chooser. Supabase recorded a successful Google sign-in. The email confirmation callback opened onboarding and the test account saved a reflection.
 
 ### Phase 1 verification checklist
 
 - [x] Run `node test.cjs` with Node 22+ for view rendering, provider visibility, recovery routing, OAuth routing, signup handling, account loading and stale-save rejection using mocks.
 - [x] Verify the published sign-in dialog and recovery controls.
 - [x] Configure Google OAuth and reach the live Google account chooser.
-- [ ] Verify consent and return to the journal with a real account.
-- [ ] Confirm a real signup email, password change, refresh and logout.
-- [ ] Save sample data on one device and read it on another.
-- [ ] Verify account B cannot read or overwrite account A’s rows.
-- [ ] Test simultaneous edits and failed network requests with recovery.
+- [x] Confirm Google authentication in the backend and email signup in the live app.
+- [x] Verify refresh, sign-out and a successful sample save.
+- [x] Test owner-only reads and writes with two authenticated identities in a rolled-back transaction.
+- [x] Race two live sessions. The first save succeeded and the stale save was rejected.
+- [x] Simulate disconnection, retry and a lost server acknowledgment in `node test.cjs`.
+- [ ] Verify the Google callback in the signed-in UI.
+- [ ] Verify password reset delivery, password update and subsequent login. Supabase returned its email rate limit on both attempts.
+- [ ] Verify a second physical device reads the saved entry. Two tabs on one device were used for the conflict test.
 
 Keep OAuth secrets in Supabase’s provider settings. Never paste them into an issue, source file, test fixture or commit.
