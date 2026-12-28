@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const html=require('node:fs').readFileSync(__dirname+'/index.html','utf8')
 const script=html.split('<script>')[1].split('</script>')[0]
 const elements=new Map()
-const document={getElementById(id){if(!elements.has(id))elements.set(id,{close(){},showModal(){}});return elements.get(id)},body:{style:{setProperty(){}}}}
+const document={getElementById(id){if(!elements.has(id))elements.set(id,{close(){},showModal(){},querySelector(){return {}}});return elements.get(id)},body:{style:{setProperty(){}}}}
 new Function('document','window','setInterval','assert','location',script+`
 return (async()=>{
 assert(!mailCallback(new URLSearchParams(''),'yes'))
@@ -125,5 +125,25 @@ assert(!downloaded.journal.messages)
 dataChallenge('clear')
 assert(box.innerHTML.includes('Type CLEAR'))
 console.log('Passed paused export, reminder timing, owner protection and storage checks')
+const v2state={version:1,title:'V2',name:'Test',start:'2027-01-01',workStart:'',workEnd:'',workDays:[],finance:{settings:{},months:{},cards:[],revisions:[],daily:[],snapshots:[]}}
+for(const k of 'routines todos events projects plants wardrobe inventory products hobbies learning achievements bucket creator memories vision goals custom health periods weight habits'.split(' '))v2state[k]=[]
+for(const k of 'logs work meals journal reviews monthThemes privateSettings settings'.split(' '))v2state[k]={}
+const photoSample='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='
+v2state.memories.push({date:'2027-01-02',src:photoSample,caption:'Test'})
+v2state.todos.push({text:'Walk',done:true})
+v2state.journal['2027-02-02']={note:'Sample'}
+v2state.books=[{title:'Sample',id:'abc',history:{},pages:10,read:4}]
+const v2file={format:'my-journal-backup',archiveVersion:1,revision:1,owner:'test',state:v2state,checksum:await hashText(js(v2state))}
+const converted=await unpackJournal(js(v2file))
+assert.deepEqual(JSON.parse(converted.legacy),v2file)
+assert.equal(converted.rows.length,4)
+assert.equal(converted.rows[2]._photo,photoSample)
+assert.equal(converted.rows[3]['Current page'],'4')
+assert.deepEqual(await unpackJournal(js(await packJournal(converted))),converted)
+await assert.rejects(unpackJournal(js({...v2file,checksum:'bad'})))
+assert(!validPhoto('data:image/svg+xml;base64,AAAA'))
+assert(!validPhoto('https://example.org/'))
+await assert.rejects(unpackJournal(js({...archive,practice:true})))
+console.log('Passed V2 conversion, photo round trip and practice file isolation')
 })()
 `)(document,{},()=>{},assert,undefined).catch(e=>{console.error(e);process.exitCode=1})
