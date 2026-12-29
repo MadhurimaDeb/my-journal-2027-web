@@ -4,14 +4,26 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## B1 · Signed-in Today and My year
+## B2 · Daily log and wellness pages
 
-**5 of 28 steps complete on the review branch.** [B2 is next](IMPLEMENTATION.md) for one-tap wellness logging, counters, overnight sleep and medicine schedules. Public deployment remains on hold.
+**6 of 28 steps complete on the review branch.** [B3 is next](IMPLEMENTATION.md) for work hours, shifts, commute time, quiet mode and focus breaks. Public deployment remains on hold.
+
+- Open **Today → Daily log → Customize** to choose shortcuts, set a water goal or switch ritual flowers off. Tap a tracker name for its own page, seven-day history and date controls.
+- Track water, sleep, mood, meals, movement, personal care, medicines and custom counters. A dash indicates no entry. Zero is a recorded value.
+- **Sleep** saves bedtime until you wake up. Elapsed hours use actual timestamps. The wake date follows the journal time zone. Edit either time after waking.
+- **Medicines → Add medicine times** accepts separate times such as 08:00, 20:00 with daily, alternate-day or selected weekday repeats. Each time has its own completion history.
+- **Undo** reverses the latest quick log until another edit. A saved journal carries that action when reopened. Wait for Saved before switching devices. Reload an already open second session to pick up changes.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/5113000062d3e914ff68762ca8ae5904bee16cbd) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/2ba9532d8a5e06573f1b53a878182bacb73dde87)
+
+All 27 automated groups passed, including backup reload, saved undo, daylight-saving transitions and independent schedules. Chrome checks at 320, 390, 820, 1080 and 1440 CSS pixels used fictional data and simulated saves. They covered full-page navigation, water and undo, goals, counters, medicine times and sleep correction. Live two-device sync and physical iPhone checks remain open for B2.
+
+## B1 · Signed-in Today and My year
 
 - Sign-in opens **Today** below 700 CSS pixels and **My year** on wider screens. Use **Layout** on either page to change this browser’s start page, meadow or lake, compact view and overdue visibility. Only display preferences are stored locally per account. Existing custom covers take priority.
 - The desktop sidebar keeps its scroll position. On smaller screens, use the bottom navigation and Account menu. The year grid counts visible dated entries and completed plan occurrences. Select a date to open it. Additional activity filters and annual metrics are planned for 11D.
 - **Still open today** reads Tasks and Rituals directly, with separate progress, quick add, rescheduling, editing, skip and undo. Undated tasks stay in the task list. Skipped occurrences are separate. Missed repetitions stay on their original dates. Overdue one-time tasks completed from Today remain in Done during that session. After reload, their completion is available in Tasks or on the original date.
-- Illustrated shortcuts currently open the existing editors and sections. The fictional Garden prototype remains a separate design reference.
+- Water and Mood now open tracker pages. Rituals and Focus open their sections. The fictional Garden prototype remains a separate design reference.
 
 [Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/8e350306f17c2fa9d1cb4fa48ca292118eb32756) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/490673c826e5cb6888bc5de98de06cb338c3a7b0)
 
@@ -133,7 +145,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 9 · Reviews and insights | Core released | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
 | 10 · Companion | Core released | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
 | 11A · Preserve data and preview Today | Complete in review | Restore fixtures, undo, stable links and visual approval |
-| 11B · Daily log and work mode | B1 complete · B2 next | Quick taps, open items, sleep, shifts and focus |
+| 11B · Daily log and work mode | B1–B2 complete in review · B3 next | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | Proposed | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | Proposed | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | Proposed | Private albums, scrapbook, travel import and calculated fields |
