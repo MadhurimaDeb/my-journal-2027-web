@@ -1,6 +1,6 @@
 # My Journal 2027 · Implementation order
 
-**C2 is next.** Nine of 28 steps are implemented on the review branch. C1 passed the two-person setup and closing balance checks with simulated saves. B4 remains in review for spoken English commands on desktop and a physical iPhone. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
+**C3 is next.** Ten of 28 steps are implemented on the review branch. C2 passed the cash-flow checks with fictional accounts and simulated saves. B4 remains in review for spoken English commands on desktop and a physical iPhone. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
 
 Phases 0–10 are the public baseline. The review branch has an interactive fictional Today concept, record identifiers and task links, undo, recovery rehearsals and English Speak previews. None of these branch changes imply approval for public deployment. The visual direction and physical microphone checks remain open.
 
@@ -38,7 +38,7 @@ Give each main activity its own page with the journal navigation available. Open
 | Order | Change | Ready when |
 |---|---|---|
 | C1 · Complete in review | Guide setup of people, accounts, salary dates, cards, bills, loans, investments, savings and cushion. Add one evening balance form. | A two-person household can update balances without listing every purchase. Household labels confer no account access. |
-| C2 | Separate available cash from next-cycle projections. Handle billed and unbilled amounts, partial payments, irregular income and transfers. | Reconcile two card cycles, a December salary for January and a transfer without counting income twice. |
+| C2 · Complete in review | Separate available cash from next-cycle projections. Handle billed and unbilled amounts, partial payments, irregular income and transfers. | Reconcile two card cycles, a December salary for January and a transfer without counting income twice. |
 | C3 | Add salary and interest rate history, prepayments, closing dates, investment valuations, asset allocation, net worth and goal links. | Historical totals remain reproducible. Goal completion uses principal. A payoff shows freed funds once without moving money. |
 
 ## 11D · Dashboards and visual identity
