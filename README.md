@@ -38,7 +38,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 1 · Accounts, paid access and private saving | Complete | Email signup and confirmation, Google sign-in, session restore, password recovery, sign-out, account isolation, cross-device saves and conflict tests |
 | 2 · Recovery and data ownership | Complete | Versioned backups, validated restore preview, rollback, safe reset, account export and deletion controls |
 | 3 · Personalisation | Complete | Guided onboarding, regional and lifestyle settings, illustrated seasonal scenes, dashboard ordering, creative mode and mobile accessibility |
-| 4 · Daily planning | Released · iPhone check pending | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
+| 4 · Daily planning | Released · iOS Simulator verified | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
 | 5 · Money | Planned | Accounts, budgets, cash-flow warnings, savings, loans, portfolio, group settlements and reconciled reports |
 | 6 · Wellness and home | Planned | Mood, sleep, movement, care, meals, groceries, home projects, garden and wardrobe schedules |
 | 7 · Learning and creating | Planned | Nested milestones, reading history, hobbies, creator pipeline and custom trackers with validated imports |
@@ -134,4 +134,4 @@ Run `node test.cjs` to check calendar boundaries, history splits, validation, ov
 
 Tests include cross-midnight zone changes, daylight saving gaps, holidays, work overrides, linked and undated records, forecast formatting and backup restoration.
 
-[Release 46](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52449918884) delivered a live Kolkata forecast from the city preset. At 390 CSS pixels, the holiday picker, undated toggle and linked-task draft opened without horizontal overflow. The calendar also fit at 320 pixels. The test did not save changes. Physical iPhone verification is pending.
+[Release 46](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52449918884) delivered a live Kolkata forecast from the city preset. At 390 CSS pixels, the holiday picker, undated toggle and linked-task draft opened without horizontal overflow. The calendar also fit at 320 pixels. The test did not save changes. A separate iPhone 17 Pro Simulator test ran the planner in iOS Safari with fictional data at 402 CSS pixels. The holiday dialog and calendar fit. Selecting No date disabled date and event time zone, excluded the zone from form submission and restored both inputs when cleared. This was a local test without live authentication or writes. A physical iPhone was unavailable.
