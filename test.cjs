@@ -157,7 +157,7 @@ console.log('Passed V2 conversion, photo round trip and practice file isolation'
  $('checking11').isConnected=true
  const legacy=async state=>js({...v2file,state,checksum:await hashText(js(state))})
  const old=await report11(js(v2file))
- assert.equal(old.full,2);assert.equal(old.partial,2);assert.equal(decoded,1)
+ assert.equal(old.full,3);assert.equal(old.partial,1);assert.equal(decoded,1)
  const mixed=structuredClone(v2state)
  mixed.todos=[{date:'2027-01-03',text:'Buy milk',done:false},{date:'2027-01-03',text:'Call',completed:'2027-01-04',done:true}]
  mixed.events.push({date:'2027-01-04',title:'Meeting',time:'12:00'})
@@ -166,12 +166,63 @@ console.log('Passed V2 conversion, photo round trip and practice file isolation'
  mixed.finance.daily.push({amount:200});mixed.finance.months['2027-01']={}
  mixed.focusSessions=[{minutes:30}]
  const raw=await legacy(mixed),r=await report11(raw)
- assert.deepEqual([r.full,r.partial,r.archive,r.invalid],[3,3,5,0])
+ assert.deepEqual([r.full,r.partial,r.archive,r.invalid],[4,3,4,0])
  assert.equal(r.sections.get('Tasks').full,1);assert.equal(r.sections.get('Tasks').partial,1)
  assert.match(reportView11(r),/11 source records/)
- assert.match(reportView11(r),/Reading totals transfer/)
- assert.match(reportView11(r),/Becomes a task/)
+ assert.equal(r.sections.get('Books').full,1)
+ assert.match(reportView11(r),/Dated task/)
  assert.doesNotMatch(reportView11(r),/Buy milk|Meeting|2027-01|replaceCopy|previewCopy|data:image/)
+ const source=structuredClone(mixed)
+ source.settings.currency='USD'
+ source.todos.push({text:'Someday',date:'',created:'2027-01-02'})
+ source.books[0]={id:'test',title:'Rain',pages:25,read:25,status:'Finished',history:{'2027-02-04':25,'2027-02-01':10},photo:photoSample}
+ source.medicines=[{name:'Sample A',from:'2027-01-02',days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],slots:['09:00','17:00'],freq:'Daily',meal:'After food',note:'Test'},{name:'Sample B',days:['Fri'],slots:['10:00'],freq:'Selected weekdays'}]
+ source.care={days:{'2027-01-02':{water:0,weight:60,workouts:[{mode:'Walking',minutes:15}]}}}
+ source.banks=[{id:'b',title:'Checking',date:'2027-01-01',amount:100}]
+ source.ledger=[{title:'Tea',kind:'Expense',amount:'12.50',bank:'b',date:'2027-01-01'},{title:'Pay',kind:'Salary',amount:200,date:'2027-01-02'}]
+ source.finance.daily=[{date:'2027-01-02',cash:287.5,bill:0,byBank:{b:287.5}}]
+ source.goals=[{title:'Trip',target:400,saved:80}]
+ source.debts=[{title:'Loan',amount:500,rate:5,emi:20,date:'2027-02-01'}]
+ source.meals['2027-01-02']={lunch:'Rice',dinner:'Soup'}
+ source.trips=[{title:'Lake',date:'2027-02-14',end:'2027-02-16',amount:600,people:['A','B'],plans:[{date:'2027-02-15',time:'10:00',title:'Walk'}]}]
+ source.custom=[{title:'Tea',fields:[{label:'Title',key:'f0'},{label:'Date',key:'f1'},{label:'Cups',key:'f2'}],records:[{f0:'Green',f1:'2027-01-11',f2:2,photo:photoSample}]}]
+ source.routines=[{id:'r',title:'Stretch'}];source.logs['2027-01-02']={r:'done'}
+ const originalRaw=await legacy(source)
+ await readCopy({name:'fictional.json',size:originalRaw.length,text:async()=>originalRaw})
+ assert.match(box.innerHTML,/What stays in the original/)
+ assert.match(box.innerHTML,/Type RESTORE to confirm/)
+ assert.match(box.innerHTML,/id=applyCopy disabled/)
+ box.close()
+ const draft=await unpackJournal(originalRaw),find=t=>draft.rows.find(x=>x.Title===t),byType=t=>draft.rows.filter(x=>x.type===t)
+ assert.deepEqual(draft,await unpackJournal(originalRaw))
+ assert.deepEqual(JSON.parse(draft.legacy).state,source)
+ assert.deepEqual(draft,await unpackJournal(js(await packJournal(draft))))
+ assert.equal(find('Meeting').Time,'12:00');assert.equal(find('Meeting').Date,'2027-01-04')
+ assert.ok(noDate(find('Someday')));assert.equal(find('Someday').Date,'2027-01-02')
+ assert.deepEqual(find('Call').done,['2027-01-03']);assert.match(find('Call').Notes,/Completed · 2027-01-04/)
+ assert.deepEqual(find('Rain')._sessions.map(x=>x.amount),[10,15])
+ assert.equal(find('Rain').Finished,'2027-02-04');assert.equal(find('Rain')._photo,photoSample)
+ assert.equal(draft.currency,'USD');assert.equal(find('Tea').Account,'Checking')
+ assert.equal(byType('Money').reduce((n,r)=>n+(r.Kind==='Income'?1:-1)*Number(r.Amount),0),187.5)
+ assert.equal(find('Trip').Saved,'80');assert.equal(find('Loan').Principal,'500')
+ assert.equal(find('Balance check').Cash,'287.5');assert.equal(byType('Balances').length,0)
+ assert.deepEqual(byType('Wellness').filter(x=>x.Record==='Medication').map(x=>x.Time),['09:00','17:00'])
+ assert.equal(find('Sample B').type,'Imported medicine schedules')
+ assert.equal(find('Daily check-in')['Water glasses'],'0');assert.equal(find('Walking').Minutes,'15')
+ assert.equal(find('Stretch').Result,'done');assert.equal(find('Rice').Type,'Lunch')
+ assert.match(find('Lake').Itinerary,/2027-02-15 · 10:00 · Walk/);assert.equal(find('Lake').Budget,'')
+ assert.equal(find('Green').Cups,'2');assert.equal(find('Green').Date,'2027-01-11');assert.equal(find('Green')._photo,photoSample)
+ const linked=migrate11(draft).draft
+ assert.equal(new Set(linked.rows.map(x=>x._uid)).size,draft.rows.length)
+ assert.deepEqual(migrate11(linked).draft,linked)
+ const changed=structuredClone(source)
+ changed.books[0].history={'2027-01-10':19,'2027-01-11':12}
+ changed.settings.currency='CHF'
+ const corrected=await unpackJournal(await legacy(changed))
+ const book=corrected.rows.find(x=>x.type==='Reading')
+ assert.match(book.Notes,/page 19/);assert.equal(sessionTotal(book),0)
+ assert.ok(!corrected.rows.some(x=>x.type==='Money'||x.type==='Loans'||x.type==='Savings'))
+ console.log('Passed A2 dates, reading deltas, currency, ledger, medicine slots, meals, trips, photos, trackers and repeat conversion')
  const bad=structuredClone(mixed);bad.events[0].date='2027-02-30'
  const invalid=await legacy(bad)
  assert.equal((await report11(invalid)).sections.get('Calendar events').invalid,1)
