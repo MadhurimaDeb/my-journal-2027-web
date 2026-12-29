@@ -826,5 +826,57 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  D.dailyB2.counters[0].days[day]=-1;assert.throws(()=>checkJournal(D))
  console.log('Passed B2 daily trackers, saved undo, backup reload, DST, medicine schedules, visibility and invalid data')
 }
+{
+ D=structuredClone(fresh);user='demo';access='approved';rev=1;dirty=busy=false;page='Focus';subB2=''
+ D.profile={...profileDefaults(),zone:'America/New_York',commute:'20'}
+ day=now()
+ D=migrate11(D).draft
+ let cloud,writes=0
+ client={from(){return {update(rec){writes++;this.rec=rec;cloud=structuredClone(rec.journal);return this},eq(){return this},select(){return this},single(){return {data:{revision:this.rec.revision}}}}}}
+ const reload=async()=>{await Promise.resolve();D=await unpackJournal(js(await packJournal(cloud)));assert.deepEqual(D,cloud);render()}
+ const early={kind:'Office',start:'00:15',end:'08:00'}
+ const night={kind:'Shift',start:'23:00',end:'07:00'}
+ const home={kind:'WFH',start:'09:00',end:'17:00'}
+ changeB3({weekly:{0:early,2:home,5:night},prep:15});await reload()
+ assert.equal(workB3().commute,20)
+ assert.deepEqual(workBlocks('2025-03-02').map(b=>b.start),['00:00','07:00','23:40','23:55'])
+ assert.deepEqual(workBlocks('2025-03-03').map(b=>b.kind),['Commute','Office','Return'])
+ assert.deepEqual(workBlocks('2025-03-05').map(b=>b.kind),['Prepare','WFH'])
+ assert.equal(workRule('2025-03-10').kind,'Office')
+ D.shifts={'2025-03-10':{kind:'Holiday',start:'',end:''}}
+ assert.equal(workBlocks('2025-03-10').length,0)
+ assert.equal(workBlocks('2025-03-09').at(-1).end,'07:20')
+ const begin=Date.parse('2025-03-09T04:00Z'),finish=Date.parse('2025-03-09T11:00Z')
+ assert.equal(finishB3(begin),finish)
+ assert.equal(finishB3(begin+2*3600000),finish)
+ startWorkB3(begin);startWorkB3(begin+10000);await reload()
+ assert.equal(workB3().active.start,begin);assert.match($('finishB3').textContent,/Time to finish/)
+ endWorkB3(finish);endWorkB3(finish);await reload()
+ assert.deepEqual(workB3().history,[{start:begin,end:finish}]);assert.equal(rows('Focus').length,0)
+ changeB3({quiet:true,art:'Candle'});await reload()
+ assert.doesNotMatch(dashboard(),/id=scheduleNotes/);assert.match(focusPanel(),/flameB3/)
+ changeB3({quiet:false});await reload();assert.match(dashboard(),/id=scheduleNotes/)
+ const clock=Date.now
+ let instant=clock()
+ Date.now=()=>instant
+ try{
+ startTimer('Work',25);instant+=125000;pauseTimer();await reload()
+ assert.equal(remaining(),1375);instant+=600000;assert.equal(remaining(),1375)
+ pauseTimer();await reload();instant+=1375000;tick()
+ assert.equal(remaining(),0);assert.equal($('timer').textContent,'Session complete')
+ const before=writes;logTimer();logTimer();await reload()
+ assert.equal(writes,before+1);assert.equal(rows('Focus').length,1);assert.equal(rows('Focus')[0].Minutes,'25')
+ startTimer('Break',5);instant+=60000;await reload();assert.equal(remaining(),240)
+ instant+=240000;await reload();assert.equal($('timer').textContent,'Break complete')
+ logTimer();await reload();assert.equal(timerB3(),null);assert.equal(rows('Focus').length,1)
+ startTimer('Study',50);instant+=179900;logTimer();await reload();assert.equal(rows('Focus')[0].Minutes,'2')
+ access='revoked';startTimer('Break',5);startWorkB3();assert.equal(timerB3(),null);assert.equal(workB3().active,null)
+ access='approved'
+ }finally{Date.now=clock}
+ for(const patch of [{timer:{kind:'Break',left:301,end:0,total:300,date:day}},{weekly:{7:home}},{prep:-1},{active:{start:finish,finish:begin}},{history:[{start:2,end:1}]}]){
+ assert.throws(()=>checkJournal({...D,workB3:{...workB3(),...patch}}))
+ }
+ console.log('Passed B3 weekly and overnight blocks, travel, exceptions, actual shifts, quiet mode, saved timers, restored prompts and single logging')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
