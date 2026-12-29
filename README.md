@@ -12,7 +12,7 @@ The prototype is isolated from the account system. Open the HTML preview in a br
 
 ## Collaboration · proposed
 
-[Sharing permissions and implementation plan](COLLABORATION.md) covers shared spaces, individual trackers and projects. Confirm plan limits before developing shared records. Test isolation with a shared task list before extending access to money or photos. Include subscription and revocation checks in 11G. No live sharing is enabled.
+[Sharing permissions and implementation plan](COLLABORATION.md) covers shared spaces, individual trackers and projects. Monthly and lifetime hosts can invite people for free to selected content. Proposed defaults include five collaborators per host and optional packs of five for ₹200 each. Only the host pays. Billing frequency and pack duration remain open. Test isolation with a shared task list before extending access to money or photos. Include subscription and revocation checks in 11G. No live sharing is enabled.
 
 ## Membership and payment
 
