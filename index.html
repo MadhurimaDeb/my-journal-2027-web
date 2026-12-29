@@ -40,6 +40,7 @@ body[data-motion=Reduce] *,body[data-motion=Reduce] *:before{transition:none!imp
 .reportCards{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))!important}.reportCards h2{overflow-wrap:anywhere;margin:5px 0}
 .trend9{display:grid;grid-template-columns:5em minmax(0,1fr) 3em;gap:12px;align-items:center;padding:5px 0}.trend9 progress{width:100%;accent-color:var(--a)}
 #lookup9 label{min-width:0;flex:1 1 155px}
+#answers10 article{padding:14px;margin:10px 0;overflow-wrap:anywhere}#answers10 label{cursor:pointer}#words10{min-height:115px;resize:vertical}#mic10{margin-top:8px}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -345,8 +346,8 @@ function trackerSpec(data,existing){
  return {name,fields}
 }
 function trackerDefinition(c){return {title:c.name,fields:validateFields(c.fields)}}
-function trackerBuilder(i=-1,duplicate=false){
- const old=D.custom[i],spec=old?trackerDefinition(old):{title:'',fields:[]}
+function trackerBuilder(i=-1,duplicate=false,draft=null){
+ const old=D.custom[i],spec=old?trackerDefinition(old):draft||{title:'',fields:[]}
  modal(duplicate?'Duplicate structure':old?'Edit tracker':'Create tracker','<form id=builder>'+field('Name',spec.title+(duplicate?' copy':''),'text',true)+'<p>Every entry includes Title, Date, Notes and an optional photo. Add one field per line as Name: type. Supported types are text, number, date, status and checkbox.</p><label>Fields<textarea required name=spec placeholder="Distance: number&#10;Renewal: date&#10;Stage: status">'+esc(spec.fields.map(x=>x.label+': '+x.type).join('\n'))+'</textarea></label><small>Move lines to reorder fields. With saved entries, keep existing names and types.</small><p role=status id=builderError></p><button class=primary>Save tracker</button></form>')
  $('builder').onsubmit=e=>{
  e.preventDefault()
@@ -606,8 +607,8 @@ function movementPlan(list){
  return {...makeRow('Movement',x?.activity||'Rest',d),Activity:x?.activity||'Rest',Minutes:String(x?.minutes||0),Progress:x?'Planned':'Rest'}
  })
 }
-function shoppingList(){
- const dates=weekDates(),needs=new Map()
+function shoppingList(anchor=day){
+ const dates=range(7).map(n=>shift(weekOf(anchor),n)),needs=new Map()
  const add=(name,unit,count,stock=false,reserve=0)=>{
  const key=moneyKey(name)+'|'+moneyKey(unit)
  if(!moneyKey(name))return
@@ -617,7 +618,7 @@ function shoppingList(){
  needs.set(key,item)
  }
  for(const r of rows('Kitchen')){
- if(r.Type==='Pantry'&&r.Date<=day&&(!r.Expiry||r.Expiry>=day)){
+ if(r.Type==='Pantry'&&r.Date<=anchor&&(!r.Expiry||r.Expiry>=anchor)){
  const parts=String(r.Quantity).trim().match(/^(\d+(?:\.\d+)?)\s*(.*)$/)
  if(parts)add(r.Title,r.Unit||parts[2],+parts[1],true,+r['Minimum stock']||0)
  }else if(dates.includes(r.Date)&&['Breakfast','Lunch','Dinner','Snack'].includes(r.Type)){
@@ -1017,6 +1018,7 @@ async function permission(){
  return data
 }
 function limited(){
+ stop10();if(window.speechSynthesis?.speaking)window.speechSynthesis.cancel()
  $('head').innerHTML='<b class=logo>❀ My Journal</b>'+btn(identity?'Sign out':'Sign in','account()','push')
  const pending=access==='pending'
  const action=!identity?btn('Sign in or create an account','account()','primary'):btn('My membership · Inbox','membership()','primary')
@@ -1268,6 +1270,7 @@ async function changePassword(f){
  }catch(e){if($('message'))$('message').textContent=e.message}finally{busy=false}
 }
 async function logout(){
+ stop10();window.speechSynthesis?.cancel()
  if(busy||dirty)return alert('Finish saving before signing out. Export a copy if saving failed.')
  busy=true
  try{await client.auth.signOut({scope:'local'})}finally{
@@ -2344,6 +2347,267 @@ function dailyFacts(d){
  return '<p>Routines · '+stats.done+' completed · '+stats.missed+' missed · '+notNeeded+' skipped</p>'+reviewMetrics(stats).filter(([,k,v])=>k!=='Routine consistency'&&v!=='—'&&v!==0).map(([,k,v])=>'<div class="row mline">'+k+'<b class=push>'+esc(String(v))+'</b></div>').join('')
 }
 
+const companionSamples=['How much did we save this year?','Which plants need watering today?','Which tasks are overdue?','What groceries do I need to buy?','Which books are unread?','How consistent were my routines this month?','What did we spend on our last trip?','What were my achievements this year?']
+function companionView(){
+ return '<article class=pulse><small>MY JOURNAL COMPANION</small><h2>What’s on your mind?</h2><p>Ask about your entries or describe a few updates. I use built-in English rules. Check each suggestion before saving.</p><label>Message<textarea id=words10 rows=4 maxlength=4000 placeholder="I spent 850 on groceries today, walked for 20 minutes and need to water the plants tomorrow." oninput="clear10()"></textarea></label><div class=row>'+btn('Ask or preview','respond10()','primary')+btn('Voice options','voice10()','on')+btn('Clear','example10(\'\')')+'</div><div role=status id=mic10></div><div id=answers10 aria-live=polite></div></article>'+
+ '<article><h3>Try a question</h3><div class=row>'+companionSamples.map(q=>btn(esc(q),'example10('+js(q)+');respond10()','on')).join('')+'</div></article>'+
+ '<details><summary>Examples and supported updates</summary><p>Use a line per update, or join short requests. Dates default to today in your journal time zone. Use yesterday, tomorrow, next Friday or YYYY-MM-DD. Type amounts in '+esc(D.currency)+'.</p>'+['I spent 850 on groceries today, walked for 20 minutes, read 15 pages of my book and need to water the plants tomorrow. Also, add a trip to Japan to my bucket list.','Earned 5000 from design','Task: Call the vet tomorrow at 16:30','Read 10 pages of The Psychology of Money','Slept 8 hours','Journal: First flowers of spring','Memory: A day by the sea','Add a trip to Kyoto to my bucket list','Create a subscription tracker with provider, monthly cost, renewal date and status'].map(q=>btn(esc(q),'example10('+js(q)+')')).join('')+'<p>Also ask about card bills next month, loan payments remaining, progress on a savings goal, or completed topics. Use Search below for exact keywords.</p></details>'+
+ '<details><summary>Optional AI and privacy</summary><p>Typed messages are processed in this tab. Only confirmed entries are saved online. For more complex wording, manually copy the template below into an AI service you choose. Add only details you want to share. Paste its JSON response into Message for review. No journal entries are included in the template.</p><label>Prompt template<textarea readonly rows=5>Return only a JSON array of up to 15 English command strings. Use one action per string. Preserve names and dates. Supported examples are ["Spent 20 on lunch","Walked 15 minutes","Task: Call Sam tomorrow","Read 5 pages of Book Title","Journal: A good day","Wish: Visit Kyoto"]. Use YYYY-MM-DD for explicit dates. Never invent missing facts. Ask if unclear.</textarea></label>'+(visible('Custom trackers')?'<p>For a dashboard, ask your chosen service for a JSON object with title and fields. Each field needs a label and a type of text, number, date, status or checkbox.</p>'+btn('Preview tracker JSON','importPanel("tracker")','on'):'')+'</details>'+searchPanel()
+}
+function clear10(){
+ stop10();if($('mic10'))$('mic10').textContent=''
+ const el=$('answers10')
+ if(el)el.replaceChildren()
+ if(window.speechSynthesis?.speaking)window.speechSynthesis.cancel()
+}
+function example10(text){clear10();$('words10').value=text;$('words10').focus()}
+function date10(word,today){
+ const d=moneyKey(word)
+ if(!d||d==='today')return today
+ if(d==='yesterday'||d==='tomorrow')return shift(today,d==='tomorrow'?1:-1)
+ if(d.startsWith('next ')){
+ const n=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'].indexOf(d.slice(5))
+ if(n>=0)return shift(today,(n+7-dt(today).getDay())%7||7)
+ }
+ if(/^\d{4}-\d\d-\d\d$/.test(d)&&iso(dt(d))===d)return d
+ throw Error('Use a real date in YYYY-MM-DD format.')
+}
+function commands10(text){
+ if(!text.trim()||text.length>4000)throw Error('Enter a message of up to 4,000 characters.')
+ let lines
+ if(/^\s*[[{]/.test(text)){
+ try{lines=JSON.parse(text)}catch{throw Error('Paste only the JSON array of commands.')}
+ }else lines=text.split(/[;\n]+/).flatMap(s=>/^\s*(journal|memory|note|task|wish)\s*:/i.test(s)?[s]:s.split(/(?:,\s*|\s+and\s+|[.!]\s+)(?:also,?\s*)?(?=(?:i\s+)?(?:spent|earned|received|walked|ran|cycled|read|slept|need to|add|remind me|task:|journal:|memory:|wish:)\b)/i)).filter(s=>s.trim())
+ if(!Array.isArray(lines)||!lines.length||lines.length>15||lines.some(x=>typeof x!=='string'||!x.trim()||x.length>1000))throw Error('Use 1–15 short commands, one per line.')
+ return lines
+}
+function action10(raw,today){
+ let s=raw.trim().replace(/^(?:please\s+)?(?:i\s+)?/i,'').replace(/[.!]$/,'').trim(),m
+ const note=raw.trim().match(/^(journal|note|memory)\s*:\s*(.+)$/i)
+ if(note)return makeRow(/^memory$/i.test(note[1])?'Memories':'Journal',note[2].trim(),today)
+ let time=''
+ const clock=s.match(/\s+at (\d{1,2})(?::(\d\d))?\s*(am|pm)?$/i)
+ if(clock){
+ let h=+clock[1]
+ if(h>23||clock[3]&&(!h||h>12)||+clock[2]>59||!clock[2]&&!clock[3])throw Error('Use a time like 16:30 or 4 pm at the end.')
+ if(clock[3])h=h%12+(/pm/i.test(clock[3])?12:0)
+ time=String(h).padStart(2,'0')+':'+(clock[2]||'00');s=s.slice(0,clock.index)
+ }
+ const datePattern=/\b(today|tomorrow|yesterday|next (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\d{4}-\d\d-\d\d)\b/gi
+ const dates=[...s.matchAll(datePattern)]
+ if(dates.length>1)throw Error('Give each update one date on its own line.')
+ const d=date10(dates[0]?.[0],today)
+ s=s.replace(/\bon (?=\d{4}-\d\d-\d\d)/i,'').replace(datePattern,'').replace(/\s+/g,' ').trim().replace(/^i /i,'')
+ if(/\b(next week|next month|last week|last month|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|every day|daily|weekly|in \d+ days?|at \d|\d+\/\d+)\b/i.test(s))throw Error('Use one exact date and put a time last. Use Tasks for repeats.')
+ const row=(t,title,data={})=>Object.assign(makeRow(t,title.trim(),d),data)
+ if((m=s.match(/^(?:task\s*:|need to |remind me to |add (?:a )?task (?:to )?)\s*(.+)$/i)))return row('Tasks',m[1],{Time:time})
+ if(time)throw Error('Only a task can include a time.')
+ if((m=s.match(/^(?:wish\s*:\s*(.+)|add (.+?) to (?:my |the )?bucket list)$/i)))return row('Bucket list',m[1]||m[2],{Category:/trip to/i.test(s)?'Travel':''})
+ if(d>today)throw Error('Use a task for a future activity.')
+ if((m=s.match(/^(spent|earned|received)\s*(₹|\$|€|£|[a-z]{3})?\s*(\d+(?:,\d{2,3})*(?:\.\d+)?)\s+(?:on|for|from)\s+(.+)$/i))){
+ const currency=({'₹':'INR','€':'EUR','£':'GBP','$':['USD','CAD','AUD','SGD'].includes(D.currency)?D.currency:'USD'})[m[2]]||m[2]?.toUpperCase()
+ if(currency&&currency!==D.currency)throw Error('Enter the converted amount in '+D.currency+'.')
+ if(m[3].includes(',')&&!/^\d{1,3}(?:(?:,\d{3})+|(?:,\d{2})+,\d{3})(?:\.\d+)?$/.test(m[3]))throw Error('Check the amount. Use a decimal point for fractions.')
+ const amount=m[3].replaceAll(',','')
+ if(!(cents(amount)>0)||!Number.isSafeInteger(cents(amount))||cents(amount)/minor()!==+amount||/[₹$£€]|\band \d/i.test(m[4]))throw Error('Give each amount its own line and check the currency precision.')
+ return row('Money',m[4],{Kind:/spent/i.test(m[1])?'Expense':'Income',Amount:amount,Category:m[4]})
+ }
+ if((m=s.match(/^(walked|ran|cycled) (?:for )?(\d+) (?:minutes?|mins?|hours?)$/i))){
+ const n=+m[2]*(/hours?$/i.test(s)?60:1),activity={walked:'Walking',ran:'Running',cycled:'Cycling'}[m[1].toLowerCase()]
+ if(n>0&&n<=1440)return row('Movement',activity,{Activity:activity,Minutes:String(n)})
+ }
+ if((m=s.match(/^slept (?:for )?(\d+(?:\.\d+)?) hours?$/i))&&+m[1]<=24)return row('Wellness','Sleep',{'Sleep hours':m[1]})
+ if((m=s.match(/^read (\d+) pages?(?: (?:of|in) (.+))?$/i))){
+ if(!visible('Reading'))throw Error('Reading is hidden.')
+ const title=moneyKey(m[2]),books=rows('Reading').filter(x=>title&&title!=='my book'?moneyKey(x.Title)===title:x.Status==='Reading')
+ if(books.length!==1)throw Error('Which book? Use “Read 15 pages of Book Title” with one existing title, or add it under Reading first.')
+ const r=structuredClone(books[0]),err=logProgress(r,d,(+r['Current page']||0)+Number(m[1]))
+ if(err)throw Error(err)
+ return {book:r,old:books[0]}
+ }
+ throw Error('Try “Task: Call Sam tomorrow”, “Spent 50 on tea” or “Journal: …”.')
+}
+function batch10(text,today=now()){
+ const lines=commands10(text),seen=new Set()
+ return lines.map(raw=>{
+ try{
+ const result=action10(raw,today),r=result.book||result
+ if(!visible(r.type))throw Error('This section is hidden. Enable it in Personalise first.')
+ if(!r.Title.trim())throw Error('Add a title.')
+ const problem=lifeError(r)||financeError(r)||prepareTrip(r)
+ if(problem)throw Error(problem)
+ const key=result.book?'book'+D.rows.indexOf(result.old):js(r).toLowerCase()
+ if(seen.has(key))throw Error('Repeated update. Combine reading for the same book or remove the extra line.')
+ seen.add(key)
+ const duplicate=result.book?historyOf(result.old).some(x=>x.date===historyOf(r).at(-1).date&&x.amount===historyOf(r).at(-1).amount):rows(r.type).some(x=>x.Date===r.Date&&moneyKey(x.Title)===moneyKey(r.Title))
+ const details=result.book?'page '+(+result.old['Current page']||0)+' → '+r['Current page']:r.type==='Money'?r.Kind+' · '+cash(r.Amount)+' · no account selected':r.type==='Movement'?r.Minutes+' min':r.type==='Wellness'?r['Sleep hours']+' h':r.Time||r.Category||''
+ return {r,old:result.old,duplicate,label:[r.type,result.book?historyOf(r).at(-1).date:r.Date,r.Title,details].filter(Boolean).join(' · ')}
+ }catch(e){return {error:e.message,raw}}
+ })
+}
+function ask10(input,today=now()){
+ const q=moneyKey(input).replace(/[?.!]+$/,'')
+ const need=(...types)=>{if(!types.every(visible))throw Error('A section needed for this answer is hidden. You can enable it in Personalise.')}
+ const list=(label,items)=>label+(items.length?'\n'+items.slice(0,40).join('\n')+(items.length>40?'\n… and '+(items.length-40)+' more':''):' No matching records.')
+ const titles=rs=>rs.map(r=>r.Title)
+ const tx=()=>rows('Money').filter(x=>x.Date<=today)
+ const match=t=>{
+ const choices=rows(t).filter(x=>q.includes(moneyKey(x.Title))&&x.Title.trim())
+ if(choices.length!==1)throw Error('Include the exact title of one entry from '+t+'.')
+ return choices[0]
+ }
+ const period=q.match(/\b(this|last|previous|next) (month|year|week)\b/)
+ const mode=period?period[2][0].toUpperCase()+period[2].slice(1):'Month'
+ let {a,b}=reviewRange(mode,today,period?(period[1]==='this'?0:period[1]==='next'?1:-1):0)
+ if(/\btoday\b/.test(q))a=b=today
+ if(/\byesterday\b/.test(q))a=b=shift(today,-1)
+ const year=q.match(/\b(19\d\d|20\d\d)\b/)
+ if(year){a=year[1]+'-01-01';b=year[1]+'-12-31'}
+ if(/\bcard (bills?|payments?)\b/.test(q)){
+ need('Card bills','Money')
+ return list('Outstanding statements · '+a+' to '+b,accountReport('Card bills',today,tx()).filter(x=>x.bill>0&&between9(x.row.Due,a,b)).map(x=>x.row.Title+' · '+x.row.Due+' · '+valueOfMoney(x.bill)))
+ }
+ if(/\bplants?\b/.test(q)&&/water/.test(q)){
+ need('Garden')
+ return list('Watering due or overdue · '+today,titles(rows('Garden').filter(x=>plantJobs(x).some(j=>j.label==='Water'&&j.date<=today))))
+ }
+ if(/grocer|shopping list/.test(q)&&!/spen|cost|expense/.test(q)){
+ need('Kitchen')
+ return list('This week’s meals and pantry shortfalls',shoppingList(today).map(x=>x.name+' · '+x.count+' '+x.unit))
+ }
+ if(/books?/.test(q)&&/unread|not started|yet to read/.test(q)){
+ need('Reading');return list('Yet to read',titles(rows('Reading').filter(x=>x.Status==='Yet to read')))
+ }
+ if(/tasks?/.test(q)&&/pending|overdue|late/.test(q)){
+ need('Tasks')
+ const cutoff=/month|30 days/.test(q)?shift(today,-30):today
+ return list('Open one-time tasks due before '+cutoff,overdue(cutoff).map(x=>x.Title+' · '+startDay(x)))
+ }
+ if(/\btrip\b/.test(q)&&/spen|cost/.test(q)){
+ need('Travel','Money')
+ const trip=/last trip/.test(q)?rows('Travel').filter(x=>x.Stage==='Completed'&&(x.End||x.Date)<=today).sort((x,y)=>(y.End||y.Date).localeCompare(x.End||x.Date))[0]:match('Travel')
+ if(!trip)return 'No completed trip found.'
+ return trip.Title+' · personal expenses through '+today+' · '+valueOfMoney(totalMoney(tx().filter(x=>x.Kind==='Expense'&&moneyKey(x.Trip)===moneyKey(trip.Title))))+'. Shared bills are tracked separately.'
+ }
+ if(/\bloan\b/.test(q)&&/end|left|remaining|payoff|finish/.test(q)){
+ need('Loans','Money')
+ const r=match('Loans'),{left}=progressMoney(r,tx()),payment=cents(r['Monthly payment'])
+ let n=0,balance=left
+ while(balance>0&&n<600){
+ const paid=payment-Math.round(balance*(+r['Annual rate (%)']||0)/1200)
+ if(paid<=0)break
+ balance-=paid;n++
+ }
+ return r.Title+' · principal remaining '+valueOfMoney(left)+'. '+(balance>0?'Check payment and rate. No payoff within 600 payments.':n+' monthly payments estimated at the recorded fixed rate and instalment, excluding fees and prepayments.')
+ }
+ if(/\b(goal|deposit|target)\b/.test(q)&&/need|left|remaining|progress/.test(q)){
+ need('Savings','Money');const r=match('Savings');return r.Title+' · '+valueOfMoney(progressMoney(r,tx()).left)+' left to reach the recorded target.'
+ }
+ if(/topics?/.test(q)&&/finished|complete/.test(q)){
+ need('Learning')
+ const courses=Array.from(new Set(rows('Learning').map(x=>moneyKey(x.Course)).filter(x=>x&&q.includes(x))))
+ if(courses.length>1||!courses.length&&/\bin\b/.test(q))throw Error('Include one exact course name or ask “How many topics have I completed?”')
+ const rs=rows('Learning').filter(x=>(!courses.length||moneyKey(x.Course)===courses[0]))
+ return rs.filter(x=>studyComplete(x)&&(!period&&!year||between9(x['Completed on']||x.done[0],a,b))).length+' completed topics out of '+rs.length+' recorded'+(courses.length?' in '+rs[0].Course:'')+'.'
+ }
+ if(a>today)throw Error('Choose a past or current period.')
+ const stats=reviewFacts(a,b,today),prefix=a+' to '+(b>today?today:b)+'\n'
+ if(/routine|ritual/.test(q)){
+ need('Rituals');return prefix+stats.done+' of '+stats.count+' routines completed · '+stats.percent+' · '+stats.skip+' skipped.'
+ }
+ if(/achievements?|highlights?|milestones?/.test(q))return list(prefix+'Recorded highlights',stats.marks.map(({date,r})=>date+' · '+r.type+' · '+r.Title))
+ if(/\b(save|saved|savings|spend|spent|income|expenses|spending)\b/.test(q)){
+ need('Money')
+ const category=q.match(/(?:spend|spent|spending) on (.+?)(?: (?:this|last|previous) (?:year|month|week)| today| yesterday|$)/)
+ if(category)return prefix+category[1]+' · '+valueOfMoney(totalMoney(stats.dated.filter(r=>r.type==='Money'&&r.Kind==='Expense'&&moneyKey(r.Category)===category[1])))
+ return prefix+'Income '+valueOfMoney(stats.income)+' · spending '+valueOfMoney(stats.spent)+' · income less spending '+valueOfMoney(stats.net)+' · goal deposits '+valueOfMoney(stats.deposits)+'.'
+ }
+ if(/\b(pages|books)\b/.test(q)){need('Reading');return prefix+stats.pages+' pages logged · '+stats.read+' books finished.'}
+ if(/movement|exercise/.test(q)){need('Movement');return prefix+stats.minutes+' minutes across '+stats.sessions+' completed sessions.'}
+ throw Error('Try a suggested question or use Search entries below.')
+}
+function proposed10(actions){
+ if(!actions.length||actions.some(x=>x.error))throw Error('Select at least one valid update.')
+ const next={...D,rows:[...D.rows]}
+ for(const {r,old} of actions){
+ if(!visible(r.type))throw Error('Review the visible sections again.')
+ if(old){
+ const i=next.rows.indexOf(old)
+ if(i<0)throw Error('Reading changed. Preview again.')
+ next.rows[i]=r
+ }else next.rows.unshift(r)
+ }
+ checkJournal(next)
+ if(new Blob([js(next)]).size>30000000)throw Error('Journal storage limit reached.')
+ return next
+}
+function tracker10(text){
+ const m=text.match(/^(?:create|build|make) (?:a |an )?(.{1,80}?) (?:tracker|dashboard) with (.+?)[.!]?$/i)
+ if(!m)return null
+ if(!visible('Custom trackers'))throw Error('Enable Custom trackers first.')
+ const cap=x=>x[0].toUpperCase()+x.slice(1)
+ const title=cap(m[1].trim())+' tracker'
+ const fields=m[2].split(/,\s*(?:and\s+)?|\s+and\s+/i).map(label=>label.trim()).filter(x=>x&&!/^(title|date|notes)$/i.test(x)).map(x=>{
+ const label=cap(x),type=/\b(date|deadline|renewal|expiry|birthday)\b/i.test(x)?'date':/\b(status|stage)\b/i.test(x)?'status':/\b(cost|price|minutes|hours|pages?|quantity|count|distance|rating|total|balance|budget)\b/i.test(x)?'number':/\b(paid|checked|completed|enabled)\b/i.test(x)?'checkbox':'text'
+ return {label,type}
+ })
+ return trackerDefinition(trackerSpec({title,fields}))
+}
+
+function respond10(){
+ if(!admitted()||page!=='Companion')return
+ clear10()
+ const field=$('words10'),text=field.value.trim(),out=$('answers10'),owner=user,version=rev,snapshot=D,today=now()
+ try{
+ const spec=tracker10(text)
+ if(spec)return trackerBuilder(-1,false,spec)
+ if(/^(how|when|what|which|where|show|list|who|did|have|is|are|do|tell)\b/i.test(text)||text.endsWith('?')&&!/^(journal|memory|note|task|wish)\s*:/i.test(text)){
+ const answer=ask10(text,today)
+ out.innerHTML='<article><small>FROM YOUR VISIBLE ENTRIES</small><p class=note style="white-space:pre-line">'+esc(answer)+'</p>'+btn('Read aloud','speak10()','on')+btn('Stop reading','window.speechSynthesis?.cancel()')+'</article>'
+ return
+ }
+ const batch=batch10(text,today)
+ out.innerHTML='<h3>Review updates</h3><p>Only checked items will be saved. Edit your message to clarify anything.</p>'+batch.map((a,i)=>a.error?'<article><strong>'+esc(a.raw)+'</strong><p>'+esc(a.error)+'</p></article>':'<article><label><input type=checkbox value="'+i+'" '+(a.duplicate?'':'checked')+'> '+esc(a.label)+'</label>'+(a.duplicate?'<small>Possible duplicate. Select only to record it again.</small>':'')+'</article>').join('')+'<p role=status id=notice10></p>'+(batch.some(x=>!x.error)?'<button class=primary id=apply10>Save selected updates</button>':'')
+ if($('apply10'))$('apply10').onclick=()=>{
+ try{
+ if(!admitted()||!user||user!==owner||page!=='Companion'||rev!==version||snapshot!==D||today!==now()||text!==field.value.trim()||busy||dirty||!out.isConnected)throw Error('Wait for sync and preview again before saving.')
+ const selected=Array.from(out.querySelectorAll('input:checked'),x=>batch[+x.value])
+ const next=proposed10(selected)
+ $('apply10').disabled=true;D=next;save()
+ }catch(e){$('notice10').textContent=e.message}
+ }
+ }catch(e){out.textContent=e.message}
+}
+function speak10(){
+ const speech=window.speechSynthesis,voice=speech?.getVoices().find(v=>v.localService&&/^en/i.test(v.lang))
+ if(!voice)return $('mic10').textContent='No on-device English voice available. Try your device’s screen reader.'
+ const msg=new SpeechSynthesisUtterance($('answers10').querySelector('.note').textContent)
+ msg.voice=voice;speech.cancel();speech.speak(msg)
+}
+let listening10=null
+function stop10(){
+ if(listening10){const rec=listening10;listening10=null;rec.abort()}
+}
+function voice10(){
+ const supported=window.SpeechRecognition||window.webkitSpeechRecognition
+ modal('Voice input','<p>Your browser may send audio to its speech provider. Avoid private details. Dictation appends text for you to review. It never saves automatically.</p>'+(supported?btn('Start dictation','listen10()','primary'):'<p>Browser speech recognition is unavailable here. Use the microphone on your keyboard in Message.</p>'))
+}
+function listen10(){
+ if(!admitted()||page!=='Companion')return
+ box.close();clear10()
+ const field=$('words10'),status=$('mic10'),owner=user
+ try{
+ const rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)()
+ listening10=rec;rec.lang='en-IN';rec.continuous=false;rec.interimResults=false
+ status.innerHTML='Listening… '+btn('Cancel dictation','stop10();$("mic10").textContent=""')
+ const active=()=>listening10===rec&&field.isConnected&&owner===user&&admitted()&&page==='Companion'
+ rec.onresult=e=>{if(active()){listening10=null;clear10();field.value+=(field.value?'\n':'')+e.results[0][0].transcript;status.textContent='Check the transcript, then ask or preview.'}}
+ rec.onerror=()=>{if(active())status.textContent='Could not transcribe. Check microphone access or type instead.'}
+ rec.onend=()=>{if(active()&&status.querySelector('button'))status.textContent='No speech detected.';if(listening10===rec)listening10=null}
+ rec.start()
+ }catch{listening10=null;status.textContent='Use your keyboard microphone or type instead.'}
+}
+
 function view(){
  if(!admitted())return ""
  if(page==='Today')return dashboard()
@@ -2361,13 +2625,15 @@ function view(){
  if(page==='Backup')return out+vaultView()
  if(page==='Custom trackers')return out+trackerHub()
  if(Object.hasOwn(growBase,page)||D.custom.some(c=>c.name===page))return out+(Object.hasOwn(growBase,page)?growPanel(page,rs):trackerStats(page,rs))+'<label>Filter entries<input type=search oninput="filterLife(this.value)" placeholder="Search titles, fields and notes"></label><div class=grid id=lifeCards>'+rs.map(r=>item(r,true)).join('')+'</div>'
- if(page==='Companion')return out+searchPanel()
+ if(page==='Companion')return out+companionView()
  if(page==='Accounts')return out+accountPanel(rs)
  if(page==='Look back')return out+reviewPanel()
  if(page==='Focus')out+=focusPanel()
  return out+'<div class=grid>'+(rs.map(r=>item(r,true)).join('')||'<article>No entries yet. '+(schema(page)?add(page):'')+'</article>')+'</div>'
 }
 function render(){
+ stop10()
+ if(page!=='Companion'&&window.speechSynthesis?.speaking)window.speechSynthesis.cancel()
  if(!admitted())return limited()
  let palette=paletteFor(D.theme,D.profile,dt(day).getMonth())
  if(document.body.dataset){
