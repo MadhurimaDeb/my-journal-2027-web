@@ -786,5 +786,45 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  startB1()
  console.log('Passed B1 planner, device choices, skipped and overdue items, undo, single writes, hidden sections and leap year')
 }
+{
+ D=structuredClone(fresh);user='demo';access='approved';rev=1;dirty=busy=false;day=now();page='Today'
+ let cloud
+ client={from(){return {update(rec){this.rec=rec;cloud=structuredClone(rec.journal);return this},eq(){return this},select(){return this},single(){return {data:{revision:this.rec.revision}}}}}}
+ D.profile={...profileDefaults(),zone:'America/New_York'}
+ day=now()
+ D.dailyB2={...defaultB2(),counters:[{name:'Practice',goal:3,days:{}}]}
+ D=migrate11(D).draft
+ const restore=async()=>{await Promise.resolve();D=await unpackJournal(js(await packJournal(cloud)));assert.deepEqual(D,cloud)}
+ for(const [k,v,i] of [['water',0],['mood','Calm'],['food','Lunch'],['move',10],['counts',1,0]]){
+ const before=structuredClone(D)
+ assert.ok(tapB2(k,v,i));await restore();assert.ok(canUndoB2());undoB2();await Promise.resolve();assert.deepEqual(D,before)
+ }
+ assert.ok(tapB2('water',1));await restore();assert.ok(tapB2('water',1));await restore();undoB2();assert.equal(waterB2(day),1)
+ assert.ok(tapB2('mood','Calm'));assert.ok(tapB2('mood','Low'));await restore();undoB2();assert.equal(moodB2(day).Mood,'Calm')
+ const start=Date.parse('2025-03-09T04:00Z'),end=Date.parse('2025-03-09T11:00Z')
+ assert.equal(instantB2('2025-03-08T23:00'),start)
+ assert.ok(Number.isNaN(instantB2('2025-03-09T02:30')))
+ assert.equal(nightB2(Date.parse('2025-11-02T03:00Z'),Date.parse('2025-11-02T12:00Z'))['Sleep hours'],'9')
+ assert.ok(tapB2('sleep','start',0,start));await restore();assert.equal(prefsB2().start,start)
+ assert.equal(tapB2('sleep','start'),false)
+ assert.ok(tapB2('sleep','wake',0,end));await restore()
+ assert.equal(D.rows[0].Date,'2025-03-09');assert.equal(D.rows[0]['Sleep hours'],'7')
+ assert.equal(tapB2('sleep','wake'),false)
+ const broken=structuredClone(D);broken.rows[0]._sleepB2.end=start;assert.throws(()=>checkJournal(broken))
+ undoB2();assert.equal(prefsB2().start,start)
+ assert.ok(tapB2('sleep','cancel'));await restore()
+ const n=D.rows.length
+ for(const Time of ['08:00','20:00'])D.rows.push({...makeRow('Wellness','Example',day),Record:'Medication',Time,'Interval days':'1',_daysB2:[(dt(day).getDay()+6)%7]})
+ assert.equal(recordsB2('meds',shift(day,1)).length,0)
+ assert.ok(tapB2('meds',1,n));await restore();assert.equal(valueB2('meds',day),'1 / 2')
+ assert.equal(tapB2('meds',1,n),false);assert.ok(tapB2('meds',1,n+1));await restore();assert.equal(valueB2('meds',day),'2 / 2')
+ undoB2();assert.equal(valueB2('meds',day),'1 / 2')
+ D.rows.push(makeRow('Personal care','Example',day));assert.ok(tapB2('care',1,n+2));await restore();undoB2()
+ D.dailyB2.off=['water'];assert.equal(showB2('water'),false);assert.equal(allowedB2('water'),true)
+ D.hidden=['Wellness'];assert.equal(tapB2('water',1),false)
+ day=shift(now(),1);assert.equal(tapB2('move',10),false)
+ D.dailyB2.counters[0].days[day]=-1;assert.throws(()=>checkJournal(D))
+ console.log('Passed B2 daily trackers, saved undo, backup reload, DST, medicine schedules, visibility and invalid data')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
