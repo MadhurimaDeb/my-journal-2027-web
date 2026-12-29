@@ -1074,5 +1074,68 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  assert.equal(cashFlowC2(d).projected,null)
  console.log('Passed C2 year rollover, reserve thresholds, partial and full payments, unbilled cycles, bank transfers, one-off receipts, dated copies and forecast totals')
 }
+{
+ user='demo-c3';access='approved';page='Money';dirty=busy=false;rev=1
+ D=structuredClone(fresh);day=now()
+ const first='2020-01-01',later='2020-02-01',end='2020-02-29'
+ const make=(type,name,fields,date=first)=>({...makeRow(type,name,date),...fields})
+ const salary=make('Commitments','Studio',{Amount:'50000',Owner:'Mira',Flow:'Income'})
+ const loan=make('Loans','Car',{Principal:'30000','Monthly payment':'10000','Annual rate (%)':'0',Due:'2020-01-31'})
+ const stock=make('Portfolio','Fund',{Units:'10','Unit cost':'100','Current price':'110','Asset class':'Funds'})
+ const goal=make('Savings','Travel',{Saved:'900',Target:'1000',Returns:'400','Monthly contribution':'100'})
+ const bank=make('Balances','Bank',{Owner:'Mira',Balance:'50000'})
+ D.rows=[salary,loan,stock,goal,bank]
+ const baseline=worthC3(first)
+ assert.equal(baseline.net,cents(21100))
+ assert.equal(worthC3('2019-12-31').net,null)
+ const changed=revisionC3(salary,{date:later,value:'60000'})
+ const floating=revisionC3(loan,{date:later,value:'12'})
+ const price=revisionC3(stock,{date:later,units:'10',cost:'100',value:'195'})
+ D.rows=[changed,floating,price,goal,bank]
+ assert.equal(financialReport('2020-01',first).expected[0].n,cents(50000))
+ assert.equal(financialReport('2020-02',later).expected[0].n,cents(60000))
+ assert.equal(worthC3(first).net,baseline.net);assert.equal(worthC3(later).classes.get('Funds'),cents(1950))
+ assert.throws(()=>revisionC3(price,{date:later,value:'-1',units:'1',cost:'1'},true))
+ assert.throws(()=>revisionC3(changed,{date:later,value:'61000'}))
+ assert.throws(()=>revisionC3(changed,{date:'2019-01-01',value:'1'}))
+ assert.equal(amortC3(loan,first).end,'2020-03-31')
+ const projection=amortC3(floating,first)
+ assert.equal(projection.schedule[1].date,end);assert.equal(projection.schedule[1].interest,cents(200))
+ assert.equal(projection.end,'2020-04-30')
+ assert.ok(amortC3({...loan,'Annual rate (%)':''},first).reason)
+ assert.ok(amortC3({...loan,'Annual rate (%)':'100','Monthly payment':'1'},first).reason)
+ const payment=(amt,principal,date,extra=false)=>make('Money','Car',{Kind:'Loan payment',Account:'Bank',Category:'Car',Amount:amt,'Principal portion':principal,...(extra?{_c3:{extra:true}}:{})},date)
+ D.rows.push(payment('5000','5000','2020-01-02',true))
+ assert.equal(amortC3(floating,'2020-01-02').extra,cents(5000))
+ assert.equal(financialReport('2020-01','2020-01-02').pending.find(x=>x.r===floating).n,cents(10000))
+ D.rows.push(payment('10000','10000','2020-01-31'),payment('10150','10000',end))
+ assert.equal(amortC3(floating,end).actual,cents(150))
+ assert.equal(amortC3(floating,end).left,cents(5000))
+ assert.equal(amortC3(floating,end).schedule[0].date,'2020-03-31')
+ assert.ok(financeError(payment('6000','6000',end)))
+ const id=crypto.randomUUID()
+ price._c3.goal=id;goal._c3={id}
+ assert.equal(milestoneListC3(end).length,0)
+ D.rows.push(payment('5000','5000',end,true))
+ D.rows.push(make('Money','Travel',{Category:'Travel',Kind:'Goal deposit',Account:'Bank',Amount:'100'},end))
+ assert.equal(amortC3(floating,end).closed,end)
+ assert.equal(milestoneListC3(end).length,2)
+ assert.equal(milestoneListC3(end)[0].n,cents(10000))
+ assert.equal(milestoneListC3(end)[1].n,cents(100))
+ D=migrate11(D).draft
+ const balance=worthC3(end).cash,count=D.rows.length
+ let writes=0
+ client={from(){return {update(r){this.rec=r;writes++;return this},eq(){return this},select(){return this},single(){return {data:{revision:this.rec.revision}}}}}}
+ for(const item of milestoneListC3(end)){acknowledgeC3(item.i,item.date);await Promise.resolve();acknowledgeC3(item.i,item.date)}
+ assert.equal(writes,2)
+ D=await unpackJournal(js(await packJournal(D)))
+ assert.equal(milestoneListC3(end).length,0)
+ assert.equal(worthC3(end).cash,balance);assert.equal(D.rows.length,count)
+ assert.equal(worthC3(first).net,baseline.net)
+ assert.equal(rows('Portfolio')[0]._c3.goal,rows('Savings')[0]._c3.id)
+ const bad=structuredClone(D);bad.rows[1]._c3.history[0].date='2020-02-31';assert.throws(()=>checkJournal(bad))
+ D.hidden=['Portfolio'];assert.equal(worthC3(end).holdings.length,0)
+ console.log('Passed C3 dated pay, rates and valuations, leap schedules, prepayments, principal-only goals, milestone acknowledgements and restored history')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
