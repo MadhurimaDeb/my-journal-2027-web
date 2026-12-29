@@ -4,9 +4,21 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## D1 · My year
+## D2 · Progress garden
 
-**12 of 28 steps implemented on the review branch.** [D2 is next](IMPLEMENTATION.md) for savings jars, milestone mountains, walking paths and focus gardens. Public deployment remains on hold.
+**13 of 28 steps implemented on the review branch.** [D3 is next](IMPLEMENTATION.md) for Everyday and Creative modes, palettes, fonts and seasonal scenes. Public deployment remains on hold.
+
+Open **My year → Progress garden** for the first active savings goal and wish, plus walking and focus minutes for the selected week. Open each section for the full list and edits. **Text only** hides the still illustrations for this session and keeps the figures visible.
+
+- **Savings** fills each jar with opening principal and deposits through today. Returns are separate. Open **Money → Financial history → Goals** to view principal at an earlier date. Only unfinished positive targets get jars. Reached goals appear in **Achievement history** with the date principal first reached the target.
+- **Bucket list** places the marker on each mountain using completed counts against the target. Achieved wishes appear in history. Retired wishes stay in the underlying list.
+- **Movement** shows completed walks logged as Walk or Walking. **Focus** uses saved minutes. Choose any date to see its Monday–Sunday week. Stone size and flower height use that week’s highest daily total as the scale. A dash means no minutes were recorded.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/205c55591068e6b26d7e26f87632aaaa3701df8e) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/f9829917408410e0df0f690ee8ef5b6109a68e96)
+
+All 34 regression groups passed. Isolated Chrome checks with fictional records passed at 320, 390, 820, 1080 and 1440 px. Physical device, live sync and B4 speech checks remain open.
+
+## D1 · My year
 
 Open **My year** and choose an activity. **Daily Mosaic** places each month in a Monday-first calendar. **Year in Pixels** gives each month one row. Scroll sideways on phones. Choose a date to open Today, then return to My year to keep that date.
 
@@ -226,7 +238,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11A · Preserve data and preview Today | Complete in review | Restore fixtures, undo, stable links and visual approval |
 | 11B · Daily log and work mode | B1–B3 complete in review · B4 implemented, live speech checks open | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | C1–C3 complete in review | One-time setup, quick balance updates, future bills and financial history |
-| 11D · Dashboard and appearance | D1 in review · D2 next | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
+| 11D · Dashboard and appearance | D1–D2 in review · D3 next | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | Proposed | Private albums, scrapbook, travel import and calculated fields |
 | 11F · Connected workflows | Proposed | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
 | 11G · Collaboration | Proposed | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
