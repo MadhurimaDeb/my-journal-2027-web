@@ -39,7 +39,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 2 · Recovery and data ownership | Complete | Versioned backups, validated restore preview, rollback, safe reset, account export and deletion controls |
 | 3 · Personalisation | Complete | Guided onboarding, regional and lifestyle settings, illustrated seasonal scenes, dashboard ordering, creative mode and mobile accessibility |
 | 4 · Daily planning | Released · iOS Simulator verified | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
-| 5 · Money | Planned | Accounts, budgets, cash-flow warnings, savings, loans, portfolio, group settlements and reconciled reports |
+| 5 · Money | In progress | Accounts, budgets, cash-flow warnings, savings, loans, portfolio, group settlements and reconciled reports |
 | 6 · Wellness and home | Planned | Mood, sleep, movement, care, meals, groceries, home projects, garden and wardrobe schedules |
 | 7 · Learning and creating | Planned | Nested milestones, reading history, hobbies, creator pipeline and custom trackers with validated imports |
 | 8 · Travel and memories | Planned | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
@@ -135,3 +135,17 @@ Run `node test.cjs` to check calendar boundaries, history splits, validation, ov
 Tests include cross-midnight zone changes, daylight saving gaps, holidays, work overrides, linked and undated records, forecast formatting and backup restoration.
 
 [Release 46](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52449918884) delivered a live Kolkata forecast from the city preset. At 390 CSS pixels, the holiday picker, undated toggle and linked-task draft opened without horizontal overflow. The calendar also fit at 320 pixels. The test did not save changes. A separate iPhone 17 Pro Simulator test ran the planner in iOS Safari with fictional data at 402 CSS pixels. The holiday dialog and calendar fit. Selecting No date disabled date and event time zone, excluded the zone from form submission and restored both inputs when cleared. This was a local test without live authentication or writes. A physical iPhone was unavailable.
+
+## Phase 5 · Money
+
+Open **Money → Bank check-in** to start. Use a distinct nickname for each bank or card, with the owner and a closing balance. Never enter banking credentials or full account numbers. Entries are manual, with one display currency for the journal.
+
+- **Cycle & cushion** defaults to calendar months and 30,000 in the selected currency. A start day of 26 puts a 31 December salary in January. Changing the cycle regroups reports. Projections exclude expected income until recorded.
+- **Money** logs income, purchases, bank transfers, card repayments, goal deposits and loan payments. Use matching account labels. Balance calculations start at the latest closing snapshot and apply only later entries. Purchases on a card count as spending once. Transfers and repayments move balances without adding spending.
+- **Card bills** tracks outstanding balances, generated statements, payments and due dates. Each new snapshot supersedes the previous snapshot for that card. Include any unpaid prior balance in the new statement if applicable.
+- **Budgets** uses a category or an overall limit. **Commitments** handles fixed costs and expected income. Match the commitment title in the transaction category. Use **Plan changes** to override a single cycle or record coverage already reflected in a balance. End a recurring plan before creating a revised amount.
+- **Savings** separates opening principal and deposits from returns. **Loans** separates the principal portion from total payments. Repayment estimates assume a constant rate and monthly payments, with no fees. **Portfolio** uses manually entered units and prices.
+- **Shared** splits group expenses equally, by percentage or by amount. Use a manual conversion rate if needed. **Settlements** records partial or full repayments. Group records are separate from the personal ledger. Record each actual bank or card transaction only once in Money.
+- **Annual report** shows logged monthly bank flows, purchases, income, deposits and principal repaid. Snapshot differences show discrepancies versus recorded activity. Figures depend on the completeness of entries and labels.
+
+Automated tests use fictional figures for cycle cutoffs, transfers, card statements, repayment calculations, reconciliation, single-cycle overrides, group rounding, partial settlements and backup compatibility.
