@@ -1,6 +1,6 @@
 # My Journal 2027 · Implementation order
 
-**Next up — B4.** Seven steps are complete on the review branch. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
+**B4 is in review.** Eight of 28 steps are implemented on the review branch. Seven have closed review. B4 still needs a spoken English command on desktop and a physical iPhone. C1 is next for household finance setup. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
 
 Phases 0–10 are the public baseline. The review branch has an interactive fictional Today concept, record identifiers and task links, undo, recovery rehearsals and English Speak previews. None of these branch changes imply approval for public deployment. The visual direction and physical microphone checks remain open.
 
@@ -31,7 +31,7 @@ Give each main activity its own page with the journal navigation available. Open
 | B1 · Complete in review | Connect approved Today to signed-in records. Add device start preferences, Still open today, quick add, separate task and routine progress and collapsible Done. | Overdue, undated, skipped and completed items behave correctly. Editing here or in Tasks updates both views once. |
 | B2 · Complete in review | Add selectable water, meals, mood, movement, sleep, care, medication schedules and counters. Include an illustrated filling glass and optional flowers for completed routines. | One tap and undo survive a saved reload. Confirm on two physical devices before release. Bedtime across midnight, time changes and two independent medicine schedules remain accurate. |
 | B3 · Complete in review | Add actual start/end work, recurring shifts, commute buffers, quiet mode, finish reminders and resumable focus and rest with optional garden or candle visuals. | Reload during a break, finish once and verify focus minutes and restored prompts. |
-| B4 | Extend Speak to daily commands including water, task completion and rescheduling. Use the same actions as manual entry. | A mixed command previews each change. Ambiguous tasks require selection. Cancelling or switching apps saves nothing. Verify an actual short English command on iPhone and desktop. |
+| B4 · In review | Extend Speak to daily commands including water, task completion and rescheduling. Use the same actions as manual entry. | A mixed command previews each change. Ambiguous tasks require selection. Cancelling or switching apps saves nothing. Verify an actual short English command on iPhone and desktop. |
 
 ## 11C · Household finances
 
