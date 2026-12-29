@@ -1,8 +1,12 @@
 # My Journal 2027 · Implementation order
 
-**Next up — B2.** The A4 design direction carries into B1. Five steps are complete on the review branch. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
+**Next up — B3.** Six steps are complete on the review branch. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
 
 Phases 0–10 are the public baseline. The review branch has an interactive fictional Today concept, record identifiers and task links, undo, recovery rehearsals and English Speak previews. None of these branch changes imply approval for public deployment. The visual direction and physical microphone checks remain open.
+
+## Navigation for every section
+
+Give each main activity its own page with the journal navigation available. Open the corresponding detail page from its dashboard widget. Keep one-tap actions directly on Today. Reserve dialogs for quick edits, selections and confirmations. Check the page and its return path at both phone and desktop widths when working through each remaining section. B2 applies this pattern to the eight daily trackers. Other sections still need individual review.
 
 ## How we close an item
 
@@ -25,7 +29,7 @@ Phases 0–10 are the public baseline. The review branch has an interactive fict
 | Order | Change | Ready when |
 |---|---|---|
 | B1 · Complete in review | Connect approved Today to signed-in records. Add device start preferences, Still open today, quick add, separate task and routine progress and collapsible Done. | Overdue, undated, skipped and completed items behave correctly. Editing here or in Tasks updates both views once. |
-| B2 | Add selectable water, meals, mood, movement, sleep, care, medication schedules and counters. Include an illustrated filling glass and optional flowers for completed routines. | One tap and undo work across devices. Bedtime across midnight, time changes and two independent medicine schedules remain accurate. |
+| B2 · Complete in review | Add selectable water, meals, mood, movement, sleep, care, medication schedules and counters. Include an illustrated filling glass and optional flowers for completed routines. | One tap and undo survive a saved reload. Confirm on two physical devices before release. Bedtime across midnight, time changes and two independent medicine schedules remain accurate. |
 | B3 | Add actual start/end work, recurring shifts, commute buffers, quiet mode, finish reminders and resumable focus and rest with optional garden or candle visuals. | Reload during a break, finish once and verify focus minutes and restored prompts. |
 | B4 | Extend Speak to daily commands including water, task completion and rescheduling. Use the same actions as manual entry. | A mixed command previews each change. Ambiguous tasks require selection. Cancelling or switching apps saves nothing. Verify an actual short English command on iPhone and desktop. |
 
