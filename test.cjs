@@ -1201,5 +1201,43 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  D.hidden=[];access='revoked';assert.equal(progressD2(),'')
  console.log('Passed D2 dated principal, archived milestones, walking and focus weeks, still text, hidden sections and read-only projections')
 }
+{
+ D=structuredClone(fresh);day='2028-02-29';user='demo';access='approved';startB1()
+ const p=profileDefaults(),v=defaultsD3()
+ p.zone='UTC';D.profile=p;checkJournal(D)
+ assert.equal(lookD3().scene,'Auto')
+ Object.assign(v,{tone:'Dark',font:'Custom',family:'Georgia',accent:'#395863',weather:'Use requested forecast'})
+ p.mode='Creative';p.lookD3=v;p.months[1]='Rose';v.months[0]='#4a5256'
+ const copy=JSON.parse(JSON.stringify(D));checkJournal(copy);D=copy;startB1()
+ assert.deepEqual(lookD3(),v);assert.match(fontD3(lookD3()),/Georgia/)
+ assert.deepEqual(resetDraftA3(true).profile.lookD3,v)
+ for(const invalid of [{accent:'red'},{family:'bad;url()'},{font:'URL'},{months:['#fff']},{extra:true},{tone:'no'},{scene:'bad'},{strength:'bad'},{family:''}]){
+ assert.throws(()=>checkJournal({...D,profile:{...p,lookD3:{...v,...invalid}}}))
+ }
+ const light={...v,tone:'Light'}
+ assert.equal(paletteD3('Sage',p,0,light).colors[0],'#4a5256')
+ assert.deepEqual(paletteD3('Sage',p,1,light).colors,themes.Rose)
+ assert.equal(paletteD3('Sage',p,2,light).colors[0],v.accent)
+ assert.equal(paletteD3('Sage',p,2,{...v,tone:'Device'},true).dark,true)
+ for(const k of Object.keys(themes)){
+ const a=paletteD3(k,null,2,defaultsD3()),b=paletteD3(k,null,2,{...defaultsD3(),tone:'Dark'})
+ assert.notDeepEqual(a.colors,b.colors);assert.ok(b.colors.every(hexD3))
+ }
+ assert.equal(sceneryD3(v,0,12).kind,'Winter');assert.equal(sceneryD3(v,7,12).kind,'Lake');assert.equal(sceneryD3(v,4,12).kind,'Meadow')
+ assert.ok(sceneryD3({...v,scene:'Night'},4,12).night)
+ assert.ok(sceneryD3(v,4,19).night);assert.ok(!sceneryD3(v,4,6).night)
+ const data={expires:20,hours:[{time:'2028-02-29T07:00:00Z',data:{next_1_hours:{summary:{symbol_code:'lightrain'}}}}]}
+ assert.equal(effectD3(v,data,day,7,15),'Rain')
+ assert.equal(effectD3(defaultsD3(),data,day,7,15),'')
+ assert.equal(effectD3(v,data,day,7,20),'')
+ assert.equal(effectD3(v,data,day,8,15),'')
+ assert.equal(effectD3(v,null,day,7,10),'')
+ assert.equal(weatherLine({hours:[null,{}]},day),'')
+ D.profile.lookD3.header='Hide';assert.equal(heroB1(8,planB1(day)),'')
+ document.body.dataset={};document.hidden=true;document.dispatch('visibilitychange')
+ assert.equal(document.body.dataset.paused,'yes')
+ document.hidden=false;document.dispatch('visibilitychange');assert.equal(document.body.dataset.paused,'no')
+ console.log('Passed D3 old profiles, backup and layout retention, safe fonts and colours, all palette variants, monthly overrides, seasons, weather fallback and visibility')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
