@@ -158,6 +158,25 @@ body[data-home-b1=yes] main{margin-top:8px}
 .illustrationB3 svg:first-child{inset:10%;width:80%;height:80%}
 @media(max-width:720px){.columnsB3{display:block}.focusB3 .row{gap:5px}.focusB3 button{padding:10px}.heroWorkB3{border-radius:18px}}
 @media(prefers-reduced-motion:no-preference){body:not([data-motion=Reduce]) .flameB3{transform-origin:60px 35px;animation:flickerB3 2.7s ease-in-out infinite alternate}@keyframes flickerB3{from{transform:rotate(-4deg)}to{transform:rotate(5deg) scaleY(.88)}}}
+#answers10 article{overflow-wrap:anywhere;margin:10px 0;padding:12px 16px}
+#answers10{margin:18px auto;max-width:940px}
+#answers10 .artB4{width:50px;height:50px;flex:none;display:block}
+.artB4 svg{width:100%;height:100%}
+#answers10 label:has(input:checked){background:var(--b);border-radius:14px;color:var(--a)}
+#answers10 label span{min-width:0}
+#answers10 .headB4{background:linear-gradient(105deg,var(--b),var(--paper));border-radius:18px;position:relative;overflow:hidden;padding:18px 20px}
+.headB4 svg{position:absolute;inset:0 0 0 auto;width:52%;height:100%;mask-image:linear-gradient(90deg,transparent,black)}
+.headB4 h3{font-size:clamp(23px,3vw,32px);position:relative;margin:0}
+.headB4 small{color:var(--a);position:relative}
+#answers10 button{min-height:46px}
+@media(max-width:600px){#answers10 article{padding:9px}#answers10 .artB4{width:36px;height:36px}#answers10 .headB4{padding:13px}.headB4 svg{width:39%}}
+
+#answers10 fieldset{min-width:0;border:1px solid var(--b);border-radius:14px;padding:12px}
+#answers10 legend{color:var(--a);font-weight:600;max-width:100%}
+#answers10 label{display:flex;gap:12px;align-items:center;padding:9px 4px;min-height:44px;cursor:pointer}
+#answers10 input{width:20px;height:20px;flex-shrink:0;accent-color:var(--a)}
+.dailySpeakB4{background:linear-gradient(125deg,var(--paper),var(--b))}
+.dailySpeakB4 button{white-space:normal;text-align:left}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -2138,21 +2157,106 @@ function skipDay(i){
  r._plan.skip=skipped(r,day)?r._plan.skip.filter(d=>d!==day):[...r._plan.skip,day]
  r.done=r.done.filter(d=>d!==day);save()
 }
+// Use the same pure record changes for manual actions and Companion previews.
+function waterChangeB4(d,v){
+ const logs=rows('Wellness').filter(r=>r.Date===d&&r['Water glasses']!=='')
+ if(!v&&logs.length)return null
+ const old=logs.find(r=>v>0||+r['Water glasses']>=1)
+ if(!old&&v<0)return null
+ const r={...(old||makeRow('Wellness','Water',d)),'Water glasses':String(+(old?.['Water glasses']||0)+v)}
+ return {old,r}
+}
+function toggledB4(r,d){
+ return r.done.includes(d)?r.done.filter(x=>x!==d):[...r.done,d]
+}
+function moveB4(old,date,time=''){
+ if(!oneTask(old)||old.done.length)throw Error('Only open, one-time tasks can be moved here.')
+ const r=structuredClone(old),from=startDay(old)
+ r.Date=date
+ if(r._event)r._event.undated=false
+ if(r._plan){
+ r._plan.until='';r._plan.anchor=''
+ r._plan.checked=r._plan.checked.map(x=>x.startsWith(from+'|')?date+x.slice(10):x)
+ }
+ if(time&&zoned(old))throw Error('Use the task editor to change the time of a task in another time zone.')
+ if(time){
+ if(r._plan?.finish){
+ const minutes=x=>Number(x.slice(0,2))*60+Number(x.slice(3))
+ const end=minutes(time)+minutes(r._plan.finish)-minutes(old.Time)
+ if(!old.Time||end>=1440||end<=minutes(time))throw Error('Choose a valid finish in the task editor.')
+ r._plan.finish=String(Math.floor(end/60)).padStart(2,'0')+':'+String(end%60).padStart(2,'0')
+ }
+ r.Time=time
+ }
+ if(zoned(r))r.Date=shift(date,daysBetween(startDay(r),date))
+ const slot=eventSlot(r,date)
+ if(!slot||skipped(r,date)||r.Time&&(!convertTime(r.Date,r.Time,r._event?.zone||journalZone(),journalZone())||r._plan?.finish&&!convertTime(r.Date,r._plan.finish,r._event?.zone||journalZone(),journalZone())))throw Error('Choose a valid date and time in the task editor.')
+ const blocked=!!slot.time&&workBlocks(date).some(b=>slot.time<b.end&&(slot.finish?slot.finish>b.start:slot.time>=b.start))
+ return {old,r,blocked,slot}
+}
 function postpone(i){
- const r=D.rows[i]
- if(!oneTask(r)||r.done.length)return
- const tomorrow=shift(day,1),previous=r.Date
- r.Date=tomorrow
- if(zoned(r)){
- const diff=daysBetween(startDay(r),tomorrow)
- r.Date=shift(r.Date,diff)
+ const old=D.rows[i]
+ if(!old||!oneTask(old)||old.done.length)return
+ try{
+ const change=moveB4(old,shift(day,1))
+ if(change.blocked&&!confirm('Tomorrow overlaps work hours. Allow this task?'))return
+ D.rows[i]=change.r;save()
+ }catch(e){alert(e.message)}
+}
+function dailyB4(raw,today){
+ const s=raw.trim().replace(/^(?:please\s+)?(?:i\s+)?/i,'').replace(/[.!]$/,'').replace(/\s+/g,' ').trim()
+ const water=s.match(/^(?:log|add|drank|drink|record) (a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+) (?:glass(?:es)?(?: of)? water|water glass(?:es)?)(?: (today|yesterday|\d{4}-\d\d-\d\d))?$/i)
+ if(water){
+ if(!visible('Wellness'))throw Error('Enable Wellness in Personalise first.')
+ const unit=moneyKey(water[1])
+ const v=unit==='a'?1:/^[0-9]+$/.test(unit)?Number(unit):'zero one two three four five six seven eight nine ten eleven twelve'.split(' ').indexOf(unit)
+ if(v<1||v>100)throw Error('Give a whole number from 1 to 100 glasses.')
+ const d=date10(water[2],today)
+ if(d>today)throw Error('Choose today or a past date to record water.')
+ const before=waterB2(d)||0
+ return {...waterChangeB4(d,v),key:'water:'+d,label:'Water · '+d+' · '+before+' → '+(before+v)+' glasses'}
  }
- if(r.Time){
- const slot=eventSlot({...r,_plan:{...r._plan,until:''}},tomorrow)
- if(!slot||slot.date!==r.Date){r.Date=previous;return alert('Choose a valid time in the task editor.')}
- if(workBlocks(tomorrow).some(b=>slot.time<b.end&&(slot.finish||slot.time)>=b.start)&&!confirm('Tomorrow overlaps work hours. Allow this task?')){r.Date=previous;return}
+ const mark=s.match(/^mark (.+?) (?:as )?(?:done|complete|completed|finished)(?: today)?$/i)||s.match(/^(?:finish|finished|complete|completed|check off) (.+?)(?: today)?$/i)
+ const move=s.match(/^(?:move|reschedule|postpone) (.+?) (?:to |for )?(today|tomorrow|next (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\d{4}-\d\d-\d\d)(?: at (.+))?$/i)
+ if(!mark&&!move)return null
+ if(!visible('Tasks'))throw Error('Enable Tasks in Personalise first.')
+ const query=moneyKey((mark||move)[1]),short=query.replace(/^(?:(?:my|the) )?(?:task )?/,'')
+ const d=move?date10(move[2],today):today
+ if(d<today)throw Error('Choose today or a future date to reschedule.')
+ let time=''
+ if(move?.[3]){
+ const clock=move[3].match(/^(\d{1,2})(?::(\d\d))?\s*(a\.?m|p\.?m)?$/i)
+ if(!clock||+clock[1]>23||+clock[2]>59||!clock[2]&&!clock[3]||clock[3]&&(!+clock[1]||+clock[1]>12))throw Error('End with a time like 16:30 or 4 pm.')
+ time=String(clock[3]?+clock[1]%12+(/^p/i.test(clock[3])?12:0):+clock[1]).padStart(2,'0')+':'+(clock[2]||'00')
  }
- if(r._plan)r._plan.until='';save()
+ const available=rows('Tasks').filter(r=>oneTask(r)?!r.done.length&&!skipped(r,startDay(r)):due(r,today)&&!skipped(r,today)&&!r.done.includes(today))
+ const exact=available.filter(r=>[query,short].includes(moneyKey(r.Title)))
+ const matches=available.filter(r=>exact.includes(r)||short.length>=2&&moneyKey(r.Title).includes(short))
+ if(!matches.length)throw Error('No open task matched. Check its title, date and completion status.')
+ const options=matches.map(old=>{
+ const from=oneTask(old)?startDay(old):today
+ const oldSlot=eventSlot(old,from)
+ const context=[old.Title,old.Project,noDate(old)?'No date':from,oldSlot?.time,oneTask(old)?'':old.Repeat].filter(Boolean).join(' · ')
+ try{
+ if(mark){
+ if(noDate(old))throw Error('Give this task a date in Tasks before completing it.')
+ return {old,r:{...old,done:toggledB4(old,from)},label:'Complete · '+context,late:from<today}
+ }
+ const change=moveB4(old,d,time)
+ if(!noDate(old)&&from===d&&change.r.Time===old.Time)throw Error('This task is already scheduled for that time.')
+ return {...change,label:'Move · '+context+' → '+d+(change.slot.time?' · '+change.slot.time:'')+(change.slot.finish?' – '+change.slot.finish:'')}
+ }catch(e){return {error:e.message,label:context+' · '+e.message}}
+ })
+ if(options.length===1&&options[0].error)throw Error(options[0].error)
+ return options.length===1&&exact.length?options[0]:{options,raw}
+}
+function cardB4(a,i){
+ const label=x=>esc(x.label)+(x.blocked?' · Overlaps work or travel':'')
+ const mark=a.options||a.slot?watch():a.key?.startsWith('water:')?glass(Math.min(8,8*Number(a.r['Water glasses'])/prefsB2().goal)):a.r?.type==='Tasks'?vase(3):''
+ const art=mark?'<span class=artB4 aria-hidden=true>'+mark+'</span>':''
+ if(a.error)return '<article><strong>'+esc(a.raw)+'</strong><p>'+esc(a.error)+'</p></article>'
+ if(a.options)return '<article><fieldset><legend>Choose the task</legend><div class=row>'+art+'<strong>'+esc(a.raw)+'</strong></div>'+a.options.map((v,k)=>'<label><input type=radio name="choice'+i+'" value="'+i+'" data-choice="'+k+'" '+(v.error?'disabled':'')+'> '+'<span>'+(k+1)+'. '+label(v)+'</span></label>').join('')+'<label><input type=radio name="choice'+i+'" value="-1"> Skip this command</label></fieldset></article>'
+ return '<article><label><input type=checkbox value="'+i+'" '+(a.duplicate||a.blocked?'':'checked')+'>'+art+'<span>'+label(a)+'</span></label>'+(a.duplicate?'<small>Possible duplicate. Select only to record it again.</small>':a.blocked?'<small>Select to allow this move during blocked hours.</small>':'')+'</article>'
 }
 const applicable=d=>D.rows.filter(r=>visible(r.type)&&scheduled(r)&&due(r,d)&&!skipped(r,d))
 function tally(start,n){
@@ -2248,7 +2352,7 @@ function taskMatches(q,filter){
  }).sort(prioritySort).map(r=>item(r,true)).join('')||'<p>No matching tasks.</p>'
 }
 function filterTasks(){$('taskResults').innerHTML=taskMatches($('taskQuery').value,$('taskFilter').value)}
-function toggle(i,d){let r=D.rows[i];if(r.type==='Learning'){studyToggle(r);save();return}if(skipped(r,d))return;r.done=r.done.includes(d)?r.done.filter(x=>x!==d):[...r.done,d];save()}
+function toggle(i,d){let r=D.rows[i];if(r.type==='Learning'){studyToggle(r);save();return}if(skipped(r,d))return;r.done=toggledB4(r,d);save()}
 const cash=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:D.currency}).format(n),sum=(rs,k)=>rs.reduce((n,r)=>n+(+r[k]||0),0),expenses=rs=>sum(rs.filter(r=>r.Kind==='Expense'),'Amount')
 function item(r,full=false,occurrence){
  let i=D.rows.indexOf(r),d=occurrence||(due(r,day)?day:startDay(r)),done=r.type==='Learning'?studyComplete(r):r.done.includes(d),check=!skipped(r,d)&&(!scheduled(r)||noDate(r)||due(r,d))&&['Tasks','Rituals','Learning'].includes(r.type)
@@ -2513,12 +2617,10 @@ function tapB2(k,v,i,ms=Date.now()){
  const add=(type,title,data)=>list.unshift(Object.assign(makeRow(type,title,day),data))
  if(k==='water'){
  if(![1,-1,0].includes(v))return false
- const logs=list.filter(r=>r.Date===day&&r.type==='Wellness'&&r['Water glasses']!=='')
- if(!v&&logs.length)return false
- const r=logs.find(x=>v>0||+x['Water glasses']>=1)
- if(!r&&v<0)return false
- if(r)list[list.indexOf(r)]={...r,'Water glasses':String(+r['Water glasses']+v)}
- else add('Wellness','Water',{'Water glasses':String(v)})
+ const change=waterChangeB4(day,v)
+ if(!change)return false
+ if(change.old)list[list.indexOf(change.old)]=change.r
+ else list.unshift(change.r)
  }else if(k==='mood'){
  if(!moodsB2.includes(v))return false
  const r=moodB2(day)
@@ -3783,6 +3885,7 @@ function dailyFacts(d){
 const companionSamples=['How much did we save this year?','Which plants need watering today?','Which tasks are overdue?','What groceries do I need to buy?','Which books are unread?','How consistent were my routines this month?','What did we spend on our last trip?','What were my achievements this year?']
 function companionView(){
  return '<article class=pulse><small>MY JOURNAL COMPANION</small><h2>What’s on your mind?</h2><p>Ask about your entries or describe a few updates. I use built-in English rules. Check each suggestion before saving.</p><label>Message<textarea id=words10 rows=4 maxlength=4000 placeholder="I spent 850 on groceries today, walked for 20 minutes and need to water the plants tomorrow." oninput="clear10()"></textarea></label><div class=row>'+btn('Ask or preview','respond10()','primary') +voiceButton11()+btn('Clear','example10(\'\')')+'</div><div role=status id=mic10></div><div id=answers10 aria-live=polite></div></article>'+
+ '<article class=dailySpeakB4><h3>Daily commands</h3><p>Tap Speak, then say a short command in English. Review the date and task before you save. Move one-time tasks only.</p><div class=row>'+['Log two glasses of water','Mark grocery shopping complete','Move my meeting to tomorrow at 4 pm','Log one glass of water, finish packing and move my call to tomorrow'].map(q=>btn(esc(q),'example10('+js(q)+')','on')).join('')+'</div></article>'+
  '<article><h3>Try a question</h3><div class=row>'+companionSamples.map(q=>btn(esc(q),'example10('+js(q)+');respond10()','on')).join('')+'</div></article>'+
  '<details><summary>Examples and supported updates</summary><p>Use a line per update, or join short requests. Dates default to today in your journal time zone. Use yesterday, tomorrow, next Friday or YYYY-MM-DD. Type amounts in '+esc(D.currency)+'.</p>'+['I spent 850 on groceries today, walked for 20 minutes, read 15 pages of my book and need to water the plants tomorrow. Also, add a trip to Japan to my bucket list.','Earned 5000 from design','Task: Call the vet tomorrow at 16:30','Read 10 pages of The Psychology of Money','Slept 8 hours','Journal: First flowers of spring','Memory: A day by the sea','Add a trip to Kyoto to my bucket list','Create a subscription tracker with provider, monthly cost, renewal date and status'].map(q=>btn(esc(q),'example10('+js(q)+')')).join('')+'<p>Also ask about card bills next month, loan payments remaining, progress on a savings goal, or completed topics. Use Search below for exact keywords.</p></details>'+
  '<details><summary>Optional AI and privacy</summary><p>Typed messages are processed in this tab. Only confirmed entries are saved online. For more complex wording, manually copy the template below into an AI service you choose. Add only details you want to share. Paste its JSON response into Message for review. No journal entries are included in the template.</p><label>Prompt template<textarea readonly rows=5>Return only a JSON array of up to 15 English command strings. Use one action per string. Preserve names and dates. Supported examples are ["Spent 20 on lunch","Walked 15 minutes","Task: Call Sam tomorrow","Read 5 pages of Book Title","Journal: A good day","Wish: Visit Kyoto"]. Use YYYY-MM-DD for explicit dates. Never invent missing facts. Ask if unclear.</textarea></label>'+(visible('Custom trackers')?'<p>For a dashboard, ask your chosen service for a JSON object with title and fields. Each field needs a label and a type of text, number, date, status or checkbox.</p>'+btn('Preview tracker JSON','importPanel("tracker")','on'):'')+'</details>'+searchPanel()
@@ -3810,7 +3913,7 @@ function commands10(text){
  let lines
  if(/^\s*[[{]/.test(text)){
  try{lines=JSON.parse(text)}catch{throw Error('Paste only the JSON array of commands.')}
- }else lines=text.split(/[;\n]+/).flatMap(s=>/^\s*(journal|memory|note|task|wish)\s*:/i.test(s)?[s]:s.split(/(?:,\s*|\s+and\s+|[.!]\s+)(?:also,?\s*)?(?=(?:i\s+)?(?:spent|earned|received|walked|ran|cycled|read|slept|need to|add|schedule|remind me|task:|journal:|memory:|wish:)\b)/i)).filter(s=>s.trim())
+ }else lines=text.split(/[;\n]+/).flatMap(s=>/^\s*(journal|memory|note|task|wish)\s*:/i.test(s)?[s]:s.split(/(?:,\s*(?:and\s+)?|\s+and\s+|[.!]\s+)(?:(?:also|then),?\s*)?(?=(?:please\s+)?(?:i\s+)?(?:log|drank|drink|record|mark|finish|finished|complete|completed|check off|move|reschedule|postpone|spent|earned|received|walked|ran|cycled|read|slept|need to|add|schedule|remind me|task:|journal:|memory:|wish:)\b)/i)).filter(s=>s.trim())
  if(!Array.isArray(lines)||!lines.length||lines.length>15||lines.some(x=>typeof x!=='string'||!x.trim()||x.length>1000))throw Error('Use 1–15 short commands, one per line.')
  return lines
 }
@@ -3864,6 +3967,12 @@ function batch10(text,today=now()){
  const lines=commands10(text),seen=new Set()
  return lines.map(raw=>{
  try{
+ const daily=dailyB4(raw,today)
+ if(daily){
+ if(daily.key&&seen.has(daily.key))throw Error('Combine water for the same date in one command.')
+ if(daily.key)seen.add(daily.key)
+ return daily
+ }
  const result=action10(raw,today),r=result.book||result
  if(!visible(r.type))throw Error('This section is hidden. Enable it in Personalise first.')
  if(!r.Title.trim())throw Error('Add a title.')
@@ -3962,11 +4071,16 @@ function ask10(input,today=now()){
 function proposed10(actions){
  if(!actions.length||actions.some(x=>x.error))throw Error('Select at least one valid update.')
  const next={...D,rows:[...D.rows]}
- for(const {r,old} of actions){
+ delete next.tapUndoB2
+ const keys=new Set()
+ for(const {r,old,key,options} of actions){
+ if(!r||options)throw Error('Select one matching task or skip that command.')
+ if(key&&keys.has(key))throw Error('Combine updates for the same day first.')
+ if(key)keys.add(key)
  if(!visible(r.type))throw Error('Review the visible sections again.')
  if(old){
  const i=next.rows.indexOf(old)
- if(i<0)throw Error('Reading changed. Preview again.')
+ if(i<0)throw Error('This entry changed or was selected twice. Review the updates again.')
  next.rows[i]=r
  }else next.rows.unshift(r)
  }
@@ -4001,13 +4115,22 @@ function respond10(){
  return
  }
  const batch=batch10(text,today)
- out.innerHTML='<h3>Review updates</h3><p>Only checked items will be saved. Edit your message to clarify anything.</p>'+batch.map((a,i)=>a.error?'<article><strong>'+esc(a.raw)+'</strong><p>'+esc(a.error)+'</p></article>':'<article><label><input type=checkbox value="'+i+'" '+(a.duplicate?'':'checked')+'> '+esc(a.label)+'</label>'+(a.duplicate?'<small>Possible duplicate. Select only to record it again.</small>':'')+'</article>').join('')+'<p role=status id=notice10></p>'+(batch.some(x=>!x.error)?'<button class=primary id=apply10>Save selected updates</button>':'')
+ out.innerHTML='<div class=headB4>'+scene(localClock().hour,dt(today).getMonth())+'<small>COMPANION · '+batch.length+' '+(batch.length===1?'COMMAND':'COMMANDS')+'</small><h3>Review updates</h3></div><p>Choose one match for each unclear task. Only selected changes will be saved.</p>'+batch.map(cardB4).join('')+'<p role=status id=notice10></p>'+(batch.some(x=>!x.error)?'<button class=primary id=apply10>Save selected updates</button> <button type=button id=cancelB4>Cancel review</button>':'')
+ if($('cancelB4'))$('cancelB4').onclick=clear10
  if($('apply10'))$('apply10').onclick=()=>{
  try{
- if(!admitted()||!user||user!==owner||page!=='Companion'||rev!==version||snapshot!==D||today!==now()||text!==field.value.trim()||busy||dirty||!out.isConnected)throw Error('Wait for sync and preview again before saving.')
- const selected=Array.from(out.querySelectorAll('input:checked'),x=>batch[+x.value])
+ if(document.hidden||!visible('Companion')||!admitted()||!user||user!==owner||page!=='Companion'||rev!==version||snapshot!==D||today!==now()||text!==field.value.trim()||busy||dirty||!out.isConnected)throw Error('Wait for sync and preview again before saving.')
+ if(batch.some((a,i)=>a.options&&!out.querySelector('input[name=choice'+i+']:checked')))throw Error('Choose a matching task or select Skip this command for each unclear request.')
+ const selected=Array.from(out.querySelectorAll('input:checked'),x=>{
+ if(x.value==='-1')return null
+ const a=batch[+x.value]
+ return a.options?a.options[Number(x.dataset.choice)]:a
+ }).filter(Boolean)
  const next=proposed10(selected)
- $('apply10').disabled=true;D=next;save()
+ $('apply10').disabled=true
+ for(const a of selected)if(a.late)lateB1.set(a.r,today)
+ D=next;save()
+ if($('mic10'))$('mic10').textContent=selected.length+' updates applied. Check sync status before closing.'
  }catch(e){$('notice10').textContent=e.message}
  }
  }catch(e){out.textContent=e.message}
@@ -4030,12 +4153,20 @@ function stop10(message=''){
  try{rec.abort()}catch{}
  if($('mic10'))$('mic10').textContent=message
 }
-function leaveVoice11(){stop10('Listening stopped. Tap Speak to try again.')}
+function leaveVoice11(){
+ stop10('Listening stopped. Tap Speak to try again.')
+ if(page==='Companion'&&$('apply10')&&$('answers10')){
+ $('apply10').disabled=true
+ $('answers10').replaceChildren()
+ if($('mic10'))$('mic10').textContent='Preview cancelled. Tap Ask or preview to review again.'
+ }
+}
 document.addEventListener?.('visibilitychange',()=>{if(document.hidden)leaveVoice11()})
 window.addEventListener?.('pagehide',leaveVoice11)
 function listen10(){
  if(document.hidden||listening10||!user||!admitted()||!visible('Companion'))return
  if(page!=='Companion')go('Companion')
+ if(page!=='Companion')return
  const field=$('words10'),status=$('mic10'),owner=user
  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
  if(!Speech){status.textContent='Voice unavailable. Type or use keyboard dictation, then tap Ask or preview.';field.focus();return}
