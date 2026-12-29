@@ -980,5 +980,99 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  access='approved'
  console.log('Passed C1 household labels, scheduled contributions, atomic bank and card updates, unchanged confirmations, dated corrections, privacy and backup reload')
 }
+{
+ D=structuredClone(fresh);user='test-c2';page='Money';access='approved';rev=1;dirty=busy=false
+ D.financePrefs={start:26,cushion:30000}
+ const d='2020-12-31',prior='2020-12-30'
+ const row=(t,title,info={},date=prior)=>({...makeRow(t,title,date),Owner:'Mira',...info})
+ const bank=row('Balances','Main',{Balance:'48000'})
+ const second=row('Balances','Cash',{Balance:'2000',Owner:'Dev'})
+ const salary=row('Commitments','Salary',{Amount:'50000',Flow:'Income'},d)
+ const rent=row('Commitments','Rent',{Amount:'50000',Frequency:'Once'},'2021-02-05')
+ const card=row('Card bills','Leaf',{Statement:'10000',Outstanding:'15000',Generated:'Yes',Due:'2021-01-07'})
+ const blue=row('Card bills','Blue',{Statement:'15000',Outstanding:'15000',Generated:'Yes',Due:'2021-01-27'})
+ cardDatesC2(card,prior,'2021-02-03');cardDatesC2(blue,prior)
+ const post=(Kind,Amount,Category='',Destination='',Account='Main')=>row('Money',Kind,{Kind,Amount,Category,Destination,Account},d)
+ D.rows=[bank,second,card,blue,rent,salary,post('Income','50000','Salary'),post('Transfer','1000','','Cash')]
+ checkJournal(D)
+ assert.equal(cycleName(d),'2021-01')
+ const initial=cashFlowC2(d)
+ assert.equal(initial.current.income,cents(50000))
+ assert.equal(initial.due.length,0)
+ assert.equal(initial.current.funds,cents(100000))
+ assert.equal(initial.available,cents(90000))
+ assert.equal(initial.next.from,'2021-01-26')
+ assert.equal(totalC2(initial.next.pending.filter(x=>x.portion)),cents(20000))
+ assert.equal(initial.next.reserved,cents(70000))
+ assert.equal(initial.projected,cents(70000))
+ assert.equal(bandC2(cents(-1))[1],'low')
+ assert.equal(bandC2(cents(29999))[1],'watch')
+ assert.equal(bandC2(cents(30000))[1],'ok')
+ assert.equal(bandC2(null)[1],'unknown')
+ D.rows.push(post('Card repayment','4000','','Leaf'))
+ const partial=cashFlowC2(d)
+ assert.equal(partial.current.funds,cents(96000))
+ assert.equal(partial.current.reserved,cents(6000))
+ assert.equal(partial.available,initial.available);assert.equal(partial.projected,initial.projected)
+ D.rows.push(post('Card repayment','6000','','Leaf'))
+ assert.equal(cashFlowC2(d).available,initial.available)
+ assert.equal(cashFlowC2(d).current.reserved,0)
+ assert.equal(cashFlowC2(d).next.reserved,cents(70000))
+ D.rows.push(post('Expense','500','Food','','Leaf'))
+ assert.equal(cashFlowC2(d).available,initial.available)
+ assert.equal(cashFlowC2(d).projected,initial.projected-cents(500))
+ assert.equal(cashFlowC2(d).current.spent,cents(500))
+ const copy=await unpackJournal(js(await packJournal(D)))
+ assert.deepEqual(copy,D)
+ const invalid=structuredClone(copy)
+ invalid.rows[2]._cycleC2.unbilledDue='2021-01-01'
+ assert.throws(()=>checkJournal(invalid))
+ const c=accountsC1(d).findIndex(x=>x.row.Title==='Leaf')
+ const synced=batchC1(d,[{index:c,fields:accountsC1(d)[c].fields}]).next
+ D=synced
+ assert.equal(cashFlowC2(d).next.reserved,cents(70500))
+ assert.equal(cashFlowC2(d).current.cards.find(x=>x.row.Title==='Leaf').bill,0)
+ const bonus=row('Commitments','Bonus',{Amount:'10000',Frequency:'Once',Flow:'Income'},'2021-01-04')
+ D.rows=[bank,second,bonus,blue,{...card,Outstanding:'5000',Statement:'0',Generated:'No',Due:'',_cycleC2:{issued:'',unbilledDue:'2021-02-03'}},rent,{...salary,Frequency:'Once',Amount:'40000',Date:'2021-02-01'}]
+ const plan=cashFlowC2(d)
+ assert.equal(plan.available,cents(50000));assert.equal(plan.carry,cents(60000));assert.equal(plan.projected,cents(30000))
+ assert.equal(totalC2(cashFlowC2('2021-01-05').late),cents(10000))
+ D.rows.push({...post('Income','10000','Bonus'),Date:'2021-01-04'})
+ assert.equal(cashFlowC2('2021-01-05').projected,cents(30000))
+ assert.equal(cashFlowC2('2021-01-05').due.length,0)
+ delete D.rows[4]._cycleC2
+ assert.equal(totalC2(cashFlowC2(d).unscheduled),cents(5000))
+ D.rows.push({...bank,Date:d,Balance:'47500'})
+ assert.equal(cashFlowC2(d).differences[0].difference,cents(-500))
+ assert.equal(cashFlowC2(d).current.spent,0)
+ D.rows=[bank,row('Savings','Trip',{Target:'5000',Saved:'4500','Monthly contribution':'1000'})]
+ assert.equal(cashFlowC2(d).current.reserved,cents(500))
+ assert.equal(cashFlowC2(d).next.reserved,0)
+ D.rows=[{...bank,Date:d},{...card,Date:d}]
+ const payment=post('Card repayment','3500','','Leaf')
+ const updates=afterCloseC2(payment)
+ assert.equal(updates.length,2)
+ assert.equal(updates[0][1].Balance,'44500')
+ assert.equal(updates[1][1].Outstanding,'11500')
+ assert.equal(updates[1][1]['Already paid'],'3500')
+ assert.equal(D.rows[0].Balance,'48000')
+ assert.throws(()=>afterCloseC2({...payment,Amount:'18000'}))
+ const startAvailable=cashFlowC2(d).available
+ D.rows=[...updates.map(x=>x[1]),payment]
+ assert.equal(cashFlowC2(d).available,startAvailable)
+ assert.equal(cashFlowC2(d).current.reserved,cents(6500))
+ D.rows=[bank,post('Expense','100','Food'),post('Expense','100','Food')]
+ assert.equal(cashFlowC2(d).duplicates.length,1)
+ assert.equal(cashFlowC2(d).current.spent,cents(200))
+ D.rows=[bank,post('Goal deposit','1500','Rain'),row('Savings','Rain',{Target:'25000',Saved:'0','Monthly contribution':'1500'})]
+ assert.equal(cashFlowC2(d).current.reserved,0)
+ assert.equal(cashFlowC2(d).available,cents(46500))
+ D.rows=[bank,{...salary,Frequency:'Once',Amount:'60000'},post('Income','40000','Salary')]
+ assert.equal(totalC2(cashFlowC2(d).due),cents(20000))
+ assert.equal(cashFlowC2(d).carry,cents(108000))
+ D.rows=[]
+ assert.equal(cashFlowC2(d).projected,null)
+ console.log('Passed C2 year rollover, reserve thresholds, partial and full payments, unbilled cycles, bank transfers, one-off receipts, dated copies and forecast totals')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
