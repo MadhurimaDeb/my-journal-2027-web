@@ -21,6 +21,7 @@ body[data-motion=Reduce] *,body[data-motion=Reduce] *:before{transition:none!imp
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .pulse{background:linear-gradient(115deg,#fff,var(--paper));margin:14px 0}.pulse summary,.planRow summary,form summary,main summary{cursor:pointer;padding:10px 0;color:var(--a)}.planRow{padding-top:9px;border-top:1px solid var(--b)}.planRow .item{border:0}.planRow small{color:var(--a)}.planRow .row button:not(.grow,.check){font-size:13px;background:var(--paper)}.check{min-width:32px;height:32px;min-height:32px}.cal button.on{outline:2px solid var(--a)}#timer{font-variant-numeric:tabular-nums}
 .workStrip{background:var(--b);border-radius:16px;padding:5px 14px;margin:10px 0}.workStrip small{color:var(--a)}.cal button{overflow-wrap:anywhere} @media(max-width:600px){.cal{gap:2px}.cal button{padding:2px;min-width:0}.cal small{font-size:11px}}
+.amounts{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}.amounts h2,.mline b{font-variant-numeric:tabular-nums}.mline{padding:9px 0;border-bottom:1px solid #93756922;overflow-wrap:anywhere}.mline>*{min-width:0;max-width:100%}.mline b{color:var(--a)}.pulse h1{overflow-wrap:anywhere}dialog summary{cursor:pointer;padding:12px 0}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -41,7 +42,297 @@ Learning:'Course|Module|Hours#|Resource',Reading:'Author|Status=Yet to buy,Yet t
 Hobbies:'Project|Minutes#|Materials','Creator studio':'Platform|Stage=Idea,Draft,Editing,Scheduled,Published|Link',
 Travel:'End@date|Budget#|Travellers|Stage=Idea,Planning,Booked,Travelling,Completed|Itinerary|Packing',
 'Bucket list':'Category|Owner|Target#|Completed#|Status=Active,Achieved,Retired','Vision board':'Category|Intention',Memories:'Place|People|Trip',Accounts:'Website|Login hint|Password manager reference|Review@date',Focus:'Minutes#'}
-const groups={'Plan':['Today','Calendar','Tasks','Rituals','Focus','Journal'],'Finances':['Money','Savings','Loans','Portfolio','Shared'],'Daily life':['Wellness','Movement','Personal care','Kitchen','Home','Garden','Wardrobe'],'Grow':['Learning','Reading','Hobbies','Creator studio'],'Explore':['Travel','Bucket list','Vision board','Memories','Look back'],'Tools':['Accounts','Companion','Custom trackers','Settings','Backup']}
+const financeTypes=['Money','Balances','Card bills','Budgets','Commitments','Plan changes','Savings','Loans','Portfolio','Shared','Settlements']
+const originalFinance={Savings:3,Loans:5,Portfolio:4,Shared:4}
+const financeSchema={
+ Money:'Kind=Expense,Income,Transfer,Card repayment,Goal deposit,Loan payment|Amount#|Category|Account|Trip|Destination|Owner|Principal portion#',
+ Balances:'Owner|Balance#',
+ 'Card bills':'Owner|Outstanding#|Generated=Yes,No|Statement#|Due@date|Already paid#',
+ Budgets:'Amount#|Category',
+ 'Plan changes':'Amount#|Flow=Expense,Income|Covered outside ledger#',
+ Commitments:'Amount#|Flow=Expense,Income|Frequency=Monthly,Once,Quarterly,Yearly|Until@date|Owner',
+ Savings:'Target#|Saved#|Deadline@date|Monthly contribution#|Returns#|Owner',
+ Loans:'Principal#|Paid#|Annual rate (%)#|Monthly payment#|Due@date|Term months#|Owner',
+ Portfolio:'Units#|Unit cost#|Current price#|Account|Asset class|Owner|Maturity@date',
+ Shared:'Amount#|Paid by|Participants (comma separated)|Trip|Split=Equal,Percent,Amounts|Shares in participant order|Conversion rate#',
+ Settlements:'Amount#|From|To|Trip'
+}
+const financeHelp={
+ Money:'Use account labels only. For transfers and repayments, enter the receiving account or card in Destination. For a loan, goal or commitment, use its title in Category. Loan payments require a principal portion.',
+ Balances:'Use the same title for each closing snapshot of one bank or cash account. Include all activity through this date. Never enter account numbers or passwords.',
+ 'Card bills':'Use the card label as title and the statement or check-in date as Date. Enter the outstanding balance and full statement amount as of that date. Already paid is the portion of the full statement paid through that date.',
+ 'Plan changes':'Enter the exact commitment title and a date in the cycle to adjust. Amount replaces the plan for this cycle only. Enter zero to skip. Covered outside ledger is for amounts already reflected in your balance without a Money entry.',
+ Budgets:'Set one spending limit per category per financial month. Leave Category blank for an overall limit.',
+ Commitments:'Date is the first occurrence. Enter rent, subscriptions or expected income. Match the title to the Money category. End the old schedule before starting a revised amount.',
+ Savings:'Saved is the opening principal. Record later deposits in Money under Goal deposit. Returns are separate.',
+ Loans:'Paid is principal already repaid at opening. Due is the first remaining instalment date. Log later payments and prepayments in Money.',
+ Portfolio:'Enter units and prices manually. Use one unit for a fixed deposit or other single holding.',
+ Shared:'Use Trip for the group name. Separate names and any custom shares with commas. Conversion rate is journal currency per original unit. Splits do not post to Money.',
+ Settlements:'Use the exact participant names and group from Shared. Record full or partial repayments in the journal currency. This only updates the group record.'
+}
+const moneyKey=v=>String(v||'').trim().toLowerCase()
+const minor=()=>10**new Intl.NumberFormat('en',{style:'currency',currency:D.currency}).resolvedOptions().maximumFractionDigits
+const cents=n=>Math.round((Number(n)||0)*minor())
+const valueOfMoney=n=>cash(n/minor())
+const totalMoney=(list,k='Amount')=>list.reduce((v,r)=>v+cents(r[k]),0)
+const financePrefs=()=>D.financePrefs||{start:1,cushion:30000}
+function cycle(m=month()){
+ const start=financePrefs().start
+ let d=dt(m+'-01')
+ if(start>1)d.setMonth(d.getMonth()-1)
+ d.setDate(start)
+ const from=iso(d)
+ d.setMonth(d.getMonth()+1)
+ return {from,to:shift(iso(d),-1)}
+}
+function cycleName(date){
+ const d=dt(date)
+ if(financePrefs().start>1&&d.getDate()>=financePrefs().start)d.setMonth(d.getMonth()+1,1)
+ return iso(d).slice(0,7)
+}
+function financeInputs(t){
+ if(t!=='Money')return
+ const addList=(key,items)=>{
+ const f=$('details')
+ if(!f.elements)return
+ const id='choices'+key
+ f.elements.namedItem(key).setAttribute('list',id)
+ f.insertAdjacentHTML('beforeend','<datalist id="'+id+'">'+[...new Set(items.filter(Boolean))].map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist>')
+ }
+ const labels=[...rows('Balances'),...rows('Card bills')].map(r=>r.Title)
+ addList('Destination',labels)
+ addList('Account',labels)
+ addList('Category',[...rows('Money').map(r=>r.Category),...rows('Budgets').map(r=>r.Category),...['Commitments','Savings','Loans'].flatMap(k=>rows(k).map(r=>r.Title))])
+}
+function moneySettings(){
+ const p=financePrefs()
+ form('Financial cycle','<p>Use 1 for calendar months. With 26, January covers 26 December through 25 January. Changing the cycle regroups reports without changing transactions.</p><label>First day<input name=start type=number required min=1 max=28 value="'+p.start+'"></label>'+field('Cushion',p.cushion,'number',true),x=>{D.financePrefs={start:+x.start,cushion:+x.Cushion};day=cycleName(now())+'-01'})
+}
+function accountDelta(r,name){
+ const key=moneyKey(name)
+ if(!key)return 0
+ const a=cents(r.Amount)
+ return (moneyKey(r.Account)===key?(r.Kind==='Income'?a:-a):0)+(['Transfer','Card repayment'].includes(r.Kind)&&moneyKey(r.Destination)===key?a:0)
+}
+function accountReport(kind,cut,transactions){
+ const cards=kind==='Card bills',sign=cards?-1:1,fieldName=cards?'Outstanding':'Balance'
+ const accounts=new Map()
+ for(const r of rows(kind).filter(r=>r.Date<=cut).sort((a,b)=>a.Date.localeCompare(b.Date))){
+ const key=moneyKey(r.Title),prior=accounts.get(key)
+ const move=transactions.filter(x=>x.Date<=r.Date&&prior&&x.Date>prior.row.Date).reduce((n,x)=>n+accountDelta(x,key),0)
+ const difference=prior?cents(r[fieldName])-prior.opening-sign*move:null
+ accounts.set(key,{row:r,opening:cents(r[fieldName]),difference})
+ }
+ return [...accounts.values()].map(a=>{
+ const later=transactions.filter(r=>r.Date>a.row.Date&&r.Date<=cut)
+ const paid=later.filter(r=>r.Kind==='Card repayment'&&moneyKey(r.Destination)===moneyKey(a.row.Title))
+ return {...a,current:a.opening+sign*later.reduce((n,r)=>n+accountDelta(r,a.row.Title),0),bill:cards&&a.row.Generated==='Yes'?Math.max(0,cents(a.row.Statement)-cents(a.row['Already paid'])-totalMoney(paid)):0}
+ })
+}
+function occursIn(r,from,to){
+ const start=r.type==='Loans'?r.Due:r.Date
+ if(!start||start>to)return false
+ const gap={Once:0,Monthly:1,Quarterly:3,Yearly:12}[r.Frequency||'Monthly']
+ const a=dt(start)
+ for(const m of new Set([from.slice(0,7),to.slice(0,7)])){
+ const b=dt(m+'-01'),n=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()
+ if(n<0||(gap?n%gap:n!==0))continue
+ b.setDate(Math.min(a.getDate(),new Date(b.getFullYear(),b.getMonth()+1,0).getDate()))
+ const d=iso(b)
+ if(d>=from&&d<=to&&(!r.Until||r.Until>=d))return d
+ }
+ return false
+}
+function progressMoney(r,tx){
+ const loan=r.type==='Loans',key=moneyKey(r.Title)
+ const entries=tx.filter(x=>x.Kind===(loan?'Loan payment':'Goal deposit')&&moneyKey(x.Category)===key&&x.Date>=r.Date)
+ const target=cents(loan?r.Principal:r.Target),paid=cents(loan?r.Paid:r.Saved)+totalMoney(entries,loan?'Principal portion':'Amount')
+ return {target,paid,left:Math.max(0,target-paid),entries}
+}
+function financialReport(m=month(),asOf=now()){
+ const {from,to}=cycle(m),cut=asOf<to?asOf:to
+ const tx=rows('Money').filter(r=>r.Date<=cut),period=tx.filter(r=>r.Date>=from)
+ const banks=accountReport('Balances',cut,tx),cards=accountReport('Card bills',cut,tx)
+ const income=totalMoney(period.filter(r=>r.Kind==='Income')),spent=totalMoney(period.filter(r=>r.Kind==='Expense'))
+ const funds=banks.reduce((n,b)=>n+b.current,0),pending=[],expected=[]
+ for(const a of cards)if(a.bill&&(!a.row.Due||a.row.Due<=to))pending.push({r:a.row,n:a.bill,date:a.row.Due})
+ for(const r of rows('Commitments')){
+ const date=occursIn(r,from,to)
+ if(!date)continue
+ const change=rows('Plan changes').find(x=>x.Date>=from&&x.Date<=to&&x.Flow===r.Flow&&moneyKey(x.Title)===moneyKey(r.Title))
+ const n=Math.max(0,cents((change||r).Amount)-cents(change?.['Covered outside ledger'])-totalMoney(period.filter(x=>x.Kind===r.Flow&&moneyKey(x.Category)===moneyKey(r.Title))))
+ if(n)(r.Flow==='Income'?expected:pending).push({r,n,date})
+ }
+ for(const r of [...rows('Loans'),...rows('Savings')]){
+ const loan=r.type==='Loans',date=loan?occursIn(r,from,to):r.Deadline
+ if(r.Date>to||loan&&!date)continue
+ const {left,entries}=progressMoney(r,tx)
+ const n=Math.max(0,cents(loan?r['Monthly payment']:r['Monthly contribution'])-totalMoney(entries.filter(x=>x.Date>=from)))
+ if(left&&n)pending.push({r,date,n:loan?Math.min(n,left+Math.round(left*(+r['Annual rate (%)']||0)/1200)):Math.min(n,left)})
+ }
+ const reserved=pending.reduce((n,x)=>n+x.n,0)
+ const unmatched=tx.filter(x=>x.Date>=from&&(![...banks,...cards].some(a=>moneyKey(a.row.Title)===moneyKey(x.Account))||['Transfer','Card repayment'].includes(x.Kind)&&![...banks,...cards].some(a=>moneyKey(a.row.Title)===moneyKey(x.Destination))))
+ return {from,to,cut,tx,period,banks,cards,income,spent,funds,pending,expected,reserved,surplus:funds-reserved,unmatched}
+}
+function moneyTiles(pairs){
+ return '<div class="grid amounts">'+pairs.map(([label,value])=>'<article><small>'+esc(label)+'</small><h2>'+valueOfMoney(value)+'</h2></article>').join('')+'</div>'
+}
+function moneyLine(label,n){return '<div class="row mline"><span>'+esc(label)+'</span><b class=push>'+valueOfMoney(n)+'</b></div>'}
+function moneyJump(r){return btn(esc(r.Title),'edit('+js(r.type)+','+D.rows.indexOf(r)+')','on')}
+function bankView(a){
+ const r=a.row,card=r.type==='Card bills'
+ return '<article>'+moneyJump(r)+'<p>'+esc(r.Owner)+' · '+esc(r.Date)+'</p>'+moneyLine(card?'Outstanding':'Available',a.current)+(card?moneyLine('Statement remaining',a.bill)+moneyLine('Outside statement',Math.max(0,a.current-a.bill)):'')+(a.difference===null?'<small>Opening snapshot</small>':moneyLine('Unexplained change',a.difference))+btn('New check-in','edit('+js(r.type)+',-1,'+js({Title:r.Title,Owner:r.Owner,Date:now()})+')')+'</article>'
+}
+function moneyView(){
+ const a=financialReport(),p=financePrefs()
+ const warning=a.unmatched.length?'Review unmatched accounts before relying on this estimate.':!a.banks.length?'Add a bank balance to calculate the cushion.':a.surplus<0?'Shortfall against recorded commitments':a.surplus<cents(p.cushion)?'Below your cushion':'At or above your cushion'
+ const nav=financeTypes.slice(1).filter(visible).map(link).join('')
+ const adjust=x=>x.r.type==='Commitments'?btn('Adjust this cycle','edit("Plan changes",-1,'+js({Title:x.r.Title,Date:x.date,Amount:x.r.Amount,Flow:x.r.Flow})+')'):''
+ const obligations=list=>list.map(x=>'<div class="row mline">'+moneyJump(x.r)+adjust(x)+'<small>'+esc(x.date||'No due date')+'</small><b class=push>'+valueOfMoney(x.n)+'</b></div>').join('')
+ const budgets=rows('Budgets').filter(r=>r.Date>=a.from&&r.Date<=a.to).map(r=>{
+ const actual=totalMoney(a.period.filter(x=>x.Kind==='Expense'&&(!r.Category||moneyKey(x.Category)===moneyKey(r.Category))))
+ return '<article>'+moneyJump(r)+moneyLine('Budget',cents(r.Amount))+moneyLine('Spent',actual)+'<progress max="'+Math.max(1,cents(r.Amount))+'" value="'+actual+'"></progress>'+moneyLine('Remaining',cents(r.Amount)-actual)+'</article>'
+ }).join('')
+ return '<div class=row>'+btn('Current cycle','day=cycleName(now())+"-01";render()')+btn('Cycle & cushion','moneySettings()','on')+btn('Annual report','annualMoney()')+'<small>'+a.from+' – '+a.to+'</small></div><div class=row>'+nav+'</div>'+
+ '<article class=pulse><small>AFTER RESERVES · AS OF '+a.cut+'</small><h1>'+(a.banks.length?valueOfMoney(a.surplus):'—')+'</h1><strong>'+warning+'</strong>'+moneyLine('Bank balances',a.funds)+moneyLine('Remaining plans & bills',a.reserved)+moneyLine('Desired cushion',cents(p.cushion))+
+ (a.unmatched.length?'<p role=status>'+a.unmatched.length+' transactions have unmatched accounts. Balance estimates may be incomplete.</p>':'')+'<small>Based on entered balances and this cycle’s plans. Expected income is excluded. Only log purchases once.</small></article>'+
+ moneyTiles([['Income',a.income],['Purchases',a.spent],['Income less purchases',a.income-a.spent]])+
+ '<div class=grid><article><h3>Still to cover</h3>'+obligations(a.pending)+(a.pending.length?'':'<p>No remaining plans recorded.</p>')+btn('Add commitment','edit("Commitments")')+'</article><article><h3>Expected income</h3>'+obligations(a.expected)+(a.expected.length?'':'<p>No outstanding income recorded.</p>')+btn('Plan income','edit("Commitments",-1,{Flow:"Income"})')+'</article></div>'+
+ '<h2>Accounts & cards</h2><div class=row>'+btn('Bank check-in','edit("Balances")','on')+btn('Card statement','edit("Card bills")','on')+'</div><div class=grid>'+[...a.banks,...a.cards].map(bankView).join('')+'</div><h2>Budgets</h2>'+btn('Set budget','edit("Budgets")')+'<div class=grid>'+budgets+'</div><h2>Activity</h2><div class=grid>'+rows('Money').filter(x=>x.Date>=a.from&&x.Date<=a.to).sort((x,y)=>y.Date.localeCompare(x.Date)).map(x=>(x.Date>a.cut?'<div>Future entry':'')+item(x,true)+(x.Date>a.cut?'</div>':'')).join('')+'</div>'
+}
+function annualMoney(){
+ const year=month().slice(0,4)
+ let income=0,spent=0,deposits=0,debt=0,flow=0
+ const chart=range(12).map(i=>{
+ const m=year+'-'+String(i+1).padStart(2,'0'),a=financialReport(m)
+ income+=a.income;spent+=a.spent
+ deposits+=totalMoney(a.period.filter(x=>x.Kind==='Goal deposit'))
+ debt+=totalMoney(a.period.filter(x=>x.Kind==='Loan payment'),'Principal portion')
+ const delta=a.banks.reduce((s,b)=>s+a.period.reduce((v,x)=>v+accountDelta(x,moneyKey(b.row.Title)),0),0)
+ flow+=delta
+ return '<details><summary>'+m+' · '+valueOfMoney(delta)+' bank flow</summary>'+moneyLine('Income',a.income)+moneyLine('Purchases',a.spent)+moneyLine('Card payments',totalMoney(a.period.filter(x=>x.Kind==='Card repayment')))+a.banks.map(b=>moneyLine(b.row.Title+' · closing',b.current)+(b.difference!==null&&b.row.Date>=a.from?moneyLine('Latest snapshot difference',b.difference):'')).join('')+'</details>'
+ }).join('')
+ modal(year+' · Financial cycles',moneyLine('Income',income)+moneyLine('Purchases',spent)+moneyLine('Net logged bank flow',flow)+moneyLine('Goal deposits',deposits)+moneyLine('Principal repaid',debt)+'<p>Goal deposits / income · '+(income?(deposits/income*100).toFixed(1)+'%':'—')+'</p><small>Logged flows exclude balance corrections. Expanding a month shows the latest reconciliation per bank.</small>'+chart)
+}
+function splitExpense(r){
+ const names=String(r['Participants (comma separated)']||'').split(',').map(moneyKey).filter(Boolean),payer=moneyKey(r['Paid by'])
+ const amount=cents(+r.Amount*(+r['Conversion rate']||1)),method=r.Split||'Equal'
+ if(!payer||!names.length||new Set(names).size!==names.length||!amount||!Number.isSafeInteger(amount)||amount<0)return null
+ const values=method==='Equal'?names.map(()=>1):String(r['Shares in participant order']||'').split(',').map(x=>x.trim()?+x:NaN)
+ if(values.length!==names.length||values.some(n=>!Number.isFinite(n)||n<0))return null
+ const sum=values.reduce((a,b)=>a+b,0)
+ if(method==='Percent'&&Math.abs(sum-100)>.000001||method==='Amounts'&&Math.abs(sum-(+r.Amount))>.000001)return null
+ if(!Number.isFinite(sum)||sum<=0)return null
+ const raw=values.map(n=>n/sum*amount),shares=raw.map(Math.floor)
+ const order=names.map((_,i)=>i).sort((a,b)=>(raw[b]-shares[b])-(raw[a]-shares[a]))
+ for(let n=amount-shares.reduce((a,b)=>a+b,0),i=0;i<n;i++)shares[order[i%names.length]]++
+ return {names,payer,amount,shares}
+}
+function groupBalances(){
+ const groups=new Map()
+ for(const r of [...rows('Shared'),...rows('Settlements')]){
+ const name=moneyKey(r.Trip)||'household'
+ if(!groups.has(name))groups.set(name,{net:new Map(),spent:0,invalid:0})
+ const g=groups.get(name),change=(k,n)=>g.net.set(k,(g.net.get(k)||0)+n)
+ if(r.type==='Settlements'){change(moneyKey(r.From),cents(r.Amount));change(moneyKey(r.To),-cents(r.Amount));continue}
+ const split=splitExpense(r)
+ if(!split){g.invalid++;continue}
+ g.spent+=split.amount
+ change(split.payer,split.amount)
+ split.names.forEach((k,i)=>change(k,-split.shares[i]))
+ }
+ return groups
+}
+function sharedView(){
+ return btn('Record settlement','edit("Settlements")','primary')+link(page==='Shared'?'Settlements':'Shared')+'<div class=grid>'+Array.from(groupBalances(),([name,g])=>{
+ const net=[...g.net],positive=net.filter(x=>x[1]>0),negative=net.filter(x=>x[1]<0)
+ let html=''
+ for(const debtor of negative)for(const creditor of positive){
+ const amount=Math.min(-debtor[1],creditor[1])
+ if(!amount)continue
+ debtor[1]+=amount;creditor[1]-=amount
+ html+=moneyLine(debtor[0]+' → '+creditor[0],amount)+btn('Record payment','edit("Settlements",-1,'+js({Trip:name,Title:'Settlement',From:debtor[0],To:creditor[0],Amount:String(amount/minor())})+')','on')
+ }
+ return '<article><h3>'+esc(name)+'</h3>'+moneyLine('Group spending',g.spent)+(g.invalid?'<p>'+g.invalid+' incomplete splits excluded.</p>':'')+(html||'<p>Settled</p>')+'</article>'
+ }).join('')+'</div>'
+}
+function paymentSchedule(i){
+ const r=D.rows[i],{left}=progressMoney(r,rows('Money').filter(x=>x.Date<=now()))
+ let balance=left,interest=0,months=0,lines=''
+ const instalment=cents(r['Monthly payment'])
+ while(balance>0&&months<600){
+ const cost=Math.round(balance*(+r['Annual rate (%)']||0)/1200),paid=Math.min(balance,instalment-cost)
+ if(paid<=0)break
+ balance-=paid;interest+=cost;months++
+ lines+=moneyLine('Month '+months+' · principal',paid)+moneyLine('Interest',cost)+moneyLine('Remaining',balance)
+ }
+ modal('Estimated repayment','<p>Illustration using the current principal, constant annual rate divided by 12 and fixed monthly payments. Excludes fees and future prepayments.</p>'+moneyLine('Opening principal',left)+moneyLine('Estimated interest',interest)+'<p>'+(balance?'Not cleared within 600 payments. Check rate and payment.':months+' monthly payments')+'</p>'+lines)
+}
+function financeDetail(r,i){
+ if(r.type==='Shared'){
+ const split=splitExpense(r)
+ return split?split.names.map((n,j)=>moneyLine(n,split.shares[j])).join(''):'<p>Check participants and shares.</p>'
+ }
+ if(!['Loans','Savings'].includes(r.type))return ''
+ const loan=r.type==='Loans',p=progressMoney(r,rows('Money').filter(x=>x.Date<=now())),contribution=cents(r['Monthly contribution'])
+ return moneyLine(loan?'Principal paid':'Principal saved',p.paid)+moneyLine('Remaining',p.left)+'<progress max="'+Math.max(p.target,1)+'" value="'+p.paid+'"></progress>'+
+ (!p.left&&p.target?'<p>Reached · review your monthly allocation.</p>':'')+
+ (loan?btn('Repayment estimate','paymentSchedule('+i+')'):moneyLine('Returns',cents(r.Returns))+(contribution&&p.left?'<p>'+Math.ceil(p.left/contribution)+' planned contributions remaining</p>':''))+
+ btn(loan?'Log payment':'Log deposit','edit("Money",-1,'+js({Title:r.Title,Category:r.Title,Kind:loan?'Loan payment':'Goal deposit'})+')','on')
+}
+function portfolioView(){
+ const holdings=rows('Portfolio'),classes=new Map()
+ let cost=0,value=0
+ for(const r of holdings){
+ const v=cents(+r.Units*+r['Current price']),k=r['Asset class']||'Other'
+ cost+=cents(+r.Units*+r['Unit cost']);value+=v;classes.set(k,(classes.get(k)||0)+v)
+ }
+ return moneyTiles([['Principal',cost],['Market value',value],['Change',value-cost]])+Array.from(classes,([k,n])=>moneyLine(k+' · '+(value?(n*100/value).toFixed(1):0)+'%',n)+'<progress max="'+Math.max(1,value)+'" value="'+n+'"></progress>').join('')
+}
+function financeError(r,old){
+ if(!financeTypes.includes(r.type))return ''
+ const key=moneyKey(r.Title),other=rows(r.type).filter(x=>x!==old)
+ if(!key)return 'Enter a label.'
+ if(r.type==='Savings'&&!(+r.Target>0))return 'Enter a positive savings target.'
+ if(r.type==='Loans'&&(!(+r.Principal>0)||+r.Paid>+r.Principal))return 'Check the original principal and repayments.'
+ if(r.type==='Portfolio'&&(!r.Units||!r['Unit cost']||!r['Current price']))return 'Enter units, unit cost and current price.'
+ if(r.type==='Money'&&['Transfer','Card repayment'].includes(r.Kind)){
+ const bank=k=>rows('Balances').some(x=>moneyKey(x.Title)===moneyKey(k))
+ if(!bank(r.Account)||!(r.Kind==='Transfer'?bank(r.Destination):rows('Card bills').some(x=>moneyKey(x.Title)===moneyKey(r.Destination))))return 'Add the bank or card labels first and select matching accounts.'
+ }
+ if(old&&['Loans','Savings','Balances','Card bills','Commitments'].includes(r.type)&&key!==moneyKey(old.Title)&&rows('Money').some(x=>[x.Account,x.Destination,x.Category].some(y=>moneyKey(y)===moneyKey(old.Title))))return 'Keep this label while transactions reference it.'
+ if(['Balances','Card bills'].includes(r.type)){
+ if(!r.Owner||!(r.type==='Balances'?r.Balance:r.Outstanding))return 'Enter the owner and balance, including zero.'
+ if(other.some(x=>moneyKey(x.Title)===key&&x.Date===r.Date))return 'Edit the existing snapshot for this date.'
+ if(rows(r.type==='Balances'?'Card bills':'Balances').some(x=>moneyKey(x.Title)===key))return 'Use distinct card and bank labels.'
+ if(r.Generated==='Yes'&&(!r.Statement||!r.Due||+r['Already paid']>+r.Statement||+r.Statement-(+r['Already paid']||0)>+r.Outstanding+.000001))return 'Check statement, due date, outstanding and paid amounts.'
+ }
+ if(r.type==='Money'){
+ if(['Card repayment','Transfer'].includes(r.Kind)&&(!moneyKey(r.Account)||!moneyKey(r.Destination)||moneyKey(r.Account)===moneyKey(r.Destination)))return 'Enter distinct sending and receiving labels.'
+ if(r.Kind==='Loan payment'&&(!r['Principal portion']||+r['Principal portion']>+r.Amount))return 'Enter the principal portion, no greater than the payment.'
+ if(['Loan payment','Goal deposit'].includes(r.Kind)&&!rows(r.Kind==='Loan payment'?'Loans':'Savings').some(x=>moneyKey(x.Title)===moneyKey(r.Category)&&x.Date<=r.Date))return 'Enter an existing loan or goal title in Category. Check its opening date.'
+ }
+ if(r.type==='Commitments'&&r.Until&&r.Until<r.Date)return 'The end must follow the start.'
+ if(r.type==='Commitments'&&other.some(x=>moneyKey(x.Title)===key&&x.Flow===r.Flow&&(x.Frequency==='Once'?x.Date:x.Until||'9999')>=r.Date&&(r.Frequency==='Once'?r.Date:r.Until||'9999')>=x.Date))return 'End the existing schedule before starting a new one.'
+ if(['Savings','Loans'].includes(r.type)&&other.some(x=>moneyKey(x.Title)===key))return 'Use a unique label.'
+ if(r.type==='Plan changes'){
+ const period=cycle(cycleName(r.Date))
+ if(!rows('Commitments').some(x=>moneyKey(x.Title)===key&&x.Flow===r.Flow&&occursIn(x,period.from,period.to)))return 'Choose a commitment active in this cycle.'
+ if(other.some(x=>moneyKey(x.Title)===key&&x.Flow===r.Flow&&x.Date>=period.from&&x.Date<=period.to))return 'Edit the existing change under Plan changes.'
+ if(+r['Covered outside ledger']>+r.Amount)return 'Covered amount exceeds this plan.'
+ }
+ if(r.type==='Budgets'){
+ const first=cycle(r.Date.slice(0,7)),period=r.Date<=first.to?first:cycle(iso(new Date(dt(r.Date).getFullYear(),dt(r.Date).getMonth()+1,1)).slice(0,7))
+ if(other.some(x=>moneyKey(x.Category)===moneyKey(r.Category)&&x.Date>=period.from&&x.Date<=period.to))return 'Edit the existing budget for this category.'
+ }
+ if(r.type==='Shared'&&(!splitExpense(r)||r['Conversion rate']&&+r['Conversion rate']<=0))return 'Check payer, distinct names, conversion rate and shares. Percentages must total 100 or amounts must equal the expense.'
+ if(r.type==='Settlements'&&(!moneyKey(r.From)||!moneyKey(r.To)||moneyKey(r.From)===moneyKey(r.To)))return 'Enter two different participants.'
+ if(['Money','Shared','Settlements','Commitments','Budgets'].includes(r.type)&&(!cents(r.Amount)||!Number.isSafeInteger(cents(r.Amount))))return 'Enter a positive amount in the currency’s supported range.'
+ return ''
+}
+
+Object.assign(types,financeSchema)
+const groups={'Plan':['Today','Calendar','Tasks','Rituals','Focus','Journal'],'Finances':financeTypes,'Daily life':['Wellness','Movement','Personal care','Kitchen','Home','Garden','Wardrobe'],'Grow':['Learning','Reading','Hobbies','Creator studio'],'Explore':['Travel','Bucket list','Vision board','Memories','Look back'],'Tools':['Accounts','Companion','Custom trackers','Settings','Backup']}
 const rows=t=>D.rows.filter(r=>r.type===t),schema=t=>types[t]||D.custom.find(c=>c.name===t)?.fields||'',all=()=>[...Object.values(groups).flat(),...D.custom.map(c=>c.name)]
 function scene(h,m){
 let night=h<6||h>=20,sky=night?'#474776':h>=17?'#f2aaaa':h<12?'#bfdce5':'#8fc6e4',leaf=['#af94a8','#e4959f','#719d80','#c88053'][Math.floor(m/3)]
@@ -385,7 +676,7 @@ async function sync(){
 }
 window.onbeforeunload=e=>{if(dirty||(user&&busy)){e.preventDefault();e.returnValue=true}}
 const btn=(label,action,cls='')=>'<button type=button class="'+cls+'" onclick="'+esc(action)+'">'+label+'</button>',js=JSON.stringify,link=t=>btn(esc(t),'go('+js(t)+')',t===page?'on':''),add=t=>btn('＋ Add','edit('+js(t)+')','on'),visible=t=>!D.hidden.includes(t)
-function go(t){box.close();page=t;if(t==='Today')day=now();render();scrollTo(0,0)}
+function go(t){box.close();page=t;if(t==='Today')day=now();if(t==='Money'&&cycleName(day)!==month())day=cycleName(day)+'-01';render();scrollTo(0,0)}
 function modal(title,body){box.innerHTML='<div class=row><h2>'+esc(title)+'</h2>'+btn('Close','box.close()','push')+'</div>'+body;if(!box.open)box.showModal();box.scrollTop=0}
 function menu(adding=false){modal(adding?'Add to your journal':'Explore',Object.entries({...groups,'My trackers':D.custom.map(c=>c.name)}).map(([g,ts])=>'<p class=label>'+g+'</p>'+ts.filter(visible).filter(t=>!adding||schema(t)).map(t=>adding?btn(esc(t),'edit('+js(t)+')'):link(t)).join('')).join(''))}
 function field(k,v='',type='text',req=false){return '<label>'+esc(k)+(Array.isArray(type)?'<select name="'+esc(k)+'">'+type.map(x=>'<option '+(v===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':'<input '+(req?'required ':'')+'name="'+esc(k)+'" type="'+type+'" '+(type==='number'?'min=0 step=any':'')+' value="'+esc(v)+'">')+'</label>'}
@@ -479,13 +770,17 @@ function settings(){
 }
 function edit(t,i=-1,seed={}){
  if(!admitted())return
- let getPhoto,old=D.rows[i],r=old||{Date:day,...seed}
+ const defaultDate=page==='Money'&&month()===cycleName(now())?now():day
+ let getPhoto,old=D.rows[i],r=old||{Date:defaultDate,...seed}
  let fields=schema(t).split('|').map(s=>{let [k,x]=s.split(/[@=#]/);return field(k,r[k],s.includes('=')?x.split(','):s.endsWith('#')?'number':x||'text',k==='Amount')}).join('')
- form(t,(t==='Accounts'?'<p>Never enter passwords or security codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+eventOptions(t,r)+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Photo · optional<input id=entryPhoto type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Remove photo</button>'+(old?btn('Delete','removeRow('+i+')'):''),
+ form(t,(Object.hasOwn(financeHelp,t)?'<p>'+esc(financeHelp[t])+'</p>':'')+(t==='Accounts'?'<p>Never enter passwords or security codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+eventOptions(t,r)+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Photo · optional<input id=entryPhoto type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Remove photo</button>'+(old?btn('Delete','removeRow('+i+')'):''),
  (x,f)=>{if(scheduled({type:t})&&!prepareEvent(x,old,{...seed,selectedDays:f.getAll("weekday").map(Number)}))return false
  if(scheduled({type:t})&&!readPlan(x,f,old))return alert('Check end date and finish time.'),false
  if(t==='Reading'&&+x['Total pages']&&+x['Current page']>+x['Total pages'])return alert('Check the page count.'),false
  let record={...x,type:t,done:old?.done||[]};const photo=getPhoto();if(photo===false)return false
+ const problem=financeError(record,old)
+ if(problem)return alert(problem),false
+ if(['Money','Settlements','Shared'].includes(t)&&rows(t).some(v=>v!==old&&v.Date===record.Date&&moneyKey(v.Title)===moneyKey(record.Title)&&cents(v.Amount)===cents(record.Amount)&&v.Kind===record.Kind)&&!confirm('A similar entry exists. Save another copy?'))return false
  if(old?._uid)record._uid=old._uid
  if(oneTask(record)&&oneTask(old||{})&&record.done.length)record.done=[startDay(record)]
  if(photo)record._photo=photo
@@ -493,6 +788,7 @@ function edit(t,i=-1,seed={}){
  if(!revise(old,record,i,day>now()?day:now()))return alert('Choose a start and end on or after the effective date.'),false
  if(seed.parent)seed.parent._uid=seed.source})
  getPhoto=entryPhoto(r._photo)
+ financeInputs(t)
  if(noDate(r))undate($('details').elements.namedItem('undated'))
 }
 function removeRow(i){if(confirm('Delete this entry and its history?')){D.rows.splice(i,1);box.close();save()}}
@@ -728,7 +1024,7 @@ function overdue(d){
  return D.rows.filter(r=>visible(r.type)&&oneTask(r)&&!noDate(r)&&startDay(r)<d&&!r.done.length)
 }
 function deadlines(d){
- return D.rows.filter(r=>visible(r.type)&&({Loans:r.Due,Savings:r.Deadline,Accounts:r.Review,Kitchen:r.Expiry,'Personal care':r.Expiry,Garden:r['Last watered']&&+r['Water every (days)']>0?shift(r['Last watered'],+r['Water every (days)']):''})[r.type]===d)
+ return D.rows.filter(r=>visible(r.type)&&({'Card bills':r.Generated==='Yes'?r.Due:'',Portfolio:r.Maturity,Commitments:occursIn(r,d,d),Loans:occursIn(r,d,d),Savings:r.Deadline,Accounts:r.Review,Kitchen:r.Expiry,'Personal care':r.Expiry,Garden:r['Last watered']&&+r['Water every (days)']>0?shift(r['Last watered'],+r['Water every (days)']):''})[r.type]===d)
 }
 function upcoming(){
  let lines=[]
@@ -815,10 +1111,9 @@ function item(r,full=false,occurrence){
  let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_plan','_event','_uid'].includes(k)).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
  let out='<div class="row item">'+(check?btn(done?'✓':'','toggle('+i+','+js(d)+')','check').replace('<button ','<button aria-label="'+(done?'Undo completion':'Mark complete')+'" '):'')+btn('<strong>'+esc(r.Title)+'</strong><br><small>'+info+'</small>','edit('+js(r.type)+','+i+')','grow '+(done?'done':''))+'</div>'
  if(!full)return out
- let extra='',pair={Reading:['Current page','Total pages'],Savings:['Saved','Target'],Loans:['Paid','Principal'],'Bucket list':['Completed','Target']}[r.type]
+ let extra=financeDetail(r,i),pair={Reading:['Current page','Total pages'],'Bucket list':['Completed','Target']}[r.type]
  if(pair&&+r[pair[1]]){let p=Math.round(100*r[pair[0]]/r[pair[1]]);extra='<progress max=100 value="'+p+'"></progress>'+p+'%'}
  if(r.type==='Portfolio')extra='Value '+cash(r.Units*r['Current price'])+' · Change '+cash(r.Units*(r['Current price']-r['Unit cost']))
- if(r.type==='Shared'){let n=new Set(r['Participants (comma separated)'].split(',').map(x=>x.trim()).filter(Boolean)).size;if(n)extra=cash(r.Amount/n)+' each'}
  if(r.type==='Travel'){let cost=expenses(rows('Money').filter(x=>x.Trip===r.Title));extra='Spent '+cash(cost)+' · Remaining '+cash(r.Budget-cost)+btn('Log expense','edit("Money",-1,'+js({Trip:r.Title})+')')}
  return '<article class=keepsake>'+(D.profile?.mode==='Creative'&&r.Sticker&&r.Sticker!=='None'?'<span class=sticker>'+esc(r.Sticker)+'</span>':'')+'<small>'+esc(r.type)+' · '+(noDate(r)?'Undated':esc(r.Date))+(r._event?.zone?' · '+esc(r._event.zone):'')+'</small>'+out+linkedButtons(r,i)+extra+entryPicture(r._photo)+'<div class=note>'+esc(r.Notes)+'</div></article>'
 }
@@ -973,7 +1268,11 @@ async function verifyPictures(j){
 
 function checkJournal(j){
  const check=x=>{if(!x)throw Error('Incomplete or incompatible journal. Choose a full web journal backup.')},str=x=>typeof x==='string',date=x=>str(x)&&/^\d{4}-\d\d-\d\d$/.test(x)&&iso(dt(x))===x
- check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='legacy'&&k!=='profile'&&k!=='shifts').sort())===canonical(Object.keys(fresh).sort()))
+ check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs').sort())===canonical(Object.keys(fresh).sort()))
+ if(Object.hasOwn(j,'financePrefs')){
+ const p=j.financePrefs
+ check(p&&Object.keys(p).length===2&&Number.isInteger(p.start)&&p.start>=1&&p.start<=28&&Number.isFinite(p.cushion)&&p.cushion>=0)
+ }
  const validTime=x=>str(x)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x)
  if(Object.hasOwn(j,'shifts')){
  check(j.shifts&&typeof j.shifts==='object'&&!Array.isArray(j.shifts))
@@ -992,7 +1291,9 @@ function checkJournal(j){
  check(j.hidden.every(t=>sections.includes(t)&&!['Today','Settings','Backup'].includes(t)))
  for(const r of j.rows){
  check(r&&schemas.has(r.type)&&str(r.Title)&&r.Title&&date(r.Date)&&str(r.Notes)&&Array.isArray(r.done)&&r.done.every(date))
- const specs=schemas.get(r.type).split('|')
+ let specs=schemas.get(r.type).split('|')
+ const original=r.type==='Money'?5:originalFinance[r.type]
+ if(original&&specs.slice(original).every(s=>!Object.hasOwn(r,s.split(/[@=#]/)[0])))specs=specs.slice(0,original)
  check(!Object.hasOwn(r,'_photo')||validPhoto(r._photo))
  if(Object.hasOwn(r,'_plan')){
  const p=r._plan
@@ -1213,17 +1514,20 @@ function view(){
  if(['Calendar','Money','Look back'].includes(page))out+='<div class=row>'+btn('‹','nextMonth(-1)')+'<h2>'+fmt(day,{month:'long',year:'numeric'})+'</h2>'+btn('›','nextMonth(1)')+'</div><br>'
  if(page==='Calendar')return out+calendar()+workStrip()+agenda()+upcoming()
  if(page==='Tasks')return out+taskList()
+ if(page==='Money')return out+moneyView()
+ if(['Shared','Settlements'].includes(page))out+=sharedView()
+ if(page==='Portfolio')out+=portfolioView()
+ if(financeTypes.includes(page))out+=btn('Money overview','go("Money")','on')
  if(page==='Settings')return out+btn('Personalise journal','settings()','primary')+(user?btn('Change password','passwordDialog()'):'')
  if(page==='Backup')return out+vaultView()
  if(page==='Custom trackers')return out+btn('Create tracker','custom()','primary')+D.custom.map(c=>link(c.name)).join('')
  if(page==='Companion')return out+'<p>Search all visible sections by word, date or category.</p><input placeholder="Search your journal" oninput="findRows(this.value)"><div class=grid id=results></div>'
  if(page==='Focus')out+=focusPanel()
- if(page==='Money'||page==='Look back'){
- rs=monthRows().filter(r=>page==='Money'?r.type==='Money':visible(r.type))
+ if(page==='Look back'){
+ rs=monthRows().filter(r=>visible(r.type))
  let income=sum(rs.filter(r=>r.Kind==='Income'),'Amount'),spent=expenses(rs)
  out+='<div class=grid>'+[['Income',income],['Spending',spent],['Net',income-spent]].map(([k,v])=>'<article>'+k+'<h2>'+cash(v)+'</h2></article>').join('')+'</div>'
- if(page==='Money')out+=groups.Finances.filter(visible).map(link).join('')
- else out+='<p>'+rs.length+' entries · '+sum(rs.filter(r=>r.type==='Focus'),'Minutes')+' focus minutes · '+rs.filter(r=>r.type==='Journal').length+' reflections</p>'
+ out+='<p>'+rs.length+' entries · '+sum(rs.filter(r=>r.type==='Focus'),'Minutes')+' focus minutes · '+rs.filter(r=>r.type==='Journal').length+' reflections</p>'
  }
  if(page==='Learning'){let courses=[...new Set(rs.map(r=>r.Course))];out+=courses.map(c=>{let a=rs.filter(r=>r.Course===c);return '<p>'+esc(c||'Other')+' · '+a.filter(r=>r.done.length).length+' / '+a.length+' topics complete</p>'}).join('')}
  return out+'<div class=grid>'+(rs.map(r=>item(r,true)).join('')||'<article>No entries yet. '+(schema(page)?add(page):'')+'</article>')+'</div>'
