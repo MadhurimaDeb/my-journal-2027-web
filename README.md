@@ -38,7 +38,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 1 · Accounts, paid access and private saving | Complete | Email signup and confirmation, Google sign-in, session restore, password recovery, sign-out, account isolation, cross-device saves and conflict tests |
 | 2 · Recovery and data ownership | Complete | Versioned backups, validated restore preview, rollback, safe reset, account export and deletion controls |
 | 3 · Personalisation | Complete | Guided onboarding, regional and lifestyle settings, illustrated seasonal scenes, dashboard ordering, creative mode and mobile accessibility |
-| 4 · Daily planning | Planned | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
+| 4 · Daily planning | In progress | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
 | 5 · Money | Planned | Accounts, budgets, cash-flow warnings, savings, loans, portfolio, group settlements and reconciled reports |
 | 6 · Wellness and home | Planned | Mood, sleep, movement, care, meals, groceries, home projects, garden and wardrobe schedules |
 | 7 · Learning and creating | Planned | Nested milestones, reading history, hobbies, creator pipeline and custom trackers with validated imports |
@@ -112,3 +112,13 @@ New journals open a five-step guide. Existing members can choose **Personalise**
 - **Today** lets you apply a lifestyle order, move six cards or hide sections. Hiding a section keeps its history.
 
 [Phase 3 release](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52386385490) verified in the live setup wizard. Tested navigation, Creative and Lavender preview, monthly controls, moving a dashboard card and closing without saving. Checked widths of 390, 693 and 1280 CSS pixels. Automated tests cover time zones, greetings, palette overrides, visibility and preference backup round trips. Saving a new profile on a physical phone was not tested.
+
+## Phase 4 · Daily planning
+
+- **Today** shows completion, unfinished one-time tasks, time overlaps and upcoming items. Open Day review for completion history or a journal reflection prefilled with the day’s summary.
+- **Calendar** selects a date and shows its agenda. Open day moves to Today for that date. Deadlines include savings, loan due dates, account reviews, expiry dates and garden watering.
+- **Tasks and Rituals** offer finish times, subtasks, weekly day choices, daily/weekly/monthly intervals and end dates. The Weekdays preset means Monday through Friday. Monthly dates missing in a shorter month are skipped. Editing an active recurring series preserves earlier dates by splitting the series. Skip today excludes that occurrence from completion. Tomorrow moves an unfinished one-time task.
+- **Focus** offers 25-minute work, 50-minute study and 5-minute break timers. Pause or resume, then explicitly log whole elapsed minutes. The running timer is tab-only and resets on reload. Logs sync as journal entries.
+- Reminders are in-app, with an upcoming seven-day list and timed prompts on Today and Calendar. There are no background alerts. Overlap warnings use the personal weekday schedule and entered times in the journal’s time zone.
+
+Run `node test.cjs` to check calendar boundaries, history splits, validation, overdue behaviour, agenda overlap, filtering and timer arithmetic.
