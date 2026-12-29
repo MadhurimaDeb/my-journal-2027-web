@@ -4,9 +4,24 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## C2 · Cash flow and card payments
+## C3 · Financial history
 
-**10 of 28 steps implemented on the review branch.** [C3 is next](IMPLEMENTATION.md) for salary and interest rate history, loan prepayments, investment valuations and linked goals. Live B4 speech checks remain open. Public deployment remains on hold.
+**11 of 28 steps implemented on the review branch.** [D1 is next](IMPLEMENTATION.md) for the annual dashboard, date drill-down and period comparisons. Live B4 speech checks remain open. Public deployment remains on hold.
+
+Open **Money → Financial history**. Choose **As of** to see the figures recorded through that date. Add dated changes for new terms. Use **Correct** only to fix an entry on its original date. Changing an opening record can alter earlier totals.
+
+- **Overview** shows bank and cash balances plus recorded holdings less outstanding card and loan balances. Count each asset once. Savings targets are excluded to avoid counting money already in an account or holding. The allocation chart covers recorded holdings. Values carry forward from the latest known entry. An incomplete journal will give an incomplete picture.
+- **Six-cycle review** separates fixed, variable and unclassified purchases. Savings rate uses logged income less purchases, divided by logged income. Blank rates indicate missing activity or no positive income. Closing balance changes alone cannot establish spending categories.
+- **Salaries** uses the amount effective on each scheduled payday, subject to a cycle override. Actual income stays separate. Match the income category to the plan title.
+- **Loans** shows principal, interest in recorded payments, extra payments and the projected final instalment. The estimate uses fixed monthly instalments and effective annual rates divided by twelve, assuming on-time future payments without fees or arrears. Enter zero for an interest-free loan. Leave unknown rates blank. Logged interest is payment less principal, so record fees separately. **Prepay principal** reduces debt without satisfying the scheduled instalment.
+- **Holdings** records units, unit cost and price as dated valuations. **Link goal** associates a holding with a goal without adding its value to recorded deposits.
+- **Goals** counts opening principal and deposits only. When a loan is paid off or a goal reaches its target, Today and Money show the monthly amount available for review. **Acknowledge** dismisses the reminder across saved sessions. The journal never reallocates that money automatically.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/72c5769591d5eefbc61142bd7911c27092b7ba35) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/1f46e164f46569642d34e54b59e4354be8f97515)
+
+All 32 automated groups passed, including month-end schedules across leap February, dated salary and valuation changes, prepayments, principal-only completion, duplicate acknowledgement prevention and backup reload. Isolated Chrome at 320, 390, 820, 1080 and 1440 CSS pixels exercised all five tabs with fictional data and simulated saves. Live sync and physical devices remain unverified for C3.
+
+## C2 · Cash flow and card payments
 
 Open **Money → Cash flow** to compare available cash with the next cycle’s projected closing balance. Today also links to the cash-flow page from the balance check-in.
 
@@ -198,8 +213,8 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 10 · Companion | Core released | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
 | 11A · Preserve data and preview Today | Complete in review | Restore fixtures, undo, stable links and visual approval |
 | 11B · Daily log and work mode | B1–B3 complete in review · B4 implemented, live speech checks open | Quick taps, open items, sleep, shifts and focus |
-| 11C · Household money | C1–C2 complete in review · C3 next | One-time setup, quick balance updates, future bills and financial history |
-| 11D · Dashboard and appearance | Proposed | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
+| 11C · Household money | C1–C3 complete in review | One-time setup, quick balance updates, future bills and financial history |
+| 11D · Dashboard and appearance | D1 next | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | Proposed | Private albums, scrapbook, travel import and calculated fields |
 | 11F · Connected workflows | Proposed | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
 | 11G · Collaboration | Proposed | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
