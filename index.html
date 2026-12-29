@@ -2467,7 +2467,7 @@ function dailyFacts(d){
 
 const companionSamples=['How much did we save this year?','Which plants need watering today?','Which tasks are overdue?','What groceries do I need to buy?','Which books are unread?','How consistent were my routines this month?','What did we spend on our last trip?','What were my achievements this year?']
 function companionView(){
- return '<article class=pulse><small>MY JOURNAL COMPANION</small><h2>What’s on your mind?</h2><p>Ask about your entries or describe a few updates. I use built-in English rules. Check each suggestion before saving.</p><label>Message<textarea id=words10 rows=4 maxlength=4000 placeholder="I spent 850 on groceries today, walked for 20 minutes and need to water the plants tomorrow." oninput="clear10()"></textarea></label><div class=row>'+btn('Ask or preview','respond10()','primary')+btn('Voice options','voice10()','on')+btn('Clear','example10(\'\')')+'</div><div role=status id=mic10></div><div id=answers10 aria-live=polite></div></article>'+
+ return '<article class=pulse><small>MY JOURNAL COMPANION</small><h2>What’s on your mind?</h2><p>Ask about your entries or describe a few updates. I use built-in English rules. Check each suggestion before saving.</p><label>Message<textarea id=words10 rows=4 maxlength=4000 placeholder="I spent 850 on groceries today, walked for 20 minutes and need to water the plants tomorrow." oninput="clear10()"></textarea></label><div class=row>'+btn('Ask or preview','respond10()','primary') +voiceButton11()+btn('Clear','example10(\'\')')+'</div><div role=status id=mic10></div><div id=answers10 aria-live=polite></div></article>'+
  '<article><h3>Try a question</h3><div class=row>'+companionSamples.map(q=>btn(esc(q),'example10('+js(q)+');respond10()','on')).join('')+'</div></article>'+
  '<details><summary>Examples and supported updates</summary><p>Use a line per update, or join short requests. Dates default to today in your journal time zone. Use yesterday, tomorrow, next Friday or YYYY-MM-DD. Type amounts in '+esc(D.currency)+'.</p>'+['I spent 850 on groceries today, walked for 20 minutes, read 15 pages of my book and need to water the plants tomorrow. Also, add a trip to Japan to my bucket list.','Earned 5000 from design','Task: Call the vet tomorrow at 16:30','Read 10 pages of The Psychology of Money','Slept 8 hours','Journal: First flowers of spring','Memory: A day by the sea','Add a trip to Kyoto to my bucket list','Create a subscription tracker with provider, monthly cost, renewal date and status'].map(q=>btn(esc(q),'example10('+js(q)+')')).join('')+'<p>Also ask about card bills next month, loan payments remaining, progress on a savings goal, or completed topics. Use Search below for exact keywords.</p></details>'+
  '<details><summary>Optional AI and privacy</summary><p>Typed messages are processed in this tab. Only confirmed entries are saved online. For more complex wording, manually copy the template below into an AI service you choose. Add only details you want to share. Paste its JSON response into Message for review. No journal entries are included in the template.</p><label>Prompt template<textarea readonly rows=5>Return only a JSON array of up to 15 English command strings. Use one action per string. Preserve names and dates. Supported examples are ["Spent 20 on lunch","Walked 15 minutes","Task: Call Sam tomorrow","Read 5 pages of Book Title","Journal: A good day","Wish: Visit Kyoto"]. Use YYYY-MM-DD for explicit dates. Never invent missing facts. Ask if unclear.</textarea></label>'+(visible('Custom trackers')?'<p>For a dashboard, ask your chosen service for a JSON object with title and fields. Each field needs a label and a type of text, number, date, status or checkbox.</p>'+btn('Preview tracker JSON','importPanel("tracker")','on'):'')+'</details>'+searchPanel()
@@ -2495,7 +2495,7 @@ function commands10(text){
  let lines
  if(/^\s*[[{]/.test(text)){
  try{lines=JSON.parse(text)}catch{throw Error('Paste only the JSON array of commands.')}
- }else lines=text.split(/[;\n]+/).flatMap(s=>/^\s*(journal|memory|note|task|wish)\s*:/i.test(s)?[s]:s.split(/(?:,\s*|\s+and\s+|[.!]\s+)(?:also,?\s*)?(?=(?:i\s+)?(?:spent|earned|received|walked|ran|cycled|read|slept|need to|add|remind me|task:|journal:|memory:|wish:)\b)/i)).filter(s=>s.trim())
+ }else lines=text.split(/[;\n]+/).flatMap(s=>/^\s*(journal|memory|note|task|wish)\s*:/i.test(s)?[s]:s.split(/(?:,\s*|\s+and\s+|[.!]\s+)(?:also,?\s*)?(?=(?:i\s+)?(?:spent|earned|received|walked|ran|cycled|read|slept|need to|add|schedule|remind me|task:|journal:|memory:|wish:)\b)/i)).filter(s=>s.trim())
  if(!Array.isArray(lines)||!lines.length||lines.length>15||lines.some(x=>typeof x!=='string'||!x.trim()||x.length>1000))throw Error('Use 1–15 short commands, one per line.')
  return lines
 }
@@ -2504,11 +2504,11 @@ function action10(raw,today){
  const note=raw.trim().match(/^(journal|note|memory)\s*:\s*(.+)$/i)
  if(note)return makeRow(/^memory$/i.test(note[1])?'Memories':'Journal',note[2].trim(),today)
  let time=''
- const clock=s.match(/\s+at (\d{1,2})(?::(\d\d))?\s*(am|pm)?$/i)
+ const clock=s.match(/\s+at (\d{1,2})(?::(\d\d))?\s*(a\.?m|p\.?m)?$/i)
  if(clock){
  let h=+clock[1]
  if(h>23||clock[3]&&(!h||h>12)||+clock[2]>59||!clock[2]&&!clock[3])throw Error('Use a time like 16:30 or 4 pm at the end.')
- if(clock[3])h=h%12+(/pm/i.test(clock[3])?12:0)
+ if(clock[3])h=h%12+(/^p/i.test(clock[3])?12:0)
  time=String(h).padStart(2,'0')+':'+(clock[2]||'00');s=s.slice(0,clock.index)
  }
  const datePattern=/\b(today|tomorrow|yesterday|next (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\d{4}-\d\d-\d\d)\b/gi
@@ -2518,7 +2518,7 @@ function action10(raw,today){
  s=s.replace(/\bon (?=\d{4}-\d\d-\d\d)/i,'').replace(datePattern,'').replace(/\s+/g,' ').trim().replace(/^i /i,'')
  if(/\b(next week|next month|last week|last month|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|every day|daily|weekly|in \d+ days?|at \d|\d+\/\d+)\b/i.test(s))throw Error('Use one exact date and put a time last. Use Tasks for repeats.')
  const row=(t,title,data={})=>Object.assign(makeRow(t,title.trim(),d),data)
- if((m=s.match(/^(?:task\s*:|need to |remind me to |add (?:a )?task (?:to )?)\s*(.+)$/i)))return row('Tasks',m[1],{Time:time})
+ if((m=s.match(/^(?:task\s*:|need to |remind me to |add (?:a )?(?:task|reminder) (?:to )?|schedule (?:a )?)\s*(.+)$/i)))return row('Tasks',m[1],{Time:time})
  if(time)throw Error('Only a task can include a time.')
  if((m=s.match(/^(?:wish\s*:\s*(.+)|add (.+?) to (?:my |the )?bucket list)$/i)))return row('Bucket list',m[1]||m[2],{Category:/trip to/i.test(s)?'Travel':''})
  if(d>today)throw Error('Use a task for a future activity.')
@@ -2704,27 +2704,49 @@ function speak10(){
  msg.voice=voice;speech.cancel();speech.speak(msg)
 }
 let listening10=null
-function stop10(){
- if(listening10){const rec=listening10;listening10=null;rec.abort()}
+function voiceButton11(){
+ if(!user||!admitted()||!visible('Companion'))return ''
+ return '<div class=row style="margin:6px 0">'+btn('Speak','listen10()','on')+'<small>English · One command or a short list. Your browser may send audio to its speech provider.</small></div>'
 }
-function voice10(){
- const supported=window.SpeechRecognition||window.webkitSpeechRecognition
- modal('Voice input','<p>Your browser may send audio to its speech provider. Avoid private details. Dictation appends text for you to review. It never saves automatically.</p>'+(supported?btn('Start dictation','listen10()','primary'):'<p>Browser speech recognition is unavailable here. Use the microphone on your keyboard in Message.</p>'))
+function stop10(message=''){
+ const rec=listening10
+ if(!rec)return
+ listening10=null
+ try{rec.abort()}catch{}
+ if($('mic10'))$('mic10').textContent=message
 }
+function leaveVoice11(){stop10('Listening stopped. Tap Speak to try again.')}
+document.addEventListener?.('visibilitychange',()=>{if(document.hidden)leaveVoice11()})
+window.addEventListener?.('pagehide',leaveVoice11)
 function listen10(){
- if(!admitted()||page!=='Companion')return
- box.close();clear10()
+ if(document.hidden||listening10||!user||!admitted()||!visible('Companion'))return
+ if(page!=='Companion')go('Companion')
  const field=$('words10'),status=$('mic10'),owner=user
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition
+ if(!Speech){status.textContent='Voice unavailable. Type or use keyboard dictation, then tap Ask or preview.';field.focus();return}
+ clear10()
  try{
- const rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)()
+ const rec=new Speech()
  listening10=rec;rec.lang='en-IN';rec.continuous=false;rec.interimResults=false
- status.innerHTML='Listening… '+btn('Cancel dictation','stop10();$("mic10").textContent=""')
- const active=()=>listening10===rec&&field.isConnected&&owner===user&&admitted()&&page==='Companion'
- rec.onresult=e=>{if(active()){listening10=null;clear10();field.value+=(field.value?'\n':'')+e.results[0][0].transcript;status.textContent='Check the transcript, then ask or preview.'}}
- rec.onerror=()=>{if(active())status.textContent='Could not transcribe. Check microphone access or type instead.'}
- rec.onend=()=>{if(active()&&status.querySelector('button'))status.textContent='No speech detected.';if(listening10===rec)listening10=null}
+ status.innerHTML='Listening in English… '+btn('Cancel','leaveVoice11()')
+ const active=()=>listening10===rec&&!document.hidden&&field.isConnected&&owner===user&&admitted()&&page==='Companion'&&visible('Companion')
+ rec.onresult=e=>{
+ if(!active())return
+ const words=e.results[0][0].transcript.trim()
+ stop10()
+ if(!words){status.textContent='No speech detected. Tap Speak to retry.';return}
+ const text=field.value.trim() ? field.value+'\n'+words : words
+ if(text.length>4000){status.textContent='Message too long. Review your existing commands first.';return}
+ field.value=text
+ respond10()
+ status.textContent='Check what I heard. Edit the message to correct it before saving.'
+ }
+ rec.onerror=e=>{
+ if(active())stop10(e.error==='not-allowed'?'Microphone access denied. Type instead or allow access in browser settings.':'Could not transcribe. Tap Speak to retry or type instead.')
+ }
+ rec.onend=()=>{if(listening10===rec){if(active())status.textContent='No speech detected. Tap Speak to retry.';listening10=null}}
  rec.start()
- }catch{listening10=null;status.textContent='Use your keyboard microphone or type instead.'}
+ }catch{stop10();status.textContent='Voice unavailable. Use keyboard dictation or type instead.'}
 }
 
 function view(){
@@ -2762,7 +2784,7 @@ function render(){
  }
  palette.forEach((v,i)=>document.body.style.setProperty(['--a','--b','--paper'][i],v))
  $('head').innerHTML='<b class=logo>❀ '+esc(D.title)+'</b><nav>'+['Today','Calendar','Journal','Money','Focus'].filter(visible).map(link).join('')+btn('Explore ▾','menu()')+'</nav>'+(access==='owner'?btn('Admin · Payment reviews','reviews()','on'):btn('My membership · Inbox','membership()','on'))+btn('Sign out','account()','push')+btn('＋ Add','menu(true)','primary')
- app.innerHTML='<div class=row style="margin-bottom:12px"><small role=status>'+(user?esc(status):'Guest preview · Entries disappear on refresh. Sign in before writing to save online.')+'</small>'+btn('Personalise','settings()','push')+(dirty&&!busy?btn('Export','backup()')+btn('Retry','sync()'):'')+'</div>'+undoBar11()+dataNotice()+(sessionTimer&&page!=='Focus'&&visible('Focus')?btn(remaining()?'Return to timer':'Session complete · Review','go("Focus")','on'):'')+view()
+ app.innerHTML='<div class=row style="margin-bottom:12px"><small role=status>'+(user?esc(status):'Guest preview · Entries disappear on refresh. Sign in before writing to save online.')+'</small>'+btn('Personalise','settings()','push')+(dirty&&!busy?btn('Export','backup()')+btn('Retry','sync()'):'')+'</div>'+(['Today','Calendar','Tasks'].includes(page)?voiceButton11():'')+undoBar11()+dataNotice()+(sessionTimer&&page!=='Focus'&&visible('Focus')?btn(remaining()?'Return to timer':'Session complete · Review','go("Focus")','on'):'')+view()
  tick()
 }
 render()
