@@ -84,10 +84,121 @@ function travelField(t,k,v){
  }
  return ''
 }
+// Old journals remain unchanged until the member previews and confirms the upgrade.
+const linkRules11=Object.entries(journeyLinks).flatMap(([type,fields])=>Object.entries(fields).map(([key,kinds])=>({type,key,kinds})))
+const sameLink11=(r,key,target)=>r._refs&&Object.hasOwn(r._refs,key)?!!target._uid&&r._refs[key]===target._uid:!!moneyKey(target.Title)&&moneyKey(r[key])===moneyKey(target.Title)
+const stable11=x=>typeof x==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(x)
+function validateLinks11(j){
+ if(j.linkVersion!==1)throw Error('Unsupported link version.')
+ const byID=new Map()
+ for(const r of j.rows){
+ if(!stable11(r._uid)||byID.has(r._uid))throw Error('Invalid or repeated entry ID.')
+ byID.set(r._uid,r)
+ }
+ for(const r of j.rows){
+ if(!Object.hasOwn(r,'_refs'))continue
+ if(!r._refs||typeof r._refs!=='object'||Array.isArray(r._refs))throw Error('Invalid links.')
+ for(const [key,id] of Object.entries(r._refs)){
+ const rule=linkRules11.find(x=>x.kinds.includes(r.type)&&x.key===key),target=byID.get(id)
+ // A removed parent can still be undone. Never bind its children to a reused title.
+ if(!rule||!stable11(id)||!moneyKey(r[key])||target&&(target.type!==rule.type||moneyKey(target.Title)!==moneyKey(r[key])))throw Error('Invalid entry link.')
+ }
+ }
+}
+function indexLinks11(j){
+ const map=new Map()
+ for(const r of j.rows){
+ const key=js([r.type,moneyKey(r.Title)])
+ if(!map.has(key))map.set(key,[])
+ map.get(key).push(r)
+ }
+ return map
+}
+function resolve11(row,index,choose,old){
+ for(const {key,type,kinds} of linkRules11){
+ if(!kinds.includes(row.type)||!moneyKey(row[key]))continue
+ const matches=index.get(js([type,moneyKey(row[key])]))||[]
+ const saved=old?._refs?.[key]
+ let id=saved&&moneyKey(old[key])===moneyKey(row[key])?saved:matches.length===1?matches[0]._uid:matches.length?choose(row,key,matches):null
+ if(id)(row._refs??={})[key]=id
+ }
+}
+function migrate11(source,answers={}){
+ checkJournal(source)
+ const draft=structuredClone(source),questions=[]
+ if(draft.linkVersion===1)return {draft,questions}
+ draft.linkVersion=1
+ for(const row of draft.rows)row._uid??=crypto.randomUUID()
+ const index=indexLinks11(draft),positions=new Map(draft.rows.map((r,i)=>[r,i]))
+ for(const row of draft.rows)resolve11(row,index,(r,key,matches)=>{
+ const name=positions.get(r)+'-'+key
+ const selected=matches.find(x=>String(positions.get(x))===answers[name])
+ if(!selected)questions.push({name,r,key,options:matches.map(x=>({position:positions.get(x),row:x}))})
+ return selected?._uid
+ })
+ checkJournal(draft)
+ if(new Blob([js(draft)]).size>30000000)throw Error('Upgraded journal exceeds the storage limit. No changes made.')
+ return {draft,questions}
+}
+function upgrade11(){
+ const stamp=vaultStamp(),original=D
+ try{
+ ensureCurrent(stamp)
+ const {questions}=migrate11(original)
+ modal('Review record links','<form id=links11><p>Save a backup first. Close older versions on all devices. Link upgrades need the new journal on every device.</p>'+btn('Download current backup','backup()','on')+
+ questions.map(({name,r,key,options})=>'<label>'+esc(r.Title+' · '+r.Date+' · '+key)+'<select required name="'+esc(name)+'"><option value="">Choose a matching record</option>'+options.map(({position,row})=>'<option value="'+position+'">'+esc(row.Title+' · '+row.Date+' · entry '+(position+1))+'</option>').join('')+'</select></label>').join('')+
+ '<label><input type=checkbox required> I saved my original backup.</label><button class=primary>Preview upgrade</button></form>')
+ $('links11').onsubmit=e=>{
+ e.preventDefault()
+ try{
+ ensureCurrent(stamp)
+ if(D!==original)throw Error('Reopen the upgrade.')
+ const result=migrate11(original,Object.fromEntries(new FormData(e.target)))
+ if(result.questions.length)throw Error('Resolve all matching titles first.')
+ previewCopy(result.draft,'Stable record links · version 1','UPGRADE')
+ }catch(err){alert(err.message)}
+ }
+ }catch(err){alert(err.message)}
+}
+function selectLink11(r,key,options){
+ const choice=prompt('Which '+key+' belongs to '+r.Title+'? Enter the number.\n'+options.map((x,n)=>(n+1)+'. '+x.Title+' · '+x.Date+' · entry '+(D.rows.indexOf(x)+1)).join('\n'))
+ const target=options[Number(choice)-1]
+ if(!target)throw Error('No changes made. Choose a matching entry to save.')
+ return target._uid
+}
+function assignNew11(j){
+ if(j.linkVersion!==1)return
+ const added=j.rows.filter(r=>!r._uid)
+ for(const r of added)r._uid=crypto.randomUUID()
+ if(added.length){
+ const index=indexLinks11(j)
+ for(const r of added)if(!r._refs)resolve11(r,index,()=>null)
+ }
+}
+let deleted11=null
+function forget11(){deleted11=null}
+function takeOut11(i){
+ if(!admitted()||!user||!Number.isInteger(i)||!D.rows[i])return false
+ const [entry]=D.rows.splice(i,1)
+ deleted11={entry,i,owner:user,journal:D}
+ return true
+}
+function canUndo11(){return !!deleted11&&admitted()&&!!user&&deleted11.owner===user&&deleted11.journal===D}
+function putBack11(){
+ if(!canUndo11())return false
+ const {entry,i}=deleted11
+ if(entry._uid&&D.rows.some(r=>r._uid===entry._uid))return false
+ D.rows.splice(i,0,entry);forget11();return true
+}
+function undo11(){if(putBack11())save()}
+function undoBar11(){
+ return canUndo11()?'<article role=status>Entry removed. Undo before your next edit or reload. '+btn('Undo deletion','undo11()','primary')+btn('Dismiss','forget11();render()')+'</article>':''
+}
+
 function journeyRefs(r){
  const fields=journeyLinks[r.type]
  if(!fields||!moneyKey(r.Title))return []
- return Object.entries(fields).flatMap(([key,types])=>D.rows.filter(x=>types.includes(x.type)&&moneyKey(x[key])===moneyKey(r.Title)).map(x=>({x,key})))
+ return Object.entries(fields).flatMap(([key,types])=>D.rows.filter(x=>types.includes(x.type)&&sameLink11(x,key,r)).map(x=>({x,key})))
 }
 function prepareTrip(r,old){
  if(!Object.hasOwn(travelBase,r.type))return ''
@@ -127,9 +238,9 @@ function packItem(i,n){
  r.Packing=lines.join('\n');save()
 }
 function tripNumbers(r){
- const costs=rows('Money').filter(x=>moneyKey(x.Trip)===moneyKey(r.Title)&&x.Kind==='Expense')
+ const costs=rows('Money').filter(x=>sameLink11(x,'Trip',r)&&x.Kind==='Expense')
  const spent=costs.reduce((a,x)=>a+cents(x.Amount),0)
- return {spent,left:cents(r.Budget)-spent,group:groupBalances().get(moneyKey(r.Title))}
+ return {spent,left:cents(r.Budget)-spent,group:groupBalances(r).get(moneyKey(r.Title))}
 }
 function journeyDetail(r,i){
  if(!Object.hasOwn(travelBase,r.type)&&!['Home','Hobbies'].includes(r.type))return ''
@@ -150,7 +261,7 @@ function journeyDetail(r,i){
  }
  if(['Home','Hobbies'].includes(r.type))h+=action('Add memory','Memories',{[r.type==='Home'?'Home project':'Hobby project']:r.Title})
  const linked=journeyRefs(r).map(v=>v.x).filter(x=>visible(x.type)).sort((a,b)=>(a.Date+(a.Time||'')).localeCompare(b.Date+(b.Time||'')))
- for(const [type,links] of Object.entries(journeyLinks))for(const k of Object.keys(links))if(links[k].includes(r.type)&&r[k]&&visible(type))linked.push(...rows(type).filter(x=>moneyKey(x.Title)===moneyKey(r[k])))
+ for(const [type,links] of Object.entries(journeyLinks))for(const k of Object.keys(links))if(links[k].includes(r.type)&&r[k]&&visible(type))linked.push(...rows(type).filter(x=>sameLink11(r,k,x)))
  if(linked.length)h+='<details><summary>Linked entries · '+linked.length+'</summary>'+linked.map(x=>'<div>'+btn(esc([x.Date,x.Time,x.type,x.Title].filter(Boolean).join(' · ')),'edit('+js(x.type)+','+D.rows.indexOf(x)+')')+'</div>').join('')+'</details>'
  return h
 }
@@ -890,9 +1001,10 @@ function splitExpense(r){
  for(let n=amount-shares.reduce((a,b)=>a+b,0),i=0;i<n;i++)shares[order[i%names.length]]++
  return {names,payer,amount,shares}
 }
-function groupBalances(){
+function groupBalances(trip){
  const groups=new Map()
  for(const r of [...rows('Shared'),...rows('Settlements')]){
+ if(trip&&!sameLink11(r,'Trip',trip))continue
  const name=moneyKey(r.Trip)||'household'
  if(!groups.has(name))groups.set(name,{net:new Map(),spent:0,invalid:0})
  const g=groups.get(name),change=(k,n)=>g.net.set(k,(g.net.get(k)||0)+n)
@@ -1018,6 +1130,7 @@ async function permission(){
  return data
 }
 function limited(){
+ forget11()
  stop10();if(window.speechSynthesis?.speaking)window.speechSynthesis.cancel()
  $('head').innerHTML='<b class=logo>❀ My Journal</b>'+btn(identity?'Sign out':'Sign in','account()','push')
  const pending=access==='pending'
@@ -1219,6 +1332,7 @@ async function refreshGate(){
 }
 setInterval(()=>{if(identity&&(admitted()||!box.open))refreshGate()},45000)
 async function openJournal(session){
+ forget11()
  identity={user:{id:session.user.id}};backupPrefs=null
  const next=await permission()
  if(!['owner','approved'].includes(next)){access=next;box.close();render();loadNotice();return}
@@ -1314,7 +1428,7 @@ function passwordDialog(){
  if(busy||dirty)return alert('Finish saving before changing your password.')
  modal('Change password','<form onsubmit="event.preventDefault();changePassword(this)"><p>You will be signed out after this change.</p><label>New password<input name=password required minlength=8 type=password autocomplete=new-password></label><label>Repeat password<input name=repeat required minlength=8 type=password autocomplete=new-password></label><button class=primary>Update password</button><p id=message role=status></p></form>')
 }
-function save(){if(user){dirty=true;sync()}render()}
+function save(keepUndo=false){if(!keepUndo)forget11();assignNew11(D);if(user){dirty=true;sync()}render()}
 function canonical(value){
  return JSON.stringify(value,(key,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)
 }
@@ -1453,10 +1567,13 @@ function edit(t,i=-1,seed={}){
  if(problem)return alert(problem),false
  if(['Money','Settlements','Shared'].includes(t)&&rows(t).some(v=>v!==old&&v.Date===record.Date&&moneyKey(v.Title)===moneyKey(record.Title)&&cents(v.Amount)===cents(record.Amount)&&v.Kind===record.Kind)&&!confirm('A similar entry exists. Save another copy?'))return false
  if(old?._uid)record._uid=old._uid
+ if(D.linkVersion===1){
+ try{resolve11(record,indexLinks11(D),selectLink11,old)}catch(e){alert(e.message);return false}
+ }
  if(oneTask(record)&&oneTask(old||{})&&record.done.length)record.done=[startDay(record)]
  if(photo)record._photo=photo
  if(photo&&new Blob([js(D)]).size+photo.length-(old?._photo?.length||0)>30000000){alert('Journal too large. Remove a photo first.');return false}
- const rename=old&&old.Title!==record.Title&&['Travel','Bucket list','Home','Hobbies'].includes(t)&&!rows(t).some(v=>v!==old&&moneyKey(v.Title)===moneyKey(old.Title))?journeyRefs(old):[]
+ const rename=old&&old.Title!==record.Title&&['Travel','Bucket list','Home','Hobbies'].includes(t)&&(D.linkVersion===1||!rows(t).some(v=>v!==old&&moneyKey(v.Title)===moneyKey(old.Title)))?journeyRefs(old):[]
  if(!revise(old,record,i,day>now()?day:now()))return alert('Choose a start and end on or after the effective date.'),false
  for(const {x,key} of rename)x[key]=record.Title
  if(seed.parent)seed.parent._uid=seed.source})
@@ -1464,7 +1581,7 @@ function edit(t,i=-1,seed={}){
  financeInputs(t);lifeForm(t)
  if(noDate(r))undate($('details').elements.namedItem('undated'))
 }
-function removeRow(i){if(confirm('Delete this entry and its history?')){D.rows.splice(i,1);box.close();save()}}
+function removeRow(i){if(confirm('Delete this entry and its history? Undo is available until the next edit or reload.')&&takeOut11(i)){box.close();save(true)}}
 const scheduled=r=>['Tasks','Rituals'].includes(r.type)
 const oneTask=r=>r.type==='Tasks'&&r.Repeat==='Once'
 const daysBetween=(a,b)=>Math.round((dt(b)-dt(a))/86400000)
@@ -1782,7 +1899,7 @@ function toggle(i,d){let r=D.rows[i];if(r.type==='Learning'){studyToggle(r);save
 const cash=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:D.currency}).format(n),sum=(rs,k)=>rs.reduce((n,r)=>n+(+r[k]||0),0),expenses=rs=>sum(rs.filter(r=>r.Kind==='Expense'),'Amount')
 function item(r,full=false,occurrence){
  let i=D.rows.indexOf(r),d=occurrence||(due(r,day)?day:startDay(r)),done=r.type==='Learning'?studyComplete(r):r.done.includes(d),check=!skipped(r,d)&&(!scheduled(r)||noDate(r)||due(r,d))&&['Tasks','Rituals','Learning'].includes(r.type)
- let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_plan','_event','_uid','_sessions','_ticks'].includes(k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
+ let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_plan','_event','_uid','_refs','_sessions','_ticks'].includes(k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
  let out='<div class="row item">'+(check?btn(done?'✓':'','toggle('+i+','+js(d)+')','check').replace('<button ','<button aria-label="'+(done?'Undo completion':'Mark complete')+'" '):'')+btn('<strong>'+esc(r.Title)+'</strong><br><small>'+info+'</small>','edit('+js(r.type)+','+i+')','grow '+(done?'done':''))+'</div>'
  if(!full)return out
  let extra=careHistory(r)+financeDetail(r,i)+lifeDetail(r,i),pair={Reading:['Current page','Total pages'],'Bucket list':['Completed','Target']}[r.type]
@@ -1942,7 +2059,7 @@ async function verifyPictures(j){
 
 function checkJournal(j){
  const check=x=>{if(!x)throw Error('Incomplete or incompatible journal. Choose a full web journal backup.')},str=x=>typeof x==='string',date=x=>str(x)&&/^\d{4}-\d\d-\d\d$/.test(x)&&iso(dt(x))===x
- check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs').sort())===canonical(Object.keys(fresh).sort()))
+ check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion').sort())===canonical(Object.keys(fresh).sort()))
  if(Object.hasOwn(j,'financePrefs')){
  const p=j.financePrefs
  check(p&&Object.keys(p).length===2&&Number.isInteger(p.start)&&p.start>=1&&p.start<=28&&Number.isFinite(p.cushion)&&p.cushion>=0)
@@ -1955,6 +2072,7 @@ function checkJournal(j){
  check(!Object.hasOwn(j,'profile')||validProfile(j.profile))
  check(str(j.name)&&str(j.title)&&j.title&&['Seasonal',...Object.keys(themes)].includes(j.theme)&&'INR USD GBP EUR AUD CAD JPY SGD BDT AED'.split(' ').includes(j.currency))
  check([j.custom,j.hidden,j.rows].every(Array.isArray))
+ if(Object.hasOwn(j,'linkVersion'))validateLinks11(j)
  const sections=Object.values(groups).flat(),schemas=new Map(Object.entries(types))
  for(const c of j.custom){
  check(c&&Object.keys(c).length===2&&str(c.name)&&c.name.trim()&&!(c.name in types)&&!sections.includes(c.name)&&str(c.fields))
@@ -1986,7 +2104,7 @@ function checkJournal(j){
  check(['Reading','Hobbies'].includes(r.type)&&Array.isArray(r._sessions)&&r._sessions.every(v=>v&&Object.keys(v).length===3&&date(v.date)&&Number.isSafeInteger(v.amount)&&v.amount>0&&str(v.note)))
  if(r.type==='Reading')check(sessionTotal(r)<=+r['Current page']&&r._sessions.every((v,i)=>!i||v.date>=r._sessions[i-1].date))
  }
- check(Object.keys(r).length===5+specs.length+(r._ticks?1:0)+(r._sessions?1:0)+(r._uid?1:0)+(r._event?1:0)+(r._photo?1:0)+(r._plan?1:0))
+ check(Object.keys(r).length===5+specs.length+(r._ticks?1:0)+(r._sessions?1:0)+(j.linkVersion===1&&r._refs?1:0)+(r._uid?1:0)+(r._event?1:0)+(r._photo?1:0)+(r._plan?1:0))
  for(const s of specs){
  const [k,opts]=s.split(/[@=#]/),v=r[k]
  check(str(v))
@@ -2003,7 +2121,7 @@ async function hashText(data){
  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('')
 }
 async function packJournal(j){
- const body={format:'my-journal-web',version:1,created:new Date().toISOString(),journal:structuredClone(j)}
+ const body={format:'my-journal-web',version:j.linkVersion===1?2:1,created:new Date().toISOString(),journal:structuredClone(j)}
  return {...body,checksum:await digestJournal(body)}
 }
 async function unpackJournal(raw){
@@ -2013,7 +2131,7 @@ async function unpackJournal(raw){
  if(obj?.format==='my-journal-backup')return migrateV2(obj)
  if(obj?.format===undefined)return checkJournal(obj)
  const {checksum,...body}=obj
- if(body.format!=='my-journal-web'||body.version!==1)throw Error('Unsupported backup version.')
+ if(body.format!=='my-journal-web'||body.version!==(body.journal?.linkVersion===1?2:1))throw Error('Unsupported backup version.')
  if(!Number.isFinite(Date.parse(body.created))||checksum!==await digestJournal(body))throw Error('Backup damaged or changed. Choose another copy.')
  return checkJournal(body.journal)
 }
@@ -2085,7 +2203,7 @@ async function backup(){
  }catch{alert('Export failed. Keep this page open and try again.')}
 }
 function vaultView(){
- return (D.legacy?legacyNote(D)+btn('Download original V2 export','downloadCopy(JSON.parse(D.legacy),"Original-V2-")'):'')+btn('My data · Storage and reminders','dataPanel()','on')+'<article><h3>Keep a private copy</h3><p>'+D.rows.length+' entries · '+new Blob([js(D)]).size.toLocaleString()+' bytes · Revision '+rev+'</p><p>Includes all sections, settings and trackers. JSON files are unencrypted. Keep a copy on another device.</p>'+btn('Download backup','backup()','primary')+'</article><article><h3>Restore a journal</h3><p>Choose a web or V2 JSON file for a preview. Photos are included. On iPhone, use Browse in Files.</p><label>Choose backup<input type=file onchange="readCopy(this.files[0]);this.value=\'\'"></label>'+btn('Browse recovery points','historyList()')+'</article><article><h3>Practice restore</h3><p>Download a fictional entry with a photo, then reopen it here. This test cannot replace your journal.</p>'+btn('Download practice file','sampleRestore()')+'<label>Open practice file<input type=file onchange="practiceFile(this.files[0])"></label></article><article><h3>Start fresh</h3><p>Clear entries and preferences while keeping membership and recovery history.</p>'+btn('Preview reset','previewCopy(structuredClone(fresh),"Reset","RESET")')+'</article>'
+ return (D.linkVersion===1?'<p>Stable record links enabled</p>':btn('Review record links','upgrade11()','on'))+(D.legacy?legacyNote(D)+btn('Download original V2 export','downloadCopy(JSON.parse(D.legacy),"Original-V2-")'):'')+btn('My data · Storage and reminders','dataPanel()','on')+'<article><h3>Keep a private copy</h3><p>'+D.rows.length+' entries · '+new Blob([js(D)]).size.toLocaleString()+' bytes · Revision '+rev+'</p><p>Includes all sections, settings and trackers. JSON files are unencrypted. Keep a copy on another device.</p>'+btn('Download backup','backup()','primary')+'</article><article><h3>Restore a journal</h3><p>Choose a web or V2 JSON file for a preview. Photos are included. On iPhone, use Browse in Files.</p><label>Choose backup<input type=file onchange="readCopy(this.files[0]);this.value=\'\'"></label>'+btn('Browse recovery points','historyList()')+'</article><article><h3>Practice restore</h3><p>Download a fictional entry with a photo, then reopen it here. This test cannot replace your journal.</p>'+btn('Download practice file','sampleRestore()')+'<label>Open practice file<input type=file onchange="practiceFile(this.files[0])"></label></article><article><h3>Start fresh</h3><p>Clear entries and preferences while keeping membership and recovery history.</p>'+btn('Preview reset','previewCopy(structuredClone(fresh),"Reset","RESET")')+'</article>'
 }
 const vaultStamp=()=>({uid:user,revision:rev})
 function ensureCurrent(s){
@@ -2142,7 +2260,7 @@ async function replaceCopy(next,s){
  const rec={owner:user,revision:rev+1,journal:next},table=client.from('journals')
  const {data,error}=await (rev?table.update(rec).eq('owner',user).eq('revision',rev):table.insert(rec)).select('revision').single()
  if(error||data?.revision!==rec.revision||user!==s.uid)throw Error()
- sessionTimer=null;D=next;rev=data.revision;status='Saved · Journal replaced';page='Backup';box.close()
+ forget11();sessionTimer=null;D=next;rev=data.revision;status='Saved · Journal replaced';page='Backup';box.close()
  }catch{status='Replacement unconfirmed. Reload before editing.';throw Error('Could not verify replacement. Reload and check the latest revision before trying again.')}
  finally{busy=false;box.oncancel=null;box.inert=false;render()}
 }
@@ -2487,7 +2605,7 @@ function ask10(input,today=now()){
  need('Travel','Money')
  const trip=/last trip/.test(q)?rows('Travel').filter(x=>x.Stage==='Completed'&&(x.End||x.Date)<=today).sort((x,y)=>(y.End||y.Date).localeCompare(x.End||x.Date))[0]:match('Travel')
  if(!trip)return 'No completed trip found.'
- return trip.Title+' · personal expenses through '+today+' · '+valueOfMoney(totalMoney(tx().filter(x=>x.Kind==='Expense'&&moneyKey(x.Trip)===moneyKey(trip.Title))))+'. Shared bills are tracked separately.'
+ return trip.Title+' · personal expenses through '+today+' · '+valueOfMoney(totalMoney(tx().filter(x=>x.Kind==='Expense'&&sameLink11(x,'Trip',trip))))+'. Shared bills are tracked separately.'
  }
  if(/\bloan\b/.test(q)&&/end|left|remaining|payoff|finish/.test(q)){
  need('Loans','Money')
@@ -2537,6 +2655,7 @@ function proposed10(actions){
  next.rows[i]=r
  }else next.rows.unshift(r)
  }
+ assignNew11(next)
  checkJournal(next)
  if(new Blob([js(next)]).size>30000000)throw Error('Journal storage limit reached.')
  return next
@@ -2643,7 +2762,7 @@ function render(){
  }
  palette.forEach((v,i)=>document.body.style.setProperty(['--a','--b','--paper'][i],v))
  $('head').innerHTML='<b class=logo>❀ '+esc(D.title)+'</b><nav>'+['Today','Calendar','Journal','Money','Focus'].filter(visible).map(link).join('')+btn('Explore ▾','menu()')+'</nav>'+(access==='owner'?btn('Admin · Payment reviews','reviews()','on'):btn('My membership · Inbox','membership()','on'))+btn('Sign out','account()','push')+btn('＋ Add','menu(true)','primary')
- app.innerHTML='<div class=row style="margin-bottom:12px"><small role=status>'+(user?esc(status):'Guest preview · Entries disappear on refresh. Sign in before writing to save online.')+'</small>'+btn('Personalise','settings()','push')+(dirty&&!busy?btn('Export','backup()')+btn('Retry','sync()'):'')+'</div>'+dataNotice()+(sessionTimer&&page!=='Focus'&&visible('Focus')?btn(remaining()?'Return to timer':'Session complete · Review','go("Focus")','on'):'')+view()
+ app.innerHTML='<div class=row style="margin-bottom:12px"><small role=status>'+(user?esc(status):'Guest preview · Entries disappear on refresh. Sign in before writing to save online.')+'</small>'+btn('Personalise','settings()','push')+(dirty&&!busy?btn('Export','backup()')+btn('Retry','sync()'):'')+'</div>'+undoBar11()+dataNotice()+(sessionTimer&&page!=='Focus'&&visible('Focus')?btn(remaining()?'Return to timer':'Session complete · Review','go("Focus")','on'):'')+view()
  tick()
 }
 render()
