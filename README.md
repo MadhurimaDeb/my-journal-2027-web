@@ -40,7 +40,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 3 · Personalisation | Complete | Guided onboarding, regional and lifestyle settings, illustrated seasonal scenes, dashboard ordering, creative mode and mobile accessibility |
 | 4 · Daily planning | Released · iOS Simulator verified | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
 | 5 · Money | Core released | Accounts, budgets, cash-flow warnings, savings, loans, portfolio, group settlements and reconciled reports |
-| 6 · Wellness and home | In progress | Mood, sleep, movement, care, meals, groceries, home projects, garden and wardrobe schedules |
+| 6 · Wellness and home | Core released | Mood, sleep, movement, care, meals, groceries, home projects, garden and wardrobe schedules |
 | 7 · Learning and creating | Planned | Nested milestones, reading history, hobbies, creator pipeline and custom trackers with validated imports |
 | 8 · Travel and memories | Planned | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
 | 9 · Reviews and insights | Planned | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
@@ -166,3 +166,7 @@ Open **Explore → Daily life**. Use Personalise → Today to hide sections. Hid
 - Each entry supports one photo. Use separate entries for additional photos. Optional linked tasks are visible in Tasks.
 
 Automated tests cover care dates, hidden sections, shopping list matching and duplicate prevention, movement validation, live and artificial plants, and restore compatibility.
+
+[Release 55](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52452512647) verified across all seven sections at 390 CSS pixels. The live test checked the sleep chart, conditional medication fields, pantry form, artificial plant exclusions, home and wardrobe controls, and a three-session movement preview with four rest days. Drafts were closed without saving. Physical phone entry and cloud writes for these new fields have not been tested.
+
+The movement planner uses a template and structured imports. AI coaching, exercise form instruction and automatic adaptation to health limitations are outside this release. Grocery tasks are created on request. Ingredient units are not converted automatically.
