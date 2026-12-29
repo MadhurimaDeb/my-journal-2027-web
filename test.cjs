@@ -166,5 +166,54 @@ assert.deepEqual(await unpackJournal(js(await packJournal(D))),D)
 assert.equal(js(D.rows),original)
 assert(checkJournal(structuredClone(fresh)))
 console.log('Passed personalisation, time zones, visibility, dashboard order and preference backup checks')
+const habit=makeRow('Rituals','Stretch','2027-01-02')
+habit._plan=blankPlan()
+habit.Repeat='Weekdays'
+assert(!due(habit,'2027-01-02'))
+assert(due(habit,'2027-01-04'))
+habit.Repeat='Weekly';habit._plan.week=[0,2];habit._plan.every=2
+assert(!due(habit,'2027-01-04'))
+assert(due(habit,'2027-01-11'))
+assert(due(habit,'2027-01-13'))
+habit._plan.until='2027-01-12'
+assert(!due(habit,'2027-01-13'))
+habit.Repeat='Monthly';habit.Date='2027-01-31';habit._plan=blankPlan()
+assert(!due(habit,'2027-02-28'));assert(due(habit,'2027-03-31'))
+habit.done=['2027-01-31']
+D=structuredClone(fresh);D.rows=[habit]
+const later=structuredClone(habit);later.Title='Stretch more'
+assert(revise(habit,later,0,'2027-02-01'))
+assert.equal(D.rows[1].Title,'Stretch')
+assert.equal(D.rows[1].done.length,1)
+assert(!due(D.rows[1],'2027-03-31'))
+assert(!due(later,'2027-02-01'));assert(due(later,'2027-03-31'))
+later._plan.skip=['2027-03-31']
+assert.equal(tally('2027-03-31',1).count,0)
+assert.equal(tally('2027-01-31',1).percent,100)
+const task=makeRow('Tasks','Invoices','2027-02-03')
+D.rows.push(task)
+assert.deepEqual(overdue('2027-03-31'),[task])
+task.done.push(task.Date)
+assert.equal(overdue('2027-03-31').length,0)
+const loan=makeRow('Loans','EMI','2027-01-01');loan.Due='2027-02-10'
+D.rows.push(loan)
+assert.deepEqual(deadlines('2027-02-10'),[loan])
+assert.deepEqual(await unpackJournal(js(await packJournal(D))),D)
+const broken=structuredClone(D);broken.rows[0]._plan.every=0
+assert.throws(()=>checkJournal(broken))
+assert.equal(remaining({end:Date.now()-500}),0)
+assert.equal(remaining({end:0,left:22}),22)
+console.log('Passed calendar deadlines, weekday recurrence, history splits, missed days, overdue tasks and timer tests')
+day='2027-03-01'
+const timed={...makeRow('Tasks','Workshop',day),Time:'09:00',interval:'1','Finish time':'11:00','Repeat until':'',steps:'Prepare'}
+assert(readPlan(timed,{getAll:()=>[]}))
+D.rows=[timed,{...timed,Time:'10:00',Title:'Meeting'}]
+assert(scheduleNotes().includes('Time overlap'))
+assert(agenda().includes('Prepare'))
+assert(dayReview()===undefined)
+assert(box.innerHTML.includes('Workshop'))
+assert.deepEqual(checkJournal(D),D)
+assert.equal(taskMatches('Workshop','Open').includes('Meeting'),false)
+console.log('Passed task editor conversion, agenda overlap, review and search tests')
 })()
 `)(document,{},()=>{},assert,undefined).catch(e=>{console.error(e);process.exitCode=1})
