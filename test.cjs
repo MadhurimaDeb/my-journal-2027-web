@@ -352,5 +352,33 @@ assert.deepEqual(await unpackJournal(js(await packJournal(D))),D)
 const previousHome={...fresh,rows:[{type:'Home',Title:'Test',Date:day,Notes:'',done:[],Room:'',Budget:'',Status:'Idea'}]}
 assert.deepEqual(await unpackJournal(js(previousHome)),previousHome)
 console.log('Passed care schedules, privacy, meal and pantry matching, shopping deduplication, movement import, plants and older backups')
+{
+ D=structuredClone(fresh);user=null;access='approved';day='2025-01-01'
+ const book=makeRow('Reading','Sample',day)
+ book['Total pages']='100';book['Current page']='10'
+ for(const k of ['Started','Purchased','Finished'])delete book[k]
+ assert.equal(logProgress(book,day,30),'')
+ assert.ok(logProgress(book,day,30));assert.ok(logProgress(book,'2024-12-31',40))
+ assert.equal(logProgress(book,day,50),'');assert.equal(sessionTotal(book),40)
+ assert.equal(logProgress(book,'2025-01-02',100),'');assert.equal(book.Finished,'2025-01-02')
+ assert.equal(book.Status,'Completed');assert.equal(sessionTotal(book),90)
+ const hobby=makeRow('Hobbies','Drawing',day);assert.equal(logProgress(hobby,day,25),'');assert.equal(sessionTotal(hobby),25)
+ const topic=makeRow('Learning','Shading',day);topic.Subtasks=['Values','Light'].join(String.fromCharCode(10))
+ studySet(topic,[0],day);assert.ok(!studyComplete(topic));studySet(topic,[0,1],day);assert.ok(studyComplete(topic));studyToggle(topic);assert.equal(topic._ticks.length,0)
+ const ideas=importIdeas([{title:'Light'},{title:'light '},{title:'Light',platform:'Video'}])
+ assert.equal(ideas.skipped,1);assert.throws(()=>importIdeas([{title:'Example',bad:true}]))
+ const spec={title:'Art log',fields:[{label:'Count',type:'number'},{label:'Painted',type:'checkbox'},{label:'Stage',type:'status'}]}
+ const {c}=parseTracker(spec)
+ assert.deepEqual(trackerDefinition(c),spec)
+ const entry={type:c.name,Title:'Work',Date:day,Notes:'',done:[],Count:'1',Painted:'Yes',Stage:'Active'}
+ const file={format:'journal-tracker-1',definition:spec,entries:[entry]}
+ assert.deepEqual(parseTracker(file).entries,[entry])
+ assert.throws(()=>parseTracker({...file,entries:[{...entry,Painted:'bad'}]}))
+ assert.throws(()=>parseTracker({...spec,fields:[{label:'Title',type:'text'}]}))
+ D.custom.push(c);D.rows.push(entry,book,hobby,topic,...ideas.entries)
+ assert.throws(()=>parseTracker(spec))
+ assert.deepEqual(await unpackJournal(js(await packJournal(D))),D)
+ console.log('Passed reading history, practice, learning milestones, creator deduplication, custom imports and backup round trips')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
