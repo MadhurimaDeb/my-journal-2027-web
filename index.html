@@ -1933,14 +1933,16 @@ function calendar(){
  let first=month()+'-01',last=new Date(dt(day).getFullYear(),dt(day).getMonth()+1,0).getDate()
  return '<div class=cal>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat((dt(first).getDay()+6)%7)+range(last).map(i=>{let d=shift(first,i),n=new Set([...D.rows.filter(r=>visible(r.type)&&due(r,d)&&!skipped(r,d)),...deadlines(d)]).size;return btn((i+1)+'<br><small>'+(n?'• '+n:'')+(workBlocks(d).length?' ▪':D.shifts?.[d]?' ◇':'')+'</small>','day='+js(d)+';render()',d===day?'on':'')}).join('')+'</div>'
 }
+const legacyLists11 = ['routines','todos','events','projects','plants','wardrobe','inventory','products','hobbies','learning','achievements','bucket','creator','memories','vision','goals','custom','health','periods','weight','habits'];
+const legacyExtra11 = ['books','medicines','resets','banks','assets','ledger','loans','trips','recipes','palettes','workHistory','focusSessions'];
 function validateV2(v){
   const week = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const record = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const dayKey = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
   const timeKey = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
-  const collections = ['routines','todos','events','projects','plants','wardrobe','inventory','products','hobbies','learning','achievements','bucket','creator','memories','vision','goals','custom','health','periods','weight','habits'];
+  const collections = legacyLists11
   const maps = ['logs','work','meals','journal','reviews','monthThemes','privateSettings','settings'];
-  const optionalCollections = ['books','medicines','resets','banks','assets','ledger','loans','trips','recipes','palettes','workHistory','focusSessions'];
+  const optionalCollections = legacyExtra11
   const optionalMaps = ['care','historyChart','layout','focus'];
 function validateState(v) {
     if(!record(v)||v.version!==1||typeof v.title!=='string'||typeof v.name!=='string'||!dayKey(v.start))throw Error('Unsupported journal format.');
@@ -1999,7 +2001,8 @@ function makeRow(type,Title,Date,Notes=''){
  for(const s of types[type].split('|'))r[s.split(/[@=#]/)[0]]=s.includes('=')?s.split('=')[1].split(',')[0]:''
  return r
 }
-async function migrateV2(a){
+async function migrateV2(a){return checkJournal(await legacyDraft11(a))}
+async function legacyDraft11(a){
  if(a.archiveVersion!==1||!a.owner||typeof a.owner!=='string'||!Number.isSafeInteger(a.revision)||a.revision<0||!a.state||'pinHash' in a.state)throw Error('Unsupported V2 backup.')
  const v=validateV2(a.state)
  if(await hashText(js(v))!==a.checksum)throw Error('V2 checksum failed. Choose the original export.')
@@ -2024,7 +2027,7 @@ async function migrateV2(a){
  r.Author=text(x.author);r['Total pages']=String(x.pages);r['Current page']=String(x.read)
  r.Status=x.pages&&x.read===x.pages?'Completed':x.read?'Reading':'Yet to read'
  }
- return checkJournal(j)
+ return j
 }
 function legacyNote(j){
  return j.legacy?'<p>V2 archive included. Journal pages, tasks, events (as tasks), memories, vision boards and books have editable fields. Undated items use the journal start date when no creation date exists. Other sections and unmapped details remain in the original V2 export. Only import your own file.</p>':''
@@ -2202,8 +2205,105 @@ async function backup(){
  if(page==='Backup'&&!box.open)dataPanel()
  }catch{alert('Export failed. Keep this page open and try again.')}
 }
+function importCard11(){
+ return '<article><h3>Check a backup</h3><p>See what would become editable and what would stay in the archive. This check runs on this device. Nothing is uploaded, restored or saved.</p><label>Choose a JSON file for a read-only report<input type=file onchange="inspectFile11(this.files[0]);this.value=String()"></label></article>'
+}
+function count11(report,name,status,reason=''){
+ let row=report.sections.get(name)
+ if(!row){
+ row={full:0,partial:0,archive:0,invalid:0,reasons:new Set()}
+ report.sections.set(name,row)
+ }
+ row[status]++;report[status]++
+ if(reason)row.reasons.add(reason)
+}
+function classify11(report,key,x,date,r){
+ const label={journal:'Journal',todos:'Tasks',events:'Calendar events',books:'Books',memories:'Memories',vision:'Vision board'}[key]
+ const record=(status,why)=>count11(report,label,status,why)
+ if(!x||typeof x!=='object'||Array.isArray(x)||typeof date!=='string'||!/^\d{4}-\d\d-\d\d$/.test(date)||!Number.isFinite(+dt(date))||iso(dt(date))!==date)
+ return record('invalid','Check the record or its date.')
+ if((x.photo||x.src)&&!validPhoto(x.photo||x.src))return record('invalid','Unsupported photo data.')
+ if(key==='events')return record('partial','Becomes a task. Event details such as time stay in the archive.')
+ if(key==='books'&&Object.keys(x.history).length)return record('partial','Reading totals transfer. Daily history stays in the archive.')
+ if(key!=='journal'&&!x.date)return record('partial','Uses a creation or journal start date.')
+ const fields={journal:['title'],todos:['text','done'],books:['title','author','pages','read','history'],memories:['caption'],vision:['caption']}[key]
+ const copied=new Set(['id','date',x.note?'note':'notes',x.photo?'photo':'src',...fields])
+ if(Object.keys(x).some(k=>!copied.has(k)&&x[k]!==''&&x[k]!=null)||
+    (x.note||x.notes||'')!==r.Notes||(x.photo||x.src||'')!==(r._photo||'')||
+    (key==='journal'&&x.date&&x.date!==date)||
+    (key==='todos'&&typeof x.done!=='undefined'&&typeof x.done!=='boolean')||
+    (key==='books'&&(x.author||'')!==r.Author))
+ return record('partial','Some source fields stay in the archive.')
+ const title=key==='todos'?x.text:key==='vision'||key==='memories'?x.caption:x.title
+ if(title!==r.Title&&!(key==='journal'&&!title&&r.Notes))return record('partial','A default title is used.')
+ record('full')
+}
+function legacyCounts11(report,v,j){
+ // Same order as the converter. Nested history, photos and child items belong to their parent.
+ let i=0
+ for(const [date,x] of Object.entries(v.journal))classify11(report,'journal',x,date,j.rows[i++])
+ for(const k of ['todos','events','memories','vision','books'])for(const x of v[k]||[]){
+ const r=j.rows[i++]
+ classify11(report,k,x,r.Date,r)
+ }
+ if(i!==j.rows.length)throw Error('The converter changed. Check the report before continuing.')
+ const archive=(name,items)=>{for(const item of items)count11(report,name,'archive')}
+ for(const k of [...legacyLists11,...legacyExtra11]){
+ if(['todos','events','memories','vision','books'].includes(k))continue
+ archive(k[0].toUpperCase()+k.slice(1).replace(/([A-Z])/g,' $1').toLowerCase(),v[k]||[])
+ }
+ for(const k of ['logs','work','meals','reviews','monthThemes'])archive(k[0].toUpperCase()+k.slice(1),Object.keys(v[k]))
+ for(const k of ['cards','revisions','daily','snapshots','months'])archive('Finance · '+k,Object.keys(v.finance[k]))
+ if(v.care?.days)archive('Daily care',Object.keys(v.care.days))
+}
+async function report11(raw){
+ const file=JSON.parse(raw)
+ const old=file?.format==='my-journal-backup'
+ const report={format:old?'V2 / V3 JSON':file?.format?'Web backup':'Web journal without checksum',sections:new Map(),full:0,partial:0,archive:0,invalid:0}
+ if(file?.practice)throw Error('Use Practice restore for a practice file.')
+ const j=old?await legacyDraft11(file):await unpackJournal(raw)
+ if(old){
+ legacyCounts11(report,file.state,j)
+ if(!report.invalid)checkJournal(j)
+ }else{
+ if(j.legacy){await migrateV2(JSON.parse(j.legacy));report.embedded=true}
+ for(const r of j.rows)count11(report,r.type,'full')
+ report.trackers=j.custom.length
+ }
+ report.tooLarge=new Blob([js(j)]).size>30*1024*1024
+ if(!report.invalid)await verifyPictures(j)
+ return report
+}
+function reportView11(r){
+ const summary=x=>[x.full+' editable',x.partial+' partial',x.archive+' archive only',x.invalid+' invalid'].join(' · ')
+ const n=r.full+r.partial+r.archive+r.invalid
+ return '<small>'+esc(r.format)+'</small><h3>'+n+' source records</h3><p>'+summary(r)+'</p>'+
+ (r.invalid||r.tooLarge?'<p role=alert>Do not restore this file. '+(r.tooLarge?'The converted copy exceeds 30 MB. ':'')+(r.invalid?'Check invalid records in the original journal.':'')+'</p>':'')+
+ (r.trackers===undefined?'<p>Partial records keep some details only in the original export. Archive-only records have no editable copy. Counts cover known lists, dated logs and finance entries. Nested details count with their parent. Settings, internal IDs and other metadata are excluded.</p>':'<p>Custom tracker definitions · '+r.trackers+'. Counts cover web entries only. Settings are separate.</p>')+
+ (r.embedded?'<p>The embedded V2 / V3 archive is preserved separately and excluded from these counts.</p>':'')+
+ Array.from(r.sections,([name,x])=>'<article><strong>'+esc(name)+'</strong><div>'+summary(x)+'</div>'+Array.from(x.reasons,w=>'<small>'+esc(w)+'</small>').join('<br>')+'</article>').join('')+
+ '<p>Read-only check complete. No journal changes. This check does not verify ownership.</p>'+btn('Close report','box.close()','on')
+}
+let inspection11=0
+async function inspectFile11(file){
+ if(!file||!user||!admitted()||page!=='Backup')return
+ const ticket=++inspection11,owner=user
+ modal('Checking backup','<p role=status id=checking11>Reading on this device…</p>'+btn('Cancel','box.close()'))
+ const waiting=$('checking11')
+ const active=()=>ticket===inspection11&&owner===user&&admitted()&&page==='Backup'&&box.open&&waiting?.isConnected
+ try{
+ if(file.size>32*1024*1024)throw Error('Choose a JSON file under 32 MB.')
+ const raw=await file.text()
+ if(!active())return
+ const report=await report11(raw)
+ if(active())modal('Backup report',reportView11(report))
+ }catch(e){
+ if(active())modal('Could not check backup','<p role=alert>'+esc(e instanceof SyntaxError?'Unreadable JSON. Choose an original backup.':e.message.startsWith('Choose a JSON')||e.message.startsWith('Use Practice')||/checksum|damaged|unreadable photo/i.test(e.message)?e.message:'Invalid records or unsupported format. Choose a complete web or V2 / V3 JSON export.')+'</p><p>Your journal is unchanged.</p>')
+ }
+}
+
 function vaultView(){
- return (D.linkVersion===1?'<p>Stable record links enabled</p>':btn('Review record links','upgrade11()','on'))+(D.legacy?legacyNote(D)+btn('Download original V2 export','downloadCopy(JSON.parse(D.legacy),"Original-V2-")'):'')+btn('My data · Storage and reminders','dataPanel()','on')+'<article><h3>Keep a private copy</h3><p>'+D.rows.length+' entries · '+new Blob([js(D)]).size.toLocaleString()+' bytes · Revision '+rev+'</p><p>Includes all sections, settings and trackers. JSON files are unencrypted. Keep a copy on another device.</p>'+btn('Download backup','backup()','primary')+'</article><article><h3>Restore a journal</h3><p>Choose a web or V2 JSON file for a preview. Photos are included. On iPhone, use Browse in Files.</p><label>Choose backup<input type=file onchange="readCopy(this.files[0]);this.value=\'\'"></label>'+btn('Browse recovery points','historyList()')+'</article><article><h3>Practice restore</h3><p>Download a fictional entry with a photo, then reopen it here. This test cannot replace your journal.</p>'+btn('Download practice file','sampleRestore()')+'<label>Open practice file<input type=file onchange="practiceFile(this.files[0])"></label></article><article><h3>Start fresh</h3><p>Clear entries and preferences while keeping membership and recovery history.</p>'+btn('Preview reset','previewCopy(structuredClone(fresh),"Reset","RESET")')+'</article>'
+ return (D.linkVersion===1?'<p>Stable record links enabled</p>':btn('Review record links','upgrade11()','on'))+(D.legacy?legacyNote(D)+btn('Download original V2 export','downloadCopy(JSON.parse(D.legacy),"Original-V2-")'):'')+btn('My data · Storage and reminders','dataPanel()','on')+'<article><h3>Keep a private copy</h3><p>'+D.rows.length+' entries · '+new Blob([js(D)]).size.toLocaleString()+' bytes · Revision '+rev+'</p><p>Includes all sections, settings and trackers. JSON files are unencrypted. Keep a copy on another device.</p>'+btn('Download backup','backup()','primary')+'</article>'+importCard11()+'<article><h3>Restore a journal</h3><p>Choose a web or V2 JSON file for a preview. Photos are included. On iPhone, use Browse in Files.</p><label>Choose backup<input type=file onchange="readCopy(this.files[0]);this.value=\'\'"></label>'+btn('Browse recovery points','historyList()')+'</article><article><h3>Practice restore</h3><p>Download a fictional entry with a photo, then reopen it here. This test cannot replace your journal.</p>'+btn('Download practice file','sampleRestore()')+'<label>Open practice file<input type=file onchange="practiceFile(this.files[0])"></label></article><article><h3>Start fresh</h3><p>Clear entries and preferences while keeping membership and recovery history.</p>'+btn('Preview reset','previewCopy(structuredClone(fresh),"Reset","RESET")')+'</article>'
 }
 const vaultStamp=()=>({uid:user,revision:rev})
 function ensureCurrent(s){
