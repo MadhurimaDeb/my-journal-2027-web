@@ -4,7 +4,20 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## A4 · Ready for visual review
+## B1 · Signed-in Today and My year
+
+**5 of 28 steps complete on the review branch.** [B2 is next](IMPLEMENTATION.md) for one-tap wellness logging, counters, overnight sleep and medicine schedules. Public deployment remains on hold.
+
+- Sign-in opens **Today** below 700 CSS pixels and **My year** on wider screens. Use **Layout** on either page to change this browser’s start page, meadow or lake, compact view and overdue visibility. Only display preferences are stored locally per account. Existing custom covers take priority.
+- The desktop sidebar keeps its scroll position. On smaller screens, use the bottom navigation and Account menu. The year grid counts visible dated entries and completed plan occurrences. Select a date to open it. Additional activity filters and annual metrics are planned for 11D.
+- **Still open today** reads Tasks and Rituals directly, with separate progress, quick add, rescheduling, editing, skip and undo. Undated tasks stay in the task list. Skipped occurrences are separate. Missed repetitions stay on their original dates. Overdue one-time tasks completed from Today remain in Done during that session. After reload, their completion is available in Tasks or on the original date.
+- Illustrated shortcuts currently open the existing editors and sections. The fictional Garden prototype remains a separate design reference.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/8e350306f17c2fa9d1cb4fa48ca292118eb32756) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/490673c826e5cb6888bc5de98de06cb338c3a7b0)
+
+All 26 automated groups passed. Local Chrome checks at 320, 390, 820, 1080 and 1440 CSS pixels used fictional records and simulated saves. Completion, undo, editing, adding and device preferences passed. Live cross-device persistence and physical iPhone testing remain open.
+
+## A4 · Approved visual direction
 
 [Interactive Garden preview](preview11/Garden.html) · [Implementation order](IMPLEMENTATION.md) · [Reproducible browser checks](preview11/check-garden.py)
 
@@ -17,7 +30,7 @@ Open the HTML file in a browser to explore Mira’s fictional Saturday, 21 Augus
 
 **Checks.** Fictional interactions and horizontal overflow passed in isolated Chrome frames at 320, 375, 390, 680, 700, 820, 1024, 1080, 1280 and 1440 CSS pixels. All 25 signed-in app regression groups passed. This was a browser rehearsal. Physical devices, full accessibility review and real data integration remain open. Run `python3 preview11/check-garden.py` and open the generated HTML to repeat the layout checks.
 
-**Approval pending.** Three steps are complete. Step four is in review. Approve the design or identify changes before B1 connects Today to private records.
+The design direction was accepted for B1. Approval to publish remains separate.
 
 ## A3 · Recovery safeguards completed in review
 
@@ -119,8 +132,8 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 8 · Travel and memories | Core released | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
 | 9 · Reviews and insights | Core released | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
 | 10 · Companion | Core released | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
-| 11A · Preserve data and preview Today | A4 awaiting approval | Restore fixtures, undo, stable links and visual approval |
-| 11B · Daily log and work mode | Proposed | Quick taps, open items, sleep, shifts and focus |
+| 11A · Preserve data and preview Today | Complete in review | Restore fixtures, undo, stable links and visual approval |
+| 11B · Daily log and work mode | B1 complete · B2 next | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | Proposed | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | Proposed | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | Proposed | Private albums, scrapbook, travel import and calculated fields |
@@ -318,4 +331,4 @@ All 20 automated test groups passed. Tests covered the five-update example, part
 
 **Results.** All 21 groups in `node test.cjs` passed, including legacy fixtures, V2 conversion, custom fields, photos, repeated migration, duplicate IDs, invalid references, task links, undo, access changes, failed writes and rollback. An isolated browser fixture used in-memory save and backup adapters. A three-entry upgrade resolved two same-named projects. Deleting and undoing the memory restored exactly one project link. Browser layouts were reviewed at 360, 390, 820 and 1280 CSS pixels.
 
-**Open checks.** The original download attempt timed out. File download and restore on the new branch, real-device and multi-device validation, hosted test-account persistence, and a deployed rollback remain unverified. The prototype needs visual approval before the design is applied to other screens. No production merge.
+**Open checks.** The original download attempt timed out. File download and restore on the new branch, real-device and multi-device validation, hosted test-account persistence, and a deployed rollback remain unverified. The approved direction is being applied section by section. No production merge.
