@@ -208,6 +208,28 @@ body[data-home-b1=yes] main{margin-top:8px}
 .chosenC1{display:none}.balancesC1 fieldset:has(input:checked) .chosenC1{display:inline-block;color:var(--a);font-weight:700}
 .balancesC1 fieldset:has(input:checked) .stampC1 small:first-child{display:none}
 .balancesC1 .chosenC1{margin-left:0}
+.pairC2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.pairC2 article{margin:0;min-width:0;padding:clamp(16px,2vw,28px);overflow-wrap:anywhere}
+.pairC2 .outlookC2{background:linear-gradient(135deg,var(--paper),var(--b));border-radius:22px}
+.outlookC2 h2{margin:15px 0;font-size:clamp(28px,3.6vw,48px);font-variant-numeric:tabular-nums;color:var(--a)}
+.outlookC2 strong{border-radius:15px;padding:6px 12px;color:#255544;background:#d5ecdc}
+.outlookC2.watch strong,.outlookC2.unknown strong,.flagsC2{background:#fff1d5;color:#764914}
+.outlookC2.low strong{background:#ffdcd6;color:#882e30}
+.outlookC2 span{font-size:15px}
+.flagsC2 li{margin:8px 0}
+.listC2{border-top:1px solid var(--line);margin:20px 0 10px;padding-top:18px}
+.flowC2 .mline button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.toolsC2{margin:20px 0}
+@media(max-width:800px){.pairC2{grid-template-columns:1fr;gap:12px}.outlookC2 .push{margin-left:0}.flowC2 .mline{gap:6px}}
+.pairC2 .outlookC2:nth-child(2){background:linear-gradient(140deg,var(--paper),#c6bad848)}
+.allocationC2{margin-top:18px}
+.barC2{display:flex;height:10px;border-radius:10px;overflow:hidden}
+.keyC2{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:9px}
+.keyC2 span{font-size:14px}
+.keyC2 i{display:inline-block;height:9px;width:9px;border-radius:50%;margin-right:6px}
+.sectionsC2{margin:12px 0}
+.sectionsC2 summary{cursor:pointer;padding:12px 0;color:var(--a)}
+div.stripC1{padding:12px;border-radius:18px}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -1136,15 +1158,17 @@ function accountsC1(d){
  const r=a.row,card=r.type==='Card bills',key=moneyKey(r.Title)
  const checked=r.Date===d||(homeC1().checks[d]||[]).some(([kind,name,stamp])=>kind===r.type&&moneyKey(name)===key&&stamp===r.Date)
  const fields={amount:String(a.current/minor())}
- if(card)Object.assign(fields,{generated:r.Generated,statement:r.Statement,due:r.Due,paid:r.Generated==='Yes'?String((cents(r.Statement)-a.bill)/minor()):''})
+ if(card)Object.assign(fields,{issued:r._cycleC2?.issued||'',unbilledDue:r._cycleC2?.unbilledDue||'',generated:r.Generated,statement:r.Statement,due:r.Due,paid:r.Generated==='Yes'?String((cents(r.Statement)-a.bill)/minor()):''})
  return {...a,card,checked,fields}
  })
 }
 function dailyMoneyC1(d){
  if(!allowC1()||d>now())return ''
  const list=accountsC1(d),checked=list.filter(a=>a.checked).length
+ const flow=d===now()&&list.length?cashFlowC2(d):null
+ const forecast=flow?btn((flow.issues.length?'Review cash flow':bandC2(flow.available)[0])+' ›','openC2()','on'):''
  const labels=[...new Set(list.map(a=>a.row.Owner).filter(Boolean))].map(esc)
- return '<article class="row stripC1"><div><h3>'+ (list.length?'Evening balances':'Household money')+'</h3><small>'+(list.length?checked+' of '+list.length+' checked · '+labels.join(' · '):'Add accounts and choose a cushion')+'</small></div>'+btn(list.length?'Check balances':'Set up money','openC1('+(list.length?-1:0)+','+js(d)+')','on push')+'</article>'
+ return '<article class="row stripC1"><div><h3>'+ (list.length?'Evening balances':'Household money')+'</h3><small>'+(list.length?checked+' of '+list.length+' checked · '+labels.join(' · '):'Add accounts and choose a cushion')+'</small></div>'+btn(list.length?'Check balances':'Set up money','openC1('+(list.length?-1:0)+','+js(d)+')','on push')+forecast+'</article>'
 }
 function amountC1(v,optional=false){
  if(optional&&v==='')return ''
@@ -1170,7 +1194,8 @@ function batchC1(d,changes){
  const issued=fields.generated==='Yes'
  if(issued&&!dayA2(fields.due))throw Error('Enter the statement due date.')
  Object.assign(r,{Generated:fields.generated,Statement:issued?amountC1(fields.statement):'',Due:issued?fields.due:'','Already paid':issued?amountC1(fields.paid,true):''})
- differs=differs||r.Generated!==old.Generated||r.Due!==old.Due||cents(r.Statement)!==cents(old.Statement)||cents(r['Already paid'])!==cents(old['Already paid'])
+ cardDatesC2(r,fields.issued,fields.unbilledDue)
+ differs=differs||canonical(r._cycleC2||null)!==canonical(old._cycleC2||null)||r.Generated!==old.Generated||r.Due!==old.Due||cents(r.Statement)!==cents(old.Statement)||cents(r['Already paid'])!==cents(old['Already paid'])
  }
  const issue=financeError(r,same?old:undefined)
  if(issue)throw Error(old.Title+' · '+issue)
@@ -1249,7 +1274,7 @@ function eveningC1(){
  const state=a.checked?r.Date===dateC1?'Recorded':'Confirmed unchanged':'Not checked'
  return '<fieldset aria-label="'+esc(r.Title)+'" data-i="'+i+'"><div class="row bankHeadC1">'+artC1(a.card)+'<div><h3>'+esc(r.Title)+'</h3><small>'+esc(r.Owner)+' · '+(a.card?'Card':'Bank or cash')+'</small></div></div><div class="row stampC1"><small>'+state+'</small><small class="push chosenC1">Selected · Awaiting save</small></div><p>Last recorded · '+esc(r.Date)+'<br><strong>'+valueOfMoney(a.opening)+'</strong></p>'+
  input('amount',a.card?'Outstanding':'Closing balance')+
- (a.card?'<label>Statement issued<select name=generated><option '+(fields.generated==='Yes'?'selected':'')+'>Yes</option><option '+(fields.generated==='No'?'selected':'')+'>No</option></select></label><div class=statementC1 '+(fields.generated==='Yes'?'':'hidden')+'>'+input('statement','Full statement')+input('paid','Already paid')+input('due','Due date','date')+'</div>':'')+
+ (a.card?'<label>Statement issued<select name=generated><option '+(fields.generated==='Yes'?'selected':'')+'>Yes</option><option '+(fields.generated==='No'?'selected':'')+'>No</option></select></label><div class=statementC1 '+(fields.generated==='Yes'?'':'hidden')+'>'+input('issued','Statement issue date','date')+input('statement','Full statement')+input('paid','Already paid')+input('due','Due date','date')+'</div>'+input('unbilledDue','Expected payment date for unbilled spending','date'):'')+
  '<label class=confirmC1><input type=checkbox '+(previous?.selected?'checked':'')+'> Confirm '+esc(r.Title)+'</label></fieldset>'
  }).join('')
  const counts=list.filter(v=>v.checked).length
@@ -1329,13 +1354,157 @@ function progressMoney(r,tx){
  const target=cents(loan?r.Principal:r.Target),paid=cents(loan?r.Paid:r.Saved)+totalMoney(entries,loan?'Principal portion':'Amount')
  return {target,paid,left:Math.max(0,target-paid),entries}
 }
+// The date of a balance is a closing snapshot, not the issue date of its bill.
+function cardDatesC2(r,issued='',unbilledDue=''){
+ delete r._cycleC2
+ if(r.Generated!=='Yes')issued=''
+ if(issued||unbilledDue)r._cycleC2={issued,unbilledDue}
+}
+function validCardC2(r){
+ const c=r._cycleC2
+ return r.type==='Card bills'&&c&&Object.keys(c).length===2&&
+ (c.issued===''||dayA2(c.issued)&&r.Generated==='Yes'&&c.issued<=r.Date&&c.issued<=r.Due)&&
+ (c.unbilledDue===''||dayA2(c.unbilledDue)&&(r.Generated!=='Yes'||!r.Due||c.unbilledDue>r.Due))
+}
+function portionsC2(a){
+ const r=a.row
+ const billed=Math.min(Math.max(0,a.current),a.bill)
+ return [{r,n:billed,date:r.Due||'',portion:'Statement'},{r,n:Math.max(0,a.current-billed),date:r._cycleC2?.unbilledDue||'',portion:'Unbilled'}].filter(v=>v.n)
+}
+function bandC2(n){
+ if(n==null)return ['Review needed','unknown']
+ if(n<0)return ['Shortfall','low']
+ return n<cents(financePrefs().cushion)?['Below cushion','watch']:['Cushion covered','ok']
+}
+const totalC2=list=>list.reduce((s,v)=>s+v.n,0)
+function cashFlowC2(asOf=now()){
+ const current=financialReport(cycleName(asOf),asOf)
+ const next=financialReport(cycleName(shift(current.to,1)),asOf)
+ // Keep each dated statement in one period, including overdue balances carried into today.
+ next.pending=next.pending.filter(x=>!x.portion||x.date>=next.from).map(x=>{
+ if(!['Savings','Loans'].includes(x.r.type))return x
+ const previous=current.pending.find(v=>v.r===x.r)?.n||0
+ if(!previous)return x
+ const outstanding=progressMoney(x.r,current.tx).left
+ const rate=x.r.type==='Loans'?(+x.r['Annual rate (%)']||0)/1200:0
+ const after=Math.max(0,outstanding+Math.round(outstanding*rate)-previous)
+ return {...x,n:Math.min(x.n,after+Math.round(after*rate))}
+ }).filter(x=>x.n)
+ next.reserved=totalC2(next.pending)
+ const due=current.expected.filter(x=>x.date>=asOf)
+ const late=current.expected.filter(x=>x.date<asOf)
+ const unscheduled=current.cards.flatMap(portionsC2).filter(x=>!x.date)
+ const differences=[...current.banks,...current.cards].filter(a=>a.difference)
+ const seen=new Set(),duplicates=[]
+ for(const r of current.period){
+ const key=js([r.Date,r.Kind,moneyKey(r.Title),moneyKey(r.Account),moneyKey(r.Destination),cents(r.Amount)])
+ if(seen.has(key))duplicates.push(r)
+ seen.add(key)
+ }
+ const future=rows('Money').filter(r=>r.Date>asOf&&r.Date<=next.to)
+ const available=current.banks.length?current.surplus:null
+ const carry=available===null?null:available+totalC2(due)
+ const projected=carry===null?null:carry+totalC2(next.expected)-next.reserved
+ const issues=[]
+ if(available===null)issues.push('Add a closing bank or cash balance to calculate the available amount.')
+ if(unscheduled.length)issues.push(valueOfMoney(totalC2(unscheduled))+' in card balances has no payment date and is excluded. Set a date in Evening check-in.')
+ if(current.cards.some(a=>a.bill>0&&a.row.Due<asOf))issues.push('An overdue statement is still reserved in the current cycle.')
+ if(current.unmatched.length)issues.push(current.unmatched.length+' unmatched transactions. Check account and destination labels.')
+ if(duplicates.length)issues.push(duplicates.length+' possible duplicate entries. Both copies count until you review them.')
+ if(differences.length)issues.push(differences.length+' unreconciled balance changes. The closing figures are used without creating expenses.')
+ if(late.length)issues.push(valueOfMoney(totalC2(late))+' in overdue income is excluded until recorded.')
+ if(future.length)issues.push('Future transactions are excluded until their posting dates. Use planned income or commitments for estimates.')
+ if(current.cards.some(a=>a.current<a.bill))issues.push('A card statement exceeds the current balance. The reserve is capped at the outstanding amount. Review that card.')
+ return {current,next,available,carry,projected,due,late,unscheduled,differences,duplicates,future,issues}
+}
+function openC2(){
+ if(!allowC1()||!discardA3())return
+ box.close();page='Money';subB2='flowC2';day=cycleName(now())+'-01';dateC1=now()
+ render();scrollTo(0,0)
+}
+function allocationC2(n,r){
+ if(n===null)return ''
+ const cards=totalC2(r.pending.filter(x=>x.portion)),plans=r.reserved-cards,free=Math.max(0,n)
+ const parts=[[plans,'Plans','#b26b48'],[cards,'Cards','#846c9c'],[free,'Left','#488774']]
+ const amount=plans+cards+free
+ if(!amount)return '<small>No funds or payments recorded</small>'
+ const bars=parts.map(([v,name,c])=>'<span style="background:'+c+';width:'+(100*v/amount)+'%"></span>').join('')
+ const key=parts.map(([v,name,c])=>'<span><i style="background:'+c+'"></i>'+name+' '+valueOfMoney(v)+'</span>').join('')
+ return '<div class=allocationC2><div class=barC2 aria-hidden=true>'+bars+'</div><div class=keyC2>'+key+'</div></div>'
+}
+function outlookC2(n,title,report,incomplete){
+ const [label,tone]=bandC2(n)
+ const gap=n===null?null:n-cents(financePrefs().cushion)
+ const message=gap===null?'No closing balance':gap===0?'Exactly at your cushion':valueOfMoney(Math.abs(gap))+(gap<0?' below your cushion':' above your cushion')
+ return '<article class="outlookC2 '+tone+'"><div class=row>'+artC1(title!=='Available now')+'<div><b>'+title+'</b><br><small>'+report.from+' – '+report.to+'</small></div></div><h2>'+(n===null?'—':valueOfMoney(n))+'</h2><div class=row><strong>'+(incomplete&&tone==='ok'?'Check estimate':label)+'</strong><span>'+message+'</span></div>'+allocationC2(n,report)+'</article>'
+}
+function pairC2(f){
+ return '<div class=pairC2>'+outlookC2(f.available,'Available now',f.current,!!f.issues.length)+outlookC2(f.projected,'Next cycle estimate',f.next,!!f.issues.length)+'</div>'
+}
+function incomeButtonsC2(){
+ return btn('Plan one-off income','edit("Commitments",-1,{Flow:"Income",Frequency:"Once",Date:now()})','on')+btn('Record income','edit("Money",-1,{Kind:"Income",Date:now()})','on')
+}
+function detailListC2(title,list){
+ return '<section class=listC2><h3>'+title+'</h3>'+(list.map(x=>{
+ const r=x.r,link=visible(r.type)?moneyJump(r):'<span>Hidden section</span>'
+ const late=x.date&&x.date<now()&&r.type!=='Savings'
+ const receive=r.Flow==='Income'&&visible(r.type)&&x.date<=now()?btn('Record receipt','edit("Money",-1,'+js({Kind:'Income',Title:r.Title,Owner:r.Owner,Category:r.Title,Date:now(),Amount:String(x.n/minor())})+')','on'):''
+ return '<div class="row mline">'+link+'<small>'+esc([x.portion,x.date||'No date',late?'Past due':''].filter(Boolean).join(' · '))+'</small>'+receive+'<b class=push>'+valueOfMoney(x.n)+'</b></div>'
+ }).join('')||'<p>Nothing scheduled.</p>')+'</section>'
+}
+function cardViewC2(a){
+ const r=a.row,c=r._cycleC2
+ const statement=r.Generated==='Yes'?'Issued '+(c?.issued||'· date unknown')+' · Due '+(r.Due||'unknown'):'Statement not issued'
+ return '<article><div class=row>'+artC1(true)+moneyJump(r)+'</div><p>'+esc(statement)+'</p>'+moneyLine('Total outstanding',a.current)+
+ (r.Generated==='Yes'?moneyLine('Full statement',cents(r.Statement))+moneyLine('Paid toward statement',cents(r.Statement)-a.bill):'')+
+ portionsC2(a).map(x=>moneyLine(x.portion+' · '+(x.date?x.date+' · cycle '+cycleName(x.date):'date needed'),x.n)).join('')+
+ (a.current>0?btn('Record payment','edit("Money",-1,'+js({Kind:'Card repayment',Destination:r.Title,Title:'Payment · '+r.Title,Amount:String(Math.min(a.current,a.bill||a.current)/minor()),Date:now()})+')','on'):'')+'</article>'
+}
+function flowPageC2(){
+ const f=cashFlowC2(),a=f.current,b=f.next
+ const breakdown=r=>moneyLine('Commitments, loans & savings',totalC2(r.pending.filter(x=>!x.portion)))+moneyLine('Card payments',totalC2(r.pending.filter(x=>x.portion)))
+ const difference=f.differences.map(x=>moneyLine((visible(x.row.type)?x.row.Title:'Hidden balance')+' · '+x.row.Date,x.difference)).join('')
+ return '<div class="houseC1 flowC2">'+navC1()+bannerC1('Cash flow','Money · '+now())+pairC2(f)+
+ '<p>Available now subtracts current reserves from bank and cash balances. The cushion of '+valueOfMoney(cents(financePrefs().cushion))+' is a comparison target, not a second deduction.</p>'+
+ (f.issues.length?'<article class=flagsC2 role=status><h3>Review these figures</h3><ul>'+f.issues.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(difference?'<h3>Unreconciled</h3>'+difference:'')+'</article>':'')+
+ '<div class=pairC2><article><h2>This cycle</h2>'+moneyLine('Bank & cash',a.funds)+breakdown(a)+moneyLine('Actual income received',a.income)+moneyLine('Income still expected',totalC2(f.due))+
+ '<p>Received income is already in your balances. Only scheduled income still to arrive is added to the projected closing amount.</p>'+
+ detailListC2('Still to cover',a.pending)+detailListC2('Expected income',a.expected)+'</article>'+
+ '<article><h2>Next cycle</h2>'+(f.carry===null?'<p>Opening balance unknown</p>':moneyLine('Projected opening balance',f.carry))+moneyLine('Expected income',totalC2(b.expected))+breakdown(b)+
+ '<p>Includes dated card amounts once, plus scheduled payments. Unplanned purchases and future interest changes are outside this estimate.</p>'+
+ detailListC2('Planned payments',b.pending)+detailListC2('Expected income',b.expected)+'</article></div>'+
+ '<div class="row toolsC2">'+(visible('Commitments')?incomeButtonsC2():btn('Record income','edit("Money",-1,{Kind:"Income",Date:now()})','on'))+btn('Cycle & cushion','moneySettings()')+'</div>'+
+ (visible('Card bills')?'<h2>Card payment dates</h2><p>Each date assigns the remaining amount to a financial cycle. Enter payments already reflected in a closing balance only once.</p><div class=pairC2>'+a.cards.map(cardViewC2).join('')+'</div>':'')+'</div>'
+}
+// A same-day closing snapshot normally already includes the transaction.
+// Only a new, explicitly later entry may amend those closing figures.
+function afterCloseC2(record){
+ const updates=[]
+ for(const old of D.rows){
+ if(!kindsC1.includes(old.type)||old.Date!==record.Date)continue
+ const delta=accountDelta(record,old.Title)
+ if(!delta)continue
+ const card=old.type==='Card bills',field=card?'Outstanding':'Balance'
+ const n=cents(old[field])+(card?-delta:delta)
+ if(n<0||!Number.isSafeInteger(n))throw Error('Check the amount against the closing balance for '+old.Title+'.')
+ const row={...old,[field]:String(n/minor())}
+ if(card&&old.Generated==='Yes'&&record.Kind==='Card repayment'){
+ row['Already paid']=String(Math.min(cents(old.Statement),cents(old['Already paid'])+delta)/minor())
+ }
+ const issue=financeError(row,old)
+ if(issue)throw Error(issue)
+ updates.push([old,row])
+ }
+ return updates
+}
+
 function financialReport(m=month(),asOf=now()){
  const {from,to}=cycle(m),cut=asOf<to?asOf:to
  const tx=rows('Money').filter(r=>r.Date<=cut),period=tx.filter(r=>r.Date>=from)
  const banks=accountReport('Balances',cut,tx),cards=accountReport('Card bills',cut,tx)
  const income=totalMoney(period.filter(r=>r.Kind==='Income')),spent=totalMoney(period.filter(r=>r.Kind==='Expense'))
  const funds=banks.reduce((n,b)=>n+b.current,0),pending=[],expected=[]
- for(const a of cards)if(a.bill&&(!a.row.Due||a.row.Due<=to))pending.push({r:a.row,n:a.bill,date:a.row.Due})
+ for(const a of cards)for(const part of portionsC2(a))if(part.date&&part.date<=to)pending.push(part)
  for(const r of rows('Commitments')){
  const date=occursIn(r,from,to)
  if(!date)continue
@@ -1361,21 +1530,23 @@ function moneyLine(label,n){return '<div class="row mline"><span>'+esc(label)+'<
 function moneyJump(r){return btn(esc(r.Title),'edit('+js(r.type)+','+D.rows.indexOf(r)+')','on')}
 function bankView(a){
  const r=a.row,card=r.type==='Card bills'
- return '<article>'+moneyJump(r)+'<p>'+esc(r.Owner)+' · '+esc(r.Date)+'</p>'+moneyLine(card?'Outstanding':'Available',a.current)+(card?moneyLine('Statement remaining',a.bill)+moneyLine('Outside statement',Math.max(0,a.current-a.bill)):'')+(a.difference===null?'<small>Opening snapshot</small>':moneyLine('Unexplained change',a.difference))+btn('New check-in','edit('+js(r.type)+',-1,'+js({Title:r.Title,Owner:r.Owner,Date:now()})+')')+'</article>'
+ return '<article>'+moneyJump(r)+'<p>'+esc(r.Owner)+' · '+esc(r.Date)+'</p>'+moneyLine(card?'Outstanding':'Available',a.current)+(card?moneyLine('Statement remaining',a.bill)+moneyLine('Outside statement',Math.max(0,a.current-a.bill)):'')+(a.difference===null?'<small>Opening snapshot</small>':moneyLine(a.difference?'Unreconciled change':'Reconciled',a.difference))+btn('New check-in','edit('+js(r.type)+',-1,'+js({Title:r.Title,Owner:r.Owner,Date:now()})+')')+'</article>'
 }
 function moneyView(){
- const a=financialReport(),p=financePrefs()
+ const current=cycleName(now()),following=cycleName(shift(cycle(current).to,1))
+ const live=month()===current||month()===following?cashFlowC2():null
+ const a=live?(month()===current?live.current:live.next):financialReport(),p=financePrefs()
  const warning=a.unmatched.length?'Review unmatched accounts before relying on this estimate.':!a.banks.length?'Add a bank balance to calculate the cushion.':a.surplus<0?'Shortfall against recorded commitments':a.surplus<cents(p.cushion)?'Below your cushion':'At or above your cushion'
- const nav=financeTypes.slice(1).filter(visible).map(link).join('')
+ const nav='<details class=sectionsC2><summary>Accounts, commitments &amp; other sections</summary><div class=row>'+financeTypes.slice(1).filter(visible).map(link).join('')+'</div></details>'
  const adjust=x=>x.r.type==='Commitments'?btn('Adjust this cycle','edit("Plan changes",-1,'+js({Title:x.r.Title,Date:x.date,Amount:x.r.Amount,Flow:x.r.Flow})+')'):''
- const obligations=list=>list.map(x=>'<div class="row mline">'+moneyJump(x.r)+adjust(x)+'<small>'+esc(x.date||'No due date')+'</small><b class=push>'+valueOfMoney(x.n)+'</b></div>').join('')
+ const obligations=list=>list.map(x=>'<div class="row mline">'+moneyJump(x.r)+adjust(x)+'<small>'+esc([x.portion,x.date||'No due date'].filter(Boolean).join(' · '))+'</small><b class=push>'+valueOfMoney(x.n)+'</b></div>').join('')
  const budgets=rows('Budgets').filter(r=>r.Date>=a.from&&r.Date<=a.to).map(r=>{
  const actual=totalMoney(a.period.filter(x=>x.Kind==='Expense'&&(!r.Category||moneyKey(x.Category)===moneyKey(r.Category))))
  return '<article>'+moneyJump(r)+moneyLine('Budget',cents(r.Amount))+moneyLine('Spent',actual)+'<progress max="'+Math.max(1,cents(r.Amount))+'" value="'+actual+'"></progress>'+moneyLine('Remaining',cents(r.Amount)-actual)+'</article>'
  }).join('')
- return '<div class=row>'+btn('Current cycle','day=cycleName(now())+"-01";render()')+btn('Cycle & cushion','moneySettings()','on')+btn('Annual report','annualMoney()')+'<small>'+a.from+' – '+a.to+'</small></div><div class=row>'+nav+'</div>'+
- '<article class=pulse><small>AFTER RESERVES · AS OF '+a.cut+'</small><h1>'+(a.banks.length?valueOfMoney(a.surplus):'—')+'</h1><strong>'+warning+'</strong>'+moneyLine('Bank balances',a.funds)+moneyLine('Remaining plans & bills',a.reserved)+moneyLine('Desired cushion',cents(p.cushion))+
- (a.unmatched.length?'<p role=status>'+a.unmatched.length+' transactions have unmatched accounts. Balance estimates may be incomplete.</p>':'')+'<small>Based on entered balances and this cycle’s plans. Expected income is excluded. Only log purchases once.</small></article>'+
+ return '<div class=row>'+btn('Current cycle','day=cycleName(now())+"-01";render()')+btn('Cycle & cushion','moneySettings()','on')+btn('Annual report','annualMoney()')+'<small>'+a.from+' – '+a.to+'</small></div>'+nav+
+ (live?pairC2(live)+'<div class=row>'+'<span>'+(live.issues.length?live.issues.length+' items to review · Estimates may be incomplete':'Cash after reserves · Expected income only affects projections')+'</span></div>':'<article class=pulse><small>'+(a.from>now()?'SCENARIO · LATEST CASH LESS SELECTED PLANS · ':'AFTER RESERVES · AS OF ')+a.cut+'</small><h1>'+(a.banks.length?valueOfMoney(a.surplus):'—')+'</h1><strong>'+warning+'</strong>'+moneyLine('Bank balances',a.funds)+moneyLine('Remaining plans & bills',a.reserved)+moneyLine('Desired cushion',cents(p.cushion))+
+ (a.unmatched.length?'<p role=status>'+a.unmatched.length+' transactions have unmatched accounts. Balance estimates may be incomplete.</p>':'')+'<small>Based on entered balances and this cycle’s plans. Expected income is excluded. Only log purchases once.</small></article>')+
  moneyTiles([['Income',a.income],['Purchases',a.spent],['Income less purchases',a.income-a.spent]])+
  '<div class=grid><article><h3>Still to cover</h3>'+obligations(a.pending)+(a.pending.length?'':'<p>No remaining plans recorded.</p>')+btn('Add commitment','edit("Commitments")')+'</article><article><h3>Expected income</h3>'+obligations(a.expected)+(a.expected.length?'':'<p>No outstanding income recorded.</p>')+btn('Plan income','edit("Commitments",-1,{Flow:"Income"})')+'</article></div>'+
  '<h2>Accounts & cards</h2><div class=row>'+btn('Bank check-in','edit("Balances")','on')+btn('Card statement','edit("Card bills")','on')+'</div><div class=grid>'+[...a.banks,...a.cards].map(bankView).join('')+'</div><h2>Budgets</h2>'+btn('Set budget','edit("Budgets")')+'<div class=grid>'+budgets+'</div><h2>Activity</h2><div class=grid>'+rows('Money').filter(x=>x.Date>=a.from&&x.Date<=a.to).sort((x,y)=>y.Date.localeCompare(x.Date)).map(x=>(x.Date>a.cut?'<div>Future entry':'')+item(x,true)+(x.Date>a.cut?'</div>':'')).join('')+'</div>'
@@ -1487,6 +1658,7 @@ function financeError(r,old){
  if(!moneyKey(r.Owner)||!(r.type==='Balances'?r.Balance:r.Outstanding))return 'Enter the owner and balance, including zero.'
  if(other.some(x=>moneyKey(x.Title)===key&&x.Date===r.Date))return 'Edit the existing snapshot for this date.'
  if(rows(r.type==='Balances'?'Card bills':'Balances').some(x=>moneyKey(x.Title)===key))return 'Use distinct card and bank labels.'
+ if(r._cycleC2&&!validCardC2(r))return 'Issue date must be on or before the snapshot and due date. The next payment date must follow the issued bill’s due date.'
  if(r.Generated==='Yes'&&(!r.Statement||!r.Due||+r['Already paid']>+r.Statement||+r.Statement-(+r['Already paid']||0)>+r.Outstanding+.000001))return 'Check statement, due date, outstanding and paid amounts.'
  }
  if(r.type==='Money'){
@@ -1991,13 +2163,21 @@ function edit(t,i=-1,seed={}){
  if(userTracker&&x==='No,Yes')return '<label><input type=checkbox name="'+esc(k)+'" value=Yes '+(r[k]==='Yes'?'checked':'')+'> '+esc(k)+'</label>'
  if(['Subtasks','Script','Storyboard','Shot list','Caption','Materials'].includes(k)&&Object.hasOwn(growBase,t))return '<label>'+esc(k)+'<textarea name="'+esc(k)+'">'+esc(r[k])+'</textarea></label>'
  return field(k,r[k],s.includes('=')?x.split(','):s.endsWith('#')?'number':x||'text',k==='Amount')}).join('')
+ if(t==='Card bills')fields+=field('Issue date',r._cycleC2?.issued||'','date')+field('Unbilled payment date',r._cycleC2?.unbilledDue||'','date')+'<small>Use the expected payment date for purchases outside the issued statement. Without a date they stay outside the forecast.</small>'
+ if(t==='Money'&&!old)fields+='<label><input type=checkbox name=afterCloseC2> Update matching closing balances on the same date</label><p>Check only if this happened after your check-in and is missing from those balances. Otherwise the closing amounts already include it. Later corrections to the transaction require reviewing the closing amounts separately.</p>'
  form(r._investC1?'Scheduled investment':t,(Object.hasOwn(travelHelp,t)?'<p>'+esc(travelHelp[t])+'</p>':'')+(Object.hasOwn(growHelp,t)?'<p>'+esc(growHelp[t])+'</p>':'')+(Object.hasOwn(lifeHelp,t)?'<p>'+esc(lifeHelp[t])+'</p>':'')+(Object.hasOwn(financeHelp,t)?'<p>'+esc(financeHelp[t])+'</p>':'')+(t==='Accounts'?'<p>Use Date for creation, Updated for the last change and Review for the next reminder. Never enter passwords, secret keys or recovery codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+eventOptions(t,r)+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Photo · optional<input id=entryPhoto type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Remove photo</button>'+(old?btn('Delete','removeRow('+i+')'):''),
  (x,f)=>{if(scheduled({type:t})&&!prepareEvent(x,old,{...seed,selectedDays:f.getAll("weekday").map(Number)}))return false
  if(scheduled({type:t})&&!readPlan(x,f,old))return alert('Check end date and finish time.'),false
  if(t==='Reading'&&+x['Total pages']&&+x['Current page']>+x['Total pages'])return alert('Check the page count.'),false
  if(userTracker)for(const spec of validateFields(schema(t)))if(spec.type==='checkbox')x[spec.label]=f.has(spec.label)?'Yes':'No'
  let record={...x,type:t,done:old?.done||[]};const photo=getPhoto();if(photo===false)return false
+ const adjustClosing=t==='Money'&&!old&&!!record.afterCloseC2
+ if(t==='Money')delete record.afterCloseC2
  if(t==='Accounts'&&record.Updated&&record.Updated<record.Date)return alert('Updated cannot precede creation.'),false
+ if(t==='Card bills'){
+ cardDatesC2(record,record['Issue date'],record['Unbilled payment date'])
+ delete record['Issue date'];delete record['Unbilled payment date']
+ }
  const problem=prepareTrip(record,old)||prepareGrow(record,old)||lifeError(record)||financeError(record,old)
  if(problem)return alert(problem),false
  if(['Money','Settlements','Shared'].includes(t)&&rows(t).some(v=>v!==old&&v.Date===record.Date&&moneyKey(v.Title)===moneyKey(record.Title)&&cents(v.Amount)===cents(record.Amount)&&v.Kind===record.Kind)&&!confirm('A similar entry exists. Save another copy?'))return false
@@ -2010,8 +2190,14 @@ function edit(t,i=-1,seed={}){
  if(oneTask(record)&&oneTask(old||{})&&record.done.length)record.done=[startDay(record)]
  if(photo)record._photo=photo
  if(photo&&new Blob([js(D)]).size+photo.length-(old?._photo?.length||0)>30000000){alert('Journal too large. Remove a photo first.');return false}
+ let closings=[]
+ if(adjustClosing){
+ try{closings=afterCloseC2(record)}catch(e){alert(e.message);return false}
+ if(closings.length&&!confirm('Also update these closing amounts? '+closings.map(([a,b])=>a.Title+' → '+cash(+(b.Balance||b.Outstanding))).join(', ')))return false
+ }
  const rename=old&&old.Title!==record.Title&&['Travel','Bucket list','Home','Hobbies'].includes(t)&&(D.linkVersion===1||!rows(t).some(v=>v!==old&&moneyKey(v.Title)===moneyKey(old.Title)))?journeyRefs(old):[]
  if(!revise(old,record,i,day>now()?day:now()))return alert('Choose a start and end on or after the effective date.'),false
+ for(const [before,after] of closings)D.rows[D.rows.indexOf(before)]=after
  for(const {x,key} of rename)x[key]=record.Title
  if(seed.parent)seed.parent._uid=seed.source})
  getPhoto=entryPhoto(r._photo)
@@ -2604,7 +2790,7 @@ function toggle(i,d){let r=D.rows[i];if(r.type==='Learning'){studyToggle(r);save
 const cash=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:D.currency}).format(n),sum=(rs,k)=>rs.reduce((n,r)=>n+(+r[k]||0),0),expenses=rs=>sum(rs.filter(r=>r.Kind==='Expense'),'Amount')
 function item(r,full=false,occurrence){
  let i=D.rows.indexOf(r),d=occurrence||(due(r,day)?day:startDay(r)),done=r.type==='Learning'?studyComplete(r):r.done.includes(d),check=!skipped(r,d)&&(!scheduled(r)||noDate(r)||due(r,d))&&['Tasks','Rituals','Learning'].includes(r.type)
- let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_plan','_event','_uid','_refs','_sessions','_ticks','_sleepB2','_daysB2','_investC1'].includes(k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
+ let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_plan','_event','_uid','_refs','_sessions','_ticks','_sleepB2','_daysB2','_investC1','_cycleC2'].includes(k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
  let out='<div class="row item">'+(check?btn(done?'✓':'','toggle('+i+','+js(d)+')','check').replace('<button ','<button aria-label="'+(done?'Undo completion':'Mark complete')+'" '):'')+btn('<strong>'+esc(r.Title)+'</strong><br><small>'+info+'</small>','edit('+js(r.type)+','+i+')','grow '+(done?'done':''))+'</div>'
  if(!full)return out
  let extra=careHistory(r)+financeDetail(r,i)+lifeDetail(r,i),pair={Reading:['Current page','Total pages'],'Bucket list':['Completed','Target']}[r.type]
@@ -3584,6 +3770,7 @@ function checkJournal(j){
  const e=r._event
  check(e&&scheduled(r)&&Object.keys(e).length===3&&typeof e.undated==='boolean'&&(!e.undated||oneTask(r)&&!r.Time)&&(e.zone===''||options.zone.includes(e.zone)&&validTime(r.Time))&&(e.source===''||idOK(e.source)))
  }
+ if(Object.hasOwn(r,'_cycleC2'))check(validCardC2(r))
  if(Object.hasOwn(r,'_investC1'))check(r.type==='Commitments'&&r.Flow==='Expense'&&r._investC1===true)
  if(Object.hasOwn(r,'_sleepB2')){
  const t=r._sleepB2
@@ -3595,7 +3782,7 @@ function checkJournal(j){
  check(['Reading','Hobbies'].includes(r.type)&&Array.isArray(r._sessions)&&r._sessions.every(v=>v&&Object.keys(v).length===3&&date(v.date)&&Number.isSafeInteger(v.amount)&&v.amount>0&&str(v.note)))
  if(r.type==='Reading')check(sessionTotal(r)<=+r['Current page']&&r._sessions.every((v,i)=>!i||v.date>=r._sessions[i-1].date))
  }
- check(Object.keys(r).length===5+specs.length+(r._investC1?1:0)+(r._sleepB2?1:0)+(r._daysB2?1:0)+(r._ticks?1:0)+(r._sessions?1:0)+(j.linkVersion===1&&r._refs?1:0)+(r._uid?1:0)+(r._event?1:0)+(r._photo?1:0)+(r._plan?1:0))
+ check(Object.keys(r).length===5+specs.length+(r._cycleC2?1:0)+(r._investC1?1:0)+(r._sleepB2?1:0)+(r._daysB2?1:0)+(r._ticks?1:0)+(r._sessions?1:0)+(j.linkVersion===1&&r._refs?1:0)+(r._uid?1:0)+(r._event?1:0)+(r._photo?1:0)+(r._plan?1:0))
  for(const s of specs){
  const [k,opts]=s.split(/[@=#]/),v=r[k]
  check(str(v))
@@ -4448,6 +4635,7 @@ function listen10(){
 function view(){
  if(!admitted())return ""
  if(page==='Money'&&allowC1()){
+ if(subB2==='flowC2')return flowPageC2()
  if(subB2==='setupC1')return setupC1()
  if(subB2==='eveningC1')return eveningC1()
  }
@@ -4460,7 +4648,7 @@ function view(){
  if(page==='Calendar')return out+calendar()+workStrip()+agenda()+upcoming()
  if(Object.hasOwn(travelBase,page))return out+journeyPanel(page,rs)
  if(page==='Tasks')return out+taskList()
- if(page==='Money')return out+(allowC1()?'<div class="row stripC1">'+btn('Household setup','openC1()','on')+btn('Evening check-in','openC1(-1)','primary')+'</div>':'')+moneyView()
+ if(page==='Money')return out+(allowC1()?'<div class="row stripC1">'+btn('Household setup','openC1()','on')+btn('Cash flow','openC2()','on')+btn('Evening check-in','openC1(-1)','primary')+'</div>':'')+moneyView()
  if(lifeTypes.includes(page))return out+lifePanel(page)+'<div class=grid id=lifeCards>'+(rs.map(r=>item(r,true)).join('')||'<article>No entries yet. '+add(page)+'</article>')+'</div>'
  if(['Shared','Settlements'].includes(page))out+=sharedView()
  if(page==='Portfolio')out+=portfolioView()
