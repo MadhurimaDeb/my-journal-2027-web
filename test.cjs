@@ -4,8 +4,9 @@ const html=require('node:fs').readFileSync(__dirname+'/index.html','utf8')
 const script=html.split('<script>')[1].split('</script>')[0]
 const elements=new Map()
 const document={getElementById(id){if(!elements.has(id))elements.set(id,{close(){},showModal(){},querySelector(){return {}}});return elements.get(id)},body:{style:{setProperty(){}}}}
-new Function('document','window','setInterval','assert','location',script+`
+new Function('document','window','setInterval','assert','location','alert',script+`
 return (async()=>{
+
 assert(!mailCallback(new URLSearchParams(''),'yes'))
 assert(!mailCallback(new URLSearchParams('access_token=demo'),'yes'))
 assert(!mailCallback(new URLSearchParams('access_token=demo&provider_token=sample&error=denied'),'yes'))
@@ -215,5 +216,44 @@ assert(box.innerHTML.includes('Workshop'))
 assert.deepEqual(checkJournal(D),D)
 assert.equal(taskMatches('Workshop','Open').includes('Meeting'),false)
 console.log('Passed task editor conversion, agenda overlap, review and search tests')
+D=structuredClone(fresh)
+D.profile={...profileDefaults(),start:'09:00',end:'18:00',zone:'Asia/Kolkata'}
+day='2027-03-01'
+assert.equal(workBlocks(day)[0].end,'18:00')
+assert.equal(workBlocks('2027-03-06').length,0)
+D.shifts={[day]:{kind:'Holiday',start:'',end:''},'2027-03-06':{kind:'Shift',start:'22:00',end:'06:00'}}
+assert.equal(workBlocks(day).length,0)
+assert.equal(workBlocks('2027-03-06')[0].end,'24:00')
+assert.equal(workBlocks('2027-03-07')[0].end,'06:00')
+const ny='America/New_York'
+assert.equal(convertTime('2027-03-14','02:30',ny,'UTC'),null)
+assert.deepEqual(convertTime(day,'20:00',ny,journalZone()),{date:'2027-03-02',time:'06:30'})
+const event={...makeRow('Tasks','Remote call',day),Time:'20:00',Repeat:'Weekly',_event:{zone:ny,source:'',undated:false}}
+assert(!due(event,day))
+assert(due(event,'2027-03-02'))
+assert.equal(eventSlot(event,'2027-03-16').time,'05:30')
+const note=makeRow('Journal','Buy a book',day)
+note._uid=crypto.randomUUID()
+const inbox={...makeRow('Tasks','Visit the bookshop',day),undated:'on',steps:''}
+assert(prepareEvent(inbox,null,{source:note._uid}))
+assert(readPlan(inbox,{getAll:()=>[]}))
+D.rows=[inbox,event,note]
+assert(!due(inbox,inbox.Date))
+assert(!overdue('2028-03-01').includes(inbox))
+assert(taskMatches('','Undated').includes('bookshop'))
+assert(linkedButtons(note,2).includes('Open linked task'))
+assert(linkedButtons(inbox,0).includes('Buy a book'))
+assert.deepEqual(await unpackJournal(js(await packJournal(D))),D)
+const malformed=structuredClone(D)
+malformed.rows[1]._event.zone='fake'
+assert.throws(()=>checkJournal(malformed))
+assert(weatherLine({place:'Sample',hours:[{time:'2027-03-01T14:00:00Z',data:{instant:{details:{air_temperature:18}}}}]},day).includes('18°'))
+console.log('Passed holidays, overnight shifts, DST, linked tasks, undated tasks, weather formatting and backups')
+const blocked={Date:'2027-03-02',Time:'10:00',Repeat:'Once'}
+assert(!prepareEvent({...blocked},null,{}))
+assert(prepareEvent({...blocked,allowWork:'on'},null,{}))
+assert(prepareEvent({...blocked,Date:day},null,{}))
+assert(!prepareEvent({...blocked,Date:day,Repeat:'Daily'},null,{}))
+console.log('Passed work blocking and explicit override checks')
 })()
-`)(document,{},()=>{},assert,undefined).catch(e=>{console.error(e);process.exitCode=1})
+`)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
