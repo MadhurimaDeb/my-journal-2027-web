@@ -1137,5 +1137,35 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  D.hidden=['Portfolio'];assert.equal(worthC3(end).holdings.length,0)
  console.log('Passed C3 dated pay, rates and valuations, leap schedules, prepayments, principal-only goals, milestone acknowledgements and restored history')
 }
+{
+ D=structuredClone(fresh);day='2028-02-29';access='approved';user='demo';startB1()
+ D.rows=[makeRow('Journal','SECRET',day,'PRIVATE'),Object.assign(makeRow('Wellness','Secret',day),{'Water glasses':'0'}),Object.assign(makeRow('Tasks','A',day),{done:[day]})]
+ const before=JSON.stringify(D)
+ const water=seriesD1().get('Water').data
+ assert.deepEqual(totalsD1(water,day,day),{count:1,n:0})
+ assert.deepEqual(totalsD1(water,'2028-02-01','2028-02-28'),{count:0,n:null})
+ assert.equal(seriesD1().get('all').data.get(day),3)
+ lensD1='Water'
+ for(const mode of [true,false]){
+ pixelsD1=mode
+ const html=yearB1()
+ assert.equal((html.match(/data-date=/g)||[]).length,366)
+ assert.match(html,/0 glasses/);assert.doesNotMatch(html,/SECRET|PRIVATE/)
+ day='2027-02-28';assert.equal((yearB1().match(/data-date=/g)||[]).length,365);day='2028-02-29'
+ }
+ assert.equal(JSON.stringify(D),before)
+ for(const [mode,d,t,n] of [['Year',day,'2029-01-01',365],['Month','2028-03-31','2028-04-01',29],['Month','2027-03-31','2027-03-12',12],['Week','2027-01-01','2027-01-01',5]]){
+ const [x,y]=compareD1(mode,d,t)
+ assert.equal(daysBetween(x.a,x.b)+1,n);assert.equal(daysBetween(y.a,y.b)+1,n);assert.ok(y.b<x.a&&x.b<=t)
+ }
+ assert.equal(compareD1('Year',day,'2026-12-31'),null)
+ D.hidden=['Wellness','Journal']
+ assert.equal(seriesD1().get('all').data.get(day),1)
+ assert.doesNotMatch(yearB1(),/glasses|Reflections|Secret/)
+ previewD1({querySelectorAll:q=>{assert.equal(q,'input:checked');return [{value:'Week'},{value:'Year'}]}})
+ assert.equal($('previewD1').value,'Week\\nYear')
+ previewD1({querySelectorAll:()=>[]});assert.ok($('copyD1').disabled)
+ console.log('Passed D1 calendar views, hidden sections, missing vs zero, equal elapsed periods, selective reports and read-only rendering')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
