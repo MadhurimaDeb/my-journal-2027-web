@@ -4,6 +4,12 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## Phase 11A · Design review
+
+[Today prototype](preview11/Today.html) · [Before and after screenshots](preview11/Comparison.svg) · [Review notes and rollback](#phase-11a--rehearsal)
+
+The prototype is isolated from the account system. Open the HTML preview in a browser and switch between Before and Preview. Try Everyday, Creative and the light and dark palettes. The sample is a fictional Saturday. Taps, notes and Quick add reset when reloaded. Navigation outside Today is illustrative. The prototype does not replace the signed-in dashboard.
+
 ## Membership and payment
 
 | Plan | Terms |
@@ -30,7 +36,7 @@ There is no automatic debit. Checkout starts closed. Only pay when the owner has
 
 ## Release roadmap
 
-**Phase 11 is open.** The [pre-release audit and implementation plan](PRE-RELEASE-PLAN.md) maps all 50 original sections to the current app, remaining work and release checks. The plan is for review. No application changes are included in this branch.
+**Phase 11 is open.** The [pre-release audit and implementation plan](PRE-RELEASE-PLAN.md) maps all 50 original sections to the current app, remaining work and release checks. This branch includes the Phase 11A review build. The public site remains on its previous version.
 
 Each phase ends with a README update recording the shipped changes, checks, limitations and next step. A working form alone does not count as a complete feature.
 
@@ -47,7 +53,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 8 · Travel and memories | Core released | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
 | 9 · Reviews and insights | Core released | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
 | 10 · Companion | Core released | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
-| 11A · Preserve data and preview Today | Proposed | Restore fixtures, undo, stable links and visual approval |
+| 11A · Preserve data and preview Today | Ready for design review | Restore fixtures, undo, stable links and visual approval |
 | 11B · Daily log and work mode | Proposed | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | Proposed | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | Proposed | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
@@ -232,3 +238,17 @@ Open **Explore → Companion**. Type a message and choose **Ask or preview**. Su
 - **Optional AI and privacy** provides a manual prompt and accepts a JSON array of supported command strings through Message. The app does not automatically send typed messages or journal records to an external model. Open-ended language interpretation and direct model integration remain outside this release.
 
 All 20 automated test groups passed. Tests covered the five-update example, partial selection, duplicate handling, reading ambiguity, currency, relative dates, hidden sections, question routing, tracker drafts and backup compatibility. [GitHub Pages deployment succeeded](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52503144419). At 390 px the live preview returned four proposed updates and asked for a book title. A suggested question, deselection, editing, tracker draft, voice disclosure and privacy controls were checked. No live updates were saved and the microphone stayed off. Audio recognition, playback, live batch persistence and physical iPhone checks remain open.
+
+
+## Phase 11A · Rehearsal
+
+**Review branch only.** No accounts or cloud records were migrated. The link upgrade is opt-in in Backup → Review record links. It preserves existing task source IDs, assigns IDs to other records, resolves unique trip, wish and project titles, and asks which matching record to use when there are duplicates. It leaves unmatched labels as text. Finance account and category names still use the existing ledger rules.
+
+1. For a controlled rehearsal, start with a fictional account, close older clients, download a private copy and verify the original backup. Never commit an export to GitHub.
+2. Resolve duplicate titles, compare entry and photo counts and type UPGRADE only in the intended test environment. The upgrade uses the existing revision check. New exports from upgraded journals use web backup version 2. Previous versions remain readable.
+3. To roll back, use the new reader to restore the verified pre-upgrade backup before reverting the client. Preserve a separate export of any later edits first. A restore replaces the journal. If a response is lost, reload and verify the revision before retrying.
+4. Undo deletion restores the most recently deleted ordinary entry, including its attachments and references, until the next edit, dismissal, reload or account switch. It does not undo bulk tracker removal, journal replacement, reset or account deletion.
+
+**Results.** All 21 groups in `node test.cjs` passed, including legacy fixtures, V2 conversion, custom fields, photos, repeated migration, duplicate IDs, invalid references, task links, undo, access changes, failed writes and rollback. An isolated browser fixture used in-memory save and backup adapters. A three-entry upgrade resolved two same-named projects. Deleting and undoing the memory restored exactly one project link. Browser layouts were reviewed at 360, 390, 820 and 1280 CSS pixels.
+
+**Open checks.** The original download attempt timed out. File download and restore on the new branch, real-device and multi-device validation, hosted test-account persistence, and a deployed rollback remain unverified. The prototype needs visual approval before the design is applied to other screens. No production merge.
