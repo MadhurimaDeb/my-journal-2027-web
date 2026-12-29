@@ -89,14 +89,68 @@ await assert.rejects(unpackJournal(js({...sample,hidden:['Backup']})))
 await assert.rejects(unpackJournal(js({...sample,rows:[{...sample.rows[0],Date:'2027-02-29'}]})))
 user='test';dirty=busy=false;rev=4;D=structuredClone(fresh)
 const prior=vaultStamp()
+const fakeFileA3=value=>({size:js(value).length,text:async()=>js(value)})
+async function guardedReplaceA3(target,s=vaultStamp()){
+ await verifySafetyA3(fakeFileA3(await packJournal(D)),s,target)
+ return replaceCopy(target,s)
+}
+{
+ const current=await packJournal(D)
+ assert.equal(current.owner,user);assert.equal(current.revision,rev)
+ const foreign=await packJournal(sample,'different',rev)
+ assert.throws(()=>fileIdentityA3(foreign,sample,prior))
+ assert.equal(fileIdentityA3(await packJournal(sample,null),sample,prior),false)
+ assert.equal(fileIdentityA3(await packJournal(sample),sample,prior),true)
+ assert.ok(matchesSavedA3(sample,structuredClone(sample)))
+ assert.ok(!matchesSavedA3(sample,D))
+ const rejected=[foreign,await packJournal(D,null),await packJournal(D,user,rev-1),await packJournal(sample),{...current,checksum:'bad'},{...current,practice:true}]
+ for(const file of rejected){
+ await assert.rejects(verifySafetyA3(fakeFileA3(file),prior,sample))
+ assert.ok(!safetyA3.has(prior))
+ }
+ await assert.rejects(replaceCopy(sample,prior),/Verify a current backup/)
+ await verifySafetyA3(fakeFileA3(current),prior,sample)
+ await assert.rejects(replaceCopy({...sample,title:'Other'},prior),/Verify a current backup/)
+ await verifySafetyA3(fakeFileA3(current),prior,sample)
+ await assert.rejects(replaceCopy(sample,{...prior}),/Verify a current backup/)
+ D.name='Changed'
+ await assert.rejects(replaceCopy(sample,prior),/Verify a current backup/)
+ D.name=fresh.name
+ assert.deepEqual(D,fresh)
+ const old=D
+ D=structuredClone(sample);D.profile={...profileDefaults(),mode:'Creative',accounts:'private',start:'09:00',income:'private'}
+ D.hidden=['Flowers','Focus'];D.theme='Sage'
+ const kept=resetDraftA3(true)
+ assert.equal(kept.rows.length+kept.custom.length,0)
+ assert.equal(kept.profile.mode,'Creative');assert.equal(kept.profile.start,'09:00')
+ assert.equal(kept.profile.accounts,'');assert.equal(kept.profile.income,'')
+ assert.deepEqual(kept.hidden,['Focus']);assert.deepEqual(resetDraftA3(false),fresh)
+ const before=structuredClone(D)
+ assert.ok(takeOut11(2));assert.ok(takeOut11(0));assert.ok(takeTrackerA3(0))
+ assert.ok(putBack11());assert.ok(putBack11());assert.ok(putBack11())
+ assert.deepEqual(D,before);assert.ok(!canUndo11())
+ D=old
+ const previousOpen=box.open
+ box.open=true;markDraftA3()
+ let warned=false
+ window.onbeforeunload({preventDefault(){warned=true}})
+ assert.ok(warned)
+ const savedConfirm=globalThis.confirm
+ globalThis.confirm=()=>false;assert.equal(discardA3(),false);assert.ok(hasDraftA3())
+ globalThis.confirm=()=>true;assert.ok(discardA3());assert.ok(!hasDraftA3())
+ if(savedConfirm===undefined)delete globalThis.confirm;else globalThis.confirm=savedConfirm
+ box.open=previousOpen
+ console.log('Passed A3 owner, current safety copy, stale revision, mismatched target, reset preferences, multi-undo and discard checks')
+}
+
 assert.throws(()=>ensureCurrent({...prior,revision:3}))
 dirty=true;assert.throws(()=>ensureCurrent(prior));dirty=false
 client.from=()=>({update(){return this},eq(){return this},select(){return this},single(){return {error:true}}})
-await assert.rejects(replaceCopy(sample,prior))
+await assert.rejects(guardedReplaceA3(sample,prior))
 assert.deepEqual(D,fresh);assert.equal(rev,4)
 client.from=()=>({update(){return this},eq(){return this},select(){return this},single(){return {data:{revision:rev+1}}}})
-await replaceCopy(sample,prior);assert.deepEqual(D,sample)
-await replaceCopy(structuredClone(fresh),vaultStamp());assert.deepEqual(D,fresh)
+await guardedReplaceA3(sample,prior);assert.deepEqual(D,sample)
+await guardedReplaceA3(structuredClone(fresh),vaultStamp());assert.deepEqual(D,fresh)
 assert.throws(()=>ensureCurrent(prior))
 console.log('Passed backup, legacy, corruption, conflict, restore and reset tests')
 client.rpc=async()=>({data:['monthly','daily','recent'].map((kind,id)=>({kind,id,rev:2,period:'2027-01-01',saved:'2027-01-01T18:25:00Z',bytes:128}))})
@@ -668,11 +722,15 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  const freshTrip=makeRow('Travel','Hills',when);D.rows.push(freshTrip);assignNew11(D)
  assert.equal(tripNumbers(freshTrip).spent,0)
  forget11();assert.equal(putBack11(),false)
- D=structuredClone(source);client.from=()=>({update(){return this},eq(){return this},select(){return this},single(){return {error:true}}})
- await assert.rejects(replaceCopy(draft,vaultStamp()));assert.deepEqual(D,source)
+ D=structuredClone(source)
+ const previousImage=globalThis.Image
+ globalThis.Image=class{async decode(){assert.equal(this.src,photoSample)}}
+ client.from=()=>({update(){return this},eq(){return this},select(){return this},single(){return {error:true}}})
+ await assert.rejects(guardedReplaceA3(draft,vaultStamp()));assert.deepEqual(D,source)
  client.from=()=>({update(){return this},eq(){return this},select(){return this},single(){return {data:{revision:rev+1}}}})
- await replaceCopy(draft,vaultStamp());assert.deepEqual(D,draft)
- await replaceCopy(await unpackJournal(originalBackup),vaultStamp());assert.deepEqual(D,source)
+ await guardedReplaceA3(draft,vaultStamp());assert.deepEqual(D,draft)
+ await guardedReplaceA3(await unpackJournal(originalBackup),vaultStamp());assert.deepEqual(D,source)
+ if(previousImage===undefined)delete globalThis.Image;else globalThis.Image=previousImage
  console.log('Passed stable links, duplicate resolution, V2 and older exports, photo undo, isolation, failed upgrade and rollback')
 }
 })()
