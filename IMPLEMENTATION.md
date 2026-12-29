@@ -1,6 +1,6 @@
 # My Journal 2027 · Implementation order
 
-**D2 is next.** Twelve of 28 steps are implemented on the review branch. D1 passed fictional date, comparison, report selection and responsive browser checks. B4 remains in review for spoken English commands on desktop and a physical iPhone. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
+**D3 is next.** Thirteen of 28 steps are implemented on the review branch. D2 passed dated principal, achievement history, weekly activity, text view and browser checks with fictional records. B4 remains in review for spoken English commands on desktop and a physical iPhone. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
 
 Phases 0–10 are the public baseline. The review branch has an interactive fictional Today concept, record identifiers and task links, undo, recovery rehearsals and English Speak previews. None of these branch changes imply approval for public deployment. The visual direction and physical microphone checks remain open.
 
@@ -46,7 +46,7 @@ Give each main activity its own page with the journal navigation available. Open
 | Order | Change | Ready when |
 |---|---|---|
 | D1 · Complete in review | Build one annual dashboard with Daily Mosaic and Year in Pixels, calendar drill-down, progress by section, comparative charts and selective report copying. | A leap year has 366 cells. Missing and zero differ. Two periods compare equivalent elapsed days. Only selected information is copied. |
-| D2 | Add active savings jars, milestone mountains, walking paths and focus gardens. | Every illustration reflects the underlying record. Completed goals remain in history. Provide equivalent text and still views. |
+| D2 · Complete in review | Add active savings jars, milestone mountains, walking paths and focus gardens. | Every illustration reflects the underlying record. Completed goals remain in history. Provide equivalent text and still views. |
 | D3 | Apply Everyday and Creative across the app. Add palettes, fonts, monthly overrides, original lake, meadow and winter scenes, time of day and optional weather. | Preferences survive sign-in. Scenes remain legible with motion off, location denied or weather unavailable. Hidden animations pause. |
 
 ## 11E · Collections and linked projects
