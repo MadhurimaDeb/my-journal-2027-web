@@ -4,9 +4,24 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## C1 · Household setup and evening balances
+## C2 · Cash flow and card payments
 
-**9 of 28 steps implemented on the review branch.** [C2 is next](IMPLEMENTATION.md) for current cash, next-cycle forecasts, payments and reconciliation. Live B4 speech checks are still open. Public deployment remains on hold.
+**10 of 28 steps implemented on the review branch.** [C3 is next](IMPLEMENTATION.md) for salary and interest rate history, loan prepayments, investment valuations and linked goals. Live B4 speech checks remain open. Public deployment remains on hold.
+
+Open **Money → Cash flow** to compare available cash with the next cycle’s projected closing balance. Today also links to the cash-flow page from the balance check-in.
+
+- **Available now** subtracts outstanding current obligations from bank and cash balances. The cushion is a comparison target. A negative result shows a shortfall. The default ₹30,000 threshold is met at exactly ₹30,000.
+- **Next cycle** starts with the projected closing balance for this cycle, adds planned income for the next cycle and deducts its remaining plans and card payments. Undated card spending and overdue expected income are flagged and excluded. Use a one-off income plan for an irregular receipt. Future ledger entries enter the calculation on their posting dates.
+- **Income** uses the configured cycle boundary. A cycle starting on the 26th places a 31 December salary in January. Match the transaction category to the income plan title or use Record receipt. This reduces the expected amount as income arrives. Use distinct plan titles for different income sources.
+- **Cards** accept a statement issue date, a payment due date and a separate estimated payment date for unbilled spending. Each remaining amount is reserved once. Card repayments reduce the sending account and the remaining bill. A transfer between household accounts moves cash without creating income.
+- **Closing balances** normally include that date’s activity. For a new transaction posted after check-in, choose the same-day closing balance option only if those balances exclude it. Review the adjusted amounts before confirming. Subsequent edits to the transaction require reviewing those closing balances separately.
+- **Review flags** identify unreconciled changes, unmatched transactions and possible duplicates. A difference does not create an expense category. Possible duplicates remain counted until reviewed.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/adbb0ee271f47eddfd5ef6b0ad0988ba2b195824) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/ba171036f3f83c9fb56427f3e397773739fd674e)
+
+All 31 automated groups passed, including two payment cycles, partial and full repayments, a December salary, transfers, goal deposits, a missing payment date and the cushion boundaries. The example with ₹1,00,000 projected funds, ₹50,000 in plans and ₹20,000 in card payments produced ₹30,000 remaining. Chrome checks at 320, 390, 820, 1080 and 1440 CSS pixels used fictional data and simulated saves. Physical devices and live sync remain unverified for C2.
+
+## C1 · Household setup and evening balances
 
 Open **Money → Household setup**. The nine steps cover people, bank and cash accounts, salary dates, cards, bills, loans, investments, savings and the financial cycle with its cushion. Skip steps you do not use. Names are private suggestions for the Owner field. They confer no access. Use a distinct nickname for each account. Never enter credentials or account numbers.
 
@@ -183,7 +198,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 10 · Companion | Core released | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
 | 11A · Preserve data and preview Today | Complete in review | Restore fixtures, undo, stable links and visual approval |
 | 11B · Daily log and work mode | B1–B3 complete in review · B4 implemented, live speech checks open | Quick taps, open items, sleep, shifts and focus |
-| 11C · Household money | C1 complete in review · C2 next | One-time setup, quick balance updates, future bills and financial history |
+| 11C · Household money | C1–C2 complete in review · C3 next | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | Proposed | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | Proposed | Private albums, scrapbook, travel import and calculated fields |
 | 11F · Connected workflows | Proposed | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
