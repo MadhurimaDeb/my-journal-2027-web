@@ -37,6 +37,9 @@ body[data-motion=Reduce] *,body[data-motion=Reduce] *:before{transition:none!imp
 #journeyGroups.gallery article{display:flex;flex-direction:column;padding:9px}
 #journeyGroups.gallery article[hidden]{display:none}
 #journeyGroups.gallery img{order:-1;aspect-ratio:1;object-fit:cover!important}
+.reportCards{grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))!important}.reportCards h2{overflow-wrap:anywhere;margin:5px 0}
+.trend9{display:grid;grid-template-columns:5em minmax(0,1fr) 3em;gap:12px;align-items:center;padding:5px 0}.trend9 progress{width:100%;accent-color:var(--a)}
+#lookup9 label{min-width:0;flex:1 1 155px}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -1436,12 +1439,13 @@ function edit(t,i=-1,seed={}){
  if(userTracker&&x==='No,Yes')return '<label><input type=checkbox name="'+esc(k)+'" value=Yes '+(r[k]==='Yes'?'checked':'')+'> '+esc(k)+'</label>'
  if(['Subtasks','Script','Storyboard','Shot list','Caption','Materials'].includes(k)&&Object.hasOwn(growBase,t))return '<label>'+esc(k)+'<textarea name="'+esc(k)+'">'+esc(r[k])+'</textarea></label>'
  return field(k,r[k],s.includes('=')?x.split(','):s.endsWith('#')?'number':x||'text',k==='Amount')}).join('')
- form(t,(Object.hasOwn(travelHelp,t)?'<p>'+esc(travelHelp[t])+'</p>':'')+(Object.hasOwn(growHelp,t)?'<p>'+esc(growHelp[t])+'</p>':'')+(Object.hasOwn(lifeHelp,t)?'<p>'+esc(lifeHelp[t])+'</p>':'')+(Object.hasOwn(financeHelp,t)?'<p>'+esc(financeHelp[t])+'</p>':'')+(t==='Accounts'?'<p>Never enter passwords or security codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+eventOptions(t,r)+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Photo · optional<input id=entryPhoto type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Remove photo</button>'+(old?btn('Delete','removeRow('+i+')'):''),
+ form(t,(Object.hasOwn(travelHelp,t)?'<p>'+esc(travelHelp[t])+'</p>':'')+(Object.hasOwn(growHelp,t)?'<p>'+esc(growHelp[t])+'</p>':'')+(Object.hasOwn(lifeHelp,t)?'<p>'+esc(lifeHelp[t])+'</p>':'')+(Object.hasOwn(financeHelp,t)?'<p>'+esc(financeHelp[t])+'</p>':'')+(t==='Accounts'?'<p>Use Date for creation, Updated for the last change and Review for the next reminder. Never enter passwords, secret keys or recovery codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+eventOptions(t,r)+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Photo · optional<input id=entryPhoto type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Remove photo</button>'+(old?btn('Delete','removeRow('+i+')'):''),
  (x,f)=>{if(scheduled({type:t})&&!prepareEvent(x,old,{...seed,selectedDays:f.getAll("weekday").map(Number)}))return false
  if(scheduled({type:t})&&!readPlan(x,f,old))return alert('Check end date and finish time.'),false
  if(t==='Reading'&&+x['Total pages']&&+x['Current page']>+x['Total pages'])return alert('Check the page count.'),false
  if(userTracker)for(const spec of validateFields(schema(t)))if(spec.type==='checkbox')x[spec.label]=f.has(spec.label)?'Yes':'No'
  let record={...x,type:t,done:old?.done||[]};const photo=getPhoto();if(photo===false)return false
+ if(t==='Accounts'&&record.Updated&&record.Updated<record.Date)return alert('Updated cannot precede creation.'),false
  const problem=prepareTrip(record,old)||prepareGrow(record,old)||lifeError(record)||financeError(record,old)
  if(problem)return alert(problem),false
  if(['Money','Settlements','Shared'].includes(t)&&rows(t).some(v=>v!==old&&v.Date===record.Date&&moneyKey(v.Title)===moneyKey(record.Title)&&cents(v.Amount)===cents(record.Amount)&&v.Kind===record.Kind)&&!confirm('A similar entry exists. Save another copy?'))return false
@@ -1691,7 +1695,7 @@ function overdue(d){
  return D.rows.filter(r=>visible(r.type)&&oneTask(r)&&!noDate(r)&&startDay(r)<d&&!r.done.length)
 }
 function deadlines(d){
- return D.rows.filter(r=>visible(r.type)&&(r.type==='Travel'&&r.Stage!=='Completed'&&r['Prepare by']===d||lifeDates(r).includes(d)||careOn(r,d)||r.type==='Learning'&&r.Deadline===d&&!studyComplete(r)||r.type==='Creator studio'&&r.Stage!=='Published'&&[r['Record on'],r['Publish on']].includes(d)||({'Card bills':r.Generated==='Yes'?r.Due:'',Portfolio:r.Maturity,Commitments:occursIn(r,d,d),Loans:occursIn(r,d,d),Savings:r.Deadline,Accounts:r.Review})[r.type]===d))
+ return D.rows.filter(r=>visible(r.type)&&(r.type==='Travel'&&r.Stage!=='Completed'&&r['Prepare by']===d||lifeDates(r).includes(d)||careOn(r,d)||r.type==='Learning'&&r.Deadline===d&&!studyComplete(r)||r.type==='Creator studio'&&r.Stage!=='Published'&&[r['Record on'],r['Publish on']].includes(d)||({'Card bills':r.Generated==='Yes'?r.Due:'',Portfolio:r.Maturity,Commitments:occursIn(r,d,d),Loans:occursIn(r,d,d),Savings:r.Deadline,Accounts:r.Status==='Inactive'?'':r.Review})[r.type]===d))
 }
 function upcoming(){
  let lines=[]
@@ -1748,7 +1752,7 @@ function dayReview(){
  const t=tally(day,1),left=applicable(day).filter(r=>!r.done.includes(day))
  const summary=t.done+' of '+t.count+' completed.'+(left.length?'\nStill open: '+left.map(r=>r.Title).join(', '):'')+(visible('Focus')?'\nFocus: '+sum(rows('Focus').filter(r=>r.Date===day),'Minutes')+' min':'')+'\n\nWhat went well today?\n'
  const recap=rows('Journal').find(r=>r.Date===day&&r.Title==='Day review')
- modal('Day review','<p>'+fmt(day)+' · '+t.done+' of '+t.count+' completed</p>'+left.map(r=>'<p>○ '+esc(r.Title)+'</p>').join('')+'<p>Skipped routines are excluded. Open one-time tasks stay visible.</p>'+btn('Completion history','reportPlan()','on')+(visible('Journal')?btn(recap?'Edit reflection':'Save a reflection','edit("Journal",'+(recap?D.rows.indexOf(recap):-1)+','+js({Title:'Day review',Notes:summary})+')','primary'):''))
+ modal('Day review','<p>'+fmt(day)+' · '+t.done+' of '+t.count+' completed</p>'+left.map(r=>'<p>○ '+esc(r.Title)+'</p>').join('')+dailyFacts(day)+'<p>Skipped routines are excluded. Open one-time tasks stay visible.</p>'+btn('Completion history','reportPlan()','on')+(visible('Journal')?btn(recap?'Edit reflection':'Save a reflection','edit("Journal",'+(recap?D.rows.indexOf(recap):-1)+','+js({Title:'Day review',Notes:summary})+')','primary'):''))
 }
 function reportPlan(){
  const y=day.slice(0,4),starts=[day,shift(day,-((dt(day).getDay()+6)%7)),month()+'-01',y+(dt(day).getMonth()<6?'-01-01':'-07-01'),y+'-01-01']
@@ -1958,7 +1962,7 @@ function checkJournal(j){
  for(const r of j.rows){
  check(r&&schemas.has(r.type)&&str(r.Title)&&r.Title&&date(r.Date)&&str(r.Notes)&&Array.isArray(r.done)&&r.done.every(date))
  let specs=schemas.get(r.type).split('|')
- const original=r.type==='Money'?5:originalFinance[r.type]||oldLife[r.type]||growBase[r.type]||travelBase[r.type]
+ const original=r.type==='Accounts'?4:r.type==='Money'?5:originalFinance[r.type]||oldLife[r.type]||growBase[r.type]||travelBase[r.type]
  if(original&&specs.slice(original).every(s=>!Object.hasOwn(r,s.split(/[@=#]/)[0])))specs=specs.slice(0,original)
  check(!Object.hasOwn(r,'_photo')||validPhoto(r._photo))
  if(Object.hasOwn(r,'_plan')){
@@ -2171,12 +2175,180 @@ function focusPanel(){
  return '<article class=pulse><small>'+esc(s?s.kind+' · '+s.date:'Work or study')+'</small><h1 id=timer role=timer>25:00</h1><div class=row>'+(s?btn(s.end?'Pause':'Resume','pauseTimer()')+(s.kind==='Break'?'':btn('Log elapsed minutes','logTimer()','primary'))+btn('Discard','if(confirm("Discard the timer without logging?")){sessionTimer=null;render()}'):'')+'</div><div class=row>'+[['Work',25],['Study',50],['Break',5]].map(([k,n])=>btn(k+' · '+n+' min','startTimer('+js(k)+','+n+')','on')).join('')+'</div><p>The timer runs in this tab for the current date. Log whole minutes before closing or reloading.</p><small>'+sum(rows('Focus').filter(r=>r.Date===day),'Minutes')+' minutes logged · '+fmt(day)+'</small></article>'
 }
 setInterval(tick,1000)
-function findRows(q){$('results').innerHTML=D.rows.filter(r=>visible(r.type)&&js(r).toLowerCase().includes(q.toLowerCase())).map(r=>item(r,true)).join('')||'No matches'}
+types.Accounts+='|Username|Updated@date|Status=Active,Inactive|Change required=No,Yes'
+let reviewMode='Month'
+const reviewModes=['Day','Week','Month','Half year','Year','Lifetime']
+const between9=(d,a,b)=>!!d&&d>=a&&d<=b
+function reviewRange(mode,anchor,offset=0){
+ if(mode==='Lifetime')return {a:'0001-01-01',b:now()}
+ if(mode==='Day'||mode==='Week'){
+ const n=mode==='Day'?1:7,a=shift(anchor,n*offset-(n===1?0:(dt(anchor).getDay()+6)%7))
+ return {a,b:shift(a,n-1)}
+ }
+ const d=dt(anchor),n=mode==='Month'?1:mode==='Year'?12:6
+ d.setDate(1);d.setMonth(n*(Math.floor(d.getMonth()/n)+offset))
+ const a=iso(d);d.setMonth(d.getMonth()+n)
+ return {a,b:shift(iso(d),-1)}
+}
+function reviewFacts(a,b,today=now()){
+ const end=b<today?b:today,span=daysBetween(a,end),inside=d=>between9(d,a,end)
+ const list=D.rows.filter(r=>visible(r.type)),dated=list.filter(r=>inside(r.Date)),by=t=>dated.filter(r=>r.type===t)
+ const tx=by('Money'),amount=(kind,key)=>totalMoney(tx.filter(x=>x.Kind===kind),key)
+ const exercise=by('Movement').filter(r=>!r.Progress||r.Progress==='Completed')
+ const sleep=by('Wellness').filter(r=>r['Sleep hours']!=='')
+ const marks=[],photos=[],rhythm=new Map(),courses=new Map()
+ let done=0,count=0,missed=0,skip=0,pages=0,practice=0,read=0,topics=0,trips=0,wishes=0
+ for(const r of list){
+ if(r.type==='Rituals'&&r.Date<=(zoned(r)?shift(end,1):end)){
+ const ticks=new Set(r.done),begin=r.Date>a?r.Date:a
+ const zone=zoned(r),stop=zone?shift(end,1):end
+ for(let src=zone?shift(begin,-1):begin;src<=stop&&src.length===10&&(!r._plan?.until||src<=r._plan.until);src=shift(src,1)){
+ if(!sourceDue(r,src))continue
+ const d=zone?convertTime(src,r.Time,r._event.zone,journalZone())?.date:src
+ if(!inside(d))continue
+ if(skipped(r,d)){skip++;continue}
+ const k=span<=31?Math.floor(daysBetween(a,d)/7):span<=366?d.slice(0,7):d.slice(0,4)
+ if(!rhythm.has(k))rhythm.set(k,{n:0,v:0})
+ const bin=rhythm.get(k);count++;bin.n++
+ if(ticks.has(d)){done++;bin.v++}else if(d<today)missed++
+ }
+ }
+ if(r.type==='Reading'||r.type==='Hobbies')for(const s of historyOf(r))if(inside(s.date)){
+ if(r.type==='Reading')pages+=s.amount
+ else practice+=s.amount
+ }
+ const date=({'Reading':r.Finished,'Learning':r['Completed on']||r.done[0],'Bucket list':r['Achieved on'],Travel:r.Stage==='Completed'&&(r.End||r.Date),Hobbies:r.Finished,Memories:r.Date,Home:r.Status==='Done'&&r.Date})[r.type]
+ if(r.type==='Learning'&&r.Course?.trim()){
+ const k=moneyKey(r.Course)
+ if(!courses.has(k))courses.set(k,[])
+ courses.get(k).push(date)
+ }
+ if(inside(date)){
+ marks.push({date,r})
+ if(r.type==='Reading')read++
+ if(r.type==='Learning')topics++
+ if(r.type==='Travel')trips++
+ if(r.type==='Bucket list')wishes++
+ }
+ if((inside(r.Date)||inside(date))&&r._photo&&validPhoto(r._photo))photos.push(r)
+ }
+ const finished=Array.from(courses.values()).filter(ds=>ds.every(Boolean)&&inside(ds.sort().at(-1))).length
+ const income=amount('Income'),spent=amount('Expense')
+ return {dated,marks:marks.sort((x,y)=>y.date.localeCompare(x.date)),photos,done,count,missed,skip,rhythm,pages,practice,read,topics,trips,wishes,finished,
+ percent:count?Math.round(100*done/count)+'%':'—',income,spent,net:income-spent,deposits:amount('Goal deposit'),principal:amount('Loan payment','Principal portion'),
+ minutes:sum(exercise,'Minutes'),sessions:exercise.length,sleep:sleep.length?(sum(sleep,'Sleep hours')/sleep.length).toFixed(1)+' h':'—',
+ meals:by('Kitchen').filter(r=>['Breakfast','Lunch','Dinner','Snack'].includes(r.Type)).length,focus:sum(by('Focus'),'Minutes'),reflections:by('Journal').length,
+ purchases:tx.filter(r=>r.Kind==='Expense').sort((x,y)=>+y.Amount-+x.Amount).slice(0,3)}
+}
+function reviewMetrics(s){
+ return [
+ ['Rituals','Routine consistency',s.percent],['Movement','Movement',s.minutes+' min · '+s.sessions+' sessions'],['Wellness','Average sleep',s.sleep],
+ ['Money','Income',valueOfMoney(s.income)],['Money','Spending',valueOfMoney(s.spent)],['Money','Income less spending',valueOfMoney(s.net)],['Money','Goal deposits',valueOfMoney(s.deposits)],['Money','Loan principal paid',valueOfMoney(s.principal)],
+ ['Reading','Pages logged',s.pages],['Reading','Books finished',s.read],['Learning','Topics completed',s.topics],['Learning','Courses completed',s.finished],
+ ['Hobbies','Practice logged',s.practice+' min'],['Travel','Trips completed',s.trips],['Bucket list','Wishes achieved',s.wishes],
+ ['Focus','Focus',s.focus+' min'],['Kitchen','Meals logged',s.meals],['Journal','Reflections',s.reflections]
+ ].filter(([t])=>visible(t))
+}
+function selectReview(mode,delta=0){
+ if(delta){
+ const target=reviewRange(mode,day,delta).a
+ if(!/^[1-9]\d{3}-/.test(target))return
+ day=target
+ }
+ reviewMode=mode;render()
+}
+function reviewTrends(s,a,end){
+ const groups=new Map(),span=daysBetween(a,end)
+ if(!span)return ''
+ for(const r of s.dated){
+ const move=r.type==='Movement'&&(!r.Progress||r.Progress==='Completed'),sleep=r.type==='Wellness'&&r['Sleep hours']!=='',expense=r.type==='Money'&&r.Kind==='Expense'
+ if(!move&&!sleep&&!expense)continue
+ const k=span<7?r.Date:span<=31?shift(a,7*Math.floor(daysBetween(a,r.Date)/7)):span<=366?r.Date.slice(0,7):r.Date.slice(0,4)
+ if(!groups.has(k))groups.set(k,{minutes:0,sleep:0,n:0,spent:0})
+ const g=groups.get(k)
+ if(move)g.minutes+=+r.Minutes||0
+ if(sleep){g.n++;g.sleep+=+r['Sleep hours']}
+ if(expense)g.spent+=cents(r.Amount)
+ }
+ if(!groups.size)return ''
+ let h='<article><h2>Trends</h2><p>'+(span>=7&&span<=31?'Seven-day blocks starting on the dates shown. ':'')+'Only periods with logs appear.</p>'
+ const series=[...groups].sort(([x],[y])=>x.localeCompare(y))
+ for(const [type,label,calc,unit] of [['Movement','Movement',g=>g.minutes,v=>v+' min'],['Wellness','Average sleep',g=>g.n?g.sleep/g.n:null,v=>v.toFixed(1)+' h'],['Money','Spending',g=>g.spent,valueOfMoney]]){
+ const values=series.map(([,g])=>calc(g)),max=Math.max(...values)
+ if(!visible(type)||!max)continue
+ h+='<h3>'+label+'</h3>'+series.map(([k],i)=>values[i]===null?'':'<div class="row mline"><small>'+k+'</small><b class=push>'+unit(values[i])+'</b></div><progress aria-label="'+label+' '+k+'" max="'+max+'" value="'+values[i]+'"></progress>').join('')
+ }
+ return h+'</article>'
+}
+function reviewPanel(){
+ const {a,b}=reviewRange(reviewMode,day),today=now(),life=reviewMode==='Lifetime'
+ const title=life?'Lifetime':reviewMode==='Day'?fmt(a):fmt(a,{day:'numeric',month:'short',year:'numeric'})+' – '+fmt(b,{day:'numeric',month:'short',year:'numeric'})
+ let h='<article class=pulse><div class=row>'+reviewModes.map(m=>btn(m,'selectReview('+js(m)+')',m===reviewMode?'primary':'')).join('')+'</div><h2>'+title+'</h2>'
+ if(!life)h+='<div class=row>'+btn('‹ Previous','selectReview(reviewMode,-1)')+'<label>Jump to date<input type=date min="1000-01-01" max="9999-12-31" value="'+day+'" onchange="if(this.value&&this.validity.valid){day=this.value;render()}"></label>'+btn('Next ›','selectReview(reviewMode,1)')+btn('Today’s period','day=now();render()','on')+'</div>'
+ if(a>today)return h+'<p>This period has not started yet.</p></article>'
+ const end=b<today?b:today,s=reviewFacts(a,end,today),metrics=reviewMetrics(s)
+ const prior=life?null:reviewRange(reviewMode,day,-1)
+ const previous=prior?reviewMetrics(reviewFacts(prior.a,b>today?[shift(prior.a,daysBetween(a,end)),prior.b].sort()[0]:prior.b,today)):null
+ h+='<p>'+s.dated.length+' entries through '+fmt(end)+'. Calendar dates in visible sections.'+(previous?' Smaller figures show the previous '+reviewMode.toLowerCase()+(b>today?' through the same number of days.':'.'):'')+'</p></article>'
+ h+='<div class="grid reportCards">'+metrics.map(([,label,value],i)=>'<article><small>'+label+'</small><h2>'+esc(String(value))+'</h2>'+(previous?'<small>Previous · '+esc(String(previous[i][2]))+'</small>':'')+'</article>').join('')+'</div>'
+ if(visible('Rituals')){
+ h+='<article><h2>Routine consistency</h2><p>'+s.done+' of '+s.count+' completed · '+s.missed+' missed · '+s.skip+' skipped</p>'
+ for(const [key,bin] of [...s.rhythm].sort(([x],[y])=>x<y?-1:1)){
+ const label=typeof key==='number'?fmt(shift(a,key*7),{day:'numeric',month:'short'}):key
+ h+='<div class=trend9><span>'+label+'</span><progress aria-label="'+label+'" max="'+bin.n+'" value="'+bin.v+'"></progress><b>'+Math.round(bin.v*100/bin.n)+'%</b></div>'
+ }
+ h+='</article>'
+ }
+ h+=reviewTrends(s,a,end)
+ if(visible('Portfolio')&&rows('Portfolio').length)h+='<details><summary>Portfolio today · latest entered prices</summary><p>Change is measured against purchase cost.</p>'+portfolioView()+'</details>'
+ if(s.marks.length)h+='<article><h2>Highlights</h2>'+s.marks.map(({date,r})=>'<div><small>'+date+' · '+esc(r.type)+'</small> '+moneyJump(r)+'</div>').join('')+'</article>'
+ if(s.photos.length)h+='<details><summary>Photos · '+s.photos.length+'</summary><div class=grid>'+s.photos.map(r=>'<article>'+entryPicture(r._photo)+moneyJump(r)+'</article>').join('')+'</div></details>'
+ if(s.purchases.length)h+='<article><h3>Largest expenses</h3>'+s.purchases.map(r=>'<div class=row>'+moneyJump(r)+valueOfMoney(cents(r.Amount))+'</div>').join('')+'</article>'
+ const name=reviewMode+' review · '+(life?end:a),note=rows('Journal').find(x=>x.Title===name&&between9(x.Date,a,end))
+ if(visible('Journal'))h+=btn(note?'Edit reflection':'Write a reflection','edit("Journal",'+(note?D.rows.indexOf(note):-1)+','+js({Title:name,Date:end,Notes:'What stood out?\n\nWhat would I like to carry forward?\n'})+')','primary')
+ if(s.dated.length)h+='<details><summary>Entries by date · '+s.dated.length+'</summary>'+s.dated.slice().sort((x,y)=>y.Date.localeCompare(x.Date)).slice(0,50).map(r=>'<div><small>'+esc(r.Date)+' · '+esc(r.type)+'</small> '+moneyJump(r)+'</div>').join('')+(s.dated.length>50?'<p>Showing the latest 50. Search below for older entries.</p>':'')+'</details>'
+ return h+reminderPanel(end)+searchPanel('','',life?'':a,end)
+}
+function reminderPanel(end){
+ const from=shift(end,1),to=shift(end,30),items=[]
+ for(let i=1;i<=30;i++){
+ const d=shift(end,i)
+ for(const r of new Set([...deadlines(d),...applicable(d).filter(x=>x.Repeat==='Once'&&!x.done.includes(d)),...rows('Travel').filter(x=>visible(x.type)&&x.Date===d&&x.Stage!=='Completed')]))items.push('<div>'+d+' · '+esc(r.type)+' '+moneyJump(r)+'</div>')
+ }
+ const late=D.rows.filter(r=>visible(r.type)&&r.type==='Accounts'&&r.Status!=='Inactive'&&r.Review&&r.Review<=end)
+ return '<details><summary>Next 30 days · '+items.length+' reminders</summary><p>'+from+' – '+to+' · Current deadlines, care, trips and one-time tasks</p>'+items.join('')+'</details>'+(late.length?'<article><h3>Account reviews due by '+end+'</h3>'+late.map(moneyJump).join('')+'</article>':'')
+}
+function searchPanel(query='',section='',a='',b=''){
+ const types=[...new Set(D.rows.filter(r=>visible(r.type)).map(r=>r.type))].sort()
+ if(section&&!types.includes(section))types.push(section)
+ return '<article><h2>Search entries</h2><form id=lookup9 onsubmit="event.preventDefault();findRows()"><label>Search your journal<input type=search name=query value="'+esc(query)+'" placeholder="Title, notes or category"></label><div class=row>'+field('Section',section,['All sections',...types])+field('From',a,'date')+field('Through',b,'date')+'<button class=primary>Search entries</button></div></form><div id=results aria-live=polite></div></article>'
+}
+function matchingRows(q,t,a,b){
+ const terms=q.trim().toLowerCase().split(/\s+/)
+ return D.rows.filter(r=>{
+ if(!visible(r.type)||t&&t!=='All sections'&&t!==r.type||a&&r.Date<a||b&&r.Date>b)return false
+ const text=Object.entries(r).filter(([k])=>!k.startsWith('_')).map(([,v])=>v).concat(historyOf(r).map(x=>x.note)).join(' ').toLowerCase()
+ return terms.every(term=>text.includes(term))
+ }).sort((x,y)=>y.Date.localeCompare(x.Date))
+}
+function findRows(limit=50){
+ const f=new FormData($('lookup9')),list=matchingRows(f.get('query'),f.get('Section'),f.get('From'),f.get('Through'))
+ $('results').innerHTML='<p>'+list.length+' matches</p>'+list.slice(0,limit).map(r=>'<div><small>'+esc(r.type)+' · '+r.Date+'</small> '+moneyJump(r)+'</div>').join('')+(list.length>limit?btn('Show more','findRows('+(limit+50)+')'):'')
+}
+function accountPanel(rs){
+ const active=rs.filter(r=>r.Status!=='Inactive'),today=now()
+ return '<article class=pulse><h2>Account reviews</h2><p>Use Date for account creation and Review for your next check. Store passwords, recovery codes and keys only in a password manager.</p><p>'+active.length+' active · '+active.filter(r=>r.Review&&r.Review<=today).length+' due · '+active.filter(r=>r['Change required']==='Yes').length+' changes required</p></article>'+searchPanel('','Accounts')+'<div class=grid>'+rs.map(r=>item(r,true)).join('')+'</div>'
+}
+function dailyFacts(d){
+ const stats=reviewFacts(d,d),notNeeded=stats.skip
+ return '<p>Routines · '+stats.done+' completed · '+stats.missed+' missed · '+notNeeded+' skipped</p>'+reviewMetrics(stats).filter(([,k,v])=>k!=='Routine consistency'&&v!=='—'&&v!==0).map(([,k,v])=>'<div class="row mline">'+k+'<b class=push>'+esc(String(v))+'</b></div>').join('')
+}
+
 function view(){
  if(!admitted())return ""
  if(page==='Today')return dashboard()
  let rs=rows(page).sort((a,b)=>b.Date.localeCompare(a.Date)),out='<div class=row><h1>'+esc(page)+'</h1><span class=push></span>'+(schema(page)?add(page):'')+'</div>'
- if(['Calendar','Money','Look back'].includes(page))out+='<div class=row>'+btn('‹','nextMonth(-1)')+'<h2>'+fmt(day,{month:'long',year:'numeric'})+'</h2>'+btn('›','nextMonth(1)')+'</div><br>'
+ if(['Calendar','Money'].includes(page))out+='<div class=row>'+btn('‹','nextMonth(-1)')+'<h2>'+fmt(day,{month:'long',year:'numeric'})+'</h2>'+btn('›','nextMonth(1)')+'</div><br>'
  if(page==='Calendar')return out+calendar()+workStrip()+agenda()+upcoming()
  if(Object.hasOwn(travelBase,page))return out+journeyPanel(page,rs)
  if(page==='Tasks')return out+taskList()
@@ -2189,14 +2361,10 @@ function view(){
  if(page==='Backup')return out+vaultView()
  if(page==='Custom trackers')return out+trackerHub()
  if(Object.hasOwn(growBase,page)||D.custom.some(c=>c.name===page))return out+(Object.hasOwn(growBase,page)?growPanel(page,rs):trackerStats(page,rs))+'<label>Filter entries<input type=search oninput="filterLife(this.value)" placeholder="Search titles, fields and notes"></label><div class=grid id=lifeCards>'+rs.map(r=>item(r,true)).join('')+'</div>'
- if(page==='Companion')return out+'<p>Search all visible sections by word, date or category.</p><input placeholder="Search your journal" oninput="findRows(this.value)"><div class=grid id=results></div>'
+ if(page==='Companion')return out+searchPanel()
+ if(page==='Accounts')return out+accountPanel(rs)
+ if(page==='Look back')return out+reviewPanel()
  if(page==='Focus')out+=focusPanel()
- if(page==='Look back'){
- rs=monthRows().filter(r=>visible(r.type))
- let income=sum(rs.filter(r=>r.Kind==='Income'),'Amount'),spent=expenses(rs)
- out+='<div class=grid>'+[['Income',income],['Spending',spent],['Net',income-spent]].map(([k,v])=>'<article>'+k+'<h2>'+cash(v)+'</h2></article>').join('')+'</div>'
- out+='<p>'+rs.length+' entries · '+sum(rs.filter(r=>r.type==='Focus'),'Minutes')+' focus minutes · '+rs.filter(r=>r.type==='Journal').length+' reflections</p>'
- }
  return out+'<div class=grid>'+(rs.map(r=>item(r,true)).join('')||'<article>No entries yet. '+(schema(page)?add(page):'')+'</article>')+'</div>'
 }
 function render(){
