@@ -4,6 +4,10 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## Next up · A1
+
+[Implementation order and acceptance checks](IMPLEMENTATION.md) · 28 steps across 11A–11H. Work one step at a time. Start with a read-only report showing which old backup records convert fully, partially or remain archived. Verify preview and cancellation without writing data. Record results here before advancing.
+
 ## Speak · English commands in review
 
 In this branch, signed-in members can tap **Speak** on Today, Calendar, Tasks or Companion. Try “Schedule a call tomorrow at 6 p.m. and add a task to buy milk tomorrow.” Companion fills the message and previews the updates. Edit the message and tap **Ask or preview** to correct it, then **Save selected updates**. Scheduled items are tasks. Device notifications are separate.
@@ -65,13 +69,14 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 8 · Travel and memories | Core released | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
 | 9 · Reviews and insights | Core released | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
 | 10 · Companion | Core released | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
-| 11A · Preserve data and preview Today | Ready for design review | Restore fixtures, undo, stable links and visual approval |
+| 11A · Preserve data and preview Today | In review · A1 next | Restore fixtures, undo, stable links and visual approval |
 | 11B · Daily log and work mode | Proposed | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | Proposed | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | Proposed | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | Proposed | Private albums, scrapbook, travel import and calculated fields |
 | 11F · Connected workflows | Proposed | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
-| 11G · Release checks | Pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
+| 11G · Collaboration | Proposed | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
+| 11H · Release checks | Pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
 
 The online edition is the priority. Existing journal versions remain separate. Desktop and commercial editions are outside this release.
 
