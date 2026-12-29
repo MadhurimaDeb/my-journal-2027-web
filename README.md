@@ -44,7 +44,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 7 · Learning and creating | Core released | Nested milestones, reading history, hobbies, creator pipeline and custom trackers with validated imports |
 | 8 · Travel and memories | Core released | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
 | 9 · Reviews and insights | Core released | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
-| 10 · Companion | Planned | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
+| 10 · Companion | Core released | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
 | 11 · Release checks | Planned | Physical phone and desktop tests, accessibility, storage limits, recovery rehearsal, security review and release notes |
 
 The online edition is the priority. Existing journal versions remain separate. Desktop and commercial editions are outside this release.
@@ -211,3 +211,16 @@ Open **Explore → Look back**. Choose Day, Week, Month, Half year, Year or Life
 - **Explore → Accounts** tracks creation date, username, password manager reference, last update, status, change requirements and review dates. Inactive accounts stop reporting reminders. Keep passwords, keys and recovery codes in a dedicated password manager.
 
 All 19 automated test groups passed, including leap dates, skip handling, finance totals, hidden sections, account reminders and older backups. [GitHub Pages deployed successfully](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52501479237). At 390 px, all six review periods, year navigation, search against an existing sample, the reflection editor and account form were checked. No live entries were saved during verification. Physical iPhone testing remains open.
+
+## Phase 10 · My Journal Companion
+
+Open **Explore → Companion**. Type a message and choose **Ask or preview**. Suggested questions run immediately and cannot save entries.
+
+- Try “I spent 850 on groceries today, walked for 20 minutes and need to water the plants tomorrow.” The preview shows each proposed change. Uncheck anything unwanted and choose **Save selected updates**. Editing the message clears the preview. Possible duplicates start unchecked. Unsupported lines stay out of the save.
+- Supported English patterns cover income and expenses in journal currency, walking, running, cycling, sleep, reading, one-time tasks, journal notes, memories and bucket list wishes. Use one update per line for complex phrases. Money entries have no account selected. Review account and category details in Money. Reading needs a book with a page total and a unique title or one book in progress.
+- Try “Create a subscription tracker with provider, monthly cost, renewal date and status.” Check the proposed fields and types in the tracker editor before saving.
+- Questions use visible records and built-in rules. Try questions about savings, routines, recent trips, groceries, plant watering, overdue tasks or completed books. Period summaries use calendar dates. Loan estimates count monthly payments at the recorded rate. Search entries is available for other queries.
+- **Voice options** explains browser dictation before microphone use. The browser may process audio through its speech provider. Dictation only fills the message. Read aloud requires a local English voice. Keyboard dictation is an alternative.
+- **Optional AI and privacy** provides a manual prompt and accepts a JSON array of supported command strings through Message. The app does not automatically send typed messages or journal records to an external model. Open-ended language interpretation and direct model integration remain outside this release.
+
+All 20 automated test groups passed. Tests covered the five-update example, partial selection, duplicate handling, reading ambiguity, currency, relative dates, hidden sections, question routing, tracker drafts and backup compatibility. [GitHub Pages deployment succeeded](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52503144419). At 390 px the live preview returned four proposed updates and asked for a book title. A suggested question, deselection, editing, tracker draft, voice disclosure and privacy controls were checked. No live updates were saved and the microphone stayed off. Audio recognition, playback, live batch persistence and physical iPhone checks remain open.
