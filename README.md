@@ -4,6 +4,14 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## Speak · English commands in review
+
+In this branch, signed-in members can tap **Speak** on Today, Calendar, Tasks or Companion. Try “Schedule a call tomorrow at 6 p.m. and add a task to buy milk tomorrow.” Companion fills the message and previews the updates. Edit the message and tap **Ask or preview** to correct it, then **Save selected updates**. Scheduled items are tasks. Device notifications are separate.
+
+Each tap requests one short English utterance (en-IN). Switching away or cancelling ends listening. Returning never restarts it. The browser may send speech to its provider. The journal does not store audio. Keyboard dictation and typing remain available. Commands use built-in rules. Open-ended conversation and background listening are out of scope.
+
+22 automated groups passed, including simulated recognition, cancellation, hidden pages, account changes, permission denial and keyboard fallback. Real microphone checks on iPhone and desktop remain open. This review build is separate from the public site.
+
 ## Phase 11A · Design review
 
 [Today prototype](preview11/Today.html) · [Before and after screenshots](preview11/Comparison.svg) · [Review notes and rollback](#phase-11a--rehearsal)
@@ -238,7 +246,7 @@ Open **Explore → Companion**. Type a message and choose **Ask or preview**. Su
 - Supported English patterns cover income and expenses in journal currency, walking, running, cycling, sleep, reading, one-time tasks, journal notes, memories and bucket list wishes. Use one update per line for complex phrases. Money entries have no account selected. Review account and category details in Money. Reading needs a book with a page total and a unique title or one book in progress.
 - Try “Create a subscription tracker with provider, monthly cost, renewal date and status.” Check the proposed fields and types in the tracker editor before saving.
 - Questions use visible records and built-in rules. Try questions about savings, routines, recent trips, groceries, plant watering, overdue tasks or completed books. Period summaries use calendar dates. Loan estimates count monthly payments at the recorded rate. Search entries is available for other queries.
-- **Voice options** explains browser dictation before microphone use. The browser may process audio through its speech provider. Dictation only fills the message. Read aloud requires a local English voice. Keyboard dictation is an alternative.
+- In the Phase 10 release, **Voice options** explains browser dictation before microphone use. The browser may process audio through its speech provider. Dictation only fills the message. Read aloud requires a local English voice. Keyboard dictation is an alternative.
 - **Optional AI and privacy** provides a manual prompt and accepts a JSON array of supported command strings through Message. The app does not automatically send typed messages or journal records to an external model. Open-ended language interpretation and direct model integration remain outside this release.
 
 All 20 automated test groups passed. Tests covered the five-update example, partial selection, duplicate handling, reading ambiguity, currency, relative dates, hidden sections, question routing, tracker drafts and backup compatibility. [GitHub Pages deployment succeeded](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52503144419). At 390 px the live preview returned four proposed updates and asked for a book title. A suggested question, deselection, editing, tracker draft, voice disclosure and privacy controls were checked. No live updates were saved and the microphone stayed off. Audio recognition, playback, live batch persistence and physical iPhone checks remain open.
