@@ -1,6 +1,6 @@
 # My Journal 2027 · Implementation order
 
-**Next up — A1.** Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
+**Next up — A2.** A1 passed on the review branch. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
 
 Phases 0–10 are the public baseline. The review branch has an interactive fictional Today concept, record identifiers and task links, undo, recovery rehearsals and English Speak previews. None of these branch changes imply approval for public deployment. The visual direction and physical microphone checks remain open.
 
@@ -15,7 +15,7 @@ Phases 0–10 are the public baseline. The review branch has an interactive fict
 
 | Order | Change | Ready when |
 |---|---|---|
-| A1 | Build a read-only import report for earlier V2, integrated V3 and current web backups. Count converted, partially converted, archive-only and invalid records by section. | Fictional fixtures include dated tasks, a timed event, reading history, money, medicines, trips and photos. Counts reconcile to the inputs. Invalid files fail safely. Preview and cancel leave the journal and server untouched. |
+| A1 · Complete in review | Build a read-only import report for earlier V2, integrated V3 and current web backups. Count converted, partially converted, archive-only and invalid records by section. | Fictional fixtures include dated tasks, a timed event, reading history, money, medicines, trips and photos. Counts reconcile to the inputs. Invalid files fail safely. Preview and cancel leave the journal and server untouched. |
 | A2 | Expand conversion in small batches. Start with task dates, events and reading history, then daily logs, money, trips, media and custom trackers. Preserve the original archive. | Compare dates, totals, images, links and histories. Repeat import produces no duplicates. Explain every unsupported field before replacement. |
 | A3 | Complete account-aware restore, verified current safety copy, reset options, unsaved form warnings and undo. | A stale or unrelated copy cannot overwrite data. Rehearse a failed upgrade and rollback. Undo restores linked items. Test closing a changed form. |
 | A4 | Revise Today with original artwork. Show a structured annual desktop view, a phone daily log, grouped navigation and a shared visual language for Everyday and Creative. | Compare the same fictional day on phone, tablet and desktop in light, dark and reduced motion. Obtain visual approval before expanding the design. |
