@@ -878,5 +878,51 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  }
  console.log('Passed B3 weekly and overnight blocks, travel, exceptions, actual shifts, quiet mode, saved timers, restored prompts and single logging')
 }
+{
+ D=structuredClone(fresh);user='speak';access='approved';dirty=busy=false;page='Companion'
+ D.profile={...profileDefaults(),zone:'America/New_York'}
+ const today='2027-03-16',tomorrow=shift(today,1)
+ const task=(title,data={})=>({...makeRow('Tasks',title,today),...data})
+ D.rows=[task('Packing'),task('Call Anu',{Time:'11:30',_plan:{...blankPlan(),steps:'Notes',checked:[today+'|0'],finish:'12:15'}}),task('Call Ma'),task('Grocery shopping'),task('Water plants',{Repeat:'Daily'}),task('Already done',{done:[today]}),{...makeRow('Wellness','Morning',today),'Water glasses':'3'}]
+ D=migrate11(D).draft
+ const original=js(D)
+ const batch=batch10('Log two glasses of water, finish packing, and move my call to tomorrow at 4 pm.',today)
+ assert.equal(batch.length,3);assert.equal(batch[0].r['Water glasses'],'5');assert.deepEqual(batch[1].r.done,[today])
+ assert.equal(batch[2].options.length,2);assert.throws(()=>proposed10(batch))
+ assert.match(cardB4(batch[2],2),/Skip this command/)
+ const move=batch[2].options.find(a=>a.r.Title==='Call Anu')
+ assert.equal(move.r.Time,'16:00');assert.equal(move.r._plan.finish,'16:45')
+ assert.deepEqual(move.r._plan.checked,[tomorrow+'|0']);assert.equal(move.r._uid,D.rows[1]._uid)
+ const saved=proposed10([batch[0],batch[1],move])
+ assert.equal(js(D),original);assert.equal(saved.rows[1].Date,tomorrow);assert.equal(saved.rows[2].Date,today)
+ assert.deepEqual(await unpackJournal(js(await packJournal(saved))),saved)
+ assert.throws(()=>proposed10([move,move]));assert.equal(js(D),original)
+ assert.equal(batch10('Mark grocery shopping as complete',today)[0].r.Title,'Grocery shopping')
+ assert.ok(batch10('Complete already done',today)[0].error)
+ assert.ok(batch10('Finish water plants',today)[0].r.done.includes(today))
+ assert.ok(batch10('Move water plants to tomorrow',today)[0].error)
+ assert.ok(batch10('Move Call Anu to tomorrow at 23:45',today)[0].error)
+ assert.ok(batch10('Move Call Anu to 2027-03-14',today)[0].error)
+ assert.ok(batch10('Log 0 glasses of water',today)[0].error)
+ assert.ok(batch10('Log water',today)[0].error)
+ assert.equal(batch10('I drank a glass of water yesterday',today)[0].r.Date,shift(today,-1))
+ assert.equal(batch10('I drank 3 glasses of water and walked 20 minutes',today).length,2)
+ assert.ok(batch10('Log two glasses of water and log one glass of water',today)[1].error)
+ D.shifts={[tomorrow]:{kind:'Office',start:'09:00',end:'17:00'}}
+ const overlap=batch10('Move call Anu to tomorrow',today)[0]
+ assert.ok(overlap.blocked);assert.ok(!cardB4(overlap,0).includes('checked'))
+ D.rows.push(task('Pack bag',{_event:{zone:'',undated:true,source:''}}))
+ assert.equal(batch10('Reschedule pack bag to next Friday',today)[0].r._event.undated,false)
+ const foreign=task('Overseas',{Time:'01:30',_event:{zone:'Asia/Kolkata',undated:false,source:''}})
+ assert.equal(startDay(moveB4(foreign,tomorrow).r),tomorrow)
+ assert.throws(()=>moveB4(foreign,tomorrow,'12:00'))
+ assert.throws(()=>moveB4(task('Gap',{Time:'02:30'}),'2027-03-14'))
+ D.rows[4]._plan={...blankPlan(),skip:[today]}
+ assert.ok(batch10('Finish water plants',today)[0].error)
+ D.hidden=['Tasks','Wellness']
+ assert.ok(batch10('Finish packing and log 2 glasses of water',today).every(a=>a.error))
+ assert.throws(()=>proposed10([batch[0]]))
+ console.log('Passed B4 mixed English commands, ambiguity, partial selection, history, private sections, blocked time, DST and saved task links')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
