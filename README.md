@@ -4,9 +4,27 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## Next up · A2
+## Next up · A3
 
-[Implementation order and acceptance checks](IMPLEMENTATION.md) · 1 of 28 steps complete on this branch. Next, preserve dates, event times and reading history in editable records. Rehearse repeated conversion before expanding to other sections.
+[Implementation order and acceptance checks](IMPLEMENTATION.md) · 2 of 28 steps complete on this branch. Next, verify backup ownership and a current safety copy before replacement, protect unsaved edits and test reset and undo.
+
+## A2 · Expanded conversion completed in review
+
+Use **Explore → Backup → Check a backup** with an original V2 / V3 JSON export. The same conversion summary appears before replacement in Restore. Check the field notes, dates, currency, amounts and schedules. A restore replaces the journal. Existing web copies keep their current rows and do not automatically reimport their embedded original.
+
+| Source | What becomes editable | What to review |
+|---|---|---|
+| Tasks and events | Planned dates, undated inbox, times, checked state and notes | Events become tasks. Original completion dates appear in Notes. Separate occurrences remain separate. |
+| Books and photos | Page totals, cumulative checkpoints converted to page increases, one supported photo per mapped record | Non-increasing or inconsistent page histories stay in Notes without inferred reading sessions. |
+| Daily records | Named meals, recipes, supported measurements, workouts, routine logs and medication entries | Daily and alternate-day medicine schedules create one row per slot. Selected weekdays and archived schedules use a separate tracker without active reminders. Dose history stays archived. |
+| Finances | Supported ledger entries, savings targets and qualifying loan balances | Opening balances and daily checks use separate trackers. Review salary allocation. Unsupported currency amounts are excluded from live totals. Statements and historical rules stay archived. |
+| Travel and custom trackers | Travellers, itinerary text, tracker records and photos | Group budgets go to Notes. Splits stay archived. Imported columns use text. Review renamed labels. |
+
+The original archive is retained. Unmapped sections and fields, including historical relationships and preferences, remain available there. No member data or public deployment changed.
+
+[Conversion code](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/71b585149300462c33ab8022febc7d4e2aa710a4) · [Tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/98a278d09fe8d088c3d69a90e8624308915b2cd1)
+
+All 24 automated groups passed with fictional records, including repeat conversion, backup round trip, link upgrade, original preservation and cancellation with zero database calls. Local Chrome checks at 390 and 1280 CSS pixels opened the report, cancelled the replacement preview and opened an editor for each converted section in the fixture. Physical devices and production restores were outside this test.
 
 ## A1 · Read-only backup check completed in review
 
@@ -16,7 +34,7 @@ V2 and integrated V3 use the same archive envelope. Counts cover recognised coll
 
 [Report implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/cf96c49648f672d506b7353584a2f6e3864dd40c) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/ecb95c8bb1137fd2b62d72f1fb741a9684a1493e)
 
-All 23 automated groups passed. The mixed fixture counted 3 editable, 3 partial and 5 archive-only records. Tests covered invalid dates, damaged files, both web versions, cancellation, unchanged journal and revision, and zero database client calls. A local Chrome harness opened and closed a fictional report with a decoded photo at 390 and 1280 CSS pixels without horizontal dialog overflow. Physical iPhone verification remains separate.
+All 23 automated groups passed. The original A1 fixture counted 3 editable, 3 partial and 5 archive-only records. A2 now converts 4 fully, 3 partially and leaves 4 archive-only in that fixture. Tests covered invalid dates, damaged files, both web versions, cancellation, unchanged journal and revision, and zero database client calls. A local Chrome harness opened and closed a fictional report with a decoded photo at 390 and 1280 CSS pixels without horizontal dialog overflow. Physical iPhone verification remains separate.
 
 ## Speak · English commands in review
 
@@ -79,7 +97,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 8 · Travel and memories | Core released | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
 | 9 · Reviews and insights | Core released | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
 | 10 · Companion | Core released | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
-| 11A · Preserve data and preview Today | In review · A2 next | Restore fixtures, undo, stable links and visual approval |
+| 11A · Preserve data and preview Today | In review · A3 next | Restore fixtures, undo, stable links and visual approval |
 | 11B · Daily log and work mode | Proposed | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | Proposed | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | Proposed | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
