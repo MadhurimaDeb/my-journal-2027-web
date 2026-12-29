@@ -4,9 +4,21 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## B2 · Daily log and wellness pages
+## B3 · Work day and Focus
 
-**6 of 28 steps complete on the review branch.** [B3 is next](IMPLEMENTATION.md) for work hours, shifts, commute time, quiet mode and focus breaks. Public deployment remains on hold.
+**7 of 28 steps complete on the review branch.** [B4 is next](IMPLEMENTATION.md) for English Speak commands to log water, complete tasks and reschedule them. Public deployment remains on hold.
+
+- Open **Work day** in the sidebar or **Explore → Work day** on a phone. Select a weekday to set its repeating shift. **Edit this date** overrides the weekly pattern for a shift, holiday, leave or day off. Default returns to the weekly pattern or weekday profile.
+- **Edit buffers** sets preparation and travel time. Travel uses the commute setting in Personalise and applies both ways except for home working. These blocks appear in schedule conflict checks.
+- **Start work** and **End work** record actual timestamps separately from focus sessions. The finish reminder uses the current overnight shift or today's upcoming finish. With neither available, it defaults to eight hours after starting. Use **Change reminder** to adjust it. The reminder appears inside the open journal only.
+- **Quiet mode** hides upcoming items, care prompts, weather and schedule notes on Today until switched off. Work and timer status remain available.
+- **Focus** offers 25 minutes of work, 50 minutes of study or a five-minute break, with Garden, Candle or Plain visuals. Running and paused timers are saved with the journal. Wait for Saved before reloading. **Log elapsed minutes** records whole minutes on the start date and clears the timer in the same save. Breaks add no focus minutes.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/6514bfd8db752a2c6405a014b78fe41d7e5a049e) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/4e2cececc40c25525f6f70c319eb4a487ba5a2ac)
+
+All 28 automated groups passed, including overnight shifts across daylight-saving changes, date overrides, saved timers, reminder recovery and duplicate logging checks. Chrome at 320, 390, 820, 1080 and 1440 CSS pixels passed page navigation, work controls, quiet mode, timer controls and a page reload during a break. Tests used fictional journals and simulated saves. Live sync and physical-device checks remain open for B3.
+
+## B2 · Daily log and wellness pages
 
 - Open **Today → Daily log → Customize** to choose shortcuts, set a water goal or switch ritual flowers off. Tap a tracker name for its own page, seven-day history and date controls.
 - Track water, sleep, mood, meals, movement, personal care, medicines and custom counters. A dash indicates no entry. Zero is a recorded value.
@@ -145,7 +157,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 9 · Reviews and insights | Core released | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
 | 10 · Companion | Core released | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
 | 11A · Preserve data and preview Today | Complete in review | Restore fixtures, undo, stable links and visual approval |
-| 11B · Daily log and work mode | B1–B2 complete in review · B3 next | Quick taps, open items, sleep, shifts and focus |
+| 11B · Daily log and work mode | B1–B3 complete in review · B4 next | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | Proposed | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | Proposed | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | Proposed | Private albums, scrapbook, travel import and calculated fields |
