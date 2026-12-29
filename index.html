@@ -2001,36 +2001,222 @@ function makeRow(type,Title,Date,Notes=''){
  for(const s of types[type].split('|'))r[s.split(/[@=#]/)[0]]=s.includes('=')?s.split('=')[1].split(',')[0]:''
  return r
 }
+const dayA2=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(+dt(d))&&iso(dt(d))===d
+const timeA2=t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t)
+const textA2=x=>typeof x==='string'?x:''
+const numberA2=n=>['number','string'].includes(typeof n)&&String(n).trim()!==''&&Number.isFinite(+n)&&+n>=0?String(n):''
+function noteA2(r,...lines){r.Notes=[r.Notes,...lines].filter(Boolean).join('\n')}
+function readingA2(x,r){
+ r.Author=textA2(x.author);r['Total pages']=String(x.pages);r['Current page']=String(x.read)
+ r.Status=x.pages&&x.read===x.pages?'Completed':x.read?'Reading':x.status==='To buy'?'Yet to buy':x.status==='Reading'?'Reading':'Yet to read'
+ const entries=Object.entries(x.history).sort(([a],[b])=>a.localeCompare(b))
+ let previous=0
+ const sessions=[]
+ for(const [date,page] of entries){
+ if(!dayA2(date)||!Number.isSafeInteger(page)||page<=previous||page>x.read){
+ noteA2(r,'Original reading checkpoints',...entries.map(([day,n])=>day+' · page '+String(n)))
+ return 'Progress corrections kept in Notes. No sessions inferred.'
+ }
+ sessions.push({date,amount:page-previous,note:''});previous=page
+ }
+ if(sessions.length){
+ r._sessions=sessions
+ r.Started=sessions[0].date
+ if(!x.date)r.Date=r.Started
+ if(r.Status==='Completed'&&previous===x.read)r.Finished=sessions.at(-1).date
+ }
+ return ''
+}
 async function migrateV2(a){return checkJournal(await legacyDraft11(a))}
-async function legacyDraft11(a){
+async function legacyDraft11(a,report){
  if(a.archiveVersion!==1||!a.owner||typeof a.owner!=='string'||!Number.isSafeInteger(a.revision)||a.revision<0||!a.state||'pinHash' in a.state)throw Error('Unsupported V2 backup.')
  const v=validateV2(a.state)
  if(await hashText(js(v))!==a.checksum)throw Error('V2 checksum failed. Choose the original export.')
  const j={...structuredClone(fresh),title:v.title||fresh.title,name:v.name,legacy:js(a)}
- const text=x=>typeof x==='string'?x:''
+ const count=(...args)=>{if(report)count11(report,...args)}
  const add=(type,x,date,title)=>{
- const r=makeRow(type,text(title)||type,date||v.start,text(x.note)||text(x.notes))
+ const r=makeRow(type,textA2(title)||type,date||v.start,textA2(x.note)||textA2(x.notes))
  const src=x.photo||x.src
  if(validPhoto(src))r._photo=src
  j.rows.push(r);return r
  }
- for(const [date,x] of Object.entries(v.journal))add('Journal',x,date,x.title||'Reflection')
- for(const x of v.todos){
- const r=add('Tasks',x,x.date||x.created,x.text)
- if(x.done)r.done=[r.Date]
+ for(const [date,x] of Object.entries(v.journal)){
+ const r=add('Journal',x,date,x.title||'Reflection')
+ if(report)classify11(report,'journal',x,date,r)
  }
- for(const x of v.events)add('Tasks',x,x.date,x.title)
- for(const x of v.memories)add('Memories',x,x.date,x.caption)
- for(const x of v.vision)add('Vision board',x,x.date,x.caption)
- for(const x of v.books||[]){
- const r=add('Reading',x,x.date,x.title)
- r.Author=text(x.author);r['Total pages']=String(x.pages);r['Current page']=String(x.read)
- r.Status=x.pages&&x.read===x.pages?'Completed':x.read?'Reading':'Yet to read'
+ for(const key of ['todos','events','memories','vision','books'])for(const x of v[key]||[]){
+ const type={todos:'Tasks',events:'Tasks',memories:'Memories',vision:'Vision board',books:'Reading'}[key]
+ const r=add(type,x,x.date||x.created,key==='todos'?x.text:['memories','vision'].includes(key)?x.caption:x.title)
+ let warning=''
+ if(type==='Tasks'){
+ if(timeA2(x.time))r.Time=x.time
+ else if(x.time){noteA2(r,'Original time · '+String(x.time));warning='Unrecognised time kept in Notes.'}
+ if(x.done===true)r.done=[r.Date]
+ if(!x.date&&!r.Time&&key==='todos')r._event={undated:true,zone:'',source:''}
+ if(x.created&&x.date)noteA2(r,'Created · '+x.created)
+ if(x.completed)noteA2(r,'Completed · '+x.completed)
+ if(x.repeat)noteA2(r,'Original series · '+x.repeat)
  }
+ if(type==='Reading')warning=readingA2(x,r)
+ if(report)classify11(report,key,x,r.Date,r,warning)
+ }
+ extraRecordsA2(v,j,add,count)
+ if(report)report.notes=conversionNotesA2(v)
  return j
 }
+// Use a fresh journal for every preview. Never append into the signed-in member's rows.
+function extraRecordsA2(v,j,add,count){
+ const archived=(name,items,reason='')=>{for(const x of items)count(name,'archive',reason)}
+ const partial=(name,reason)=>count(name,'partial',reason)
+ const currency=v.settings.currency||'INR'
+ const supported='INR USD GBP EUR AUD CAD JPY SGD BDT AED'.split(' ').includes(currency)
+ if(supported)j.currency=currency
+ const money=x=>supported?numberA2(x):''
+ const scalar=x=>['string','boolean','number'].includes(typeof x)?String(x):''
+ const used=new Set([...Object.keys(types),...Object.values(groups).flat()].map(moneyKey))
+ function tracker(label,fields){
+ let name='Imported '+label,n=1
+ while(used.has(moneyKey(name)))name='Imported '+label+' '+(++n)
+ used.add(moneyKey(name));j.custom.push({name,fields:fields.join('|')})
+ return (x,title,date,values)=>{
+ const row={type:name,Title:title||name,Date:dayA2(date)?date:v.start,Notes:textA2(x.notes)||textA2(x.note),done:[]}
+ if(validPhoto(x.photo||x.src))row._photo=x.photo||x.src
+ fields.forEach((k,i)=>row[k]=scalar(values[i]))
+ j.rows.push(row);return row
+ }
+ }
+ for(const c of v.custom){
+ if(!c.fields.length||c.fields.length>60||c.fields.some(f=>!textA2(f.key))){
+ count('Custom trackers','archive','Missing or unsupported field definitions.');continue
+ }
+ const labels=new Set()
+ const names=c.fields.map((f,i)=>{
+ let label=textA2(f.label).trim()
+ try{if(parseSpec(label).type!=='text'||labels.has(label))label=''}catch{label=''}
+ if(!label){label='Field '+(i+1);while(labels.has(label))label+='x'}
+ labels.add(label);return label
+ })
+ const column=key=>c.fields.find(f=>moneyKey(f.label)===key)?.key
+ const dateKey=column('date'),titleKey=column('title')
+ const insert=tracker(textA2(c.title).trim().slice(0,72)||'tracker',names)
+ c.records.forEach((x,i)=>{
+ const row=insert(x,textA2(x[titleKey])||textA2(x.title)||'Record '+(i+1),x[dateKey]||x.date,c.fields.map(f=>Object.hasOwn(x,f.key)?x[f.key]:''))
+ if(c.description&&i===0)noteA2(row,textA2(c.description))
+ c.fields.forEach((f,n)=>{if(names[n]!==f.label)noteA2(row,names[n]+' · '+textA2(f.label))})
+ })
+ partial('Custom trackers','Each tracker counts once. Imported columns are editable text. Unsupported labels are renamed.')
+ }
+ const cards=new Map(v.finance.cards.filter(x=>x.id).map(x=>[x.id,textA2(x.title||x.name)]))
+ const banks=new Map((v.banks||[]).filter(x=>x.id).map(x=>[x.id,textA2(x.title)]))
+ let bankRow,checkRow
+ for(const x of v.banks||[]){
+ bankRow??=tracker('opening balances',['Opening balance','Currency'])
+ bankRow(x,textA2(x.title),x.date,[x.amount,currency])
+ partial('Banks','Opening balances are editable separately from end-of-day snapshots.')
+ }
+ for(const x of v.finance.daily){
+ checkRow??=tracker('balance checks',['Cash','Bill','Currency','Payment month'])
+ const r=checkRow(x,'Balance check',x.date,[x.cash??x.balance??x.amount,x.bill,currency,x.paymentMonth])
+ if(x.byBank)for(const [id,n] of Object.entries(x.byBank))noteA2(r,(banks.get(id)||'Bank')+' · '+scalar(n))
+ if(x.byCard)for(const [id,n] of Object.entries(x.byCard))noteA2(r,(cards.get(id)||'Card')+' · '+scalar(n))
+ partial('Finance · daily','Historical checks stay separate from current balances. Verify against the archive.')
+ }
+ for(const x of v.ledger||[]){
+ if(!money(x.amount)||!dayA2(x.date)||!['Salary','Expense','Income'].includes(x.kind)){
+ count('Ledger','archive','Check currency, entry type, date and amount.');continue
+ }
+ const r=add('Money',x,x.date,x.title||x.category||x.kind)
+ Object.assign(r,{Amount:money(x.amount),Kind:x.kind==='Salary'?'Income':x.kind,Account:banks.get(x.bank)||'',Category:textA2(x.category)||x.kind})
+ if(x.kind==='Salary')noteA2(r,'Salary',x.allocate&&'Allocation · '+x.allocate,x.cutoff&&'Cutoff · '+x.cutoff)
+ partial('Ledger','Income and expenses transfer on the transaction date. Verify bank labels and salary allocation.')
+ }
+ for(const x of v.goals){
+ if(!(money(x.target)>0)||!money(x.saved??0)){count('Goals','archive','Check target, saved amount and currency.');continue}
+ const r=add('Savings',x,x.date,x.title)
+ r.Target=money(x.target);r.Saved=money(x.saved??0);r.Deadline=dayA2(x.deadline)?x.deadline:''
+ partial('Goals','Target and principal transfer. Check start and deadline.')
+ }
+ for(const x of [...(v.loans||[]),...(Array.isArray(v.debts)?v.debts:[])]){
+ if(!x||!(money(x.amount??x.principal)>0)||!dayA2(x.date||x.due)){count('Loans','archive','Check principal, due date and currency.');continue}
+ const r=add('Loans',x,x.date||x.due,x.title)
+ r.Principal=money(x.amount??x.principal);r['Annual rate (%)']=numberA2(x.rate);r['Monthly payment']=money(x.emi);r.Due=r.Date
+ partial('Loans','Carried principal and next payment only. Review before forecasting.')
+ }
+ const uniqueTrips=new Set()
+ for(const x of v.trips||[]){
+ if(!dayA2(x.date)||!textA2(x.title).trim()||x.end&&(!dayA2(x.end)||x.end<x.date)){count('Trips','archive','A trip needs a title and valid dates.');continue}
+ const title=x.title.trim()
+ let name=title,i=1
+ while(uniqueTrips.has(moneyKey(name)))name=title+' ('+(++i)+')'
+ uniqueTrips.add(moneyKey(name))
+ const r=add('Travel',x,x.date,name)
+ r.End=x.end||'';r.Stage='Planning'
+ r.Travellers=Array.isArray(x.people)?x.people.map(scalar).join(', '):''
+ r.Itinerary=(Array.isArray(x.plans)?x.plans:[]).map(p=>[p?.date,p?.time,p?.title,p?.desc].map(scalar).filter(Boolean).join(' · ')).join('\n')
+ if(numberA2(x.amount))noteA2(r,'Group budget · '+currency+' '+x.amount)
+ partial('Trips','Stops become itinerary text. Group budget stays in Notes. Expense splits stay in the archive.')
+ }
+ let medRow
+ for(const x of v.medicines||[]){
+ const allDays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].every(d=>x.days.includes(d))
+ if(!textA2(x.name).trim()){count('Medicines','archive','Missing medicine name.');continue}
+ if(!x.archived&&dayA2(x.from)&&(!x.until||dayA2(x.until)&&x.until>=x.from)&&allDays&&['Daily','Alternate days'].includes(x.freq)&&x.slots.length&&x.slots.length<=24&&(x.slots.length===1||!x.slots.includes(''))&&new Set(x.slots).size===x.slots.length){
+ for(const t of x.slots){
+ const r=add('Wellness',x,x.from,x.name)
+ Object.assign(r,{Record:'Medication',Time:t,'Interval days':x.freq==='Daily'?'1':'2',Until:x.until||''})
+ noteA2(r,textA2(x.meal))
+ }
+ partial('Medicines','One medication row per time. Check dates and doses. Intake history stays in the archive.')
+ }else{
+ medRow??=tracker('medicine schedules',['Frequency','Days','Times','Meal','Until date','Archived'])
+ medRow(x,textA2(x.name),x.from,[x.freq,x.days.join(', '),x.slots.join(', '),x.meal,x.until,x.archived])
+ partial('Medicines','Selected weekdays, archived or incomplete schedules stay editable without activating reminders.')
+ }
+ }
+ for(const [d,x] of Object.entries(v.care?.days||{})){
+ if(!dayA2(d)||!x||typeof x!=='object'){count('Daily care','archive');continue}
+ let changed=false
+ if(numberA2(x.water)||numberA2(x.weight)||x.bedAt&&x.wakeAt||['Low','Medium','High'].includes(x.energy)){
+ const r=add('Wellness',x,d,'Daily check-in')
+ r['Water glasses']=numberA2(x.water);r['Weight kg']=numberA2(x.weight)
+ if(['Low','Medium','High'].includes(x.energy))r.Energy=x.energy
+ const hours=(x.wakeAt-x.bedAt)/3600000
+ if(x.bedAt&&hours>0&&hours<=24)r['Sleep hours']=String(Math.round(hours*10)/10)
+ changed=true
+ }
+ for(const w of Array.isArray(x.workouts)?x.workouts:[])if(numberA2(w?.minutes)>0&&+w.minutes<=1440){
+ const r=add('Movement',w,d,w.mode||'Movement')
+ r.Activity=textA2(w.mode);r.Minutes=numberA2(w.minutes);changed=true
+ }
+ count('Daily care',changed?'partial':'archive','Check hydration, weight, energy, sleep and exercise. Other daily details stay in the archive.')
+ }
+ for(const [d,x] of Object.entries(v.meals)){
+ const keys=['breakfast','lunch','dinner','snack'].filter(k=>dayA2(d)&&textA2(x?.[k]).trim())
+ for(const k of keys){
+ const r=add('Kitchen',x,d,x[k]);r.Type=k[0].toUpperCase()+k.slice(1);r.Ingredients=textA2(x.ingredients)
+ }
+ count('Meals',keys.length?'partial':'archive','Named meals become separate entries. Ingredients may apply to the whole day.')
+ }
+ for(const x of v.recipes||[]){
+ const r=add('Kitchen',x,x.date,x.title)
+ Object.assign(r,{Type:'Recipe',Ingredients:textA2(x.ingredients),Prep:textA2(x.method),Quantity:scalar(x.serves)})
+ noteA2(r,textA2(x.time));partial('Recipes','Check serving sizes and dates.')
+ }
+ const routineNames=new Map(v.routines.map(x=>[x.id,textA2(x.title)]))
+ let logRow
+ for(const [d,states] of Object.entries(v.logs)){
+ if(!dayA2(d)||!states||!Object.keys(states).length){count('Logs','archive');continue}
+ logRow??=tracker('routine logs',['Result'])
+ for(const [id,result] of Object.entries(states))logRow({},routineNames.get(id)||'Routine',d,[result])
+ partial('Logs','One historical entry per routine. Recurrence rules remain in the archive.')
+ }
+ const handled=new Set(['todos','events','memories','vision','books','custom','banks','ledger','goals','loans','trips','medicines','recipes'])
+ for(const k of [...legacyLists11,...legacyExtra11])if(!handled.has(k))archived(k[0].toUpperCase()+k.slice(1),v[k]||[])
+ for(const k of ['work','reviews','monthThemes'])archived(k[0].toUpperCase()+k.slice(1),Object.keys(v[k]))
+ for(const k of ['cards','revisions','snapshots','months'])archived('Finance · '+k,Object.keys(v.finance[k]))
+}
 function legacyNote(j){
- return j.legacy?'<p>V2 archive included. Journal pages, tasks, events (as tasks), memories, vision boards and books have editable fields. Undated items use the journal start date when no creation date exists. Other sections and unmapped details remain in the original V2 export. Only import your own file.</p>':''
+ return j.legacy?'<p>V2 / V3 original preserved. New conversions keep undated tasks in the inbox and events as tasks. Check imported records and Notes before relying on totals or reminders. Imported trackers hold details that cannot safely drive schedules or balances. Download the original for unmapped fields. Only import your own file.</p>':''
 }
 async function sampleRestore(){
  const r=makeRow('Memories','Blue lotus','2027-01-01','Practice only')
@@ -2127,11 +2313,11 @@ async function packJournal(j){
  const body={format:'my-journal-web',version:j.linkVersion===1?2:1,created:new Date().toISOString(),journal:structuredClone(j)}
  return {...body,checksum:await digestJournal(body)}
 }
-async function unpackJournal(raw){
+async function unpackJournal(raw,report){
  let obj
  try{obj=JSON.parse(raw)}catch{throw Error('Unreadable JSON. Try another copy.')}
  if(obj?.practice)throw Error('Open the sample under Practice restore.')
- if(obj?.format==='my-journal-backup')return migrateV2(obj)
+ if(obj?.format==='my-journal-backup')return checkJournal(await legacyDraft11(obj,report))
  if(obj?.format===undefined)return checkJournal(obj)
  const {checksum,...body}=obj
  if(body.format!=='my-journal-web'||body.version!==(body.journal?.linkVersion===1?2:1))throw Error('Unsupported backup version.')
@@ -2217,16 +2403,17 @@ function count11(report,name,status,reason=''){
  row[status]++;report[status]++
  if(reason)row.reasons.add(reason)
 }
-function classify11(report,key,x,date,r){
+function classify11(report,key,x,date,r,warning){
  const label={journal:'Journal',todos:'Tasks',events:'Calendar events',books:'Books',memories:'Memories',vision:'Vision board'}[key]
  const record=(status,why)=>count11(report,label,status,why)
  if(!x||typeof x!=='object'||Array.isArray(x)||typeof date!=='string'||!/^\d{4}-\d\d-\d\d$/.test(date)||!Number.isFinite(+dt(date))||iso(dt(date))!==date)
  return record('invalid','Check the record or its date.')
  if((x.photo||x.src)&&!validPhoto(x.photo||x.src))return record('invalid','Unsupported photo data.')
- if(key==='events')return record('partial','Becomes a task. Event details such as time stay in the archive.')
- if(key==='books'&&Object.keys(x.history).length)return record('partial','Reading totals transfer. Daily history stays in the archive.')
- if(key!=='journal'&&!x.date)return record('partial','Uses a creation or journal start date.')
- const fields={journal:['title'],todos:['text','done'],books:['title','author','pages','read','history'],memories:['caption'],vision:['caption']}[key]
+ if(warning)return record('partial',warning)
+ if(key==='events')return record('partial','Dated task with event time when provided. No separate event type.')
+ if(key==='todos'&&(x.completed||x.repeat))return record('partial','Completion dates and series details stay in Notes. Occurrences remain separate.')
+ if(key!=='journal'&&!x.date&&!noDate(r)&&!r.Started)return record('partial','Uses a creation or journal start date.')
+ const fields={journal:['title'],todos:['text','done','time','created'],books:['title','author','pages','read','history','status'],memories:['caption'],vision:['caption']}[key]
  const copied=new Set(['id','date',x.note?'note':'notes',x.photo?'photo':'src',...fields])
  if(Object.keys(x).some(k=>!copied.has(k)&&x[k]!==''&&x[k]!=null)||
     (x.note||x.notes||'')!==r.Notes||(x.photo||x.src||'')!==(r._photo||'')||
@@ -2238,32 +2425,40 @@ function classify11(report,key,x,date,r){
  if(title!==r.Title&&!(key==='journal'&&!title&&r.Notes))return record('partial','A default title is used.')
  record('full')
 }
-function legacyCounts11(report,v,j){
- // Same order as the converter. Nested history, photos and child items belong to their parent.
- let i=0
- for(const [date,x] of Object.entries(v.journal))classify11(report,'journal',x,date,j.rows[i++])
- for(const k of ['todos','events','memories','vision','books'])for(const x of v[k]||[]){
- const r=j.rows[i++]
- classify11(report,k,x,r.Date,r)
+function conversionNotesA2(v){
+ // Show names only, never archive values or identifiers. A nested field covers all its children.
+ const fields={
+ journal:'title note notes photo src',todos:'text date created completed done time note notes photo src',events:'title date time done note notes photo src',
+ memories:'caption date note notes photo src',vision:'caption date note notes photo src',books:'title date pages read history status author note notes photo src',
+ banks:'title date amount',ledger:'title date kind category amount bank allocate cutoff',goals:'title date target saved deadline',loans:'title amount principal date rate emi due',
+ trips:'title date end people plans amount',medicines:'name from until meal slots days freq note archived',recipes:'title ingredients method time date serves notes photo',
+ custom:'title fields records description',care:'water weight energy bedAt wakeAt workouts',meals:'breakfast lunch dinner snack ingredients',
+ daily:'cash amount balance bill paymentMonth byBank byCard date'
  }
- if(i!==j.rows.length)throw Error('The converter changed. Check the report before continuing.')
- const archive=(name,items)=>{for(const item of items)count11(report,name,'archive')}
- for(const k of [...legacyLists11,...legacyExtra11]){
- if(['todos','events','memories','vision','books'].includes(k))continue
- archive(k[0].toUpperCase()+k.slice(1).replace(/([A-Z])/g,' $1').toLowerCase(),v[k]||[])
+ const notes=[]
+ for(const [key,labels] of Object.entries(fields)){
+ const list=key==='daily'?v.finance.daily:key==='care'?Object.values(v.care?.days||{}):Object.values(v[key]||{})
+ const known=new Set(['id',...labels.split(' ')])
+ const other=new Set()
+ for(const x of list)for(const k of Object.keys(x||{}))if(!known.has(k))other.add(k)
+ if(other.size)notes.push(key+' · '+[...other].join(', '))
  }
- for(const k of ['logs','work','meals','reviews','monthThemes'])archive(k[0].toUpperCase()+k.slice(1),Object.keys(v[k]))
- for(const k of ['cards','revisions','daily','snapshots','months'])archive('Finance · '+k,Object.keys(v.finance[k]))
- if(v.care?.days)archive('Daily care',Object.keys(v.care.days))
+ const known=new Set([...legacyLists11,...legacyExtra11,'version','name','title','start','finance','debts','care','journal','logs','meals','work','monthThemes','reviews'])
+ const extra=Object.keys(v).filter(k=>!known.has(k))
+ if(extra.length)notes.push('Other source sections and preferences · '+extra.join(', '))
+ return '<details><summary>What stays in the original or needs review</summary><p>Archive-only sections retain all their fields in the original. Settings, IDs and historical links are not rebuilt. Check imported dates, currency and reminders. Missing dates may use the journal start date. One supported embedded photo per record can transfer.</p><p>Reading checkpoints become page increases when consistent. Check the Notes for corrections. Task completion stays checked on the planned date with the recorded completion date in Notes. Separate occurrences do not create new repeats.</p><p>Custom tracker columns become text. Nested field definitions, itinerary costs, group expense rules, doses taken, finance settings and statement history are preserved in the original. Imported balance trackers do not change Money totals.</p>'+
+ (notes.length?'<p>Additional fields to check against the original</p>'+notes.map(esc).join('<br>'):'')+'</details>'
+}
+function blankReportA2(format){
+ return {format,sections:new Map(),full:0,partial:0,archive:0,invalid:0}
 }
 async function report11(raw){
  const file=JSON.parse(raw)
  const old=file?.format==='my-journal-backup'
- const report={format:old?'V2 / V3 JSON':file?.format?'Web backup':'Web journal without checksum',sections:new Map(),full:0,partial:0,archive:0,invalid:0}
+ const report=blankReportA2(old?'V2 / V3 JSON':file?.format?'Web backup':'Web journal without checksum')
  if(file?.practice)throw Error('Use Practice restore for a practice file.')
- const j=old?await legacyDraft11(file):await unpackJournal(raw)
+ const j=old?await legacyDraft11(file,report):await unpackJournal(raw)
  if(old){
- legacyCounts11(report,file.state,j)
  if(!report.invalid)checkJournal(j)
  }else{
  if(j.legacy){await migrateV2(JSON.parse(j.legacy));report.embedded=true}
@@ -2274,7 +2469,7 @@ async function report11(raw){
  if(!report.invalid)await verifyPictures(j)
  return report
 }
-function reportView11(r){
+function reportView11(r,preview=false){
  const summary=x=>[x.full+' editable',x.partial+' partial',x.archive+' archive only',x.invalid+' invalid'].join(' · ')
  const n=r.full+r.partial+r.archive+r.invalid
  return '<small>'+esc(r.format)+'</small><h3>'+n+' source records</h3><p>'+summary(r)+'</p>'+
@@ -2282,7 +2477,7 @@ function reportView11(r){
  (r.trackers===undefined?'<p>Partial records keep some details only in the original export. Archive-only records have no editable copy. Counts cover known lists, dated logs and finance entries. Nested details count with their parent. Settings, internal IDs and other metadata are excluded.</p>':'<p>Custom tracker definitions · '+r.trackers+'. Counts cover web entries only. Settings are separate.</p>')+
  (r.embedded?'<p>The embedded V2 / V3 archive is preserved separately and excluded from these counts.</p>':'')+
  Array.from(r.sections,([name,x])=>'<article><strong>'+esc(name)+'</strong><div>'+summary(x)+'</div>'+Array.from(x.reasons,w=>'<small>'+esc(w)+'</small>').join('<br>')+'</article>').join('')+
- '<p>Read-only check complete. No journal changes. This check does not verify ownership.</p>'+btn('Close report','box.close()','on')
+ (r.notes||'')+(preview?'<p>Review the conversion above before replacing your journal. Keep the original backup.</p>':'<p>Read-only check complete. No journal changes. This check does not verify ownership.</p>'+btn('Close report','box.close()','on'))
 }
 let inspection11=0
 async function inspectFile11(file){
@@ -2303,7 +2498,7 @@ async function inspectFile11(file){
 }
 
 function vaultView(){
- return (D.linkVersion===1?'<p>Stable record links enabled</p>':btn('Review record links','upgrade11()','on'))+(D.legacy?legacyNote(D)+btn('Download original V2 export','downloadCopy(JSON.parse(D.legacy),"Original-V2-")'):'')+btn('My data · Storage and reminders','dataPanel()','on')+'<article><h3>Keep a private copy</h3><p>'+D.rows.length+' entries · '+new Blob([js(D)]).size.toLocaleString()+' bytes · Revision '+rev+'</p><p>Includes all sections, settings and trackers. JSON files are unencrypted. Keep a copy on another device.</p>'+btn('Download backup','backup()','primary')+'</article>'+importCard11()+'<article><h3>Restore a journal</h3><p>Choose a web or V2 JSON file for a preview. Photos are included. On iPhone, use Browse in Files.</p><label>Choose backup<input type=file onchange="readCopy(this.files[0]);this.value=\'\'"></label>'+btn('Browse recovery points','historyList()')+'</article><article><h3>Practice restore</h3><p>Download a fictional entry with a photo, then reopen it here. This test cannot replace your journal.</p>'+btn('Download practice file','sampleRestore()')+'<label>Open practice file<input type=file onchange="practiceFile(this.files[0])"></label></article><article><h3>Start fresh</h3><p>Clear entries and preferences while keeping membership and recovery history.</p>'+btn('Preview reset','previewCopy(structuredClone(fresh),"Reset","RESET")')+'</article>'
+ return (D.linkVersion===1?'<p>Stable record links enabled</p>':btn('Review record links','upgrade11()','on'))+(D.legacy?legacyNote(D)+btn('Download original V2 / V3 export','downloadCopy(JSON.parse(D.legacy),"Original-V2-")'):'')+btn('My data · Storage and reminders','dataPanel()','on')+'<article><h3>Keep a private copy</h3><p>'+D.rows.length+' entries · '+new Blob([js(D)]).size.toLocaleString()+' bytes · Revision '+rev+'</p><p>Includes all sections, settings and trackers. JSON files are unencrypted. Keep a copy on another device.</p>'+btn('Download backup','backup()','primary')+'</article>'+importCard11()+'<article><h3>Restore a journal</h3><p>Choose a web, V2 or V3 JSON file for a preview. Photos are included. On iPhone, use Browse in Files.</p><label>Choose backup<input type=file onchange="readCopy(this.files[0]);this.value=\'\'"></label>'+btn('Browse recovery points','historyList()')+'</article><article><h3>Practice restore</h3><p>Download a fictional entry with a photo, then reopen it here. This test cannot replace your journal.</p>'+btn('Download practice file','sampleRestore()')+'<label>Open practice file<input type=file onchange="practiceFile(this.files[0])"></label></article><article><h3>Start fresh</h3><p>Clear entries and preferences while keeping membership and recovery history.</p>'+btn('Preview reset','previewCopy(structuredClone(fresh),"Reset","RESET")')+'</article>'
 }
 const vaultStamp=()=>({uid:user,revision:rev})
 function ensureCurrent(s){
@@ -2314,11 +2509,12 @@ async function readCopy(file){
  const s=vaultStamp()
  await workOn(async()=>{
  if(file.size>32*1024*1024)throw Error('Choose a JSON file under 32 MB.')
- const next=await unpackJournal(await file.text())
- if(next.legacy)await migrateV2(JSON.parse(next.legacy))
+ const report=blankReportA2('V2 / V3 JSON')
+ const next=await unpackJournal(await file.text(),report)
+ if(next.legacy&&!report.notes)await migrateV2(JSON.parse(next.legacy))
  if(new Blob([js(next)]).size>30*1024*1024)throw Error('Converted journal exceeds 30 MB. Nothing replaced.')
  await verifyPictures(next)
- ensureCurrent(s);previewCopy(next,file.name)
+ ensureCurrent(s);previewCopy(next,file.name,'RESTORE',report.notes?report:null)
  })
 }
 async function historyList(id=null){
@@ -2341,13 +2537,13 @@ async function historyList(id=null){
  modal('Recovery points','<p>Choose a copy to preview. Daily snapshots run at 11:55 pm IST. Each month keeps its latest snapshot.</p>'+sections)
  })
 }
-function previewCopy(next,label,word='RESTORE'){
+function previewCopy(next,label,word='RESTORE',report=null){
  const s=vaultStamp()
  try{ensureCurrent(s)}catch(e){return alert(e.message)}
  const counts=new Map()
  for(const r of next.rows)counts.set(r.type,(counts.get(r.type)||0)+1)
  const same=canonical(next)===canonical(D)
- modal('Preview · '+word,'<p>'+esc(label)+'</p>'+legacyNote(next)+'<article><h3>'+esc(next.title)+'</h3><p>'+D.rows.length+' current entries → '+next.rows.length+' entries · '+next.rows.filter(r=>r._photo).length+' photos · '+next.custom.length+' trackers · '+esc(next.theme)+' · '+esc(next.currency)+'</p>'+Array.from(counts,([k,n])=>esc(k)+' · '+n).join('<br>')+'</article>'+(same?'<p>Already identical. No changes needed.</p>':'<p>This replaces all entries, trackers and settings across devices. Membership stays unchanged. Your previous saved version will be available in recovery points.</p><label>Type '+word+' to confirm<input id=confirmCopy autocomplete=off></label><button id=applyCopy disabled class=primary>Replace journal</button>'))
+ modal('Preview · '+word,'<p>'+esc(label)+'</p>'+legacyNote(next)+(report?reportView11(report,true):'')+'<article><h3>'+esc(next.title)+'</h3><p>'+D.rows.length+' current entries → '+next.rows.length+' entries · '+next.rows.filter(r=>r._photo).length+' photos · '+next.custom.length+' trackers · '+esc(next.theme)+' · '+esc(next.currency)+'</p>'+Array.from(counts,([k,n])=>esc(k)+' · '+n).join('<br>')+'</article>'+(same?'<p>Already identical. No changes needed.</p>':'<p>This replaces all entries, trackers and settings across devices. Membership stays unchanged. Your previous saved version will be available in recovery points.</p><label>Type '+word+' to confirm<input id=confirmCopy autocomplete=off></label><button id=applyCopy disabled class=primary>Replace journal</button>'))
  if(same)return
  const input=$('confirmCopy'),apply=$('applyCopy')
  input.oninput=()=>apply.disabled=input.value!==word
