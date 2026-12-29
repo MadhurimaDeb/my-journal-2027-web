@@ -40,7 +40,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 3 · Personalisation | Complete | Guided onboarding, regional and lifestyle settings, illustrated seasonal scenes, dashboard ordering, creative mode and mobile accessibility |
 | 4 · Daily planning | Released · iOS Simulator verified | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
 | 5 · Money | Core released | Accounts, budgets, cash-flow warnings, savings, loans, portfolio, group settlements and reconciled reports |
-| 6 · Wellness and home | Planned | Mood, sleep, movement, care, meals, groceries, home projects, garden and wardrobe schedules |
+| 6 · Wellness and home | In progress | Mood, sleep, movement, care, meals, groceries, home projects, garden and wardrobe schedules |
 | 7 · Learning and creating | Planned | Nested milestones, reading history, hobbies, creator pipeline and custom trackers with validated imports |
 | 8 · Travel and memories | Planned | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
 | 9 · Reviews and insights | Planned | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
@@ -153,3 +153,16 @@ Automated tests use fictional figures for cycle cutoffs, transfers, card stateme
 [Phase 5 release 51](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52451623941) verified on GitHub Pages. Checked the signed-in dashboard and transaction choices. The bank, card, budget, cycle, annual report, shared expense and settlement screens fit at 390 CSS pixels. Drafts were closed without saving. Automated tests exercised fictional data and backup round trips. Finance-specific cloud writes and physical-device entry have not been tested.
 
 Limits of this release include manual balance and price updates, matching by label, and separate group and personal ledgers. Unpaid recurring plans from earlier cycles are not automatically carried forward. Annual reconciliation compares the latest snapshot with its predecessor and logged activity. It does not independently verify statements.
+
+## Phase 6 · Wellness and home
+
+Open **Explore → Daily life**. Use Personalise → Today to hide sections. Hidden records remain in the journal and its private exports. Keep downloaded backups secure.
+
+- **Wellness** offers daily check-ins, a seven-day sleep chart, mood counts and records for symptoms, appointments, cycle notes and document references. For medication or checkup reminders, enter your own schedule and interval. Completion is logged by date. Alerts are in-app only. No diagnoses or dosage suggestions are generated.
+- **Movement → Build a week** rotates selected activities on chosen days. Preview before adding. Unselected days become rest days, and existing dates are preserved. This is a rule-based planner. Preferences and equipment are stored as notes. For JSON import use an array of objects with date (YYYY-MM-DD in the selected week), activity (Walking, Running, Gym, Yoga or Pilates) and minutes (positive integer).
+- **Personal care** tracks routines, product dates, costs, restocking and photos. **Home** groups projects by room, including budgets, actual spending, progress, maintenance and warranties.
+- **Kitchen** compares the selected week’s meals with pantry stock. Enter ingredients like `Rice: 2 kg, Eggs: 6`. For pantry rows, use the ingredient as title and enter quantity and unit separately. Names and units must match. Bought adds stock and closes matching grocery tasks. Update stock manually as ingredients are used. Costs in Kitchen and Personal care do not create Money transactions.
+- **Garden** schedules watering, feeding, pruning and repotting for live plants. Artificial plants are excluded. **Wardrobe** groups outfits, fit categories, decisions and wear counts.
+- Each entry supports one photo. Use separate entries for additional photos. Optional linked tasks are visible in Tasks.
+
+Automated tests cover care dates, hidden sections, shopping list matching and duplicate prevention, movement validation, live and artificial plants, and restore compatibility.
