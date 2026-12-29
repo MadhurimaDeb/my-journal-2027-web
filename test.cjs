@@ -924,5 +924,61 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  assert.throws(()=>proposed10([batch[0]]))
  console.log('Passed B4 mixed English commands, ambiguity, partial selection, history, private sections, blocked time, DST and saved task links')
 }
+{
+ user='demo-c1';access='approved';page='Money';day=now();rev=1;dirty=busy=false
+ D=structuredClone(fresh);day=now()
+ const prior=shift(day,-1)
+ D.householdC1={people:['Mira','Dev'],checks:{}}
+ const row=(type,title,values)=>({...makeRow(type,title,prior),...values})
+ D.rows=[
+ row('Balances','Mira bank',{Owner:'Mira',Balance:'18000',Notes:'Keep the original'}),
+ row('Balances','Dev bank',{Owner:'Dev',Balance:'10000'}),
+ row('Balances','Cash',{Owner:'Mira',Balance:'1500'}),
+ row('Card bills','Leaf card',{Owner:'Dev',Generated:'Yes',Outstanding:'4000',Statement:'3000','Already paid':'0',Due:day}),
+ row('Commitments','Salary',{Owner:'Mira',Flow:'Income',Amount:'48000',Date:day}),
+ row('Commitments','Fund',{Owner:'Dev',Amount:'1200',Date:day,_investC1:true})
+ ]
+ D=migrate11(D).draft
+ const edit=(index,fields={})=>({index,fields:{...accountsC1(day)[index].fields,...fields}})
+ const source=js(D)
+ assert.equal(accountsC1(day).filter(x=>x.checked).length,0)
+ assert.throws(()=>batchC1(day,[edit(0,{amount:'19000'}),edit(3,{amount:'2000'})]))
+ assert.throws(()=>batchC1(day,[edit(0,{amount:'100.001'})]))
+ assert.throws(()=>batchC1(day,[edit(0),edit(0)]))
+ assert.throws(()=>batchC1(shift(day,1),[edit(0)]))
+ assert.equal(js(D),source)
+ const batch=batchC1(day,[edit(0,{amount:'17000'}),edit(1),edit(3,{amount:'3000',paid:'1000'})])
+ assert.equal(js(D),source);assert.equal(batch.changed,2)
+ D=await unpackJournal(js(await packJournal(batch.next)))
+ assert.equal(rows('Balances').length,4);assert.equal(rows('Card bills').length,2)
+ assert.equal(rows('Money').length,0);assert.deepEqual(ownersC1(),['Mira','Dev'])
+ const findAccount=name=>accountsC1(day).find(a=>a.row.Title===name)
+ assert.ok(findAccount('Dev bank').checked);assert.ok(!findAccount('Cash').checked)
+ assert.equal(findAccount('Leaf card').bill,200000)
+ assert.equal(findAccount('Mira bank').difference,-100000)
+ assert.equal(financialReport(cycleName(day)).funds,2850000)
+ assert.equal(financialReport(cycleName(day)).expected[0].n,4800000)
+ assert.ok(financialReport(cycleName(day)).pending.some(x=>x.r._investC1))
+ const same=accountsC1(day).findIndex(a=>a.row.Title==='Mira bank')
+ const uid=findAccount('Mira bank').row._uid
+ D=batchC1(day,[edit(same,{amount:'0'})]).next
+ assert.equal(findAccount('Mira bank').row._uid,uid)
+ assert.equal(findAccount('Mira bank').current,0)
+ assert.equal(rows('Balances').length,4)
+ assert.equal(rows('Balances').find(r=>r.Title==='Mira bank'&&r.Date===prior).Notes,'Keep the original')
+ const snapshot=batchC1(day,accountsC1(day).map((a,i)=>edit(i)))
+ assert.equal(snapshot.changed,0);assert.equal(snapshot.next.rows.length,D.rows.length)
+ D=snapshot.next
+ assert.equal(accountsC1(day).filter(a=>a.checked).length,4)
+ assert.equal(rows('Money').length,0)
+ assert.throws(()=>checkJournal({...D,householdC1:{people:['DEV','Dev'],checks:{}}}))
+ assert.throws(()=>checkJournal({...D,householdC1:{people:[],checks:{bad:[]}}}))
+ assert.throws(()=>checkJournal({...D,rows:[{...D.rows[0],_investC1:true}]}))
+ D.hidden=['Card bills'];assert.equal(accountsC1(day).length,3)
+ D.hidden=['Money'];assert.equal(dailyMoneyC1(day),'');assert.throws(()=>batchC1(day,[edit(0)]))
+ D.hidden=[];access='revoked';assert.throws(()=>batchC1(day,[edit(0)]))
+ access='approved'
+ console.log('Passed C1 household labels, scheduled contributions, atomic bank and card updates, unchanged confirmations, dated corrections, privacy and backup reload')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
