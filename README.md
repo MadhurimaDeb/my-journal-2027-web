@@ -4,9 +4,21 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## C3 · Financial history
+## D1 · My year
 
-**11 of 28 steps implemented on the review branch.** [D1 is next](IMPLEMENTATION.md) for the annual dashboard, date drill-down and period comparisons. Live B4 speech checks remain open. Public deployment remains on hold.
+**12 of 28 steps implemented on the review branch.** [D2 is next](IMPLEMENTATION.md) for savings jars, milestone mountains, walking paths and focus gardens. Public deployment remains on hold.
+
+Open **My year** and choose an activity. **Daily Mosaic** places each month in a Monday-first calendar. **Year in Pixels** gives each month one row. Scroll sideways on phones. Choose a date to open Today, then return to My year to keep that date.
+
+- The full year includes future dated entries. Tasks and rituals count completions. Monthly totals and active days include logged zeroes. A dash means no entry. The rings show the distribution of all visible activity and the selected activity’s share of calendar days.
+- **Compare** uses the first equal number of elapsed days in each week, month or year. For instance, March and a non-leap February compare through the 28th at most. Check the dates beside the bars.
+- **Build a report** starts with nothing selected. Check individual summaries and review the text before copying. Custom counter names can appear in selected summaries. Entry titles and notes stay out.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/7f2057525a545a6a6be1cb5259368f1977f0b105) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/636d1ecb51591563c3dece5c81327ca7ca2d2574)
+
+All 33 regression groups passed. Isolated Chrome checks passed at 320, 390, 820, 1080 and 1440 px with fictional data and a simulated clipboard. Physical device, live sync and B4 desktop and iPhone speech checks remain open.
+
+## C3 · Financial history
 
 Open **Money → Financial history**. Choose **As of** to see the figures recorded through that date. Add dated changes for new terms. Use **Correct** only to fix an entry on its original date. Changing an opening record can alter earlier totals.
 
@@ -214,7 +226,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11A · Preserve data and preview Today | Complete in review | Restore fixtures, undo, stable links and visual approval |
 | 11B · Daily log and work mode | B1–B3 complete in review · B4 implemented, live speech checks open | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | C1–C3 complete in review | One-time setup, quick balance updates, future bills and financial history |
-| 11D · Dashboard and appearance | D1 next | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
+| 11D · Dashboard and appearance | D1 in review · D2 next | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | Proposed | Private albums, scrapbook, travel import and calculated fields |
 | 11F · Connected workflows | Proposed | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
 | 11G · Collaboration | Proposed | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
