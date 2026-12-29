@@ -141,6 +141,23 @@ body[data-home-b1=yes] main{margin-top:8px}
 @media(prefers-reduced-motion:no-preference){.waterline{transform-origin:bottom;transform-box:fill-box;animation:riseB2 .4s ease-out}@keyframes riseB2{from{transform:scaleY(.8)}}}
 .weekB2 button small{color:inherit}
 .undoB2{font-size:13px;gap:3px}.undoB2 button{padding:8px}
+.deskB3{max-width:1080px;margin:auto;overflow-wrap:anywhere}
+.heroWorkB3{background:linear-gradient(130deg,var(--paper),var(--b));padding:clamp(17px,4vw,48px);border-radius:26px;margin:16px auto;color:var(--a)}
+.deskB3 article{margin:12px 0;padding:clamp(16px,3vw,30px)}
+.deskB3 h1{font-size:clamp(27px,4vw,46px);margin:15px 0}
+.columnsB3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lineB3{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;padding:12px 4px;border-top:1px solid var(--b);border-radius:0;text-align:left;flex-wrap:wrap}
+.lineB3 span{font-size:14px}
+.promptB3{margin:6px 0;color:var(--a)}
+.focusB3{text-align:center}
+.focusB3 .row{justify-content:center}
+.focusB3 #timer{font-size:clamp(38px,6vw,76px);line-height:1.1;font-variant-numeric:tabular-nums;margin:10px auto 22px}
+.focusB3 p{max-width:470px;margin:22px auto}
+.illustrationB3{position:relative;margin:24px auto;width:min(215px,60vw);aspect-ratio:1;color:var(--a)}
+.illustrationB3 svg{position:absolute;inset:0;width:100%;height:100%}
+.illustrationB3 svg:first-child{inset:10%;width:80%;height:80%}
+@media(max-width:720px){.columnsB3{display:block}.focusB3 .row{gap:5px}.focusB3 button{padding:10px}.heroWorkB3{border-radius:18px}}
+@media(prefers-reduced-motion:no-preference){body:not([data-motion=Reduce]) .flameB3{transform-origin:60px 35px;animation:flickerB3 2.7s ease-in-out infinite alternate}@keyframes flickerB3{from{transform:rotate(-4deg)}to{transform:rotate(5deg) scaleY(.88)}}}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -1456,7 +1473,7 @@ async function refreshGate(){
  const next=await permission()
  if(!['approved','owner'].includes(next)){
  if(!admitted()&&access===next)return; if(admitted()&&dirty)alert('Access changed. Unsaved changes cannot be synced.')
- forecast=null;sessionTimer=null;access=next;user=null;D=structuredClone(fresh);rev=0;dirty=false;box.close();render()
+ forecast=null;access=next;user=null;D=structuredClone(fresh);rev=0;dirty=false;box.close();render()
  }else if(!admitted())await openJournal(identity)
  }catch(e){if(!admitted()){access='offline';render()}}
  finally{busy=false}
@@ -1605,7 +1622,7 @@ window.onbeforeunload=e=>{if(hasDraftA3()||dirty||(user&&busy)){e.preventDefault
 const btn=(label,action,cls='')=>'<button type=button class="'+cls+'" onclick="'+esc(action)+'">'+label+'</button>',js=JSON.stringify,link=t=>btn(esc(t),'go('+js(t)+')',t===page?'on':''),add=t=>btn('＋ Add','edit('+js(t)+')','on'),visible=t=>!D.hidden.includes(t)
 function go(t){if(!discardA3())return;;subB2='';box.close();page=t;if(t==='Today'){day=now();homeB1='today'}if(t==='Money'&&cycleName(day)!==month())day=cycleName(day)+'-01';render();scrollTo(0,0)}
 function modal(title,body){draftChangedA3=false;box.innerHTML='<div class=row><h2>'+esc(title)+'</h2>'+btn('Close','closeDraftA3()','push')+'</div>'+body;if(!box.open)box.showModal();box.scrollTop=0}
-function menu(adding=false){modal(adding?'Add to your journal':'Explore',Object.entries({...groups,'My trackers':D.custom.map(c=>c.name)}).map(([g,ts])=>'<p class=label>'+g+'</p>'+ts.filter(visible).filter(t=>!adding||schema(t)).map(t=>adding?btn(esc(t),'edit('+js(t)+')'):link(t)).join('')).join(''))}
+function menu(adding=false){modal(adding?'Add to your journal':'Explore',(adding?'':btn('Work day','openWorkB3()','on'))+Object.entries({...groups,'My trackers':D.custom.map(c=>c.name)}).map(([g,ts])=>'<p class=label>'+g+'</p>'+ts.filter(visible).filter(t=>!adding||schema(t)).map(t=>adding?btn(esc(t),'edit('+js(t)+')'):link(t)).join('')).join(''))}
 function field(k,v='',type='text',req=false){return '<label>'+esc(k)+(Array.isArray(type)?'<select name="'+esc(k)+'">'+type.map(x=>'<option '+(v===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':'<input '+(req?'required ':'')+'name="'+esc(k)+'" type="'+type+'" '+(type==='number'?'min=0 step=any':'')+' value="'+esc(v)+'">')+'</label>'}
 function form(title,fields,cb){modal(title,'<form id=details>'+fields+'<button class=primary>Save</button></form>');$('details').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);if(cb(Object.fromEntries(f),f)===false)return;box.close();save()}}
 Object.assign(themes,{Mist:['#355976','#dce6fa','#f7faff'],Blossom:['#913f60','#f8dcea','#fff8fc'],Honey:['#774719','#ffebbb','#fffaf0'],Lagoon:['#23645f','#c9eae8','#f4fbfb'],Olive:['#525b30','#e6ebc9','#fbfbf2'],Cinnamon:['#813f35','#f4d6c4','#fff8f2'],Plum:['#704060','#efd9ed','#fdf7fc']})
@@ -1641,6 +1658,7 @@ function routineLine(p,h){
 }
 function settings(){
  const p=structuredClone(D.profile||profileDefaults()),names=['Welcome','Daily life','Details','Appearance','Today']
+ if(D.workB3)p.commute=String(workB3().commute)
  const ask=k=>field(k,p[k],options[k]||(['start','end'].includes(k)?'time':k==='commute'?'number':'text')).replace('<label>'+k,'<label>'+prompts[k])
  const fields=keys=>'<div class=pair>'+keys.split(' ').map(ask).join('')+'</div>'
  const section=(i,body)=>'<section data-step="'+i+'" '+(i?'hidden':'')+'><div class=label>Step '+(i+1)+' of 5</div>'+body+'</section>'
@@ -1690,6 +1708,7 @@ function settings(){
  if(cover&&new Blob([js({...D,profile:p})]).size>30*1024*1024)return alert('Choose a smaller cover or free up space first.')
  const follow=day===now()
  Object.assign(D,{name:el('name').value,title:el('title').value,currency:el('currency').value,theme:el('theme').value,profile:p,hidden:modules.filter(t=>!show.includes(t))})
+ if(D.workB3)D.workB3.commute=Math.round(+p.commute||0)
  if(follow)day=now()
  if(!visible(page)){page='Today';homeB1='today'}
  box.close();save()
@@ -1811,26 +1830,209 @@ function prepareEvent(x,old,seed){
  if(!sourceDue(candidate,date))continue
  const slot=convertTime(date,x.Time,z,journalZone()),end=x['Finish time']&&convertTime(date,x['Finish time'],z,journalZone())
  if(!slot||x['Finish time']&&!end){alert('This time does not exist on that day. Choose another time.');return false}
- if(!allow&&workBlocks(slot.date).some(b=>slot.time<b.end&&(end?(end.date>slot.date||end.time>b.start):slot.time>=b.start))){
+ if(!allow&&(workBlocks(slot.date).some(b=>slot.time<b.end&&(end?(end.date>slot.date||end.time>b.start):slot.time>=b.start))||
+ end&&end.date>slot.date&&workBlocks(end.date).some(b=>end.time>b.start))){
  alert('Work hours are blocked on '+slot.date+'. Change the time or tick Allow this item during blocked hours.');return false
  }
  }
  return true
 }
 const shiftKinds=['Default','Holiday','Leave','Day off','Office','WFH','Study','Shift']
+// The journal revision owns both clocks. Only explicit actions write to it.
+const emptyB3=()=>({weekly:{},prep:0,commute:Math.max(0,Math.min(1440,Math.round(+D.profile?.commute||0))),quiet:false,art:'Garden',active:null,history:[],timer:null})
+const workB3=()=>D.workB3||emptyB3()
+const timerB3=()=>D.workB3?.timer||null
+const accessB3=()=>admitted()&&!!user
+const choicesB3={Work:25,Study:50,Break:5}
+const weekdaysB3=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
+const indexB3=d=>(dt(d).getDay()+6)%7
+function validWorkB3(p){
+ const fields=(o,n)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===n
+ const buffer=n=>Number.isInteger(n)&&n>=0&&n<=240
+ if(!fields(p,8)||typeof p.quiet!=='boolean'||!buffer(p.prep)||!Number.isInteger(p.commute)||p.commute<0||p.commute>1440||!['Garden','Candle','Plain'].includes(p.art))return false
+ if(!p.weekly||Array.isArray(p.weekly)||typeof p.weekly!=='object')return false
+ for(const [i,r] of Object.entries(p.weekly)){
+ if(!/^[0-6]$/.test(i)||!fields(r,3)||!shiftKinds.slice(3).includes(r.kind))return false
+ if(r.kind==='Day off'?r.start!==''||r.end!=='':!timeA2(r.start)||!timeA2(r.end)||r.start===r.end)return false
+ }
+ const a=p.active,t=p.timer
+ if(a!==null&&(!fields(a,2)||!clockB2(a.start)||!clockB2(a.finish)||a.finish<=a.start))return false
+ if(!Array.isArray(p.history)||!p.history.every(h=>fields(h,2)&&clockB2(h.start)&&clockB2(h.end)&&h.end>=h.start))return false
+ return t===null||fields(t,5)&&Object.hasOwn(choicesB3,t.kind)&&typeof t.kind==='string'&&dayA2(t.date)&&t.total===choicesB3[t.kind]*60&&(clockB2(t.end)&&t.left===0||t.end===0&&Number.isInteger(t.left)&&t.left>0&&t.left<=t.total)
+}
+function changeB3(patch){
+ if(!accessB3())return
+ const next={...workB3(),...patch}
+ if(!validWorkB3(next))return alert('Check the times and try again.')
+ D.workB3=next;save()
+}
 function workRule(d){
  const p=D.profile
- return D.shifts?.[d]||(![0,6].includes(dt(d).getDay())&&p?.start&&p.end?{kind:p.work,start:p.start,end:p.end}:null)
+ return D.shifts?.[d]||D.workB3?.weekly[indexB3(d)]||(![0,6].includes(dt(d).getDay())&&p?.start&&p.end?{kind:p.work,start:p.start,end:p.end}:null)
 }
 function workBlocks(d){
- const a=workRule(d),b=workRule(shift(d,-1)),blocks=[]
- if(b?.start&&b.start>b.end&&b.end!=='00:00')blocks.push({kind:b.kind,start:'00:00',end:b.end})
- if(a?.start&&a.end&&a.start!==a.end)blocks.push({...a,end:a.end<a.start?'24:00':a.end})
- return blocks
+ const blocks=[],p=workB3(),minute=t=>+t.slice(0,2)*60 + +t.slice(3)
+ const label=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')
+ function add(kind,a,b){
+ if(a<b&&b>0&&a<1440)blocks.push({kind,start:label(Math.max(0,a)),end:label(Math.min(1440,b))})
+ }
+ // A late overnight shift plus travel can extend into a third calendar date.
+ for(const offset of [-2,-1,0,1,2]){
+ const r=workRule(shift(d,offset))
+ if(!timeA2(r?.start)||!timeA2(r.end)||r.start===r.end)continue
+ const start=minute(r.start)+1440*offset,end=minute(r.end)+1440*(offset+(r.end<r.start?1:0))
+ const travel=['WFH','Home','Work from home'].includes(r.kind)?0:p.commute
+ add('Prepare',start-travel-p.prep,start-travel)
+ add('Commute',start-travel,start)
+ add(r.kind,start,end)
+ add('Return',end,end+travel)
+ }
+ return blocks.sort((a,b)=>a.start.localeCompare(b.start))
 }
+function weeklyB3(i){
+ const p=workB3(),r=p.weekly[i]
+ form('Every '+weekdaysB3[i],field('Type',r?.kind||'Default',['Default',...shiftKinds.slice(3)])+field('Start',r?.start||'09:00','time')+field('Finish',r?.end||'17:00','time')+'<p>Default follows your profile. An earlier finish continues overnight. Specific dates take priority.</p>',x=>{
+ const weekly={...p.weekly},off=x.Type==='Day off'
+ if(x.Type==='Default')delete weekly[i]
+ else weekly[i]={kind:x.Type,start:off?'':x.Start,end:off?'':x.Finish}
+ if(!validWorkB3({...p,weekly}))return alert('Choose different start and finish times.'),false
+ D.workB3={...p,weekly}
+ })
+}
+function buffersB3(){
+ const p=workB3()
+ form('Time around work',field('Preparation',p.prep,'number',true)+field('Commute each way',p.commute,'number',true)+'<p>Enter whole minutes, up to 240 for preparation and 1440 for travel. Work from home skips both journeys. These times block scheduling just like work hours.</p>',x=>{
+ const next={...p,prep:+x.Preparation,commute:+x['Commute each way']}
+ if(!validWorkB3(next))return alert('Check both limits and use whole minutes.'),false
+ D.workB3=next
+ if(D.profile)D.profile.commute=String(next.commute)
+ })
+}
+function finishB3(ms){
+ const date=wall(ms,journalZone()).date
+ for(const d of [shift(date,-1),date]){
+ const r=workRule(d)
+ if(!timeA2(r?.start)||!timeA2(r.end)||r.start===r.end)continue
+ const e=shift(d,r.end<r.start?1:0)
+ const end=instantB2(e+'T'+r.end)
+ if(end>ms&&(d===date||r.end<r.start))return end
+ }
+ return ms+8*3600000
+}
+function startWorkB3(ms=Date.now()){
+ if(!accessB3()||workB3().active)return
+ changeB3({active:{start:ms,finish:finishB3(ms)}})
+}
+function endWorkB3(ms=Date.now()){
+ const {active,history}=workB3()
+ if(!accessB3()||!active)return
+ if(ms<active.start)return alert('Check the current time before ending work.')
+ changeB3({active:null,history:[{start:active.start,end:ms},...history]})
+}
+const stampB3=t=>bedtimeB2(t).replace('T',' · ')
+function editFinishB3(){
+ const p=workB3(),a=p.active
+ if(!a)return
+ form('Finish reminder',field('Remind me',bedtimeB2(a.finish),'datetime-local',true),x=>{
+ const finish=instantB2(x['Remind me'],a.finish)
+ if(!clockB2(finish)||finish<=Math.max(a.start,Date.now()))return alert('Choose a valid time in the future.'),false
+ D.workB3={...p,active:{...a,finish}}
+ })
+}
+function openWorkB3(){
+ if(!accessB3()||!discardA3())return
+ box.close();page='Calendar';subB2='workB3';render();scrollTo(0,0)
+}
+const quietB3=()=>workB3().quiet
+function quietButtonB3(){
+ return btn(quietB3()?'Quiet mode · On':'Quiet mode · Off','changeB3({quiet:!quietB3()})',quietB3()?'primary':'on')
+}
+function workActionB3(){
+ return workB3().active?btn('End work','endWorkB3()','primary'):btn('Start work','startWorkB3()','primary')
+}
+function stripB3(){
+ return '<div class="row workStrip">'+workActionB3()+btn('Work hours & holidays','openWorkB3()','push on')+'</div>'
+}
+function workPageB3(){
+ const p=workB3(),a=p.active,blocks=workBlocks(day)
+ const actual=a?'Working since '+stampB3(a.start):'Ready when you are'
+ const week=weekdaysB3.map((label,i)=>{
+ const r=p.weekly[i]
+ return btn('<b>'+label+'</b><span>'+(!r?'Profile':esc([r.kind,r.start,r.end].filter(Boolean).join(' · ')))+'</span>','weeklyB3('+i+')','lineB3')
+ }).join('')
+ return '<div class=deskB3>'+btn('‹ Today','openB1("today")')+'<article class=heroWorkB3><small>Work day · '+esc(journalZone())+'</small><h1>'+actual+'</h1><div class=row>'+workActionB3()+quietButtonB3()+(visible('Focus')?link('Focus'):'')+'</div>'+
+ (a?'<p>Finish reminder · '+stampB3(a.finish)+'</p>'+btn('Change reminder','editFinishB3()','on'):'<p>Start records the current time. The reminder follows your next shift finish today or defaults to eight hours from now.</p>')+
+ '<small>Reminders appear inside the open journal. Quiet mode hides Today’s upcoming items, care prompts, weather and schedule notes until you turn it off.</small></article>'+
+ '<div class=columnsB3><article><div class=row>'+btn('‹','shiftLife(-1)')+btn(fmt(day),'shiftLife(0)','on')+btn('›','shiftLife(1)')+'</div><h2>'+esc(workRule(day)?.kind||'No shift')+'</h2>'+
+ (blocks.map(b=>'<p class=lineB3><b>'+esc(b.kind)+'</b>'+b.start+' – '+b.end+'</p>').join('')||'<p>No time blocked.</p>')+btn('Edit this date','shiftEditor()','on')+'<h3>Travel & preparation</h3><p>'+p.prep+' min to prepare · '+p.commute+' min each way</p>'+btn('Edit buffers','buffersB3()','on')+'</article>'+
+ '<article><h2>Weekly rhythm</h2><p>Select a day to set its repeating shift.</p>'+week+'</article></div>'+
+ '<article><h2>Actual hours</h2>'+(p.history.map(h=>'<div class=lineB3><span>'+stampB3(h.start)+' → '+stampB3(h.end)+'</span><b>'+Math.floor((h.end-h.start)/60000)+' min</b></div>').join('')||'<p>Completed shifts will appear here.</p>')+'</article></div>'
+}
+function remaining(s=timerB3()){
+ return !s?0:s.end?Math.min(s.total??Infinity,Math.max(0,Math.ceil((s.end-Date.now())/1000))):s.left
+}
+function startTimer(kind,minutes){
+ if(!accessB3()||!visible('Focus')||!Object.hasOwn(choicesB3,kind)||minutes!==choicesB3[kind])return
+ if(timerB3()&&!confirm('Replace the current timer without saving its minutes?'))return
+ changeB3({timer:{kind,total:minutes*60,end:Date.now()+minutes*60000,left:0,date:now()}})
+}
+function pauseTimer(){
+ const t=timerB3(),left=remaining(t)
+ if(!t||!left||!visible('Focus'))return
+ changeB3({timer:{...t,left:t.end?left:0,end:t.end?0:Date.now()+left*1000}})
+}
+function logTimer(){
+ const t=timerB3()
+ if(!accessB3()||!visible('Focus')||!t)return
+ if(t.kind!=='Break'){
+ const minutes=Math.floor((t.total-remaining(t))/60)
+ if(minutes<1)return alert('Complete at least one minute first.')
+ const row=makeRow('Focus',t.kind+' session',t.date)
+ row.Minutes=String(minutes)
+ D.rows.unshift(row)
+ }
+ changeB3({timer:null})
+}
+function discardTimerB3(){
+ if(timerB3()&&confirm('Discard this timer without recording any minutes?'))changeB3({timer:null})
+}
+function timeTextB3(n){return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
+function promptsB3(){
+ const a=workB3().active,t=timerB3()
+ return (a?'<div class="row promptB3"><span id=finishB3 role=status></span>'+btn('Work day','openWorkB3()','push on')+'</div>':'')+
+ (t&&page!=='Focus'&&visible('Focus')?btn('<span id=returnB3></span>','go("Focus")','on'):'')+(quietB3()&&page!=='Focus'&&subB2!=='workB3'?quietButtonB3():'')
+}
+function tick(){
+ if(!admitted())return
+ const t=timerB3(),s=t&&visible('Focus')?t:null,n=remaining(s),a=workB3().active
+ const write=(id,v)=>{const el=$(id);if(el&&el.textContent!==v)el.textContent=v}
+ if(a)write('finishB3',Date.now()>=a.finish?'Time to finish work · Review your shift':'Working · Finish reminder '+stampB3(a.finish))
+ if(!s)return
+ const label=s.kind==='Break'?'Break complete':'Session complete'
+ write('returnB3',n?s.kind+' · '+timeTextB3(n)+(s.end?'':' paused'):label+' · Review')
+ write('timer',n?timeTextB3(n):label)
+ const pause=$('pauseB3')
+ if(pause)pause.hidden=!n
+ const ring=$('ringB3')
+ if(ring?.style)ring.style.strokeDashoffset=100*n/s.total
+}
+function artB3(kind,fraction){
+ if(kind==='Plain')return ''
+ const art=kind==='Garden'?vase(Math.floor(7*fraction)):svg('<ellipse cx="60" cy="104" rx="40" ry="8" fill="#ae683632"/><circle cx="60" cy="31" r="30" fill="#f4c57140"/><path class=flameB3 d="M60 8Q44 28 60 35Q74 31 60 8" fill="#ec9431"/><path d="M60 26V44" stroke="#734820" stroke-width="2"/><rect x="39" y="40" width="42" height="61" fill="#eec991" rx="7"/><path d="M40 42Q60 37 80 42V54Q76 61 72 53V49Q67 45 61 52V67Q55 75 51 67V51Q41 57 40 49" fill="#fff3da"/>')
+ return '<div class=illustrationB3>'+art+'<svg aria-hidden="true" viewBox="0 0 110 110"><circle cx="55" cy="55" r="52" fill="none" stroke="currentColor" opacity=".15"/><circle id=ringB3 cx="55" cy="55" r="52" pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+(100-100*fraction)+'" transform="rotate(-90 55 55)" stroke-width="3" stroke-linecap="round" stroke="currentColor" fill="none"/></svg></div>'
+}
+function focusPanel(){
+ const p=workB3(),s=timerB3(),n=remaining(s),today=sum(rows('Focus').filter(r=>r.Date===now()),'Minutes')
+ const controls=s?btn(s.end?'Pause':'Resume','pauseTimer()','on').replace('<button ','<button id=pauseB3 ')+btn(s.kind==='Break'?'End break':'Log elapsed minutes','logTimer()','primary')+btn('Discard','discardTimerB3()'):Object.entries(choicesB3).map(([k,v])=>btn(k+' · '+v+' min','startTimer('+js(k)+','+v+')',k==='Work'?'primary':'on')).join('')
+ return '<article class="heroWorkB3 focusB3"><div class=row><small>'+today+' min logged today</small>'+btn('Work day','openWorkB3()','push on')+'</div>'+
+ artB3(p.art,s?1-n/s.total:0)+'<small>'+esc(s?s.kind+' · '+s.date+(!s.end?' · Paused':''):'A little time for yourself')+'</small>'+
+ '<h1 id=timer role=timer>'+(s?timeTextB3(n):'25:00')+'</h1><div class=row>'+controls+'</div><p>Timers resume when you reopen the journal. Log whole minutes once, on the start date. Breaks stay separate.</p><div class=row>'+
+ ['Garden','Candle','Plain'].map(k=>btn(k,'changeB3({art:'+js(k)+'})',p.art===k?'primary':'on')).join('')+quietButtonB3()+'</div></article><h2>Focus history</h2>'
+}
+setInterval(tick,1000)
 function shiftEditor(){
  const date=day,p=D.shifts?.[date],rule=workRule(day)
- form('Work hours · '+date,'<p>Default follows your weekday profile. An earlier finish continues overnight. Holidays and leave remove the shift starting on this day.</p>'+field('Day type',p?.kind||'Default',shiftKinds)+field('Start',rule?.start||'09:00','time')+field('Finish',rule?.end||'17:00','time'),x=>{
+ form('Work hours · '+date,'<p>Default follows your weekly schedule and profile. An earlier finish continues overnight. Holidays and leave remove the shift starting on this day.</p>'+field('Day type',p?.kind||'Default',shiftKinds)+field('Start',rule?.start||'09:00','time')+field('Finish',rule?.end||'17:00','time'),x=>{
  const kind=x['Day type'],active=shiftKinds.indexOf(kind)>3
  if(active&&(!x.Start||!x.Finish||x.Start===x.Finish))return alert('Choose distinct start and finish times.'),false
  D.shifts??={}
@@ -1840,7 +2042,7 @@ function shiftEditor(){
 }
 function workStrip(){
  const r=workRule(day),blocks=workBlocks(day)
- return '<div class="row workStrip"><small>'+esc([r&&!r.start?r.kind:'',...blocks.map(b=>b.kind+' · '+b.start+' – '+b.end)].filter(Boolean).join(' / ')||'No work block')+'</small>'+btn('Work hours & holidays','shiftEditor()','push')+'</div>'
+ return '<div class="row workStrip"><small>'+esc([r&&!r.start?r.kind:'',...blocks.map(b=>b.kind+' · '+b.start+' – '+b.end)].filter(Boolean).join(' / ')||'No work block')+'</small>'+btn('Work hours & holidays','openWorkB3()','push')+workActionB3()+'</div>'
 }
 function linkedButtons(r,i){
  if(!visible('Tasks'))return ''
@@ -2202,7 +2404,7 @@ function dashboard(){
  (visible('Companion')?'<small class=voiceB1>Speak in English. Your browser may send audio to its speech provider.</small>':'')+
  heroB1(h,p)+(year?'':week)+cardsB1(p,today)+
  (year?'':shortcutsB2())+layout+
- (intro?'<p>'+esc(intro)+'</p>':'')+'<div id=scheduleNotes>'+scheduleNotes()+'</div>'+workStrip()+weatherStrip()+upcoming()+careSchedule()+
+ (intro?'<p>'+esc(intro)+'</p>':'')+(quietB3()?stripB3():'<div id=scheduleNotes>'+scheduleNotes()+'</div>'+workStrip()+weatherStrip()+upcoming()+careSchedule())+
  '<div class=grid>'+details+'</div>'+
  today.filter(r=>!cards.includes(r.type)).map(r=>item(r)).join('')+'</div>'
 }
@@ -2466,7 +2668,7 @@ function headerB1(){
  const rail=['Today','Calendar','Tasks','Rituals','Journal','Wellness','Money','Focus','Companion'].filter(visible)
  const year=btn('My year','openB1("year")',page==='Today'&&homeB1==='year'?'on':'')
  const daily=btn('Today','openB1("today")',page==='Today'&&homeB1==='today'?'on':'')
- const railLinks=rail.map(t=>t==='Today'?daily:link(t)).join('')
+ const railLinks=rail.map(t=>t==='Today'?daily+btn('Work day','openWorkB3()',subB2==='workB3'?'on':''):t==='Calendar'&&subB2==='workB3'?btn('Calendar','go("Calendar")'):link(t)).join('')
  const explore=btn('Explore ▾','menu()')
  const state='<small role=status>'+esc(status)+'</small>'
  const account=access==='owner'?btn('Admin · Payment reviews','reviews()','on'):btn('My membership · Inbox','membership()','on')
@@ -2988,7 +3190,8 @@ async function verifyPictures(j){
 
 function checkJournal(j){
  const check=x=>{if(!x)throw Error('Incomplete or incompatible journal. Choose a full web journal backup.')},str=x=>typeof x==='string',date=x=>str(x)&&/^\d{4}-\d\d-\d\d$/.test(x)&&iso(dt(x))===x
- check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion'&&k!=='dailyB2'&&k!=='tapUndoB2').sort())===canonical(Object.keys(fresh).sort()))
+ check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion'&&k!=='dailyB2'&&k!=='tapUndoB2'&&k!=='workB3').sort())===canonical(Object.keys(fresh).sort()))
+ if(Object.hasOwn(j,'workB3'))check(validWorkB3(j.workB3))
  if(Object.hasOwn(j,'dailyB2'))check(validateDailyB2(j.dailyB2))
  if(Object.hasOwn(j,'financePrefs')){
  const p=j.financePrefs
@@ -3403,42 +3606,11 @@ async function replaceCopy(next,s){
  const rec={owner:user,revision:rev+1,journal:next},table=client.from('journals')
  const {data,error}=await (rev?table.update(rec).eq('owner',user).eq('revision',rev):table.insert(rec)).select('revision').single()
  if(error||data?.revision!==rec.revision||user!==s.uid)throw Error()
- forget11();sessionTimer=null;D=next;subB2='';rev=data.revision;status='Saved · Journal replaced';page='Backup';box.close()
+ forget11();D=next;subB2='';rev=data.revision;status='Saved · Journal replaced';page='Backup';box.close()
  }catch{status='Replacement unconfirmed. Reload before editing.';throw Error('Could not verify replacement. Reload and check the latest revision before trying again.')}
  finally{busy=false;box.oncancel=null;box.inert=false;render()}
 }
 
-let sessionTimer=null
-function remaining(s=sessionTimer){return !s?0:s.end?Math.max(0,Math.ceil((s.end-Date.now())/1000)):s.left}
-function startTimer(kind,minutes){
- if(sessionTimer&&!confirm('Replace the current timer?'))return
- sessionTimer={kind,total:minutes*60,end:Date.now()+minutes*60000,left:0,date:now()}
- render()
-}
-function pauseTimer(){
- const s=sessionTimer
- if(!s||!remaining())return
- if(s.end){s.left=remaining();s.end=0}else s.end=Date.now()+1000*s.left
- render()
-}
-function logTimer(){
- const s=sessionTimer
- if(!s||s.kind==='Break'||!admitted())return
- const minutes=Math.floor((s.total-remaining())/60)
- if(!minutes)return alert('Complete at least one minute first.')
- const row=makeRow('Focus',s.kind+' session',s.date)
- row.Minutes=String(minutes);D.rows.unshift(row);sessionTimer=null;save()
-}
-function tick(){
- const s=sessionTimer,n=s?remaining():1500
- if($('timer'))$('timer').textContent=s&&!n?'Session complete':Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
- if(s&&!n&&!s.announced&&!box.open){s.announced=true;if(admitted())render()}
-}
-function focusPanel(){
- const s=sessionTimer
- return '<article class=pulse><small>'+esc(s?s.kind+' · '+s.date:'Work or study')+'</small><h1 id=timer role=timer>25:00</h1><div class=row>'+(s?btn(s.end?'Pause':'Resume','pauseTimer()')+(s.kind==='Break'?'':btn('Log elapsed minutes','logTimer()','primary'))+btn('Discard','if(confirm("Discard the timer without logging?")){sessionTimer=null;render()}'):'')+'</div><div class=row>'+[['Work',25],['Study',50],['Break',5]].map(([k,n])=>btn(k+' · '+n+' min','startTimer('+js(k)+','+n+')','on')).join('')+'</div><p>The timer runs in this tab for the current date. Log whole minutes before closing or reloading.</p><small>'+sum(rows('Focus').filter(r=>r.Date===day),'Minutes')+' minutes logged · '+fmt(day)+'</small></article>'
-}
-setInterval(tick,1000)
 types.Accounts+='|Username|Updated@date|Status=Active,Inactive|Change required=No,Yes'
 let reviewMode='Month'
 const reviewModes=['Day','Week','Month','Half year','Year','Lifetime']
@@ -3894,6 +4066,7 @@ function listen10(){
 
 function view(){
  if(!admitted())return ""
+ if(subB2==='workB3'&&page==='Calendar')return workPageB3()
  if(subB2&&allowedB2(subB2)&&page===spacesB2[subB2][1])return detailB2(subB2)
  subB2='' 
  if(page==='Today')return dashboard()
@@ -3932,7 +4105,7 @@ function render(){
  const rail=$('head'),top=rail.scrollTop
  rail.innerHTML=headerB1();rail.scrollTop=top
 
- app.innerHTML=(dirty&&!busy?'<div class=row>'+btn('Export','backup()')+btn('Retry','sync()')+'</div>':'')+(['Calendar','Tasks'].includes(page)?voiceButton11():'')+undoBar11()+undoBarB2()+dataNotice()+(sessionTimer&&page!=='Focus'&&visible('Focus')?btn(remaining()?'Return to timer':'Session complete · Review','go("Focus")','on'):'')+view()
+ app.innerHTML=(dirty&&!busy?'<div class=row>'+btn('Export','backup()')+btn('Retry','sync()')+'</div>':'')+(subB2!=='workB3'&&['Calendar','Tasks'].includes(page)?voiceButton11():'')+undoBar11()+undoBarB2()+dataNotice()+promptsB3()+view()
  drawB1();tick()
 }
 render()
