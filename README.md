@@ -10,6 +10,10 @@
 
 The prototype is isolated from the account system. Open the HTML preview in a browser and switch between Before and Preview. Try Everyday, Creative and the light and dark palettes. The sample is a fictional Saturday. Taps, notes and Quick add reset when reloaded. Navigation outside Today is illustrative. The prototype does not replace the signed-in dashboard.
 
+## Collaboration · proposed
+
+[Sharing permissions and implementation plan](COLLABORATION.md) covers shared spaces, individual trackers and projects. Confirm plan limits before developing shared records. Test isolation with a shared task list before extending access to money or photos. Include subscription and revocation checks in 11G. No live sharing is enabled.
+
 ## Membership and payment
 
 | Plan | Terms |
