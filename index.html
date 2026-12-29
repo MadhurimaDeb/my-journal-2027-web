@@ -25,6 +25,18 @@ body[data-motion=Reduce] *,body[data-motion=Reduce] *:before{transition:none!imp
 .lifeNav{margin:8px 0 18px}.lifeNav small{margin-left:auto}#lifeCards article[hidden]{display:none}#lifeCards .mline{min-width:0}#movementForm label{min-width:0}#movementForm input[type=checkbox]{height:18px;width:18px;accent-color:var(--a)}.mline button{overflow-wrap:anywhere;white-space:normal}
 .bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));max-width:550px;gap:5px;text-align:center;margin:16px auto}.track{background:var(--b);height:75px;display:flex;align-items:flex-end;margin:4px auto;width:18px;border-radius:10px;overflow:hidden}.track i{background:var(--a);width:100%;border-radius:10px}.bars small{font-size:12px}label[hidden]{display:none!important}
 #lifeCards label{overflow-wrap:anywhere}#lifeCards input[type=checkbox],#details input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:var(--a)}#lifeCards progress{display:block;margin:12px 0}#lifeCards details p{white-space:pre-wrap}#growImport pre{overflow-wrap:anywhere}#builder textarea,#growImport textarea{min-height:160px}.grid button{overflow-wrap:anywhere;max-width:100%}
+
+#journeyGroups section{margin:22px 0}#journeyGroups h2{border-left:3px solid var(--a);padding-left:12px;overflow-wrap:anywhere}
+#journeyGroups article{min-width:0;overflow-wrap:anywhere}#journeyGroups [hidden]{display:none}
+#journeyGroups .pins article{display:flex;flex-direction:column;background:linear-gradient(160deg,var(--b),var(--paper));border:5px solid var(--paper);box-shadow:0 4px 16px #59364016}
+#journeyGroups .pins article[hidden]{display:none}
+#journeyGroups .pins img{order:-1}
+#journeyGroups .pins article:nth-child(even){background:linear-gradient(145deg,var(--paper),var(--b))}
+#journeyGroups.gallery .grid{grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))}
+#journeyGroups.gallery article> :not(img,.item,small),#journeyGroups.gallery .item small{display:none}
+#journeyGroups.gallery article{display:flex;flex-direction:column;padding:9px}
+#journeyGroups.gallery article[hidden]{display:none}
+#journeyGroups.gallery img{order:-1;aspect-ratio:1;object-fit:cover!important}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -45,6 +57,142 @@ Learning:'Course|Module|Hours#|Resource',Reading:'Author|Status=Yet to buy,Yet t
 Hobbies:'Project|Minutes#|Materials','Creator studio':'Platform|Stage=Idea,Draft,Editing,Scheduled,Published|Link',
 Travel:'End@date|Budget#|Travellers|Stage=Idea,Planning,Booked,Travelling,Completed|Itinerary|Packing',
 'Bucket list':'Category|Owner|Target#|Completed#|Status=Active,Achieved,Retired','Vision board':'Category|Intention',Memories:'Place|People|Trip',Accounts:'Website|Login hint|Password manager reference|Review@date',Focus:'Minutes#'}
+const travelBase={Travel:6,'Bucket list':5,'Vision board':2,Memories:3}
+types.Travel+='|Destination|Transport|Stay|Booking reference|Documents|Wish|Prepare by@date'
+types['Bucket list']+='|Target year#|Estimated cost#|Achieved on@date'
+types['Vision board']+='|Board|Affirmation|Wish|Position#'
+types.Memories+='|Category|Wish|Hobby project|Home project'
+const travelHelp={
+ Travel:'Give each trip a unique title. Date is departure. Budget is your personal spending limit in journal currency. List one packing item per line. Keep document numbers and access codes out of notes.',
+ 'Bucket list':'Use Date for the day you added this wish. Leave Target blank for a one-time wish. Retire a wish to keep its history.',
+ Memories:'Use the date of the moment. Add one photo per memory and link it to a trip, wish or project.',
+ 'Vision board':'Choose a date in the board year. Give related cards the same Board name. Lower position numbers appear first.'
+}
+const journeyLinks={Travel:{Trip:['Money','Tasks','Shared','Settlements','Memories']},'Bucket list':{Wish:['Travel','Memories','Vision board']},Home:{'Home project':['Memories']},Hobbies:{'Hobby project':['Memories']}}
+function travelField(t,k,v){
+ if(t==='Travel'&&['Packing','Itinerary','Documents'].includes(k))return '<label>'+esc(k)+'<textarea name="'+k+'">'+esc(v)+'</textarea></label>'
+ for(const [type,links] of Object.entries(journeyLinks)){
+ if(!Object.hasOwn(links,k)||!links[k].includes(t)||!visible(type))continue
+ const choices=rows(type).map(x=>x.Title)
+ if(!choices.length)break
+ const id='suggest'+k.replaceAll(' ','')
+ return field(k,v).replace('<input ','<input list="'+id+'" ')+'<datalist id="'+id+'">'+choices.map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist>'
+ }
+ return ''
+}
+function journeyRefs(r){
+ const fields=journeyLinks[r.type]
+ if(!fields||!moneyKey(r.Title))return []
+ return Object.entries(fields).flatMap(([key,types])=>D.rows.filter(x=>types.includes(x.type)&&moneyKey(x[key])===moneyKey(r.Title)).map(x=>({x,key})))
+}
+function prepareTrip(r,old){
+ if(!Object.hasOwn(travelBase,r.type))return ''
+ r.Title=r.Title.trim()
+ if(!r.Title)return 'Enter a title.'
+ if(['Travel','Bucket list'].includes(r.type)&&rows(r.type).some(x=>x!==old&&moneyKey(x.Title)===moneyKey(r.Title)))return 'Choose a unique title to keep the links separate.'
+ if(r.type==='Travel'){
+ if(r.End&&r.End<r.Date)return 'The return date must be on or after departure.'
+ if(r['Prepare by']&&r['Prepare by']>r.Date)return 'Choose a preparation date by departure.'
+ }
+ if(r.type==='Bucket list'){
+ const n=+r.Completed,target=+(r.Target||1),year=+r['Target year']
+ if(!Number.isSafeInteger(target)||target<1||!Number.isSafeInteger(n)||n<0||n>target)return 'Use whole counts. Completed cannot exceed Target.'
+ if(r['Target year']&&(!Number.isInteger(year)||year<1000||year>9999))return 'Enter a four-digit year.'
+ if(r.Status!=='Retired'){
+ if(r.Status==='Achieved'&&old?.Status==='Achieved'&&n<target)r.Status='Active'
+ if(r.Status==='Achieved')r.Completed=String(target)
+ if(+r.Completed===target)r.Status='Achieved'
+ if(r.Status==='Achieved')r['Achieved on']||=now()
+ else r['Achieved on']=''
+ }
+ }
+ return ''
+}
+function markWish(i,retire=false){
+ const old=D.rows[i],r={...old}
+ if(retire)r.Status=r.Status==='Retired'?'Active':'Retired'
+ else r.Completed=String(+r.Completed+1)
+ const error=prepareTrip(r,old)
+ if(error)return alert(error)
+ D.rows[i]=r;save()
+}
+const packedLine=s=>/^\s*\[x\]\s*/i.test(s)
+function packItem(i,n){
+ const r=D.rows[i],lines=r.Packing.split('\n')
+ lines[n]=packedLine(lines[n])?lines[n].replace(/^\s*\[x\]\s*/i,''):'[x] '+lines[n]
+ r.Packing=lines.join('\n');save()
+}
+function tripNumbers(r){
+ const costs=rows('Money').filter(x=>moneyKey(x.Trip)===moneyKey(r.Title)&&x.Kind==='Expense')
+ const spent=costs.reduce((a,x)=>a+cents(x.Amount),0)
+ return {spent,left:cents(r.Budget)-spent,group:groupBalances().get(moneyKey(r.Title))}
+}
+function journeyDetail(r,i){
+ if(!Object.hasOwn(travelBase,r.type)&&!['Home','Hobbies'].includes(r.type))return ''
+ let h=''
+ const action=(label,t,seed)=>visible(t)?btn(label,'edit('+js(t)+',-1,'+js(seed)+')','on'):''
+ if(r.type==='Travel'){
+ const {spent,left,group}=tripNumbers(r),seed={Trip:r.Title}
+ if(visible('Money'))h+=moneyLine('Personal spending',spent)+(r.Budget?moneyLine(left<0?'Over budget':'Remaining',Math.abs(left)):'')
+ if(group&&visible('Shared'))h+=moneyLine('Shared bills · separate',group.spent)+(group.invalid?'<p>Incomplete splits excluded.</p>':'')+Array.from(group.net,([name,n])=>n?moneyLine(name+(n>0?' receives':' owes'),Math.abs(n)):'').join('')
+ const lines=r.Packing.split('\n'),total=lines.filter(x=>x.trim()).length
+ if(total)h+='<details><summary>Packed · '+lines.filter(packedLine).length+' / '+total+'</summary>'+lines.map((s,n)=>s.trim()?'<label><input type=checkbox '+(packedLine(s)?'checked ':'')+'onchange="packItem('+i+','+n+')"> '+esc(s.replace(/^\s*\[x\]\s*/i,''))+'</label>':'').join('')+'</details>'
+ h+='<div class=row>'+action('Add stop','Tasks',{...seed,Date:r.Date,Project:'Itinerary'})+action('Log expense','Money',seed)+action('Split bill','Shared',seed)+action('Settle up','Settlements',seed)+action('Add memory','Memories',{...seed,Wish:r.Wish||'',Place:r.Destination||''})+'</div>'
+ }
+ if(r.type==='Vision board')h+='<div class=row>'+btn('← Earlier','shiftPin('+i+',-1)')+btn('Later →','shiftPin('+i+',1)')+'</div>'
+ if(r.type==='Bucket list'){
+ const seed={Wish:r.Title}
+ h+='<div class=row>'+(r.Status==='Active'?btn('✓ '+(+(r.Target||1)>1?'Add one':'Achieved'),'markWish('+i+')','primary'):'')+btn(r.Status==='Retired'?'Reactivate':'Retire','markWish('+i+',true)')+action('Plan trip','Travel',{...seed,Destination:r.Title})+action('Add memory','Memories',seed)+action('Pin to board','Vision board',seed)+'</div>'
+ }
+ if(['Home','Hobbies'].includes(r.type))h+=action('Add memory','Memories',{[r.type==='Home'?'Home project':'Hobby project']:r.Title})
+ const linked=journeyRefs(r).map(v=>v.x).filter(x=>visible(x.type)).sort((a,b)=>(a.Date+(a.Time||'')).localeCompare(b.Date+(b.Time||'')))
+ for(const [type,links] of Object.entries(journeyLinks))for(const k of Object.keys(links))if(links[k].includes(r.type)&&r[k]&&visible(type))linked.push(...rows(type).filter(x=>moneyKey(x.Title)===moneyKey(r[k])))
+ if(linked.length)h+='<details><summary>Linked entries · '+linked.length+'</summary>'+linked.map(x=>'<div>'+btn(esc([x.Date,x.Time,x.type,x.Title].filter(Boolean).join(' · ')),'edit('+js(x.type)+','+D.rows.indexOf(x)+')')+'</div>').join('')+'</details>'
+ return h
+}
+function boardOrder(a,b){
+ return +(a.Position||Infinity)-+(b.Position||Infinity)||b.Date.localeCompare(a.Date)
+}
+function shiftPin(i,step){
+ const r=D.rows[i],list=rows('Vision board').filter(x=>x.Date.slice(0,4)===r.Date.slice(0,4)&&(x.Board||'My intentions')===(r.Board||'My intentions')).sort(boardOrder)
+ const n=list.indexOf(r)
+ if(!list[n+step])return
+ list.splice(n,1);list.splice(n+step,0,r)
+ list.forEach((x,k)=>{x.Position=String(k+1)})
+ save()
+}
+
+function journeyFilter(){
+ $('journeyGroups').classList.toggle('gallery',!!$('onlyPhotos')?.checked)
+
+ const q=$('journeySearch').value.trim().toLowerCase(),photos=$('onlyPhotos')?.checked
+ let count=0
+ for(const g of document.querySelectorAll('#journeyGroups section')){
+ let found=false
+ for(const card of g.querySelectorAll('article')){
+ const match=(!photos||card.querySelector('img'))&&(g.querySelector('h2').textContent+' '+card.textContent).toLowerCase().includes(q)
+ card.hidden=!match
+ if(match){found=true;count++}
+ }
+ g.hidden=!found
+ }
+ $('journeyCount').textContent=count+' matches'
+}
+function journeyPanel(t,list){
+ const board=t==='Vision board',memory=t==='Memories',groups=new Map()
+ for(const r of list){
+ const key=board?r.Date.slice(0,4)+' · '+(r.Board||'My intentions'):memory?fmt(r.Date,{month:'long',year:'numeric'}):t==='Travel'?r.Stage:r.Status
+ if(!groups.has(key))groups.set(key,[])
+ groups.get(key).push(r)
+ }
+ let out='<article class=pulse><p>'+esc(travelHelp[t])+'</p><label>Search '+esc(t)+'<input id=journeySearch type=search oninput="journeyFilter()"></label>'+(board||memory?'<label><input id=onlyPhotos type=checkbox onchange="journeyFilter()"> Photos only</label>':'')+'<small id=journeyCount role=status>'+list.length+' entries</small></article><div id=journeyGroups>'
+ for(const [key,entries] of groups){
+ if(board)entries.sort(boardOrder)
+ out+='<section><h2>'+esc(key)+'</h2><div class="grid '+(board?'pins':'')+'">'+entries.map(r=>item(r,true)).join('')+'</div></section>'
+ }
+ return out+'</div>'
+}
+
 const growBase={Learning:4,Reading:5,Hobbies:3,'Creator studio':3}
 types.Learning+='|Path=Course,Certification,Degree,Personal goal|Milestone|Subtasks|Assignment|Deadline@date|Completed on@date|Achievement'
 types.Reading+='|Purchased@date|Started@date|Finished@date'
@@ -1284,23 +1432,26 @@ function edit(t,i=-1,seed={}){
  let getPhoto,old=D.rows[i],r=old||{Date:defaultDate,...seed}
  const userTracker=D.custom.some(c=>c.name===t)
  let fields=schema(t).split('|').map(s=>{let [k,x]=s.split(/[@=#]/)
+ const journeyInput=travelField(t,k,r[k]);if(journeyInput)return journeyInput
  if(userTracker&&x==='No,Yes')return '<label><input type=checkbox name="'+esc(k)+'" value=Yes '+(r[k]==='Yes'?'checked':'')+'> '+esc(k)+'</label>'
  if(['Subtasks','Script','Storyboard','Shot list','Caption','Materials'].includes(k)&&Object.hasOwn(growBase,t))return '<label>'+esc(k)+'<textarea name="'+esc(k)+'">'+esc(r[k])+'</textarea></label>'
  return field(k,r[k],s.includes('=')?x.split(','):s.endsWith('#')?'number':x||'text',k==='Amount')}).join('')
- form(t,(Object.hasOwn(growHelp,t)?'<p>'+esc(growHelp[t])+'</p>':'')+(Object.hasOwn(lifeHelp,t)?'<p>'+esc(lifeHelp[t])+'</p>':'')+(Object.hasOwn(financeHelp,t)?'<p>'+esc(financeHelp[t])+'</p>':'')+(t==='Accounts'?'<p>Never enter passwords or security codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+eventOptions(t,r)+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Photo · optional<input id=entryPhoto type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Remove photo</button>'+(old?btn('Delete','removeRow('+i+')'):''),
+ form(t,(Object.hasOwn(travelHelp,t)?'<p>'+esc(travelHelp[t])+'</p>':'')+(Object.hasOwn(growHelp,t)?'<p>'+esc(growHelp[t])+'</p>':'')+(Object.hasOwn(lifeHelp,t)?'<p>'+esc(lifeHelp[t])+'</p>':'')+(Object.hasOwn(financeHelp,t)?'<p>'+esc(financeHelp[t])+'</p>':'')+(t==='Accounts'?'<p>Never enter passwords or security codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+eventOptions(t,r)+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Photo · optional<input id=entryPhoto type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Remove photo</button>'+(old?btn('Delete','removeRow('+i+')'):''),
  (x,f)=>{if(scheduled({type:t})&&!prepareEvent(x,old,{...seed,selectedDays:f.getAll("weekday").map(Number)}))return false
  if(scheduled({type:t})&&!readPlan(x,f,old))return alert('Check end date and finish time.'),false
  if(t==='Reading'&&+x['Total pages']&&+x['Current page']>+x['Total pages'])return alert('Check the page count.'),false
  if(userTracker)for(const spec of validateFields(schema(t)))if(spec.type==='checkbox')x[spec.label]=f.has(spec.label)?'Yes':'No'
  let record={...x,type:t,done:old?.done||[]};const photo=getPhoto();if(photo===false)return false
- const problem=prepareGrow(record,old)||lifeError(record)||financeError(record,old)
+ const problem=prepareTrip(record,old)||prepareGrow(record,old)||lifeError(record)||financeError(record,old)
  if(problem)return alert(problem),false
  if(['Money','Settlements','Shared'].includes(t)&&rows(t).some(v=>v!==old&&v.Date===record.Date&&moneyKey(v.Title)===moneyKey(record.Title)&&cents(v.Amount)===cents(record.Amount)&&v.Kind===record.Kind)&&!confirm('A similar entry exists. Save another copy?'))return false
  if(old?._uid)record._uid=old._uid
  if(oneTask(record)&&oneTask(old||{})&&record.done.length)record.done=[startDay(record)]
  if(photo)record._photo=photo
  if(photo&&new Blob([js(D)]).size+photo.length-(old?._photo?.length||0)>30000000){alert('Journal too large. Remove a photo first.');return false}
+ const rename=old&&old.Title!==record.Title&&['Travel','Bucket list','Home','Hobbies'].includes(t)&&!rows(t).some(v=>v!==old&&moneyKey(v.Title)===moneyKey(old.Title))?journeyRefs(old):[]
  if(!revise(old,record,i,day>now()?day:now()))return alert('Choose a start and end on or after the effective date.'),false
+ for(const {x,key} of rename)x[key]=record.Title
  if(seed.parent)seed.parent._uid=seed.source})
  getPhoto=entryPhoto(r._photo)
  financeInputs(t);lifeForm(t)
@@ -1427,7 +1578,7 @@ function linkedButtons(r,i){
 }
 function linkedTask(i){
  const r=D.rows[i]
- edit('Tasks',-1,{Title:r.Title,Project:r.type,source:r._uid||crypto.randomUUID(),parent:r})
+ edit('Tasks',-1,{Title:r.Title,Project:r.type,Trip:r.type==='Travel'?r.Title:'',source:r._uid||crypto.randomUUID(),parent:r})
 }
 const cities={'Kolkata':[22.57,88.36],'Mumbai':[19.08,72.88],'Delhi':[28.61,77.21],'Bengaluru':[12.97,77.59],'Hyderabad':[17.39,78.49],'Chennai':[13.08,80.27],'Pune':[18.52,73.86],'Dhaka':[23.81,90.41],'London':[51.51,-0.13],'New York':[40.71,-74.01]}
 let forecast=null
@@ -1540,7 +1691,7 @@ function overdue(d){
  return D.rows.filter(r=>visible(r.type)&&oneTask(r)&&!noDate(r)&&startDay(r)<d&&!r.done.length)
 }
 function deadlines(d){
- return D.rows.filter(r=>visible(r.type)&&(lifeDates(r).includes(d)||careOn(r,d)||r.type==='Learning'&&r.Deadline===d&&!studyComplete(r)||r.type==='Creator studio'&&r.Stage!=='Published'&&[r['Record on'],r['Publish on']].includes(d)||({'Card bills':r.Generated==='Yes'?r.Due:'',Portfolio:r.Maturity,Commitments:occursIn(r,d,d),Loans:occursIn(r,d,d),Savings:r.Deadline,Accounts:r.Review})[r.type]===d))
+ return D.rows.filter(r=>visible(r.type)&&(r.type==='Travel'&&r.Stage!=='Completed'&&r['Prepare by']===d||lifeDates(r).includes(d)||careOn(r,d)||r.type==='Learning'&&r.Deadline===d&&!studyComplete(r)||r.type==='Creator studio'&&r.Stage!=='Published'&&[r['Record on'],r['Publish on']].includes(d)||({'Card bills':r.Generated==='Yes'?r.Due:'',Portfolio:r.Maturity,Commitments:occursIn(r,d,d),Loans:occursIn(r,d,d),Savings:r.Deadline,Accounts:r.Review})[r.type]===d))
 }
 function upcoming(){
  let lines=[]
@@ -1624,13 +1775,13 @@ function toggle(i,d){let r=D.rows[i];if(r.type==='Learning'){studyToggle(r);save
 const cash=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:D.currency}).format(n),sum=(rs,k)=>rs.reduce((n,r)=>n+(+r[k]||0),0),expenses=rs=>sum(rs.filter(r=>r.Kind==='Expense'),'Amount')
 function item(r,full=false,occurrence){
  let i=D.rows.indexOf(r),d=occurrence||(due(r,day)?day:startDay(r)),done=r.type==='Learning'?studyComplete(r):r.done.includes(d),check=!skipped(r,d)&&(!scheduled(r)||noDate(r)||due(r,d))&&['Tasks','Rituals','Learning'].includes(r.type)
- let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_plan','_event','_uid','_sessions','_ticks'].includes(k)&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
+ let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_plan','_event','_uid','_sessions','_ticks'].includes(k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
  let out='<div class="row item">'+(check?btn(done?'✓':'','toggle('+i+','+js(d)+')','check').replace('<button ','<button aria-label="'+(done?'Undo completion':'Mark complete')+'" '):'')+btn('<strong>'+esc(r.Title)+'</strong><br><small>'+info+'</small>','edit('+js(r.type)+','+i+')','grow '+(done?'done':''))+'</div>'
  if(!full)return out
  let extra=careHistory(r)+financeDetail(r,i)+lifeDetail(r,i),pair={Reading:['Current page','Total pages'],'Bucket list':['Completed','Target']}[r.type]
  if(pair&&+r[pair[1]]){let p=Math.round(100*r[pair[0]]/r[pair[1]]);extra='<progress max=100 value="'+p+'"></progress>'+p+'%'}
  if(r.type==='Portfolio')extra='Value '+cash(r.Units*r['Current price'])+' · Change '+cash(r.Units*(r['Current price']-r['Unit cost']))
- if(r.type==='Travel'){let cost=expenses(rows('Money').filter(x=>x.Trip===r.Title));extra='Spent '+cash(cost)+' · Remaining '+cash(r.Budget-cost)+btn('Log expense','edit("Money",-1,'+js({Trip:r.Title})+')')}
+ extra+=journeyDetail(r,i)
  return '<article class=keepsake>'+(D.profile?.mode==='Creative'&&r.Sticker&&r.Sticker!=='None'?'<span class=sticker>'+esc(r.Sticker)+'</span>':'')+'<small>'+esc(r.type)+' · '+(noDate(r)?'Undated':esc(r.Date))+(r._event?.zone?' · '+esc(r._event.zone):'')+'</small>'+out+linkedButtons(r,i)+extra+growDetail(r,i)+entryPicture(r._photo)+'<div class=note>'+esc(r.Notes)+'</div></article>'
 }
 let lastClock
@@ -1807,7 +1958,7 @@ function checkJournal(j){
  for(const r of j.rows){
  check(r&&schemas.has(r.type)&&str(r.Title)&&r.Title&&date(r.Date)&&str(r.Notes)&&Array.isArray(r.done)&&r.done.every(date))
  let specs=schemas.get(r.type).split('|')
- const original=r.type==='Money'?5:originalFinance[r.type]||oldLife[r.type]||growBase[r.type]
+ const original=r.type==='Money'?5:originalFinance[r.type]||oldLife[r.type]||growBase[r.type]||travelBase[r.type]
  if(original&&specs.slice(original).every(s=>!Object.hasOwn(r,s.split(/[@=#]/)[0])))specs=specs.slice(0,original)
  check(!Object.hasOwn(r,'_photo')||validPhoto(r._photo))
  if(Object.hasOwn(r,'_plan')){
@@ -2027,6 +2178,7 @@ function view(){
  let rs=rows(page).sort((a,b)=>b.Date.localeCompare(a.Date)),out='<div class=row><h1>'+esc(page)+'</h1><span class=push></span>'+(schema(page)?add(page):'')+'</div>'
  if(['Calendar','Money','Look back'].includes(page))out+='<div class=row>'+btn('‹','nextMonth(-1)')+'<h2>'+fmt(day,{month:'long',year:'numeric'})+'</h2>'+btn('›','nextMonth(1)')+'</div><br>'
  if(page==='Calendar')return out+calendar()+workStrip()+agenda()+upcoming()
+ if(Object.hasOwn(travelBase,page))return out+journeyPanel(page,rs)
  if(page==='Tasks')return out+taskList()
  if(page==='Money')return out+moneyView()
  if(lifeTypes.includes(page))return out+lifePanel(page)+'<div class=grid id=lifeCards>'+(rs.map(r=>item(r,true)).join('')||'<article>No entries yet. '+add(page)+'</article>')+'</div>'
