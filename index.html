@@ -147,7 +147,7 @@ function upgrade11(){
  const {questions}=migrate11(original)
  modal('Review record links','<form id=links11><p>Save a backup first. Close older versions on all devices. Link upgrades need the new journal on every device.</p>'+btn('Download current backup','backup()','on')+
  questions.map(({name,r,key,options})=>'<label>'+esc(r.Title+' · '+r.Date+' · '+key)+'<select required name="'+esc(name)+'"><option value="">Choose a matching record</option>'+options.map(({position,row})=>'<option value="'+position+'">'+esc(row.Title+' · '+row.Date+' · entry '+(position+1))+'</option>').join('')+'</select></label>').join('')+
- '<label><input type=checkbox required> I saved my original backup.</label><button class=primary>Preview upgrade</button></form>')
+ '<button class=primary>Preview upgrade</button></form>')
  $('links11').onsubmit=e=>{
  e.preventDefault()
  try{
@@ -175,24 +175,51 @@ function assignNew11(j){
  for(const r of added)if(!r._refs)resolve11(r,index,()=>null)
  }
 }
-let deleted11=null
-function forget11(){deleted11=null}
+const removedA3=[]
+function forget11(){removedA3.length=0}
+function rememberA3(change){
+ if(!canUndo11())forget11()
+ removedA3.push({...change,owner:user,journal:D})
+ if(removedA3.length>10)removedA3.shift()
+}
 function takeOut11(i){
  if(!admitted()||!user||!Number.isInteger(i)||!D.rows[i])return false
  const [entry]=D.rows.splice(i,1)
- deleted11={entry,i,owner:user,journal:D}
+ rememberA3({rows:[{entry,i}]})
  return true
 }
-function canUndo11(){return !!deleted11&&admitted()&&!!user&&deleted11.owner===user&&deleted11.journal===D}
+function takeTrackerA3(index){
+ const tracker=D.custom[index]
+ if(!admitted()||!user||!tracker)return false
+ const rows=[]
+ D.rows=D.rows.filter((entry,i)=>{
+ if(entry.type!==tracker.name)return true
+ rows.push({entry,i});return false
+ })
+ rememberA3({tracker,index,hidden:D.hidden.indexOf(tracker.name),rows})
+ D.custom.splice(index,1);D.hidden=D.hidden.filter(t=>t!==tracker.name)
+ return true
+}
+function canUndo11(){
+ const last=removedA3.at(-1)
+ return !!last&&admitted()&&!!user&&last.owner===user&&last.journal===D
+}
 function putBack11(){
  if(!canUndo11())return false
- const {entry,i}=deleted11
- if(entry._uid&&D.rows.some(r=>r._uid===entry._uid))return false
- D.rows.splice(i,0,entry);forget11();return true
+ const {rows,tracker,index,hidden}=removedA3.at(-1)
+ const ids=new Set(D.rows.map(r=>r._uid).filter(Boolean))
+ if(rows.some(({entry})=>entry._uid&&ids.has(entry._uid)))return false
+ if(tracker){
+ if(D.custom.some(c=>c.name===tracker.name))return false
+ D.custom.splice(index,0,tracker)
+ if(hidden>=0)D.hidden.splice(hidden,0,tracker.name)
+ }
+ for(const {entry,i} of rows)D.rows.splice(i,0,entry)
+ removedA3.pop();return true
 }
-function undo11(){if(putBack11())save()}
+function undo11(){if(putBack11())save(true)}
 function undoBar11(){
- return canUndo11()?'<article role=status>Entry removed. Undo before your next edit or reload. '+btn('Undo deletion','undo11()','primary')+btn('Dismiss','forget11();render()')+'</article>':''
+ return canUndo11()?'<article role=status>'+removedA3.length+' recent deletion(s). Undo before another edit or reload. '+btn(removedA3.at(-1).tracker?'Undo tracker deletion':'Undo deletion','undo11()','primary')+btn('Dismiss all','forget11();render()')+'</article>':''
 }
 
 function journeyRefs(r){
@@ -493,7 +520,8 @@ function manageTracker(i,action){
  }
  if(action==='delete'){
  if(prompt('This removes the tracker and '+rows(c.name).length+' entries. Type DELETE to confirm.')!=='DELETE')return
- D.rows=D.rows.filter(r=>r.type!==c.name);D.hidden=D.hidden.filter(t=>t!==c.name);D.custom.splice(i,1)
+ if(takeTrackerA3(i))save(true)
+ return
  }else if(action==='archive')D.hidden=visible(c.name)?[...D.hidden,c.name]:D.hidden.filter(t=>t!==c.name)
  else D.custom.splice(i+Number(action),0,...D.custom.splice(i,1))
  save()
@@ -1452,10 +1480,28 @@ async function sync(){
  rev=data.revision;status='Saved'
  }}catch(e){dirty=true;status=e.message.startsWith("Save failed")?e.message:"Save failed. Keep this tab open and retry, or export a copy."}finally{busy=false;render()}
 }
-window.onbeforeunload=e=>{if(dirty||(user&&busy)){e.preventDefault();e.returnValue=true}}
+let draftChangedA3=false
+function markDraftA3(){if(box.open)draftChangedA3=true}
+function hasDraftA3(){return !!box.open&&draftChangedA3}
+function discardA3(){
+ if(hasDraftA3()&&!confirm('Discard your unsaved changes?'))return false
+ draftChangedA3=false
+ return true
+}
+function closeDraftA3(){if(discardA3())box.close()}
+for(const event of ['input','change'])box.addEventListener?.(event,e=>{
+ if(e.target.closest('#details,#studio,#builder,#growImport,#movementForm,#noteform'))markDraftA3()
+})
+box.addEventListener?.('cancel',e=>{if(box.inert||!discardA3())e.preventDefault()})
+box.addEventListener?.('click',e=>{
+ if(e.target!==box||box.inert||!hasDraftA3())return
+ const b=box.getBoundingClientRect()
+ if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeDraftA3()
+})
+window.onbeforeunload=e=>{if(hasDraftA3()||dirty||(user&&busy)){e.preventDefault();e.returnValue=true}}
 const btn=(label,action,cls='')=>'<button type=button class="'+cls+'" onclick="'+esc(action)+'">'+label+'</button>',js=JSON.stringify,link=t=>btn(esc(t),'go('+js(t)+')',t===page?'on':''),add=t=>btn('＋ Add','edit('+js(t)+')','on'),visible=t=>!D.hidden.includes(t)
-function go(t){box.close();page=t;if(t==='Today')day=now();if(t==='Money'&&cycleName(day)!==month())day=cycleName(day)+'-01';render();scrollTo(0,0)}
-function modal(title,body){box.innerHTML='<div class=row><h2>'+esc(title)+'</h2>'+btn('Close','box.close()','push')+'</div>'+body;if(!box.open)box.showModal();box.scrollTop=0}
+function go(t){if(!discardA3())return;box.close();page=t;if(t==='Today')day=now();if(t==='Money'&&cycleName(day)!==month())day=cycleName(day)+'-01';render();scrollTo(0,0)}
+function modal(title,body){draftChangedA3=false;box.innerHTML='<div class=row><h2>'+esc(title)+'</h2>'+btn('Close','closeDraftA3()','push')+'</div>'+body;if(!box.open)box.showModal();box.scrollTop=0}
 function menu(adding=false){modal(adding?'Add to your journal':'Explore',Object.entries({...groups,'My trackers':D.custom.map(c=>c.name)}).map(([g,ts])=>'<p class=label>'+g+'</p>'+ts.filter(visible).filter(t=>!adding||schema(t)).map(t=>adding?btn(esc(t),'edit('+js(t)+')'):link(t)).join('')).join(''))}
 function field(k,v='',type='text',req=false){return '<label>'+esc(k)+(Array.isArray(type)?'<select name="'+esc(k)+'">'+type.map(x=>'<option '+(v===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':'<input '+(req?'required ':'')+'name="'+esc(k)+'" type="'+type+'" '+(type==='number'?'min=0 step=any':'')+' value="'+esc(v)+'">')+'</label>'}
 function form(title,fields,cb){modal(title,'<form id=details>'+fields+'<button class=primary>Save</button></form>');$('details').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);if(cb(Object.fromEntries(f),f)===false)return;box.close();save()}}
@@ -1525,8 +1571,8 @@ function settings(){
  function list(){
  $('orderList').innerHTML=p.order.map((t,i)=>'<div class=row><b>'+t+'</b><span class=push></span>'+(i?btn('↑ Up','moveCard('+i+',-1)'):'')+(i<5?btn('↓ Down','moveCard('+i+',1)'):'')+'</div>').join('')
  }
- window.moveCard=(i,d)=>{p.order.splice(i+d,0,p.order.splice(i,1)[0]);list()}
- window.applyOrder=reset=>{p.order=[...presets[reset?'Balanced':el('life').value]];list()}
+ window.moveCard=(i,d)=>{markDraftA3();p.order.splice(i+d,0,p.order.splice(i,1)[0]);list()}
+ window.applyOrder=reset=>{markDraftA3();p.order=[...presets[reset?'Balanced':el('life').value]];list()}
  list();window.studioStep(0)
  f.onsubmit=e=>{
  e.preventDefault()
@@ -1985,7 +2031,7 @@ function entryPhoto(initial,formNode=$('details')){
  let photo=initial,pending=false,change=0
  const input=$('entryPhoto'),preview=$('photoView'),submit=formNode.querySelector('button:not([type=button])')
  preview.innerHTML=entryPicture(photo)
- $('dropPhoto').onclick=()=>{change++;pending=false;submit.disabled=false;photo='';input.value='';preview.innerHTML=''}
+ $('dropPhoto').onclick=()=>{markDraftA3();change++;pending=false;submit.disabled=false;photo='';input.value='';preview.innerHTML=''}
  input.onchange=async()=>{
  const file=input.files[0];if(!file)return
  const id=++change
@@ -2223,7 +2269,7 @@ async function sampleRestore(){
  const canvas=document.createElement('canvas');canvas.width=240;canvas.height=120
  const g=canvas.getContext('2d');g.fillStyle='#e2ebff';g.fillRect(0,0,240,120);g.fillStyle='#3155a3';g.font='32px Georgia';g.fillText('Blue lotus',48,70)
  r._photo=canvas.toDataURL()
- const f=await packJournal({...fresh,title:'Practice copy',rows:[r]})
+ const f=await packJournal({...fresh,title:'Practice copy',rows:[r]},null)
  downloadCopy({...f,practice:true},'Practice-')
 }
 async function practiceFile(file){
@@ -2309,8 +2355,9 @@ async function hashText(data){
  const bytes=new TextEncoder().encode(data)
  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('')
 }
-async function packJournal(j){
+async function packJournal(j,owner=user,revision=rev){
  const body={format:'my-journal-web',version:j.linkVersion===1?2:1,created:new Date().toISOString(),journal:structuredClone(j)}
+ if(owner){body.owner=owner;body.revision=revision}
  return {...body,checksum:await digestJournal(body)}
 }
 async function unpackJournal(raw,report){
@@ -2350,7 +2397,7 @@ function downloadCopy(file,prefix){
 async function exportAccount(){
  await workOn(async()=>{
  const {journal,...accountData}=await myData('export')
- const body=await packJournal(journal??fresh)
+ const body=await packJournal(journal??fresh,identity.user.id,accountData.revision??null)
  delete body.checksum
  body.account=accountData
  body.checksum=await digestJournal(body)
@@ -2498,11 +2545,81 @@ async function inspectFile11(file){
 }
 
 function vaultView(){
- return (D.linkVersion===1?'<p>Stable record links enabled</p>':btn('Review record links','upgrade11()','on'))+(D.legacy?legacyNote(D)+btn('Download original V2 / V3 export','downloadCopy(JSON.parse(D.legacy),"Original-V2-")'):'')+btn('My data · Storage and reminders','dataPanel()','on')+'<article><h3>Keep a private copy</h3><p>'+D.rows.length+' entries · '+new Blob([js(D)]).size.toLocaleString()+' bytes · Revision '+rev+'</p><p>Includes all sections, settings and trackers. JSON files are unencrypted. Keep a copy on another device.</p>'+btn('Download backup','backup()','primary')+'</article>'+importCard11()+'<article><h3>Restore a journal</h3><p>Choose a web, V2 or V3 JSON file for a preview. Photos are included. On iPhone, use Browse in Files.</p><label>Choose backup<input type=file onchange="readCopy(this.files[0]);this.value=\'\'"></label>'+btn('Browse recovery points','historyList()')+'</article><article><h3>Practice restore</h3><p>Download a fictional entry with a photo, then reopen it here. This test cannot replace your journal.</p>'+btn('Download practice file','sampleRestore()')+'<label>Open practice file<input type=file onchange="practiceFile(this.files[0])"></label></article><article><h3>Start fresh</h3><p>Clear entries and preferences while keeping membership and recovery history.</p>'+btn('Preview reset','previewCopy(structuredClone(fresh),"Reset","RESET")')+'</article>'
+ return (D.linkVersion===1?'<p>Stable record links enabled</p>':btn('Review record links','upgrade11()','on'))+(D.legacy?legacyNote(D)+btn('Download original V2 / V3 export','downloadCopy(JSON.parse(D.legacy),"Original-V2-")'):'')+btn('My data · Storage and reminders','dataPanel()','on')+'<article><h3>Keep a private copy</h3><p>'+D.rows.length+' entries · '+new Blob([js(D)]).size.toLocaleString()+' bytes · Revision '+rev+'</p><p>Includes all sections, settings and trackers. JSON files are unencrypted. Keep a copy on another device.</p>'+btn('Download backup','backup()','primary')+'</article>'+importCard11()+'<article><h3>Restore a journal</h3><p>Choose a web, V2 or V3 JSON file. Older exports without a matching web identity need an identical recovery point. Use Check a backup for read-only inspection. On iPhone, use Browse in Files.</p><label>Choose backup<input type=file onchange="readCopy(this.files[0]);this.value=\'\'"></label>'+btn('Browse recovery points','historyList()')+'</article><article><h3>Practice restore</h3><p>Download a fictional entry with a photo, then reopen it here. This test cannot replace your journal.</p>'+btn('Download practice file','sampleRestore()')+'<label>Open practice file<input type=file onchange="practiceFile(this.files[0])"></label></article><article><h3>Start fresh</h3><p>Choose whether to keep your layout or repeat setup. Both choices require a verified backup.</p>'+btn('Preview reset','resetOptionsA3()')+'</article>'
 }
 const vaultStamp=()=>({uid:user,revision:rev})
 function ensureCurrent(s){
  if(!user||!admitted()||user!==s.uid||s.revision!==rev||busy||dirty)throw Error('Wait for saving to finish and reopen the preview.')
+}
+// A safety check applies to one replacement, account, revision and in-memory journal.
+const safetyA3=new WeakMap()
+async function verifySafetyA3(file,s,next){
+ safetyA3.delete(s)
+ ensureCurrent(s)
+ if(!file||file.size>32*1024*1024)throw Error('Choose a current web backup under 32 MB.')
+ const raw=await file.text()
+ let copy
+ try{copy=JSON.parse(raw)}catch{throw Error('Unreadable file. Choose your current web backup.')}
+ if(copy?.format!=='my-journal-web'||copy.practice||copy.owner!==s.uid||copy.revision!==s.revision)
+ throw Error('Choose a backup from this account and revision. Download a fresh copy below.')
+ const journal=await unpackJournal(raw)
+ if(journal.legacy)await migrateV2(JSON.parse(journal.legacy))
+ await verifyPictures(journal)
+ const current=canonical(journal)
+ if(current!==canonical(D))throw Error('The file differs from your current journal. Download and check a fresh backup.')
+ checkJournal(next)
+ await verifyPictures(next)
+ ensureCurrent(s)
+ if(current!==canonical(D))throw Error('Your journal changed. Reopen the preview.')
+ safetyA3.set(s,{current,target:canonical(next)})
+}
+function resetDraftA3(keep){
+ const next=structuredClone(fresh)
+ if(D.linkVersion===1)next.linkVersion=1
+ if(keep){
+ const profile=profileDefaults()
+ for(const k of ['language','zone','work','start','end','commute','mode','size','motion','order','months']){
+ if(D.profile&&Object.hasOwn(profile,k))profile[k]=structuredClone(D.profile[k])
+ }
+ const standard=Object.values(groups).flat()
+ Object.assign(next,{title:D.title,name:D.name,currency:D.currency,theme:D.theme,profile,hidden:D.hidden.filter(k=>standard.includes(k))})
+ }
+ return checkJournal(next)
+}
+function resetOptionsA3(){
+ modal('Start fresh','<p>Both options remove entries, photos, custom trackers, financial settings, shift overrides and embedded archives. Membership and recovery points stay in place.</p><article><h3>Keep my layout</h3><p>Keep your name, title, currency, theme, language, time zone, usual work hours, Today layout and standard section visibility.</p>'+btn('Preview with layout','previewCopy(resetDraftA3(true),"Keep layout","RESET")','on')+'</article><article><h3>Repeat setup</h3><p>Clear personal preferences and open setup after reset.</p>'+btn('Preview full reset','previewCopy(resetDraftA3(false),"Repeat setup","RESET")')+'</article>')
+}
+function fileIdentityA3(file,next,s){
+ ensureCurrent(s)
+ if(file.format==='my-journal-web'&&Object.hasOwn(file,'owner')){
+ if(file.owner!==s.uid)throw Error('This web backup belongs to a different account. Use Check a backup for a read-only report.')
+ return true
+ }
+ if(file.format==='my-journal-backup'&&file.owner===s.uid)return true
+ // Earlier exports lack web identity or belong to a separate legacy profile.
+ return matchesSavedA3(next,D)
+}
+function matchesSavedA3(next,saved){
+ if(!saved)return false
+ return canonical(next)===canonical(saved)
+}
+async function earlierProofA3(next,label,report,s){
+ ensureCurrent(s)
+ const {data,error}=await client.rpc('journal_history',{point_id:null})
+ ensureCurrent(s)
+ if(error||!Array.isArray(data))throw Error('Could not check recovery points. Try again when connected.')
+ modal('Earlier account format','<p>This file has no matching web account ID. Choose one of your recovery points to compare the full journal before continuing. If none matches, use Check a backup to inspect the file without replacing anything.</p>'+
+ data.map((p,i)=>'<button class=on data-point="'+i+'">Compare revision '+Number(p.rev)+' · '+esc(stamp(p.saved))+'</button>').join(''))
+ const view=box.firstElementChild
+ for(const button of box.querySelectorAll('[data-point]'))button.onclick=()=>workOn(async()=>{
+ const i=Number(button.dataset.point)
+ ensureCurrent(s)
+ const result=await client.rpc('journal_history',{point_id:data[i].id})
+ ensureCurrent(s)
+ if(!box.open||box.firstElementChild!==view)return
+ if(result.error||!matchesSavedA3(next,result.data))throw Error('That recovery point does not match this backup.')
+ previewCopy(next,label,'RESTORE',report)
+ })
 }
 async function readCopy(file){
  if(!file)return
@@ -2510,11 +2627,14 @@ async function readCopy(file){
  await workOn(async()=>{
  if(file.size>32*1024*1024)throw Error('Choose a JSON file under 32 MB.')
  const report=blankReportA2('V2 / V3 JSON')
- const next=await unpackJournal(await file.text(),report)
+ const raw=await file.text()
+ const next=await unpackJournal(raw,report)
  if(next.legacy&&!report.notes)await migrateV2(JSON.parse(next.legacy))
  if(new Blob([js(next)]).size>30*1024*1024)throw Error('Converted journal exceeds 30 MB. Nothing replaced.')
  await verifyPictures(next)
- ensureCurrent(s);previewCopy(next,file.name,'RESTORE',report.notes?report:null)
+ const details=report.notes?report:null
+ if(!fileIdentityA3(JSON.parse(raw),next,s))return earlierProofA3(next,file.name,details,s)
+ previewCopy(next,file.name,'RESTORE',details)
  })
 }
 async function historyList(id=null){
@@ -2539,18 +2659,44 @@ async function historyList(id=null){
 }
 function previewCopy(next,label,word='RESTORE',report=null){
  const s=vaultStamp()
- try{ensureCurrent(s)}catch(e){return alert(e.message)}
+ try{ensureCurrent(s);checkJournal(next)}catch(e){return alert(e.message)}
  const counts=new Map()
  for(const r of next.rows)counts.set(r.type,(counts.get(r.type)||0)+1)
  const same=canonical(next)===canonical(D)
- modal('Preview · '+word,'<p>'+esc(label)+'</p>'+legacyNote(next)+(report?reportView11(report,true):'')+'<article><h3>'+esc(next.title)+'</h3><p>'+D.rows.length+' current entries → '+next.rows.length+' entries · '+next.rows.filter(r=>r._photo).length+' photos · '+next.custom.length+' trackers · '+esc(next.theme)+' · '+esc(next.currency)+'</p>'+Array.from(counts,([k,n])=>esc(k)+' · '+n).join('<br>')+'</article>'+(same?'<p>Already identical. No changes needed.</p>':'<p>This replaces all entries, trackers and settings across devices. Membership stays unchanged. Your previous saved version will be available in recovery points.</p><label>Type '+word+' to confirm<input id=confirmCopy autocomplete=off></label><button id=applyCopy disabled class=primary>Replace journal</button>'))
+ const summary='<p>'+esc(label)+'</p>'+legacyNote(next)+(report?reportView11(report,true):'')+'<article><h3>'+esc(next.title)+'</h3><p>'+D.rows.length+' current entries → '+next.rows.length+' entries · '+next.rows.filter(r=>r._photo).length+' photos · '+next.custom.length+' trackers · '+esc(next.theme)+' · '+esc(next.currency)+'</p>'+Array.from(counts,([k,n])=>esc(k)+' · '+n).join('<br>')+'</article>'
+ const guard='<p>This replaces the journal on all devices. Membership stays unchanged.</p><article><h3>Protect your current journal</h3><p>Download the current journal and choose that same file below. Keep it private. It contains all your entries. The file must match this account, revision and journal.</p>'+btn('Download current backup','backup()','on')+'<label>Verify current backup · revision '+s.revision+'<input type=file id=safetyFile></label><p role=status id=safetyStatus>Waiting for a safety copy.</p></article><label>Type '+word+' to confirm<input id=confirmCopy autocomplete=off></label><button id=applyCopy disabled class=primary>Replace journal</button>'
+ modal('Preview · '+word,summary+(same?'<p>Already identical. No changes needed.</p>':guard))
  if(same)return
- const input=$('confirmCopy'),apply=$('applyCopy')
- input.oninput=()=>apply.disabled=input.value!==word
- apply.onclick=()=>{if(input.value===word)workOn(()=>replaceCopy(next,s))}
+ const input=$('confirmCopy'),apply=$('applyCopy'),file=$('safetyFile'),message=$('safetyStatus')
+ const update=()=>apply.disabled=!safetyA3.has(s)||input.value!==word
+ input.oninput=update
+ file.onchange=async()=>{
+ const selected=file.files[0]
+ file.value='';file.disabled=true;apply.disabled=true
+ message.textContent='Checking your backup…'
+ try{
+ await verifySafetyA3(selected,s,next)
+ message.textContent='Verified against your current journal and revision.'
+ }catch(e){message.textContent='Could not verify. '+e.message}
+ finally{file.disabled=false;update()}
+ }
+ apply.onclick=()=>{
+ if(!box.open||!apply.isConnected||input.value!==word||!safetyA3.has(s)||file.disabled||reviewing)return
+ apply.disabled=true
+ workOn(async()=>{
+ try{await replaceCopy(next,s)}catch(e){
+ safetyA3.delete(s);message.textContent='Reopen the preview and verify a fresh copy.'
+ throw e
+ }
+ if(word==='RESET'&&!next.profile)settings()
+ })
+ }
 }
 async function replaceCopy(next,s){
  ensureCurrent(s);checkJournal(next)
+ const proof=safetyA3.get(s)
+ safetyA3.delete(s)
+ if(!proof||proof.current!==canonical(D)||proof.target!==canonical(next))throw Error('Verify a current backup before replacing the journal.')
  busy=true;box.oncancel=e=>e.preventDefault();box.inert=true;status='Replacing…';render()
  try{
  const rec={owner:user,revision:rev+1,journal:next},table=client.from('journals')
