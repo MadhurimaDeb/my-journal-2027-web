@@ -380,5 +380,37 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  assert.deepEqual(await unpackJournal(js(await packJournal(D))),D)
  console.log('Passed reading history, practice, learning milestones, creator deduplication, custom imports and backup round trips')
 }
+{
+ D=structuredClone(fresh);day='2027-03-01';page='Travel';access='approved'
+ const trip=Object.assign(makeRow('Travel','Forest',day),{End:'2027-03-04',Budget:'100',Packing:['Coat','Hat'].join(String.fromCharCode(10)),'Prepare by':'2027-02-28'})
+ const wish=Object.assign(makeRow('Bucket list','Trails',day),{Target:'2',Completed:'1'})
+ const memory=Object.assign(makeRow('Memories','Sunrise',day),{Trip:'Forest',Wish:'Trails'})
+ const pin=Object.assign(makeRow('Vision board','<Lake>',day),{Board:'Adventures',Wish:'Trails'})
+ const bill=Object.assign(makeRow('Shared','Bus',day),{Trip:'forest',Amount:'10','Conversion rate':'2','Paid by':'A','Participants (comma separated)':'A,B'})
+ const fare=Object.assign(makeRow('Money','Bus',day),{Trip:'Forest',Amount:'10'})
+ D.rows.push(trip,wish,memory,pin,bill,fare)
+ assert.ok(prepareTrip({...trip,End:'2026-12-01'},trip))
+ assert.ok(prepareTrip({...trip}))
+ assert.ok(due(trip,'2027-03-03'));assert.ok(!due(trip,'2027-03-05'));assert.ok(deadlines('2027-02-28').includes(trip))
+ assert.equal(tripNumbers(trip).left,cents(90));assert.equal(tripNumbers(trip).group.spent,cents(20))
+ assert.ok(journeyPanel('Travel',[trip]).includes('Packed · 0 / 2'))
+ assert.ok(journeyPanel('Vision board',[pin]).includes('&lt;Lake&gt;'))
+ assert.ok(journeyPanel('Memories',[memory]).includes('Sunrise'))
+ const originalSave=save;save=()=>{}
+ const nextPin={...pin,Title:'Sunset'}
+ D.rows.push(nextPin);shiftPin(3,1);assert.equal(nextPin.Position,'1');assert.equal(pin.Position,'2')
+ D.rows.pop()
+ packItem(0,1);assert.ok(journeyDetail(trip,0).includes('Packed · 1 / 2'))
+ markWish(1);assert.equal(D.rows[1].Status,'Achieved');assert.ok(D.rows[1]['Achieved on'])
+ markWish(1,true);assert.equal(D.rows[1].Status,'Retired')
+ save=originalSave
+ assert.equal(journeyRefs(trip).length,3)
+ for(const {x,key} of journeyRefs(trip))x[key]='Woods'
+ trip.Title='Woods';assert.equal(memory.Trip,'Woods');assert.equal(tripNumbers(trip).left,cents(90))
+ assert.deepEqual(await unpackJournal(js(await packJournal(D))),D)
+ for(const r of [trip,D.rows[1],pin,memory])for(const k of types[r.type].split('|').slice(travelBase[r.type]))delete r[k.split(/[@=#]/)[0]]
+ assert.deepEqual(await unpackJournal(js(D)),D)
+ console.log('Passed trip dates, packing, separate group costs, wish completion, linked memories, boards and legacy exports')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
