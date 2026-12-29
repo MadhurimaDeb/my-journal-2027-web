@@ -24,6 +24,7 @@ body[data-motion=Reduce] *,body[data-motion=Reduce] *:before{transition:none!imp
 .amounts{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}.amounts h2,.mline b{font-variant-numeric:tabular-nums}.mline{padding:9px 0;border-bottom:1px solid #93756922;overflow-wrap:anywhere}.mline>*{min-width:0;max-width:100%}.mline b{color:var(--a)}.pulse h1{overflow-wrap:anywhere}dialog summary{cursor:pointer;padding:12px 0}
 .lifeNav{margin:8px 0 18px}.lifeNav small{margin-left:auto}#lifeCards article[hidden]{display:none}#lifeCards .mline{min-width:0}#movementForm label{min-width:0}#movementForm input[type=checkbox]{height:18px;width:18px;accent-color:var(--a)}.mline button{overflow-wrap:anywhere;white-space:normal}
 .bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));max-width:550px;gap:5px;text-align:center;margin:16px auto}.track{background:var(--b);height:75px;display:flex;align-items:flex-end;margin:4px auto;width:18px;border-radius:10px;overflow:hidden}.track i{background:var(--a);width:100%;border-radius:10px}.bars small{font-size:12px}label[hidden]{display:none!important}
+#lifeCards label{overflow-wrap:anywhere}#lifeCards input[type=checkbox],#details input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:var(--a)}#lifeCards progress{display:block;margin:12px 0}#lifeCards details p{white-space:pre-wrap}#growImport pre{overflow-wrap:anywhere}#builder textarea,#growImport textarea{min-height:160px}.grid button{overflow-wrap:anywhere;max-width:100%}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -44,6 +45,258 @@ Learning:'Course|Module|Hours#|Resource',Reading:'Author|Status=Yet to buy,Yet t
 Hobbies:'Project|Minutes#|Materials','Creator studio':'Platform|Stage=Idea,Draft,Editing,Scheduled,Published|Link',
 Travel:'End@date|Budget#|Travellers|Stage=Idea,Planning,Booked,Travelling,Completed|Itinerary|Packing',
 'Bucket list':'Category|Owner|Target#|Completed#|Status=Active,Achieved,Retired','Vision board':'Category|Intention',Memories:'Place|People|Trip',Accounts:'Website|Login hint|Password manager reference|Review@date',Focus:'Minutes#'}
+const growBase={Learning:4,Reading:5,Hobbies:3,'Creator studio':3}
+types.Learning+='|Path=Course,Certification,Degree,Personal goal|Milestone|Subtasks|Assignment|Deadline@date|Completed on@date|Achievement'
+types.Reading+='|Purchased@date|Started@date|Finished@date'
+types.Hobbies+='|Hobby|Resource|Progress percent#|Cost#|Finished@date|Sticker=None,🌷,🌙,✨,🍃|Next idea'
+types['Creator studio']='Platform|Stage=Idea,Draft,Recording,Editing,Scheduled,Published|Link|Format|Script|Caption|Storyboard|Shot list|Record on@date|Publish on@date|Views#|Likes#|Equipment wishlist'
+const growHelp={
+ Learning:'Use Title for a topic. Enter its course and module, then list subtasks one per line. Check them off on the topic card.',
+ Reading:'Enter your starting page once. Use Log reading to add dated sessions. Ratings are out of five.',
+ Hobbies:'Minutes is your opening practice time. Log additional sessions on the project card.',
+ 'Creator studio':'Use Record on and Publish on for calendar reminders. Drafts stay in your journal.'
+}
+const subtasks=r=>(r.Subtasks||'').split('\n').map(x=>x.trim()).filter(Boolean)
+const studyComplete=r=>!!(r.done.length||r['Completed on'])
+function studySet(r,indices,date){
+ r._ticks=indices
+ const complete=indices.length===subtasks(r).length&&indices.length>0
+ r.done=complete?[date]:[]
+ r['Completed on']=complete?date:''
+}
+function studyClick(i,n){
+ const r=D.rows[i],prev=r._ticks||[]
+ studySet(r,prev.includes(n)?prev.filter(x=>x!==n):[...prev,n],now());save()
+}
+function studyToggle(r){
+ const done=!studyComplete(r)
+ if(r.Subtasks!==undefined){
+ r._ticks=done?subtasks(r).map((_,i)=>i):[]
+ r['Completed on']=done?now():''
+ }
+ r.done=done?[now()]:[]
+}
+const historyOf=r=>r._sessions||[]
+const sessionTotal=r=>sum(historyOf(r),'amount')
+function logProgress(r,d,n,note=''){
+ if(!Number.isSafeInteger(n)||n<=0||d>now()||!d||iso(dt(d))!==d)return 'Enter a valid date through today and a positive whole number.'
+ const reading=r.type==='Reading',prior=+r['Current page']||0,total=+r['Total pages']
+ if(reading){
+ if(!total||n>total||n<=prior)return 'Enter a page after your current page and within the book.'
+ if(d<(historyOf(r).at(-1)?.date||r.Started||''))return 'Use a date on or after your last reading session.'
+ r['Current page']=String(n);r.Started||=d;r.Status=n===total?'Completed':'Reading'
+ if(n===total)r.Finished=d
+ }
+ if(reading)for(const k of ['Started','Purchased','Finished'])r[k]??=''
+ ;(r._sessions??=[]).push({date:d,amount:reading?n-prior:n,note})
+ return ''
+}
+function sessionForm(i){
+ const r=D.rows[i],reading=r.type==='Reading'
+ form(reading?'Log reading':'Log practice','<p>'+esc(r.Title)+(reading?' · Page '+(+r['Current page']||0)+' of '+(+r['Total pages']||0):'')+'</p>'+field('Date',day>now()?now():day,'date',true)+field(reading?'Page reached':'Minutes','','number',true)+field('Note'),x=>{
+ const error=logProgress(r,x.Date,+x[reading?'Page reached':'Minutes'],x.Note)
+ if(error)return alert(error),false
+ })
+}
+function prepareGrow(r,old){
+ if(!Object.hasOwn(growBase,r.type))return ''
+ if(!r.Title.trim())return 'Enter a title.'
+ if(old?._sessions)r._sessions=old._sessions
+ if(r.type==='Reading'){
+ const n=+r['Current page'],total=+r['Total pages']
+ if(!Number.isSafeInteger(n)||!Number.isSafeInteger(total)||n>total||+r.Rating>5)return 'Check the page counts and rating.'
+ if(historyOf(r).length&&n!==+old['Current page'])return 'Use Log reading to change your page after starting a history.'
+ if(old&&n>+old['Current page']){
+ r['Current page']=old['Current page']
+ const err=logProgress(r,now(),n)
+ if(err)return err
+ }
+ if(total&&n===total){r.Status='Completed';r.Finished||=now()}
+ if(r.Status==='Completed'&&total&&n!==total)return 'The current page must match the total to finish the book.'
+ if(r.Status==='Completed')r.Finished||=now()
+ else r.Finished=''
+ if(n>0&&r.Status!=='Completed')r.Status='Reading'
+ if(r.Started&&r.Finished&&r.Started>r.Finished)return 'Check start and finish dates.'
+ }
+ if(r.type==='Learning'){
+ const names=subtasks(r)
+ if(new Set(names).size!==names.length)return 'Use distinct subtask names.'
+ const checked=new Set((old?._ticks||[]).map(n=>subtasks(old)[n]))
+ r._ticks=names.flatMap((name,i)=>checked.has(name)?[i]:[])
+ if(r['Completed on']){r.done=[r['Completed on']];r._ticks=names.map((_,i)=>i)}
+ else if(old?.['Completed on'])r.done=[]
+ else if(r.done.length)r['Completed on']=r.done[0]
+ }
+ if(r.type==='Hobbies'&&+r['Progress percent']>100)return 'Progress cannot exceed 100%.'
+ if(r.type==='Hobbies'&&+r['Progress percent']===100)r.Finished||=now()
+ return ''
+}
+function growDetail(r,i){
+ if(r.type==='Learning'){
+ const steps=subtasks(r)
+ return steps.map((name,n)=>'<label><input type=checkbox '+(r._ticks?.includes(n)?'checked':'')+' onchange="studyClick('+i+','+n+')"> '+esc(name)+'</label>').join('')+(steps.length?'<progress value="'+(r._ticks?.length||0)+'" max="'+steps.length+'"></progress>':'')
+ }
+ if(r.type==='Reading'||r.type==='Hobbies'){
+ const book=r.type==='Reading',total=+r['Total pages'],logs=historyOf(r)
+ return (book?total?'<p>'+Math.max(0,total-(+r['Current page']||0))+' pages remaining</p>':'<p>Add a total page count to log reading.</p>':'<p>'+(+r.Minutes+sessionTotal(r))+' minutes of practice</p><progress value="'+(+r['Progress percent']||0)+'" max=100></progress>')+
+ (book&&!total?'':btn(book?'Log reading':'Log practice','sessionForm('+i+')','on'))+
+ (logs.length?'<details><summary>History · '+logs.length+' sessions</summary>'+logs.slice().reverse().map(s=>'<p>'+fmt(s.date)+' · '+s.amount+(book?' pages':' min')+'<br>'+esc(s.note)+'</p>').join('')+'</details>':'')
+ }
+ if(r.type==='Creator studio')return btn('Draft a prompt','ideaPrompt('+i+')','on')
+ return ''
+}
+function groupedBy(rs,key){
+ const groups=new Map()
+ for(const r of rs){const name=r[key]||'Unassigned';if(!groups.has(name))groups.set(name,[]);groups.get(name).push(r)}
+ return [...groups]
+}
+function roadmap(rs){
+ return groupedBy(rs,'Course').map(([course,list])=>{
+ const n=list.filter(studyComplete).length
+ return '<article class=pulse><h3>'+esc(course)+'</h3><p>'+n+' of '+list.length+' topics · '+Math.round(100*n/list.length)+'% · '+sum(list,'Hours')+' hours</p><progress value="'+n+'" max="'+list.length+'"></progress>'+groupedBy(list,'Module').map(([m,topics])=>'<details open><summary>'+esc(m)+' · '+topics.filter(studyComplete).length+'/'+topics.length+'</summary>'+topics.map(r=>btn((studyComplete(r)?'✓ ':'○ ')+esc(r.Title),'edit("Learning",'+D.rows.indexOf(r)+')','on')).join('')+btn('Add topic','edit("Learning",-1,'+js({Course:list[0].Course,Module:topics[0].Module})+')')+'</details>').join('')+'</article>'
+ }).join('')
+}
+function growPanel(t,list){
+ if(t==='Learning')return lifeStats([['Topics',list.length],['Completed',list.filter(studyComplete).length],['Study hours',sum(list,'Hours')]])+roadmap(list)
+ if(t==='Reading'){
+ const dates=range(7).map(i=>shift(now(),i-6)),logs=list.flatMap(historyOf)
+ return lifeStats([['Reading',list.filter(r=>r.Status==='Reading').length],['Books completed',list.filter(r=>r.Status==='Completed').length],['Pages today',sum(logs.filter(s=>s.date===now()),'amount')]])+'<details><summary>Seven-day reading history</summary>'+dates.map(d=>moneyLineText(fmt(d),sum(logs.filter(s=>s.date===d),'amount')+' pages')).join('')+'</details>'
+ }
+ if(t==='Hobbies')return lifeStats([['Projects',list.length],['Minutes',sum(list,'Minutes')+sum(list.flatMap(historyOf),'amount')],['Spending',cash(sum(list,'Cost'))]])
+ if(t==='Creator studio')return btn('Import ideas','importPanel("ideas")','on')+btn('Draft a prompt','ideaPrompt()')+'<div class="grid amounts">'+groupedBy(list,'Stage').map(([s,items])=>'<article><h3>'+esc(s)+' · '+items.length+'</h3>'+items.map(moneyJump).join('')+'</article>').join('')+'</div>'
+ return ''
+}
+function ideaPrompt(i){
+ const r=D.rows[i]
+ modal('Draft a prompt','<p>Review and copy this template if you want to use it elsewhere. Nothing is sent automatically.</p><textarea readonly onclick="this.select()">'+esc('Suggest five distinct content ideas for '+(r?.Platform||'my audience')+' about '+(r?.Title||'[topic]')+'. Return a JSON array only. Each object needs a title, platform, format, script, caption and shotList. Use plain strings.')+'</textarea>')
+}
+const fieldCodes={text:'',number:'#',date:'@date',status:'=Planned,Active,Completed,Paused',checkbox:'=No,Yes'}
+function parseSpec(s){
+ const label=s.split(/[@=#]/)[0],suffix=s.slice(label.length)
+ const type=Object.keys(fieldCodes).find(k=>fieldCodes[k]===suffix)
+ if(!type||!/^[A-Za-z][A-Za-z0-9 ]*$/.test(label)||['Title','Date','Notes','type','done','Repeat','Kind','Amount','constructor'].includes(label))throw Error('Use distinct field names beginning with a letter. Title, Date and Notes are already included.')
+ return {label,type}
+}
+function validateFields(fields){
+ const specs=fields.split('|').map(parseSpec)
+ if(new Set(specs.map(s=>s.label)).size!==specs.length)throw Error('Field names must be unique.')
+ return specs
+}
+function trackerSpec(data,existing){
+ if(!data||typeof data.title!=='string'||!Array.isArray(data.fields)||!data.fields.length||data.fields.length>60||Object.keys(data).some(k=>!['title','fields','description'].includes(k))||data.description!==undefined&&typeof data.description!=='string')throw Error('Provide a title and 1–60 fields.')
+ const name=data.title.trim()
+ if(!name||name.length>100||name in types||all().some(t=>t!==existing&&moneyKey(t)===moneyKey(name)))throw Error('Choose a unique tracker name.')
+ const fields=data.fields.map(x=>{
+ if(!x||typeof x.label!=='string'||typeof x.type!=='string'||!Object.hasOwn(fieldCodes,x.type)||Object.keys(x).length!==2||/[|@=#]/.test(x.label))throw Error('Each field needs a label and supported type.')
+ return x.label.trim()+fieldCodes[x.type]
+ }).join('|')
+ validateFields(fields)
+ return {name,fields}
+}
+function trackerDefinition(c){return {title:c.name,fields:validateFields(c.fields)}}
+function trackerBuilder(i=-1,duplicate=false){
+ const old=D.custom[i],spec=old?trackerDefinition(old):{title:'',fields:[]}
+ modal(duplicate?'Duplicate structure':old?'Edit tracker':'Create tracker','<form id=builder>'+field('Name',spec.title+(duplicate?' copy':''),'text',true)+'<p>Every entry includes Title, Date, Notes and an optional photo. Add one field per line as Name: type. Supported types are text, number, date, status and checkbox.</p><label>Fields<textarea required name=spec placeholder="Distance: number&#10;Renewal: date&#10;Stage: status">'+esc(spec.fields.map(x=>x.label+': '+x.type).join('\n'))+'</textarea></label><small>Move lines to reorder fields. With saved entries, keep existing names and types.</small><p role=status id=builderError></p><button class=primary>Save tracker</button></form>')
+ $('builder').onsubmit=e=>{
+ e.preventDefault()
+ try{
+ const f=new FormData(e.target)
+ const fields=f.get('spec').split('\n').filter(x=>x.trim()).map(line=>{
+ const [label,type='text',...rest]=line.split(':')
+ if(rest.length)throw Error('Use one colon per line.')
+ return {label:label.trim(),type:type.trim().toLowerCase()}
+ })
+ const c=trackerSpec({title:f.get('Name'),fields},duplicate?null:old?.name)
+ if(old&&!duplicate){
+ const entries=rows(old.name)
+ if(entries.length&&old.fields.split('|').some(k=>!c.fields.split('|').includes(k)))throw Error('Keep all fields containing historical entries.')
+ for(const r of entries){
+ r.type=c.name
+ for(const x of fields)if(!Object.hasOwn(r,x.label))r[x.label]=fieldCodes[x.type].startsWith('=')?fieldCodes[x.type].slice(1).split(',')[0]:''
+ }
+ D.hidden=D.hidden.map(t=>t===old.name?c.name:t)
+ D.custom[i]=c
+ }else D.custom.push(c)
+ box.close();page=visible(c.name)?c.name:'Custom trackers';save()
+ }catch(err){$('builderError').textContent=err.message}
+ }
+}
+function manageTracker(i,action){
+ const c=D.custom[i]
+ if(action==='export'){
+ const entries=rows(c.name).map(r=>{const copy={...r};delete copy._uid;return copy})
+ downloadCopy({format:'journal-tracker-1',definition:trackerDefinition(c),entries},'Tracker-')
+ return
+ }
+ if(action==='delete'){
+ if(prompt('This removes the tracker and '+rows(c.name).length+' entries. Type DELETE to confirm.')!=='DELETE')return
+ D.rows=D.rows.filter(r=>r.type!==c.name);D.hidden=D.hidden.filter(t=>t!==c.name);D.custom.splice(i,1)
+ }else if(action==='archive')D.hidden=visible(c.name)?[...D.hidden,c.name]:D.hidden.filter(t=>t!==c.name)
+ else D.custom.splice(i+Number(action),0,...D.custom.splice(i,1))
+ save()
+}
+function trackerHub(){
+ return btn('Create tracker','trackerBuilder()','primary')+btn('Import tracker','importPanel("tracker")','on')+'<div class=grid>'+D.custom.map((c,i)=>{
+ const act=(label,k)=>btn(label,'manageTracker('+i+','+js(k)+')')
+ return '<article><h3>'+esc(c.name)+'</h3><p>'+rows(c.name).length+' entries</p>'+(visible(c.name)?btn('Open','go('+js(c.name)+')','primary'):'Archived')+btn('Edit','trackerBuilder('+i+')')+btn('Duplicate','trackerBuilder('+i+',true)')+(i?act('↑ Up',-1):'')+(i<D.custom.length-1?act('↓ Down',1):'')+act('Export', 'export')+act(visible(c.name)?'Archive':'Restore','archive')+act('Delete','delete')+'</article>'
+ }).join('')+'</div>'
+}
+function trackerStats(t,list){
+ return '<div class="grid amounts">'+validateFields(schema(t)).map(({label,type})=>{
+ if(type==='number')return '<article><small>'+esc(label)+' · total</small><h3>'+sum(list,label)+'</h3></article>'
+ if(!['status','checkbox'].includes(type))return ''
+ const n=list.filter(r=>['Yes','Completed'].includes(r[label])).length
+ return '<article>'+esc(label)+' · '+n+' / '+list.length+'<progress max="'+Math.max(1,list.length)+'" value="'+n+'"></progress></article>'
+ }).join('')+'</div>'
+}
+function importIdeas(data){
+ const map={title:'Title',platform:'Platform',format:'Format',script:'Script',caption:'Caption',shotList:'Shot list',storyboard:'Storyboard',date:'Date',notes:'Notes'}
+ if(!Array.isArray(data)||!data.length||data.length>100)throw Error('Provide an array of 1–100 ideas.')
+ const seen=new Set(rows('Creator studio').map(r=>js([moneyKey(r.Title),moneyKey(r.Platform)]))),entries=[]
+ for(const v of data){
+ if(!v||typeof v.title!=='string'||!v.title.trim()||Object.keys(v).some(k=>!Object.hasOwn(map,k)||typeof v[k]!=='string'||v[k].length>20000))throw Error('Each idea needs a title and supported plain text fields.')
+ const r=makeRow('Creator studio',v.title,day)
+ for(const [k,val] of Object.entries(v))r[map[k]]=val.trim()
+ if(!/^\d{4}-\d\d-\d\d$/.test(r.Date)||iso(dt(r.Date))!==r.Date)throw Error('Use a valid YYYY-MM-DD date.')
+ const key=js([moneyKey(r.Title),moneyKey(r.Platform)])
+ if(!seen.has(key))entries.push(r)
+ seen.add(key)
+ }
+ return {entries,skipped:data.length-entries.length}
+}
+function parseTracker(data){
+ const file=data?.format==='journal-tracker-1'
+ const c=trackerSpec(file?data.definition:data),entries=file?data.entries:[]
+ if(!Array.isArray(entries)||entries.length>5000||entries.some(r=>r?.type!==c.name||Object.hasOwn(r,'_uid')))throw Error('Entries must match the tracker.')
+ checkJournal({...fresh,custom:[c],rows:entries})
+ return {c,entries}
+}
+function importPanel(mode){
+ const tracker=mode==='tracker',example=tracker?{title:'Plant log',fields:[{label:'Height',type:'number'},{label:'Watered',type:'checkbox'}]}:[{title:'A quiet morning',platform:'Video',caption:'First light'}]
+ modal(tracker?'Import tracker':'Import ideas','<form id=growImport><p>'+(tracker?'Import a new tracker definition or an exported tracker. Choose a unique name.':'Allowed fields are title, platform, date, format, script, caption, storyboard, shotList and notes. Repeated title and platform pairs are skipped.')+'</p><details><summary>Example JSON</summary><pre style="white-space:pre-wrap">'+esc(js(example))+'</pre></details><label>JSON file<input type=file id=growFile></label><label>Or paste JSON<textarea id=growText></textarea></label><p role=status id=growError></p><button class=primary>Preview import</button></form>')
+ const f=$('growImport'),error=$('growError')
+ f.onsubmit=async e=>{
+ e.preventDefault()
+ const uid=user,revAtOpen=rev,file=$('growFile').files[0]
+ try{
+ if(dirty||busy)throw Error('Wait for saving to finish.')
+ if(file?.size>30000000)throw Error('Maximum import size is 30 MB.')
+ const raw=file?await file.text():$('growText').value
+ if(raw.length>30000000)throw Error('Import too large.')
+ const data=JSON.parse(raw),{c,entries,skipped}=tracker?parseTracker(data):importIdeas(data)
+ if(new Blob([js(D),js(entries),js(c||{})]).size>30000000)throw Error('Combined journal exceeds 30 MB.')
+ if(tracker)await verifyPictures({rows:entries})
+ if(!f.isConnected||!box.open||rev!==revAtOpen||uid!==user)return
+ modal('Preview import',(c?'<h3>'+esc(c.name)+'</h3><p>'+esc(c.fields)+'</p>':'<p>'+skipped+' duplicates skipped</p>')+'<p>'+entries.length+' new entries. Existing entries stay unchanged.</p>'+entries.map(r=>'<p>'+esc(r.Title)+' · '+esc(r.Date)+'</p>').join('')+((c||entries.length)?'<button class=primary id=growConfirm>Confirm import</button>':''))
+ if(c||entries.length)$('growConfirm').onclick=()=>{
+ if(!admitted()||rev!==revAtOpen||uid!==user||dirty||busy)return alert('Reopen the import after saving finishes.')
+ if(c)D.custom.push(c)
+ D.rows.unshift(...entries);page=c?.name||'Creator studio';box.close();save()
+ }
+ }catch(err){error.textContent=err instanceof SyntaxError?'Invalid JSON. Check the file or pasted text.':err.message}
+ }
+}
+
 const oldLife={Wellness:4,Movement:3,'Personal care':3,Kitchen:4,Home:3,Garden:3,Wardrobe:5}
 const lifeTypes=Object.keys(oldLife)
 const lifeFields={
@@ -1029,13 +1282,18 @@ function edit(t,i=-1,seed={}){
  if(!admitted())return
  const defaultDate=page==='Money'&&month()===cycleName(now())?now():day
  let getPhoto,old=D.rows[i],r=old||{Date:defaultDate,...seed}
- let fields=schema(t).split('|').map(s=>{let [k,x]=s.split(/[@=#]/);return field(k,r[k],s.includes('=')?x.split(','):s.endsWith('#')?'number':x||'text',k==='Amount')}).join('')
- form(t,(Object.hasOwn(lifeHelp,t)?'<p>'+esc(lifeHelp[t])+'</p>':'')+(Object.hasOwn(financeHelp,t)?'<p>'+esc(financeHelp[t])+'</p>':'')+(t==='Accounts'?'<p>Never enter passwords or security codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+eventOptions(t,r)+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Photo · optional<input id=entryPhoto type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Remove photo</button>'+(old?btn('Delete','removeRow('+i+')'):''),
+ const userTracker=D.custom.some(c=>c.name===t)
+ let fields=schema(t).split('|').map(s=>{let [k,x]=s.split(/[@=#]/)
+ if(userTracker&&x==='No,Yes')return '<label><input type=checkbox name="'+esc(k)+'" value=Yes '+(r[k]==='Yes'?'checked':'')+'> '+esc(k)+'</label>'
+ if(['Subtasks','Script','Storyboard','Shot list','Caption','Materials'].includes(k)&&Object.hasOwn(growBase,t))return '<label>'+esc(k)+'<textarea name="'+esc(k)+'">'+esc(r[k])+'</textarea></label>'
+ return field(k,r[k],s.includes('=')?x.split(','):s.endsWith('#')?'number':x||'text',k==='Amount')}).join('')
+ form(t,(Object.hasOwn(growHelp,t)?'<p>'+esc(growHelp[t])+'</p>':'')+(Object.hasOwn(lifeHelp,t)?'<p>'+esc(lifeHelp[t])+'</p>':'')+(Object.hasOwn(financeHelp,t)?'<p>'+esc(financeHelp[t])+'</p>':'')+(t==='Accounts'?'<p>Never enter passwords or security codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+eventOptions(t,r)+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Photo · optional<input id=entryPhoto type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Remove photo</button>'+(old?btn('Delete','removeRow('+i+')'):''),
  (x,f)=>{if(scheduled({type:t})&&!prepareEvent(x,old,{...seed,selectedDays:f.getAll("weekday").map(Number)}))return false
  if(scheduled({type:t})&&!readPlan(x,f,old))return alert('Check end date and finish time.'),false
  if(t==='Reading'&&+x['Total pages']&&+x['Current page']>+x['Total pages'])return alert('Check the page count.'),false
+ if(userTracker)for(const spec of validateFields(schema(t)))if(spec.type==='checkbox')x[spec.label]=f.has(spec.label)?'Yes':'No'
  let record={...x,type:t,done:old?.done||[]};const photo=getPhoto();if(photo===false)return false
- const problem=lifeError(record)||financeError(record,old)
+ const problem=prepareGrow(record,old)||lifeError(record)||financeError(record,old)
  if(problem)return alert(problem),false
  if(['Money','Settlements','Shared'].includes(t)&&rows(t).some(v=>v!==old&&v.Date===record.Date&&moneyKey(v.Title)===moneyKey(record.Title)&&cents(v.Amount)===cents(record.Amount)&&v.Kind===record.Kind)&&!confirm('A similar entry exists. Save another copy?'))return false
  if(old?._uid)record._uid=old._uid
@@ -1282,7 +1540,7 @@ function overdue(d){
  return D.rows.filter(r=>visible(r.type)&&oneTask(r)&&!noDate(r)&&startDay(r)<d&&!r.done.length)
 }
 function deadlines(d){
- return D.rows.filter(r=>visible(r.type)&&(lifeDates(r).includes(d)||careOn(r,d)||({'Card bills':r.Generated==='Yes'?r.Due:'',Portfolio:r.Maturity,Commitments:occursIn(r,d,d),Loans:occursIn(r,d,d),Savings:r.Deadline,Accounts:r.Review})[r.type]===d))
+ return D.rows.filter(r=>visible(r.type)&&(lifeDates(r).includes(d)||careOn(r,d)||r.type==='Learning'&&r.Deadline===d&&!studyComplete(r)||r.type==='Creator studio'&&r.Stage!=='Published'&&[r['Record on'],r['Publish on']].includes(d)||({'Card bills':r.Generated==='Yes'?r.Due:'',Portfolio:r.Maturity,Commitments:occursIn(r,d,d),Loans:occursIn(r,d,d),Savings:r.Deadline,Accounts:r.Review})[r.type]===d))
 }
 function upcoming(){
  let lines=[]
@@ -1362,18 +1620,18 @@ function taskMatches(q,filter){
  }).sort(prioritySort).map(r=>item(r,true)).join('')||'<p>No matching tasks.</p>'
 }
 function filterTasks(){$('taskResults').innerHTML=taskMatches($('taskQuery').value,$('taskFilter').value)}
-function toggle(i,d){let r=D.rows[i];if(skipped(r,d))return;r.done=r.done.includes(d)?r.done.filter(x=>x!==d):[...r.done,d];save()}
+function toggle(i,d){let r=D.rows[i];if(r.type==='Learning'){studyToggle(r);save();return}if(skipped(r,d))return;r.done=r.done.includes(d)?r.done.filter(x=>x!==d):[...r.done,d];save()}
 const cash=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:D.currency}).format(n),sum=(rs,k)=>rs.reduce((n,r)=>n+(+r[k]||0),0),expenses=rs=>sum(rs.filter(r=>r.Kind==='Expense'),'Amount')
 function item(r,full=false,occurrence){
- let i=D.rows.indexOf(r),d=occurrence||(due(r,day)?day:startDay(r)),done=r.done.includes(d),check=!skipped(r,d)&&(!scheduled(r)||noDate(r)||due(r,d))&&['Tasks','Rituals','Learning'].includes(r.type)
- let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_plan','_event','_uid'].includes(k)).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
+ let i=D.rows.indexOf(r),d=occurrence||(due(r,day)?day:startDay(r)),done=r.type==='Learning'?studyComplete(r):r.done.includes(d),check=!skipped(r,d)&&(!scheduled(r)||noDate(r)||due(r,d))&&['Tasks','Rituals','Learning'].includes(r.type)
+ let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_plan','_event','_uid','_sessions','_ticks'].includes(k)&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
  let out='<div class="row item">'+(check?btn(done?'✓':'','toggle('+i+','+js(d)+')','check').replace('<button ','<button aria-label="'+(done?'Undo completion':'Mark complete')+'" '):'')+btn('<strong>'+esc(r.Title)+'</strong><br><small>'+info+'</small>','edit('+js(r.type)+','+i+')','grow '+(done?'done':''))+'</div>'
  if(!full)return out
  let extra=careHistory(r)+financeDetail(r,i)+lifeDetail(r,i),pair={Reading:['Current page','Total pages'],'Bucket list':['Completed','Target']}[r.type]
  if(pair&&+r[pair[1]]){let p=Math.round(100*r[pair[0]]/r[pair[1]]);extra='<progress max=100 value="'+p+'"></progress>'+p+'%'}
  if(r.type==='Portfolio')extra='Value '+cash(r.Units*r['Current price'])+' · Change '+cash(r.Units*(r['Current price']-r['Unit cost']))
  if(r.type==='Travel'){let cost=expenses(rows('Money').filter(x=>x.Trip===r.Title));extra='Spent '+cash(cost)+' · Remaining '+cash(r.Budget-cost)+btn('Log expense','edit("Money",-1,'+js({Trip:r.Title})+')')}
- return '<article class=keepsake>'+(D.profile?.mode==='Creative'&&r.Sticker&&r.Sticker!=='None'?'<span class=sticker>'+esc(r.Sticker)+'</span>':'')+'<small>'+esc(r.type)+' · '+(noDate(r)?'Undated':esc(r.Date))+(r._event?.zone?' · '+esc(r._event.zone):'')+'</small>'+out+linkedButtons(r,i)+extra+entryPicture(r._photo)+'<div class=note>'+esc(r.Notes)+'</div></article>'
+ return '<article class=keepsake>'+(D.profile?.mode==='Creative'&&r.Sticker&&r.Sticker!=='None'?'<span class=sticker>'+esc(r.Sticker)+'</span>':'')+'<small>'+esc(r.type)+' · '+(noDate(r)?'Undated':esc(r.Date))+(r._event?.zone?' · '+esc(r._event.zone):'')+'</small>'+out+linkedButtons(r,i)+extra+growDetail(r,i)+entryPicture(r._photo)+'<div class=note>'+esc(r.Notes)+'</div></article>'
 }
 let lastClock
 setInterval(()=>{
@@ -1542,15 +1800,14 @@ function checkJournal(j){
  const sections=Object.values(groups).flat(),schemas=new Map(Object.entries(types))
  for(const c of j.custom){
  check(c&&Object.keys(c).length===2&&str(c.name)&&c.name.trim()&&!(c.name in types)&&!sections.includes(c.name)&&str(c.fields))
- const fields=c.fields.split('|')
- check(new Set(fields).size===fields.length&&fields.every(k=>/^[A-Za-z][A-Za-z0-9 ]*$/.test(k)&&!['Title','Date','Notes','type','done','Repeat','Kind','Amount','constructor'].includes(k)))
+ validateFields(c.fields)
  sections.push(c.name);schemas.set(c.name,c.fields)
  }
  check(j.hidden.every(t=>sections.includes(t)&&!['Today','Settings','Backup'].includes(t)))
  for(const r of j.rows){
  check(r&&schemas.has(r.type)&&str(r.Title)&&r.Title&&date(r.Date)&&str(r.Notes)&&Array.isArray(r.done)&&r.done.every(date))
  let specs=schemas.get(r.type).split('|')
- const original=r.type==='Money'?5:originalFinance[r.type]||oldLife[r.type]
+ const original=r.type==='Money'?5:originalFinance[r.type]||oldLife[r.type]||growBase[r.type]
  if(original&&specs.slice(original).every(s=>!Object.hasOwn(r,s.split(/[@=#]/)[0])))specs=specs.slice(0,original)
  check(!Object.hasOwn(r,'_photo')||validPhoto(r._photo))
  if(Object.hasOwn(r,'_plan')){
@@ -1566,7 +1823,12 @@ function checkJournal(j){
  const e=r._event
  check(e&&scheduled(r)&&Object.keys(e).length===3&&typeof e.undated==='boolean'&&(!e.undated||oneTask(r)&&!r.Time)&&(e.zone===''||options.zone.includes(e.zone)&&validTime(r.Time))&&(e.source===''||idOK(e.source)))
  }
- check(Object.keys(r).length===5+specs.length+(r._uid?1:0)+(r._event?1:0)+(r._photo?1:0)+(r._plan?1:0))
+ if(Object.hasOwn(r,'_ticks'))check(r.type==='Learning'&&Array.isArray(r._ticks)&&new Set(r._ticks).size===r._ticks.length&&r._ticks.every(n=>Number.isInteger(n)&&n>=0&&n<subtasks(r).length))
+ if(Object.hasOwn(r,'_sessions')){
+ check(['Reading','Hobbies'].includes(r.type)&&Array.isArray(r._sessions)&&r._sessions.every(v=>v&&Object.keys(v).length===3&&date(v.date)&&Number.isSafeInteger(v.amount)&&v.amount>0&&str(v.note)))
+ if(r.type==='Reading')check(sessionTotal(r)<=+r['Current page']&&r._sessions.every((v,i)=>!i||v.date>=r._sessions[i-1].date))
+ }
+ check(Object.keys(r).length===5+specs.length+(r._ticks?1:0)+(r._sessions?1:0)+(r._uid?1:0)+(r._event?1:0)+(r._photo?1:0)+(r._plan?1:0))
  for(const s of specs){
  const [k,opts]=s.split(/[@=#]/),v=r[k]
  check(str(v))
@@ -1727,12 +1989,6 @@ async function replaceCopy(next,s){
  finally{busy=false;box.oncancel=null;box.inert=false;render()}
 }
 
-function custom(){
- form('New tracker',field('Name','','text',true)+field('Fields separated by commas','','text',true),x=>{
- let name=x.Name.trim(),fields=x['Fields separated by commas'].split(',').map(v=>v.trim())
- if(!name||name in types||all().includes(name)||new Set(fields).size!==fields.length||fields.some(k=>!/^([A-Za-z][A-Za-z0-9 ]*)$/.test(k)||['Title','Date','Notes','type','done','Repeat','Kind','Amount','constructor'].includes(k)))return alert('Use a unique name and simple, distinct field names.'),false
- D.custom.push({name,fields:fields.join('|')});page=name})
-}
 let sessionTimer=null
 function remaining(s=sessionTimer){return !s?0:s.end?Math.max(0,Math.ceil((s.end-Date.now())/1000)):s.left}
 function startTimer(kind,minutes){
@@ -1779,7 +2035,8 @@ function view(){
  if(financeTypes.includes(page))out+=btn('Money overview','go("Money")','on')
  if(page==='Settings')return out+btn('Personalise journal','settings()','primary')+(user?btn('Change password','passwordDialog()'):'')
  if(page==='Backup')return out+vaultView()
- if(page==='Custom trackers')return out+btn('Create tracker','custom()','primary')+D.custom.map(c=>link(c.name)).join('')
+ if(page==='Custom trackers')return out+trackerHub()
+ if(Object.hasOwn(growBase,page)||D.custom.some(c=>c.name===page))return out+(Object.hasOwn(growBase,page)?growPanel(page,rs):trackerStats(page,rs))+'<label>Filter entries<input type=search oninput="filterLife(this.value)" placeholder="Search titles, fields and notes"></label><div class=grid id=lifeCards>'+rs.map(r=>item(r,true)).join('')+'</div>'
  if(page==='Companion')return out+'<p>Search all visible sections by word, date or category.</p><input placeholder="Search your journal" oninput="findRows(this.value)"><div class=grid id=results></div>'
  if(page==='Focus')out+=focusPanel()
  if(page==='Look back'){
@@ -1788,7 +2045,6 @@ function view(){
  out+='<div class=grid>'+[['Income',income],['Spending',spent],['Net',income-spent]].map(([k,v])=>'<article>'+k+'<h2>'+cash(v)+'</h2></article>').join('')+'</div>'
  out+='<p>'+rs.length+' entries · '+sum(rs.filter(r=>r.type==='Focus'),'Minutes')+' focus minutes · '+rs.filter(r=>r.type==='Journal').length+' reflections</p>'
  }
- if(page==='Learning'){let courses=[...new Set(rs.map(r=>r.Course))];out+=courses.map(c=>{let a=rs.filter(r=>r.Course===c);return '<p>'+esc(c||'Other')+' · '+a.filter(r=>r.done.length).length+' / '+a.length+' topics complete</p>'}).join('')}
  return out+'<div class=grid>'+(rs.map(r=>item(r,true)).join('')||'<article>No entries yet. '+(schema(page)?add(page):'')+'</article>')+'</div>'
 }
 function render(){
