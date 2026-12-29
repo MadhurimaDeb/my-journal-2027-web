@@ -42,7 +42,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 5 · Money | Core released | Accounts, budgets, cash-flow warnings, savings, loans, portfolio, group settlements and reconciled reports |
 | 6 · Wellness and home | Core released | Mood, sleep, movement, care, meals, groceries, home projects, garden and wardrobe schedules |
 | 7 · Learning and creating | Core released | Nested milestones, reading history, hobbies, creator pipeline and custom trackers with validated imports |
-| 8 · Travel and memories | Planned | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
+| 8 · Travel and memories | Core released | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
 | 9 · Reviews and insights | Planned | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
 | 10 · Companion | Planned | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
 | 11 · Release checks | Planned | Physical phone and desktop tests, accessibility, storage limits, recovery rehearsal, security review and release notes |
@@ -184,3 +184,17 @@ Open Explore to find the five updated areas.
 The prompt builder creates text you can copy. The app does not send drafts to an AI service. Natural-language dashboard creation, custom formulas and freeform photo collages remain open.
 
 All automated tests passed, including older reading records, multiple sessions, learning completion, duplicate ideas, invalid imports and backup round trips. [Pages deployment](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52453397315) succeeded. All five forms and both import previews fit a 390 px browser viewport. The live checks stopped before saving or confirming imports. Physical iPhone testing of these new controls remains open.
+
+## Phase 8 · Travel and memories
+
+Open **Explore → Bucket list** to start with a wish, or **Explore → Travel** to plan a trip directly.
+
+- **Travel** groups trips by stage. Set Date to departure, End to return and Prepare by for a reminder. Add one packing item per line, then check items off on the trip card. Add stop creates a dated task for the itinerary and calendar.
+- **Budget and settlement** use the trip title to connect records. Money expenses count against your personal budget. Shared bills use the conversion rate you enter and show balances after settlements. Record your own spending in Money separately. Renaming a uniquely titled trip updates its existing links.
+- **Bucket list** supports repeat counts, target years, estimated costs, achievement dates, retirement and reactivation. You can start a trip, memory or vision card from a wish.
+- **Vision board** groups cards by year and board name. Add a photo or affirmation and use Position or Earlier and Later to arrange cards. Previous years stay available.
+- **Memories** groups entries by month and year. Search the timeline or select Photos only to see a gallery. Link moments to trips, wishes and home or hobby projects. Use one entry per photo. Links match titles, so use distinct names for projects.
+
+The board uses ordered cards. Freeform placement and multi-photo scrapbook layouts remain open. Conversion rates are manual.
+
+Automated checks passed for trip dates and preparation reminders, packing, separate personal and shared totals, wish progress, board order, linked records and legacy backup loading. [GitHub Pages deployed successfully](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52453967600). All four live forms fit a 390 px browser viewport. The gallery filter responded on an empty timeline. No live records were saved during these checks. Physical iPhone verification and live gallery testing with photos remain open.
