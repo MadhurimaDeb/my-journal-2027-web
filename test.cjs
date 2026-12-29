@@ -733,5 +733,58 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  if(previousImage===undefined)delete globalThis.Image;else globalThis.Image=previousImage
  console.log('Passed stable links, duplicate resolution, V2 and older exports, photo undo, isolation, failed upgrade and rollback')
 }
+{
+ const oldUser=user,oldPage=page,oldAccess=access,oldD=D,oldDay=day,oldRev=rev,oldClient=client,oldDirty=dirty,oldBusy=busy
+ const saved=new Map()
+ window.localStorage={getItem:k=>saved.get(k)||null}
+ window.matchMedia=()=>({matches:true})
+ user='planner';page='Today';access='approved';dirty=busy=false
+ startB1();assert.equal(homeB1,'year')
+ window.matchMedia=()=>({matches:false})
+ startB1();assert.equal(homeB1,'today')
+ saved.set('journal.home.planner',js({start:'year',scene:'lake',compact:true,late:false}))
+ startB1();assert.equal(homeB1,'year');assert.ok(prefsB1.compact)
+ user='second';startB1();assert.equal(homeB1,'today');assert.equal(prefsB1.compact,undefined)
+ D=structuredClone(fresh);day=now()
+ const earlier=shift(day,-1),late=makeRow('Tasks','Carry',earlier)
+ const undated=Object.assign(makeRow('Tasks','Inbox',earlier),{_event:{undated:true,zone:'',source:''}})
+ const scheduledTask=makeRow('Tasks','Call',day)
+ const ritual=makeRow('Rituals','Walk',earlier)
+ const skip=Object.assign(makeRow('Rituals','Stretch',earlier),{_plan:{...blankPlan(),skip:[day]}})
+ const later=makeRow('Tasks','Later',shift(day,1))
+ const prior=Object.assign(makeRow('Tasks','Closed',earlier),{done:[earlier]})
+ D.rows=[late,undated,scheduledTask,ritual,skip,later,prior]
+ const plan=planB1(day)
+ assert.deepEqual(plan.open.map(x=>x.r.Title),['Carry','Call','Walk'])
+ assert.deepEqual(plan.tasks,{done:0,count:2})
+ assert.deepEqual(plan.rituals,{done:0,count:1})
+ assert.equal(plan.excluded[0].r.Title,'Stretch')
+ assert.ok(!planB1(shift(day,1)).entries.some(x=>x.r===late))
+ prefsB1.late=false;assert.equal(planB1(day).tasks.count,1);prefsB1.late=true
+ let writes=0
+ client={from(){return {update(rec){this.rec=rec;writes++;return this},eq(){return this},select(){return this},single(){return {data:{revision:this.rec.revision}}}}}}
+ rev=1
+ toggleB1(0,earlier);await Promise.resolve()
+ assert.equal(writes,1);assert.deepEqual(late.done,[earlier])
+ assert.ok(taskMatches('Carry','Completed').includes('Carry'))
+ assert.equal(planB1(day).completed[0].r,late)
+ toggleB1(0,earlier);await Promise.resolve()
+ assert.equal(writes,2);assert.deepEqual(late.done,[])
+ toggleB1(3,day);await Promise.resolve()
+ assert.equal(writes,3);assert.ok(!ritual.done.includes(earlier))
+ toggleB1(4,day);toggleB1(1,day);toggleB1(0,day);assert.equal(writes,3)
+ D.hidden=['Tasks','Journal','Wellness','Focus']
+ assert.equal(planB1(day).tasks.count,0);assert.doesNotMatch(dashboard(),/Carry|Call|Log water|Check in|Open focus/)
+ day='2028-02-29';D.rows=[makeRow('Journal','Private',day)]
+ const grid=yearB1()
+ assert.equal((grid.match(/data-date=/g)||[]).length,366)
+ assert.doesNotMatch(grid,/Private|1 record/)
+ D.hidden=[];assert.match(yearB1(),/1 record/)
+ access='revoked';assert.equal(dashboard(),'')
+ delete window.localStorage;delete window.matchMedia
+ user=oldUser;page=oldPage;access=oldAccess;D=oldD;day=oldDay;rev=oldRev;client=oldClient;dirty=oldDirty;busy=oldBusy
+ startB1()
+ console.log('Passed B1 planner, device choices, skipped and overdue items, undo, single writes, hidden sections and leap year')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
