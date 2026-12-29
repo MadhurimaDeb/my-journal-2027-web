@@ -302,6 +302,66 @@ div.stripC1{padding:12px;border-radius:18px}
 .archiveD2 summary{cursor:pointer;font-weight:bold}
 .progressD2>.cardD2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:center}
 @media(min-width:1100px){.galleryD2:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+body[data-font]:not([data-font=Classic]),body[data-font]:not([data-font=Classic]) :is(h1,h2,h3,.logo,button,input,select,textarea,.tileB1 strong,.week b){font-family:var(--fontD3)}
+body[data-mode=Creative] main{background:radial-gradient(color-mix(in srgb,var(--a) 18%,transparent) 1px,transparent 1px) 0 0/17px 17px}
+body[data-mode=Creative] main article{border-radius:24px 12px 28px 14px;border-color:color-mix(in srgb,var(--a) 21%,transparent)}
+body[data-mode=Creative] main h2:before{content:"✧ ";font-size:.75em}
+body[data-mode=Creative] header .logo:after{content:" ❧";color:var(--a)}
+body[data-tone=Dark]{color:#f9f4eb;color-scheme:dark}
+body[data-tone=Dark] :is(header,.dockB1,dialog,article,article:nth-child(3n+2),input,select,textarea,.homeB1,.dockB1 button:not(.primary),.item,.club article,.heroWorkB3,.pulse){color:#f8f4f2;background:var(--paper);border-color:#ffffff30}
+body[data-tone=Dark] :is(article,article:nth-child(3n+2),dialog,input,select,textarea,.pulse){background:color-mix(in srgb,var(--b) 46%,var(--paper))}
+body[data-tone=Dark] :is(small,.muted){color:#d5ced9}
+body[data-tone=Dark] :is(.primary,.primary:hover){color:#1d1922;background:var(--a)}
+body[data-tone=Dark] :is(.on,button:hover){background:var(--b);color:var(--a)}
+body[data-tone=Dark] .homeB1{--inkB1:#faf6ee;background:transparent}
+body[data-tone=Dark] :is(.skyB1:not(.moonB1),.tileB1,.cardD2,.monthD1,.pixelsD1,.gardenD1 section,.ringD1 b,.bannerC1){color:#203936}
+body[data-tone=Dark] :is(.skyB1,.cardD2,.monthD1,.pixelsD1,.gardenD1 section,.bannerC1) small{color:inherit}
+body[data-tone=Dark] #atlasD1{background:var(--paper);color:inherit}
+body[data-tone=Dark] .gardenD1 section{background:#f4efee}
+body[data-tone=Dark] .pixelsD1{background:#f7f0eb;padding:8px;border-radius:10px}
+body[data-tone=Dark] .progressD2 .cardD2{background:#f4eee7;color:#203936}
+body[data-tone=Dark] .cardD2 button{color:#f8f5ee;background:#35574a}
+body[data-tone=Dark] .monthD1 button:hover{color:#231e24}
+body[data-tone=Dark] .skyB1.moonB1{color:#fff8ed}
+body[data-tone=Dark] .cal button,body[data-tone=Dark] .week button:not(.on){background:var(--b);color:#fff}
+body[data-tone=Dark] .week button.on{background:var(--a);color:#191a1b}
+body[data-tone=Dark] :is(.railD1,.entryB1){border-color:#ffffff32}
+dialog:has(#studio){width:min(980px,100%);height:100dvh;max-height:100dvh;margin:0 auto;border-radius:0;padding:18px clamp(14px,4vw,44px)}
+#studio #look{padding:12px;border-radius:18px;border:1px solid #8885;margin:10px 0}
+#look .skyB1{margin:0 0 8px;height:170px;color:#273731}
+#look .moonB1{color:#fff7ee}
+#look .helloB1{justify-content:center}
+#studio .pair>div{min-width:0}
+#studio summary{font-weight:600}
+#studio>.row:last-child{z-index:3}
+.airD3{position:absolute;inset:0;overflow:hidden;z-index:-2;pointer-events:none}
+.airD3 i{position:absolute;border-radius:100%;background:#fff9;width:3px;height:3px}
+.airD3.Rain i{height:17px;width:1px;background:#effaffbc;transform:rotate(14deg)}
+.airD3.Cloud .mistD3{width:100%;height:58%;background:linear-gradient(#4a586b99,transparent);border-radius:0}
+.airD3.Lively i{--speed:3s}
+.creditD3{position:absolute;bottom:10px;right:14px;color:white;background:#142432ba;border-radius:14px;padding:3px 10px}
+@keyframes fallD3{from{translate:1vw -65px}to{translate:-1vw 65px}}
+@media(prefers-reduced-motion:no-preference){
+body:not([data-motion=Reduce]) .airD3:not(.Still):not(.Cloud) i{animation-name:fallD3;animation-duration:var(--speed,8s);animation-timing-function:linear;animation-iteration-count:infinite}
+body:not([data-motion=Reduce]) .Rain:not(.Still) i{--speed:1.3s}
+}
+body[data-paused=yes] *,body[data-paused=yes] *::before,.pausedD3,.pausedD3 *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+body:has(dialog[open] #studio){overflow:hidden}
+dialog:has(#studio){width:100%;max-width:100%;border:0;padding-inline:max(4%,calc((100% - 970px)/2))}
+.swatchesD3{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:12px 0}
+#studio .swatchesD3 button{display:flex;align-items:center;gap:8px;font:600 14px system-ui;border-radius:14px;min-height:42px}
+.swatchesD3 i{width:16px;aspect-ratio:1;border-radius:50%}
+.swatchesD3 [aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+body[data-tone=Dark] .spaceB2 .heroB2{color:#faf7ef}
+body[data-tone=Dark] .cal button.on{background:var(--a);color:#161822}
+body[data-tone=Dark] .cal button.on small{color:inherit}
+body[data-tone=Dark] .tileB1:hover{background:var(--bgB1);color:#203936}
+body[data-tone=Dark] #atlasD1 .chosenD1{outline-color:#bd7736}
+body[data-tone=Dark] #atlasD1 button:focus-visible{outline:3px solid #dc833b}
+body[data-tone=Dark] .airD3+.creditD3{color:white}
+body[data-tone=Dark] #look .skyB1:not(.moonB1){color:#203936}
+@media(max-width:440px){#studio>.row:last-child button{font-size:13px;padding:7px}#studio>.row:last-child{gap:2px}}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -2053,7 +2113,10 @@ async function permission(){
  if(error||!['owner','approved','locked','pending','declined','revoked'].includes(data))throw Error('Cannot verify access. Reconnect and try again.')
  return data
 }
-function limited(){draftC1=null;subB2='';
+function limited(){draftC1=null;
+ applyD3(defaultsD3(),'Rose',null,0)
+ if(document.body.dataset)for(const k of ['size','mode','motion','font','tone'])delete document.body.dataset[k]
+ pauseD3?.disconnect();subB2='';
  if(document.body.dataset)delete document.body.dataset.homeB1
  observerB1?.disconnect()
  forget11()
@@ -2419,7 +2482,7 @@ function profileDefaults(){
  return {...Object.fromEntries(Object.keys(prompts).map(k=>[k,options[k]?.[0]||''])),order:[...cards],months:seasons.map(()=>''),cover:''}
 }
 function validProfile(p){
- if(!p||typeof p!=='object'||canonical(Object.keys(p).sort())!==canonical(Object.keys(profileDefaults()).sort()))return false
+ if(!p||typeof p!=='object'||canonical(Object.keys(p).filter(k=>k!=='lookD3').sort())!==canonical(Object.keys(profileDefaults()).sort())||Object.hasOwn(p,'lookD3')&&!validD3(p.lookD3))return false
  return Object.keys(prompts).every(k=>typeof p[k]==='string'&&p[k].length<501&&(!options[k]||options[k].includes(p[k])))&&Array.isArray(p.order)&&p.order.length===6&&cards.every(k=>p.order.includes(k))&&Array.isArray(p.months)&&p.months.length===12&&p.months.every(t=>t===''||Object.hasOwn(themes,t))&&(p.cover===''||validPhoto(p.cover))
 }
 function localClock(p=D.profile,date=new Date()){
@@ -2438,7 +2501,128 @@ function routineLine(p,h){
  if(weekend&&p.prompt==='Weekdays')return ''
  return (weekend&&p.weekend)||(h<12?p.morning:h>=17?p.evening:p.start&&p.end?p.work+' · '+p.start+' – '+p.end:'')
 }
-function settings(){
+const choicesD3={
+ tone:['Light','Dark','Device'],font:['Classic','Book','Rounded','Modern','Custom'],
+ scene:['Auto','Meadow','Lake','Winter','Night'],header:['Show','Hide'],
+ strength:['Gentle','Lively','Still'],weather:['Off','Use requested forecast']
+}
+const labelsD3={tone:'Palette brightness',font:'Typography',scene:'Landscape',header:'Illustrated header',strength:'Scene motion',weather:'Weather effects',family:'Installed font name',accent:'Custom accent · #RRGGBB'}
+const hexD3=v=>typeof v==='string'&&(!v||/^#[0-9a-f]{6}$/i.test(v))
+const familyD3=v=>typeof v==='string'&&/^[a-zA-Z0-9 -]{0,60}$/.test(v)
+function defaultsD3(){
+ return {...Object.fromEntries(Object.entries(choicesD3).map(([k,v])=>[k,v[0]])),accent:'',family:'',months:Array(12).fill('')}
+}
+function validD3(v){
+ return !!v&&Object.keys(v).length===Object.keys(defaultsD3()).length&&Object.entries(choicesD3).every(([k,a])=>a.includes(v[k]))&&familyD3(v.family)&&(v.font!=='Custom'||!!v.family.trim())&&hexD3(v.accent)&&Array.isArray(v.months)&&v.months.length===12&&v.months.every(hexD3)
+}
+function lookD3(){
+ if(validD3(D.profile?.lookD3))return D.profile.lookD3
+ const v=defaultsD3()
+ if(prefsB1.scene)v.scene=prefsB1.scene==='lake'?'Lake':'Meadow'
+ return v
+}
+function fontD3(v){
+ return {Book:'Georgia,serif',Rounded:'ui-rounded,"Arial Rounded MT Bold",system-ui',Modern:'system-ui,sans-serif',Custom:'"'+(familyD3(v.family)?v.family.trim():'')+'",system-ui'}[v.font]||''
+}
+function blendD3(a,b,k){
+ return '#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-k)+parseInt(b.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('')
+}
+function contrastD3(a,dark){
+ const lum=x=>[1,3,5].reduce((n,i,j)=>{
+ const c=parseInt(x.slice(i,i+2),16)/255
+ return n+[.2126,.7152,.0722][j]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)
+ },0)
+ for(let i=0;i<=20;i++){
+ const c=blendD3(a,dark?'#ffffff':'#000000',i/20)
+ if(dark?lum(c)>=.57:lum(c)<=.135)return c
+ }
+}
+function paletteD3(theme,p,m,v,device=false){
+ const base=paletteFor(theme,p,m),dark=v.tone==='Dark'||v.tone==='Device'&&device
+ const custom=v.months[m]||(p?.months[m]?'':v.accent)
+ const color=custom&&hexD3(custom)?custom:base[0]
+ const light=custom?[contrastD3(color,false),blendD3(color,'#ffffff',.84),blendD3(color,'#ffffff',.96)]:base
+ return {dark,colors:dark?[contrastD3(color,true),blendD3(color,'#252531',.68),blendD3(color,'#14151c',.91)]:light}
+}
+function sceneryD3(v,m,h){
+ const kind=v.scene==='Auto'?[11,0,1].includes(m)?'Winter':m>=5&&m<=8?'Lake':'Meadow':v.scene
+ return {kind,night:kind==='Night'||h<6||h>=19,twilight:h<9||h>=16}
+}
+function effectD3(v,f,date,h,ms=Date.now()){
+ if(v.weather==='Off'||!f||!(f.expires>ms)||!Array.isArray(f.hours))return ''
+ const item=f.hours.find(row=>{
+ const time=Date.parse(row?.time)
+ if(!Number.isFinite(time))return false
+ const slot=localClock(D.profile,new Date(time))
+ return slot.date===date&&slot.hour===h
+ })
+ const code=item?.data?.next_1_hours?.summary?.symbol_code||''
+ return /snow|sleet/.test(code)?'Snow':/rain/.test(code)?'Rain':/cloud|fog/.test(code)?'Cloud':''
+}
+function skyD3(v,date,h){
+ const scene=sceneryD3(v,dt(date).getMonth(),h)
+ const effect=effectD3(v,forecast,date,h)
+ const kind=effect||(scene.kind==='Winter'?'Snow':'')
+ const particles=kind==='Cloud'?'<i class=mistD3></i>':kind?range(v.strength==='Lively'?65:32).map(i=>'<i style="left:'+((37*i)%100)+'%;top:'+((i*23)%100)+'%;animation-delay:-'+(i*.47).toFixed(2)+'s"></i>').join(''):''
+ return '<div aria-hidden=true class="airD3 '+kind+' '+v.strength+'">'+particles+'</div>'+(effect?'<small class=creditD3>'+effect+' · MET Norway</small>':'')
+}
+function applyD3(v,theme,p,m){
+ const {colors,dark}=paletteD3(theme,p,m,v,window.matchMedia?.('(prefers-color-scheme: dark)').matches)
+ const body=document.body
+ if(body.dataset){
+ body.dataset.tone=dark?'Dark':'Light'
+ body.dataset.font=v.font
+ body.dataset.paused=document.hidden?'yes':'no'
+ }
+ body.style.setProperty('--fontD3',fontD3(v)||'system-ui')
+ colors.forEach((c,i)=>body.style.setProperty(['--a','--b','--paper'][i],c))
+}
+function editorD3(){
+ const v=lookD3(),ask=k=>field('style_'+k,v[k],choicesD3[k]||'text').replace('>style_'+k+'<','>'+labelsD3[k]+'<')
+ return swatchesD3()+'<div class=pair>'+['tone','accent','font','family','scene','header','strength','weather'].map(ask).join('')+'</div><small>Custom uses a font installed on this device, with a system fallback. Colours adjust for readability. A named monthly palette replaces the base accent. A monthly colour takes priority over both.</small><p>Auto uses winter in December–February, lake in June–September and meadow otherwise. A cover photo replaces the illustration. Weather uses only an unexpired forecast you request through Weather on Today.</p>'+btn('Reset appearance','resetD3()','on')
+}
+function wireD3(f,el,getCover){
+ const val=k=>el(k).value
+ const read=()=>({...Object.fromEntries(Object.keys(labelsD3).map(k=>[k,val('style_'+k).trim()])),months:seasons.map((_,i)=>val('color'+i).trim())})
+ const preview=()=>{
+ if(f.querySelector('[data-step="3"]').hidden)return
+ const m=el('previewMonth').selectedIndex,h=localClock({zone:val('zone')}).hour,v=read()
+ const p={months:seasons.map((_,i)=>val('m'+i)==='Default'?'':val('m'+i))}
+ const {dark,colors:[a,b,paper]}=paletteD3(val('theme'),p,m,v,window.matchMedia?.('(prefers-color-scheme: dark)').matches)
+ f.querySelectorAll('[data-swatch]').forEach(b=>b.setAttribute('aria-pressed',String(!v.accent&&b.dataset.swatch===val('theme'))))
+ const cover=getCover(),sky=sceneryD3(v,m,h),font=fontD3(v)
+ $('look').style.cssText='--a:'+a+';--b:'+b+';background:'+paper+';color:'+(dark?'#fffaf4':'#352f35')+';font-family:'+(font||'system-ui')
+ $('look').innerHTML=(v.header==='Hide'?'':'<section class="skyB1 '+(sky.night?'moonB1':'')+'">'+(cover?'<img alt="" src="'+esc(cover)+'">':'<canvas id=sampleD3 aria-hidden=true></canvas>')+'<div class=helloB1><h2 style="font-family:'+(font?'inherit':'Georgia')+'">'+greeting(h,{language:val('language')})+'</h2></div></section>')+
+ '<div class=row><b>'+esc(val('mode'))+' · '+esc(val('style_font')||'')+'</b><span class=push style="background:'+b+';color:'+a+';padding:7px 14px;border-radius:16px">'+a+'</span></div>'
+ if($('sampleD3'))paintB1($('sampleD3'),sky,h)
+ }
+ window.chooseD3=k=>{
+ markDraftA3();el('theme').value=k;el('style_accent').value='';preview()
+ }
+ window.resetD3=()=>{
+ markDraftA3()
+ const v=defaultsD3()
+ for(const k of Object.keys(labelsD3))el('style_'+k).value=v[k]
+ for(const k of ['mode','size','motion','theme'])el(k).selectedIndex=0
+ seasons.forEach((_,i)=>{el('m'+i).selectedIndex=0;el('color'+i).value=''})
+ preview()
+ }
+ f.addEventListener('input',preview)
+ if(window.ResizeObserver){
+ const resize=new ResizeObserver(()=>{if(box.open&&f.isConnected)preview()})
+ resize.observe(f)
+ box.addEventListener('close',()=>resize.disconnect(),{once:true})
+ }
+ const observer=new MutationObserver(preview)
+ observer.observe($('photoView'),{childList:true})
+ box.addEventListener('close',()=>observer.disconnect(),{once:true})
+ return {read,preview}
+}
+function swatchesD3(){
+ return '<div class=swatchesD3 role=group aria-label="Choose base palette">'+Object.entries(themes).map(([k,[a,b]])=>'<button type=button data-swatch="'+k+'" style="background:'+b+';color:'+a+'" onclick="chooseD3(this.dataset.swatch)"><i style="background:'+a+'"></i>'+k+'</button>').join('')+'</div>'
+}
+
+function settings(initial=0){
  const p=structuredClone(D.profile||profileDefaults()),names=['Welcome','Daily life','Details','Appearance','Today']
  if(D.workB3)p.commute=String(workB3().commute)
  const ask=k=>field(k,p[k],options[k]||(['start','end'].includes(k)?'time':k==='commute'?'number':'text')).replace('<label>'+k,'<label>'+prompts[k])
@@ -2449,7 +2633,7 @@ function settings(){
  section(0,'<h3>Your journal</h3><p>Start with the essentials. Skip any optional step. Changes apply only when saved.</p>'+field('name',D.name).replace('>name<','>Your name<')+field('title',D.title,'text',true).replace('>title<','>Journal title<')+fields('country language zone')+field('currency',D.currency,['INR','USD','GBP','EUR','AUD','CAD','JPY','SGD','BDT','AED']).replace('>currency<','>Currency (display only)<'))+
  section(1,'<h3>Your rhythm</h3>'+fields('life household work commute start end morning evening weekend prompt')+'<p>Routine prompts appear on Today, in your selected time zone.</p>')+
  section(2,'<h3>What matters to you</h3><p>Optional planning notes. Leave out bank numbers and passwords.</p>'+fields('income accounts goals interests wellness'))+
- section(3,'<h3>Choose your look</h3><div id=look></div>'+fields('mode size motion')+field('theme',D.theme,['Seasonal',...Object.keys(themes)]).replace('>theme<','>Base palette<')+'<details><summary>Customise each month</summary><div class=pair>'+seasons.map((t,i)=>field('m'+i,p.months[i]||'Default',['Default',...Object.keys(themes)]).replace('>m'+i+'<','>'+new Date(2027,i,1).toLocaleString('en',{month:'long'})+'<')).join('')+'</div></details><label>Optional cover photo<input type=file id=entryPhoto accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Use illustrated landscape</button>')+
+ section(3,'<h3>Choose your look</h3><label>Preview month<select name=previewMonth>'+seasons.map((_,i)=>'<option '+(i===dt(day).getMonth()?'selected':'')+'>'+new Date(2027,i,1).toLocaleString('en',{month:'long'})+'</option>').join('')+'</select></label><div id=look></div>'+fields('mode size motion')+field('theme',D.theme,['Seasonal',...Object.keys(themes)]).replace('>theme<','>Base palette<')+editorD3()+'<details><summary>Customise each month</summary><div class=pair>'+seasons.map((t,i)=>'<div>'+field('m'+i,p.months[i]||'Default',['Default',...Object.keys(themes)]).replace('>m'+i+'<','>'+new Date(2027,i,1).toLocaleString('en',{month:'long'})+'<')+field('color'+i,lookD3().months[i]).replace('>color'+i+'<','>Accent · #RRGGBB<')+'</div>').join('')+'</div></details><label>Optional cover photo<input type=file id=entryPhoto accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Use illustrated landscape</button>')+
  section(4,'<h3>Arrange Today</h3><p>Apply your lifestyle template or move cards individually.</p>'+btn('Use lifestyle order','applyOrder()','on')+btn('Reset order','applyOrder(true)')+'<div id=orderList></div><h3>Visible sections</h3><p>Hiding a section keeps its entries.</p><div class=pair>'+modules.map(t=>'<label><input type=checkbox name=show value="'+esc(t)+'" '+(visible(t)?'checked':'')+'> '+esc(t)+'</label>').join('')+'</div>')+
  '<div class=row>'+btn('Back','studioStep(-1)')+btn('Next','studioStep(-2)','on')+'<button type=submit class="primary push">Save preferences</button></div></form>')
  const f=$('studio'),el=k=>f.elements.namedItem(k)
@@ -2458,11 +2642,7 @@ function settings(){
  f.noValidate=true
  let step=0
  const getCover=entryPhoto(p.cover,f)
- const preview=()=>{
- const m=dt(day).getMonth(),h=localClock({zone:el('zone').value}).hour
- const [a,b]=themes[el('m'+m).value]||paletteFor(el('theme').value,null,m)
- $('look').innerHTML='<section class=hero style="--a:'+a+';--b:'+b+'">'+scene(h,m)+'<h3>'+greeting(h,{language:el('language').value})+' '+esc(el('name').value)+'</h3><small>'+esc(el('mode').value)+'</small></section>'
- }
+ const {preview,read}=wireD3(f,el,getCover)
  f.onchange=preview
  window.studioStep=n=>{
  step=Math.min(4,Math.max(0,n===-1?step-1:n===-2?step+1:n))
@@ -2476,12 +2656,20 @@ function settings(){
  }
  window.moveCard=(i,d)=>{markDraftA3();p.order.splice(i+d,0,p.order.splice(i,1)[0]);list()}
  window.applyOrder=reset=>{markDraftA3();p.order=[...presets[reset?'Balanced':el('life').value]];list()}
- list();window.studioStep(0)
+ list();window.studioStep(initial)
  f.onsubmit=e=>{
  e.preventDefault()
  if(!el('title').value.trim()){window.studioStep(0);el('title').focus();return}
  if(!el('commute').validity.valid){window.studioStep(1);el('commute').reportValidity();return}
  const cover=getCover();if(cover===false)return
+ p.lookD3=read()
+ if(!validD3(p.lookD3)){
+ window.studioStep(3)
+ const k=!hexD3(p.lookD3.accent)?'style_accent':!p.lookD3.months.every(hexD3)?'color'+p.lookD3.months.findIndex(x=>!hexD3(x)):'style_family'
+ if(k.startsWith('color'))f.querySelector('details').open=true
+ el(k).focus()
+ return alert(k==='style_family'?'Use an installed font name with letters, numbers, spaces or hyphens, up to 60 characters.':'Enter a six-digit hex colour such as #785469 or leave it blank.')
+ }
  p.cover=cover||''
  for(const k of Object.keys(prompts))p[k]=el(k).value
  p.months=seasons.map((_,i)=>el('m'+i).value==='Default'?'':el('m'+i).value)
@@ -2882,9 +3070,9 @@ function weatherPanel(){
 }
 const weatherCredit='<small>Forecast by <a href="https://www.met.no/en" target="_blank" rel=noopener>MET Norway</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel=noopener>CC BY 4.0</a> · rounded values</small>'
 function weatherLine(f,d){
- const list=f?.hours.filter(x=>wall(Date.parse(x.time),journalZone()).date===d)||[]
+ const list=Array.isArray(f?.hours)?f.hours.filter(x=>Number.isFinite(Date.parse(x?.time))&&wall(Date.parse(x.time),journalZone()).date===d):[]
  if(!list.length)return ''
- const values=list.map(x=>x.data.instant.details.air_temperature).filter(Number.isFinite)
+ const values=list.map(x=>x.data?.instant?.details?.air_temperature).filter(Number.isFinite)
  if(!values.length)return ''
  return esc(f.place)+' · '+Math.round(Math.min(...values))+'° to '+Math.round(Math.max(...values))+'°C · forecast hours'
 }
@@ -2900,7 +3088,7 @@ async function weatherFetch(){
  const response=await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+lat+'&lon='+lon,{credentials:'omit',referrerPolicy:'no-referrer'})
  if(!response.ok)throw Error()
  const hours=(await response.json()).properties.timeseries
- if(!hours?.length||!status.isConnected||!admitted())throw Error()
+ if(!Array.isArray(hours)||!hours.some(x=>Number.isFinite(x?.data?.instant?.details?.air_temperature))||!status.isConnected||!admitted())throw Error()
  forecast={key,place,hours,expires:Date.now()+3600000}
  }
  status.textContent=weatherLine(forecast,day)||'Choose today or an upcoming day to see a forecast.'
@@ -3172,7 +3360,8 @@ setInterval(()=>{
  if($('scheduleNotes'))$('scheduleNotes').innerHTML=scheduleNotes()
  if(page!=='Today'||!lastClock)return
  const c=localClock()
- if(c.date!==lastClock.date||c.hour!==lastClock.hour){
+ const expired=forecast&&forecast.expires<=Date.now();if(expired)forecast=null;
+ if(expired||c.date!==lastClock.date||c.hour!==lastClock.hour){
  if(day===lastClock.date)day=c.date
  render()
  }
@@ -3185,7 +3374,7 @@ const lateB1=new WeakMap()
 function startB1(){textD2=false;lensD1='all';pixelsD1=false;periodD1='Month';draftC1=null;;subB2='';
  prefsB1={}
  try{const p=JSON.parse(window.localStorage.getItem('journal.home.'+user))
- if(p&&typeof p==='object')prefsB1={start:['today','year'].includes(p.start)?p.start:'auto',scene:p.scene==='lake'?'lake':'meadow',compact:p.compact===true,late:p.late!==false}
+ if(p&&typeof p==='object')prefsB1={start:['today','year'].includes(p.start)?p.start:'auto',...(['meadow','lake'].includes(p.scene)?{scene:p.scene}:{}),compact:p.compact===true,late:p.late!==false}
  }catch{}
  homeB1=['today','year'].includes(prefsB1.start)?prefsB1.start:window.matchMedia?.('(min-width:700px)').matches?'year':'today'
  doneOpenB1=skipOpenB1=false
@@ -3193,13 +3382,13 @@ function startB1(){textD2=false;lensD1='all';pixelsD1=false;periodD1='Month';dra
 function preferencesB1(){
  if(!admitted()||!user)return
  const p=prefsB1
- modal('On this device','<form id=homePrefs><label>Open after sign-in<select name=start><option value=auto>Today on phones, My year on wider screens</option><option value=today>Today</option><option value=year>My year</option></select></label><label>Illustration<select name=scene><option value=meadow>Wild meadow</option><option value=lake>Still lake</option></select></label><p>A custom cover takes priority. Change it in Personalise.</p><label><input type=checkbox name=late '+(p.late!==false?'checked':'')+'> Include overdue tasks in Today</label><label><input type=checkbox name=compact '+(p.compact?'checked':'')+'> Compact planner</label><p>These choices stay in this browser. Your journal still syncs online.</p><button class=primary>Save preferences</button></form>')
+ modal('On this device','<form id=homePrefs><label>Open after sign-in<select name=start><option value=auto>Today on phones, My year on wider screens</option><option value=today>Today</option><option value=year>My year</option></select></label><p>Change your illustrated landscape under Appearance.</p><label><input type=checkbox name=late '+(p.late!==false?'checked':'')+'> Include overdue tasks in Today</label><label><input type=checkbox name=compact '+(p.compact?'checked':'')+'> Compact planner</label><p>These choices stay in this browser. Your journal still syncs online.</p><button class=primary>Save preferences</button></form>')
  const f=$('homePrefs')
- f.elements.start.value=p.start||'auto';f.elements.scene.value=p.scene||'meadow'
+ f.elements.start.value=p.start||'auto'
  f.onsubmit=e=>{
  e.preventDefault()
  if(!admitted()||!user)return
- prefsB1={start:f.elements.start.value,scene:f.elements.scene.value,late:f.elements.late.checked,compact:f.elements.compact.checked}
+ prefsB1={start:f.elements.start.value,...(p.scene?{scene:p.scene}:{}),late:f.elements.late.checked,compact:f.elements.compact.checked}
  try{window.localStorage.setItem('journal.home.'+user,js(prefsB1))}catch{alert('Storage unavailable. These preferences will last only for this session.')}
  box.close();render()
  }
@@ -3460,9 +3649,11 @@ function keysB1(e){
  if(next){e.target.tabIndex=-1;next.tabIndex=0;next.focus()}
 }
 function heroB1(h,p){
- const night=h<6||h>=19
+ const v=lookD3()
+ if(v.header==='Hide')return ''
+ const {night}=sceneryD3(v,dt(day).getMonth(),h)
  const salutation=day===now()?esc(greeting(h))+(D.name?', <em>'+esc(D.name)+'</em>':''):fmt(day,{weekday:'long'})
- return '<section class="skyB1 '+(night?'moonB1':'')+'">'+(D.profile?.cover?'<img alt="" src="'+esc(D.profile.cover)+'">':'<canvas aria-hidden=true id=lakeB1></canvas>')+'<div class=helloB1><small>'+esc(fmt(day))+'</small><h1>'+salutation+'</h1><div>'+p.open.length+' open · '+p.completed.length+' done</div></div></section>'
+ return '<section class="skyB1 '+(night?'moonB1':'')+'">'+(D.profile?.cover?'<img alt="" src="'+esc(D.profile.cover)+'">':'<canvas aria-hidden=true id=lakeB1></canvas>'+skyD3(v,day,h))+'<div class=helloB1><small>'+esc(fmt(day))+'</small><h1>'+salutation+'</h1><div>'+p.open.length+' open · '+p.completed.length+' done</div></div></section>'
 }
 function dashboard(){
  if(!admitted())return ''
@@ -3483,7 +3674,7 @@ function dashboard(){
  const layout=year?(garden?'<div class=row>'+btn('Progress garden','document.getElementById("progressD2").scrollIntoView()','on')+'</div>':'')+yearB1()+garden+open:custom?'<div class=grid>'+order.map(t=>t===planner?open:['Tasks','Rituals'].includes(t)?'':section(t)).join('')+'</div>':
  '<div class="splitB1 '+(!open||!year&&!visible('Journal')?'singleB1':'')+'">'+(open+(visible('Journal')?section('Journal'):''))+'</div>'
  const details=custom?'':order.filter(t=>!['Tasks','Rituals'].includes(t)&&(year||t!=='Journal')).map(section).join('')
- return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Layout','preferencesB1()')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
+ return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Appearance','settings(3)')+btn('Layout','preferencesB1()')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
  (visible('Companion')?'<small class=voiceB1>Speak in English. Your browser may send audio to its speech provider.</small>':'')+
  heroB1(h,p)+(year?'':week)+cardsB1(p,today)+
  (year?'':(day===now()?milestonesC3():'')+dailyMoneyC1(day)+shortcutsB2())+layout+
@@ -3757,8 +3948,13 @@ function headerB1(){
  '<div class=railEndB1>'+state+btn('Personalise','settings()')+account+btn('Sign out','account()')+btn('＋ Add','menu(true)','primary')+'</div>'+
  '<div class=dockB1>'+daily+year+btn('＋','quickB1()','primary').replace('<button ','<button aria-label="Quick add" ')+(visible('Tasks')?link('Tasks'):'')+explore+'</div>'
 }
-let observerB1
+let observerB1,pauseD3
 function drawB1(){
+ if(window.IntersectionObserver){
+ pauseD3??=new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('pausedD3',!e.isIntersecting)))
+ pauseD3.disconnect()
+ app.querySelectorAll('.skyB1,.flameB3,.petal').forEach(el=>pauseD3.observe(el))
+ }
  observerB1?.disconnect()
  if(!admitted()||page!=='Today'||!$('lakeB1')?.getContext)return
  const canvas=$('lakeB1')
@@ -3799,13 +3995,12 @@ function watch(){
  return svg('<g transform="rotate(12 60 60)"><rect x="53" y="5" width="14" height="16" rx="3" fill="#ac8191"/><rect x="46" y="3" width="28" height="9" rx="4" fill="#d4a6b3"/><circle cx="60" cy="65" r="46" fill="#9d7892"/><circle cx="60" cy="62" r="45" fill="#d8b5ce"/><circle cx="60" cy="62" r="37" fill="#fff4e6"/><path d="M60 62V25A37 37 0 0 1 80 93Z" fill="#efb4a1"/>'+Array.from({length:12},(_,i)=>'<path d="M60 29V33" stroke="#89657c" stroke-width="2" transform="rotate('+30*i+' 60 62)"/>').join('')+'<path stroke="#5d4760" stroke-width="4" stroke-linecap="round" d="M60 39V62L42 73"/><circle cx="60" cy="62" r="5" fill="#9e6978"/></g>')
 }
 
-function paintB1(){
- const scene=prefsB1.scene==='lake'
-
- const canvas=$('lakeB1'),w=canvas.clientWidth,h=canvas.clientHeight
+function paintB1(canvas=$('lakeB1'),sky=sceneryD3(lookD3(),dt(day).getMonth(),lastClock.hour),hour=lastClock.hour){
+ const winter=sky.kind==='Winter',scene=sky.kind!=='Meadow'
+ const w=canvas.clientWidth,h=canvas.clientHeight
  if(!w||!h)return
  const scale=Math.min(devicePixelRatio||1,2);canvas.width=w*scale;canvas.height=h*scale
- const c=canvas.getContext('2d'),N=lastClock.hour<6||lastClock.hour>=19,pick=(a,b)=>N?b:a
+ const c=canvas.getContext('2d'),N=sky.night,pick=(a,b)=>N?b:a
  c.scale(scale,scale)
  let seed=6334
  const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
@@ -3814,7 +4009,7 @@ function paintB1(){
  function poly(pts,color){c.beginPath();for(let p of pts)c.lineTo(...p);c.closePath();c.fillStyle=color;c.fill()}
  function gradient(y,end,...colors){const g=c.createLinearGradient(0,y,0,end);colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));c.fillStyle=g;c.fillRect(0,y,w,end-y)}
  const mobile=w<680,s=h*(mobile?.76:.65),sunX=w*(mobile?.822:.612),sunY=h*(mobile?.422:.265),R=h*(mobile?.064:.099)
- gradient(0,s,...pick(['#98bfc8','#efdad0','#ffc699','#fff1c8'],['#15233d','#39466c','#805d78','#f1ad8b']))
+ gradient(0,s,...pick(winter?['#83afc9','#ccdfee','#ffe8dc']:sky.twilight?(hour<12?['#98bfc8','#efdad0','#ffc699','#fff1c8']:['#9986b2','#f29b89','#ffdc95']):['#75b7d2','#cce6e8','#fff6c9'],['#15233d','#39466c','#805d78','#f1ad8b']))
  if(N)for(let i=0;i<110;i++){const x=w*rand(),y=s*rand();oval(x,y,rand()+.3,.7,'#fff6cfb0')}
  for(let i=0;i<24;i++){
  const x=w*rand(),y=s*rand()*.75,sz=rand()*35+16
@@ -3862,6 +4057,37 @@ function paintB1(){
  stroke(x,y,x,s+3+8*k,col,2)
  if(rand()<.23)fir(x,y+1,h*(.035+f*rand()*1.2),col)
  }
+ }
+ if(winter){
+ const snow=pick('#f7faff','#c0d2ed')
+ for(let i=0;i<3;i++){
+ const base=s+(i*.12-.03)*h
+ const bank=[[0,h]]
+ for(let x=0;x<=w+4;x+=4)bank.push([x,base+Math.sin(x/w*9+i*3)*h*.065])
+ poly([...bank,[w,h]],pick(['#bed2df','#dce9f3','#f4f9fc'][i],['#506782','#7487a4','#9aacc5'][i]))
+ }
+ const cabin=w*(mobile?.67:.735),ground=h*.78,u=Math.min(w*.09,h*.29)
+ c.save();c.translate(cabin,ground);c.scale(u,u)
+ c.fillStyle='#804c42';c.fillRect(-.56,-.52,1.17,.55);c.fillRect(.26,-.95,.12,.46)
+ poly([[-.67,-.5],[-.2,-1.01],[.18,-.5]],'#754638')
+ poly([[-.2,-1.01],[.35,-1.01],[.77,-.45],[.17,-.45]],snow)
+ stroke(-.69,-.46,-.2,-1.01,snow,.085)
+ for(const x of [-.39,.21,.42]){
+ c.fillStyle='#ffcb76';c.fillRect(x,-.36,.14,.2)
+ stroke(x+.07,-.36,x+.07,-.16,'#7a4b3b',.018)
+ }
+ c.restore()
+ for(const [x,y,z] of [[.97,.93,.67],[.87,.83,.4],[.91,.9,.5],[.49,.81,.28],[.43,.86,.46],[.17,.93,.59],[.06,.98,.8]]){
+ const X=x*w,Y=y*h,Z=z*h
+ stroke(X,Y,X,Y-Z,'#394959',3)
+ for(let j=0;j<5;j++){
+ const a=Y-Z+j*Z*.135,b=(.08+.024*j)*Z
+ poly([[X,a],[X-b,a+.32*Z],[X+b,a+.32*Z]],pick('#356168','#1e3446'))
+ poly([[X,a],[X-b*.8,a+.23*Z],[X,a+.18*Z],[X+b*.8,a+.24*Z]],snow)
+ }
+ oval(X,Y,Z*.21,3,snow)
+ }
+ return
  }
  if(scene){
  // One tiny sail and its broken reflection
@@ -4572,6 +4798,7 @@ function resetDraftA3(keep){
  for(const k of ['language','zone','work','start','end','commute','mode','size','motion','order','months']){
  if(D.profile&&Object.hasOwn(profile,k))profile[k]=structuredClone(D.profile[k])
  }
+ if(D.profile?.lookD3)profile.lookD3=structuredClone(D.profile.lookD3)
  const standard=Object.values(groups).flat()
  Object.assign(next,{title:D.title,name:D.name,currency:D.currency,theme:D.theme,profile,hidden:D.hidden.filter(k=>standard.includes(k))})
  }
@@ -5140,7 +5367,7 @@ function leaveVoice11(){
  if($('mic10'))$('mic10').textContent='Preview cancelled. Tap Ask or preview to review again.'
  }
 }
-document.addEventListener?.('visibilitychange',()=>{if(document.hidden)leaveVoice11()})
+document.addEventListener?.('visibilitychange',()=>{if(document.body.dataset)document.body.dataset.paused=document.hidden?'yes':'no';if(document.hidden)leaveVoice11()})
 window.addEventListener?.('pagehide',leaveVoice11)
 function listen10(){
  if(document.hidden||listening10||!user||!admitted()||!visible('Companion'))return
@@ -5211,20 +5438,23 @@ function render(){
  stop10()
  if(page!=='Companion'&&window.speechSynthesis?.speaking)window.speechSynthesis.cancel()
  if(!admitted())return limited()
- let palette=paletteFor(D.theme,D.profile,dt(day).getMonth())
+ applyD3(lookD3(),D.theme,D.profile,dt(day).getMonth())
  if(document.body.dataset){
  document.body.dataset.homeB1='yes'
  document.body.dataset.mode=D.profile?.mode||'Everyday'
  document.body.dataset.motion=D.profile?.motion||''
  document.body.dataset.size=D.profile?.size||''
  }
- palette.forEach((v,i)=>document.body.style.setProperty(['--a','--b','--paper'][i],v))
+
  const rail=$('head'),top=rail.scrollTop
  rail.innerHTML=headerB1();rail.scrollTop=top
 
  app.innerHTML=(dirty&&!busy?'<div class=row>'+btn('Export','backup()')+btn('Retry','sync()')+'</div>':'')+(subB2!=='workB3'&&['Calendar','Tasks'].includes(page)?voiceButton11():'')+undoBar11()+undoBarB2()+dataNotice()+promptsB3()+view()
  drawB1();tick()
 }
+window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{
+ if(admitted()&&lookD3().tone==='Device')applyD3(lookD3(),D.theme,D.profile,dt(day).getMonth())
+})
 render()
 if(typeof location!=='undefined'){
  start().then(async()=>{if(!identity){try{await fetchOffer();if($('offerInfo'))$('offerInfo').innerHTML=offerInfo()}catch{}}})
