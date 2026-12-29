@@ -4,9 +4,19 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## Next up · A1
+## Next up · A2
 
-[Implementation order and acceptance checks](IMPLEMENTATION.md) · 28 steps across 11A–11H. Work one step at a time. Start with a read-only report showing which old backup records convert fully, partially or remain archived. Verify preview and cancellation without writing data. Record results here before advancing.
+[Implementation order and acceptance checks](IMPLEMENTATION.md) · 1 of 28 steps complete on this branch. Next, preserve dates, event times and reading history in editable records. Rehearse repeated conversion before expanding to other sections.
+
+## A1 · Read-only backup check completed in review
+
+Open **Explore → Backup → Check a backup**. Choose an original JSON export to see counts by section for editable, partial, archive-only and invalid records. Close the report to leave without changing anything. Restore is a separate action. No backup is uploaded by this report.
+
+V2 and integrated V3 use the same archive envelope. Counts cover recognised collections, dated logs and finance entries. Nested details stay with their parent. Settings and internal IDs are excluded. Web backups count entries once, with embedded originals listed separately. Structurally incompatible files, unreadable images or failed checksums stop the check. This report does not establish ownership or convert additional fields.
+
+[Report implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/cf96c49648f672d506b7353584a2f6e3864dd40c) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/ecb95c8bb1137fd2b62d72f1fb741a9684a1493e)
+
+All 23 automated groups passed. The mixed fixture counted 3 editable, 3 partial and 5 archive-only records. Tests covered invalid dates, damaged files, both web versions, cancellation, unchanged journal and revision, and zero database client calls. A local Chrome harness opened and closed a fictional report with a decoded photo at 390 and 1280 CSS pixels without horizontal dialog overflow. Physical iPhone verification remains separate.
 
 ## Speak · English commands in review
 
@@ -69,7 +79,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 8 · Travel and memories | Core released | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
 | 9 · Reviews and insights | Core released | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
 | 10 · Companion | Core released | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
-| 11A · Preserve data and preview Today | In review · A1 next | Restore fixtures, undo, stable links and visual approval |
+| 11A · Preserve data and preview Today | In review · A2 next | Restore fixtures, undo, stable links and visual approval |
 | 11B · Daily log and work mode | Proposed | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | Proposed | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | Proposed | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
