@@ -146,6 +146,66 @@ assert(!validPhoto('data:image/svg+xml;base64,AAAA'))
 assert(!validPhoto('https://example.org/'))
 await assert.rejects(unpackJournal(js({...archive,practice:true})))
 console.log('Passed V2 conversion, photo round trip and practice file isolation')
+{
+ const original={user,access,page,client,boxOpen:box.open,show:box.showModal,close:box.close}
+ const journal=D,unchanged=js({D,rev,dirty,busy}),oldImage=globalThis.Image
+ let decoded=0,calls=0
+ globalThis.Image=class{async decode(){assert.equal(this.src,photoSample);decoded++}}
+ client=new Proxy({},{get(){calls++;throw Error('No network allowed')}})
+ access='approved';user='test';page='Backup'
+ box.showModal=()=>{box.open=true};box.close=()=>{box.open=false};box.close()
+ $('checking11').isConnected=true
+ const legacy=async state=>js({...v2file,state,checksum:await hashText(js(state))})
+ const old=await report11(js(v2file))
+ assert.equal(old.full,2);assert.equal(old.partial,2);assert.equal(decoded,1)
+ const mixed=structuredClone(v2state)
+ mixed.todos=[{date:'2027-01-03',text:'Buy milk',done:false},{date:'2027-01-03',text:'Call',completed:'2027-01-04',done:true}]
+ mixed.events.push({date:'2027-01-04',title:'Meeting',time:'12:00'})
+ mixed.books[0].date='2027-01-05';mixed.books[0].history={'2027-01-05':4}
+ mixed.medicines=[{days:['Mon'],slots:['08:00']}];mixed.trips=[{title:'Lake'}]
+ mixed.finance.daily.push({amount:200});mixed.finance.months['2027-01']={}
+ mixed.focusSessions=[{minutes:30}]
+ const raw=await legacy(mixed),r=await report11(raw)
+ assert.deepEqual([r.full,r.partial,r.archive,r.invalid],[3,3,5,0])
+ assert.equal(r.sections.get('Tasks').full,1);assert.equal(r.sections.get('Tasks').partial,1)
+ assert.match(reportView11(r),/11 source records/)
+ assert.match(reportView11(r),/Reading totals transfer/)
+ assert.match(reportView11(r),/Becomes a task/)
+ assert.doesNotMatch(reportView11(r),/Buy milk|Meeting|2027-01|replaceCopy|previewCopy|data:image/)
+ const bad=structuredClone(mixed);bad.events[0].date='2027-02-30'
+ const invalid=await legacy(bad)
+ assert.equal((await report11(invalid)).sections.get('Calendar events').invalid,1)
+ await assert.rejects(unpackJournal(invalid))
+ await assert.rejects(report11(js({...v2file,checksum:'bad'})))
+ await assert.rejects(report11(js({...v2file,practice:true})))
+ await assert.rejects(report11('{'))
+ const embedded=await report11(js(await packJournal(converted)))
+ assert.equal(embedded.full,4);assert.ok(embedded.embedded);assert.equal(embedded.archive,0)
+ for(const version of [1,2]){
+ const web={...structuredClone(fresh),rows:[makeRow('Tasks','Buy milk','2027-02-01')]}
+ if(version===2){web.linkVersion=1;web.rows[0]._uid=crypto.randomUUID()}
+ const packed=await packJournal(web)
+ assert.equal(packed.version,version)
+ assert.equal((await report11(js(packed))).sections.get('Tasks').full,1)
+ await assert.rejects(report11(js({...packed,checksum:'bad'})))
+ }
+ assert.match(vaultView(),/read-only report/)
+ await inspectFile11({size:raw.length,text:async()=>raw})
+ assert.match(box.innerHTML,/11 source records/);box.close()
+ let release
+ const pending=inspectFile11({size:raw.length,text:()=>new Promise(resolve=>{release=resolve})})
+ box.close();release(raw);await pending
+ assert.ok(!box.open);assert.doesNotMatch(box.innerHTML,/11 source records/)
+ await inspectFile11({size:33*1024*1024,text:()=>{calls++}})
+ assert.match(box.innerHTML,/under 32 MB/);box.close()
+ await inspectFile11({size:5,text:async()=>'{oops'})
+ assert.match(box.innerHTML,/Unreadable JSON/);box.close()
+ assert.equal(calls,0);assert.equal(journal,D);assert.equal(unchanged,js({D,rev,dirty,busy}))
+ ;({user,access,page,client}=original)
+ Object.assign(box,{open:original.boxOpen,showModal:original.show,close:original.close})
+ if(oldImage===undefined)delete globalThis.Image;else globalThis.Image=oldImage
+ console.log('Passed A1 read-only V2/V3 and web report, counts, invalid files, cancel and zero client calls')
+}
 const setup=profileDefaults()
 assert(validProfile(setup))
 assert.equal(new Set(seasons).size,12)
