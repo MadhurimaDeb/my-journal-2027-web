@@ -19,6 +19,7 @@ body[data-motion=Reduce] *,body[data-motion=Reduce] *:before{transition:none!imp
 :focus-visible{outline:3px solid var(--a);outline-offset:2px}
 @media(max-width:780px){button{min-height:44px}input,select,textarea{font-size:16px}.hero h1,.hero p{max-width:100%}.cover{top:auto;height:155px}.week button,body[data-size=Large] .week button{font-size:12px;padding:8px 1px;min-width:0;flex:1;overflow:hidden}.week b{font-size:18px}.week{gap:1px}.week button:first-child,.week button:last-child{flex:.6;font-size:20px}#studio button{padding:9px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.pulse{background:linear-gradient(115deg,#fff,var(--paper));margin:14px 0}.pulse summary,.planRow summary,form summary,main summary{cursor:pointer;padding:10px 0;color:var(--a)}.planRow{padding-top:9px;border-top:1px solid var(--b)}.planRow .item{border:0}.planRow small{color:var(--a)}.planRow .row button:not(.grow,.check){font-size:13px;background:var(--paper)}.check{min-width:32px;height:32px;min-height:32px}.cal button.on{outline:2px solid var(--a)}#timer{font-variant-numeric:tabular-nums}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -256,7 +257,7 @@ async function refreshGate(){
  const next=await permission()
  if(!['approved','owner'].includes(next)){
  if(!admitted()&&access===next)return; if(admitted()&&dirty)alert('Access changed. Unsaved changes cannot be synced.')
- access=next;user=null;D=structuredClone(fresh);rev=0;dirty=false;box.close();render()
+ sessionTimer=null;access=next;user=null;D=structuredClone(fresh);rev=0;dirty=false;box.close();render()
  }else if(!admitted())await openJournal(identity)
  }catch(e){if(!admitted()){access='offline';render()}}
  finally{busy=false}
@@ -479,24 +480,180 @@ function edit(t,i=-1,seed={}){
  if(!admitted())return
  let getPhoto,old=D.rows[i],r=old||{Date:day,...seed}
  let fields=schema(t).split('|').map(s=>{let [k,x]=s.split(/[@=#]/);return field(k,r[k],s.includes('=')?x.split(','):s.endsWith('#')?'number':x||'text',k==='Amount')}).join('')
- form(t,(t==='Accounts'?'<p>Never enter passwords or security codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Photo · optional<input id=entryPhoto type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Remove photo</button>'+(old?btn('Delete','removeRow('+i+')'):''),
- x=>{if(t==='Reading'&&+x['Total pages']&&+x['Current page']>+x['Total pages'])return alert('Check the page count.'),false
+ form(t,(t==='Accounts'?'<p>Never enter passwords or security codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Photo · optional<input id=entryPhoto type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Remove photo</button>'+(old?btn('Delete','removeRow('+i+')'):''),
+ (x,f)=>{if(scheduled({type:t})&&!readPlan(x,f,old))return alert('Check end date and finish time.'),false
+ if(t==='Reading'&&+x['Total pages']&&+x['Current page']>+x['Total pages'])return alert('Check the page count.'),false
  let record={...x,type:t,done:old?.done||[]};const photo=getPhoto();if(photo===false)return false
  if(photo)record._photo=photo
  if(photo&&new Blob([js(D)]).size+photo.length-(old?._photo?.length||0)>30000000){alert('Journal too large. Remove a photo first.');return false}
- if(old)D.rows[i]=record;else D.rows.unshift(record)})
+ if(!revise(old,record,i,day>now()?day:now()))return alert('Choose a start and end on or after the effective date.'),false})
  getPhoto=entryPhoto(r._photo)
 }
 function removeRow(i){if(confirm('Delete this entry and its history?')){D.rows.splice(i,1);box.close();save()}}
-function due(r,d){if(r.Date===d)return true;if(r.Date>d)return false
- let a=dt(r.Date),b=dt(d)
- return r.Repeat==='Daily'||r.Repeat==='Weekly'&&a.getDay()===b.getDay()||r.Repeat==='Weekdays'&&![0,6].includes(b.getDay())||r.Repeat==='Monthly'&&a.getDate()===b.getDate()||r.type==='Travel'&&r.End>=d}
-function toggle(i,d){let r=D.rows[i];r.done=r.done.includes(d)?r.done.filter(x=>x!==d):[...r.done,d];save()}
+const scheduled=r=>['Tasks','Rituals'].includes(r.type)
+const oneTask=r=>r.type==='Tasks'&&r.Repeat==='Once'
+const daysBetween=(a,b)=>Math.round((dt(b)-dt(a))/86400000)
+const blankPlan=()=>({checked:[],anchor:'',every:1,until:'',week:[],skip:[],finish:'',steps:''})
+function planFields(t,r){
+ if(!scheduled({type:t}))return ''
+ const p=r._plan||blankPlan()
+ return '<details><summary>Schedule & subtasks</summary>'+field('Finish time',p.finish,'time')+'<label>Repeat every N days, weeks or months (uses Repeat above)<input name=interval type=number min=1 max=365 step=1 required value="'+p.every+'"></label>'+field('Repeat until',p.until,'date')+'<p>Weekly days · leave empty to repeat on the start weekday</p><div class=row>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((s,i)=>'<label><input type=checkbox name=weekday value="'+i+'" '+(p.week.includes(i)?'checked':'')+'> '+s+'</label>').join('')+'</div><label>Steps · one per line<textarea name=steps>'+esc(p.steps)+'</textarea></label><small>For recurring items, changes to the schedule apply from today or the selected future day. Earlier dates are preserved.</small></details>'
+}
+function readPlan(x,f,old){
+ const p={checked:old?._plan&&old._plan.steps===x.steps?old._plan.checked:[],anchor:old?.Date===x.Date&&old.Repeat===x.Repeat?old._plan?.anchor||"":"",every:Number(x.interval),until:x['Repeat until'],week:f.getAll('weekday').map(Number),finish:x['Finish time'],steps:x.steps,skip:old?._plan?.skip||[]}
+ for(const k of ['interval','weekday','Repeat until','Finish time','steps'])delete x[k]
+ if(!Number.isInteger(p.every)||p.every<1||p.every>365||p.until&&p.until<x.Date||p.finish&&x.Time&&p.finish<=x.Time)return false
+ x._plan=p
+ return true
+}
+function due(r,d){
+ if(r.Date>d)return false
+ if(!scheduled(r))return r.Date===d||r.type==='Travel'&&r.End>=d
+ const p=r._plan||blankPlan()
+ if(p.until&&d>p.until)return false
+ if(r.Repeat==='Once')return r.Date===d
+ const base=p.anchor||r.Date,a=dt(base),b=dt(d),w=(b.getDay()+6)%7,start=(a.getDay()+6)%7
+ if(r.Repeat==='Weekly')return (p.week.length?p.week.includes(w):w===start)&&Math.floor((daysBetween(base,d)+start)/7)%p.every===0
+ if(r.Repeat==='Monthly')return a.getDate()===b.getDate()&&((b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth())%p.every===0
+ if(r.Repeat==='Weekdays')return w<5
+ return daysBetween(base,d)%p.every===0
+}
+const skipped=(r,d)=>!!r._plan?.skip.includes(d)
+function revise(old,r,i,cut){
+ if(old&&scheduled(old)&&!oneTask(old)&&old.Date<cut&&(!old._plan?.until||old._plan.until>=cut)){
+ if(r.Date<cut&&r.Date!==old.Date)return false
+ const prev=structuredClone(old)
+ prev._plan??=blankPlan()
+ prev._plan.until=shift(cut,-1)
+ prev.done=prev.done.filter(d=>d<cut)
+ prev._plan.skip=prev._plan.skip.filter(d=>d<cut)
+ r.done=r.done.filter(d=>d>=cut)
+ r._plan.skip=r._plan.skip.filter(d=>d>=cut)
+ if(r.Date===old.Date){
+ if(r.Repeat===old.Repeat)r._plan.anchor=old._plan?.anchor||old.Date
+ r.Date=cut
+ }
+ if(r.Date<cut||r._plan.until&&r._plan.until<r.Date)return false
+ D.rows.splice(i,1,r,prev)
+ }else if(old)D.rows[i]=r
+ else D.rows.unshift(r)
+ return true
+}
+function skipDay(i){
+ const r=D.rows[i]
+ if(!scheduled(r)||oneTask(r)||!due(r,day))return
+ r._plan??=blankPlan()
+ r._plan.skip=skipped(r,day)?r._plan.skip.filter(d=>d!==day):[...r._plan.skip,day]
+ r.done=r.done.filter(d=>d!==day);save()
+}
+function postpone(i){
+ const r=D.rows[i]
+ if(!oneTask(r)||r.done.length)return
+ r.Date=shift(day,1);if(r._plan)r._plan.until='';save()
+}
+const applicable=d=>D.rows.filter(r=>visible(r.type)&&scheduled(r)&&due(r,d)&&!skipped(r,d))
+function tally(start,n){
+ let count=0,done=0,missed=0
+ const current=now()
+ for(let i=0;i<n;i++){
+ const d=shift(start,i)
+ for(const r of applicable(d)){count++;if(r.done.includes(d))done++;else if(d<current&&!oneTask(r))missed++}
+ }
+ return {count,done,missed,percent:count?Math.round(100*done/count):0}
+}
+function overdue(d){
+ return D.rows.filter(r=>visible(r.type)&&oneTask(r)&&r.Date<d&&!r.done.length)
+}
+function deadlines(d){
+ return D.rows.filter(r=>visible(r.type)&&({Loans:r.Due,Savings:r.Deadline,Accounts:r.Review,Kitchen:r.Expiry,'Personal care':r.Expiry,Garden:r['Last watered']&&+r['Water every (days)']>0?shift(r['Last watered'],+r['Water every (days)']):''})[r.type]===d)
+}
+function upcoming(){
+ let lines=[]
+ for(let i=0;i<=7;i++){
+ const d=shift(day,i)
+ const list=new Set([...deadlines(d),...(i?applicable(d).filter(r=>!r.done.includes(d)&&r.Repeat!=='Daily'):[])])
+ for(const r of list)lines.push('<div><small>'+esc(fmt(d,{weekday:'short',day:'numeric',month:'short'}))+' · '+esc(r.type)+'</small>'+btn(esc(r.Title),'edit('+js(r.type)+','+D.rows.indexOf(r)+')')+'</div>')
+ }
+ return lines.length?'<details><summary>Reminders · through '+fmt(shift(day,7),{month:'short',day:'numeric'})+' ('+lines.length+')</summary>'+lines.join('')+'</details>':''
+}
+function stepList(r,d,i){
+ const p=r._plan
+ if(!p?.steps)return ''
+ return '<details><summary>Steps</summary>'+p.steps.split('\n').map((s,n)=>!s.trim()?'':'<label><input type=checkbox '+(p.checked.includes(d+'|'+n)?'checked ':'')+(skipped(r,d)?'disabled ':'')+'onchange="stepMark('+i+',&quot;'+d+'&quot;,'+n+')"> '+esc(s)+'</label>').join('')+'</details>'
+}
+function stepMark(i,d,n){
+ const p=D.rows[i]._plan,k=d+'|'+n
+ p.checked=p.checked.includes(k)?p.checked.filter(x=>x!==k):[...p.checked,k]
+ save()
+}
+function scheduleNotes(){
+ const list=applicable(day).filter(r=>r.Time&&!r.done.includes(day)).sort(prioritySort)
+ const p=D.profile,weekday=![0,6].includes(dt(day).getDay())
+ const work=weekday&&p?.start&&p?.end&&p.start<p.end
+ const notes=[]
+ if(work)notes.push(esc(p.work)+' · '+esc(p.start)+' – '+esc(p.end))
+ let lastEnd=''
+ for(const r of list){
+ const finish=r._plan?.finish||r.Time
+ const overlap=r.Time<lastEnd||work&&r.Time<p.end&&(finish>p.start||r.Time>=p.start)
+ if(overlap)notes.push('Time overlap · '+esc(r.Time)+' '+esc(r.Title))
+ if(finish>lastEnd)lastEnd=finish
+ }
+ if(list.length){
+ const t=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:p&&p.zone!=='Device'?p.zone:undefined}).format(new Date())
+ const next=list.find(r=>day!==now()||r.Time>=t)
+ if(next)notes.unshift('Next · '+esc(next.Time)+' '+esc(next.Title))
+ const late=day===now()?list.filter(r=>r.Time<t):[]
+ if(late.length)notes.push('Past start time · '+late.map(r=>esc(r.Title)).join(', '))
+ }
+ return notes.length?'<div role=status>'+notes.join('<br>')+'</div>':''
+}
+function planRow(r,d){
+ const i=D.rows.indexOf(r),skip=skipped(r,d),done=r.done.includes(d)
+ const label=skip?'Not required':done?'Done':d<now()?oneTask(r)?'Overdue':'Missed':d>now()?'Upcoming':'Pending'
+ return '<div class=planRow><div class=row><small>'+esc([r.Time,r._plan?.finish].filter(Boolean).join(' – '))+' '+esc(r.Priority||r.Period||'')+' · '+label+'</small><span class=push></span>'+(oneTask(r)?(!done&&d<=day?btn('Tomorrow','postpone('+i+')'):''):btn(skip?'Include':'Skip today','skipDay('+i+')'))+'</div>'+item(r,false,d)+stepList(r,d,i)+'</div>'
+}
+function prioritySort(a,b){
+ const rank={High:0,Normal:1,Low:2}
+ return (a.Time||'99').localeCompare(b.Time||'99')||(rank[a.Priority]??1)-(rank[b.Priority]??1)
+}
+function dailyPanel(){
+ const totals=tally(day,1),late=overdue(day),minutes=sum(rows('Focus').filter(r=>r.Date===day),'Minutes')
+ return '<article class=pulse><div class=row><div><small>DAILY PROGRESS</small><h2>'+(totals.count?totals.percent+'% · '+totals.done+' of '+totals.count:'A clear schedule')+'</h2></div><span class=push></span>'+(visible('Focus')?btn(minutes+' min · Focus','go("Focus")','on'):'')+btn('Day review','dayReview()','primary')+'</div><progress aria-label="Daily progress" max=100 value="'+totals.percent+'"></progress><div id=scheduleNotes>'+scheduleNotes()+'</div>'+(late.length?'<details open><summary>Still open · '+late.length+'</summary>'+late.map(r=>'<small>'+daysBetween(r.Date,day)+' days since '+esc(r.Date)+'</small>'+planRow(r,r.Date)).join('')+'</details>':'')+upcoming()+'</article>'
+}
+function dayReview(){
+ const t=tally(day,1),left=applicable(day).filter(r=>!r.done.includes(day))
+ const summary=t.done+' of '+t.count+' completed.'+(left.length?'\nStill open: '+left.map(r=>r.Title).join(', '):'')+(visible('Focus')?'\nFocus: '+sum(rows('Focus').filter(r=>r.Date===day),'Minutes')+' min':'')+'\n\nWhat went well today?\n'
+ const recap=rows('Journal').find(r=>r.Date===day&&r.Title==='Day review')
+ modal('Day review','<p>'+fmt(day)+' · '+t.done+' of '+t.count+' completed</p>'+left.map(r=>'<p>○ '+esc(r.Title)+'</p>').join('')+'<p>Skipped routines are excluded. Open one-time tasks stay visible.</p>'+btn('Completion history','reportPlan()','on')+(visible('Journal')?btn(recap?'Edit reflection':'Save a reflection','edit("Journal",'+(recap?D.rows.indexOf(recap):-1)+','+js({Title:'Day review',Notes:summary})+')','primary'):''))
+}
+function reportPlan(){
+ const y=day.slice(0,4),starts=[day,shift(day,-((dt(day).getDay()+6)%7)),month()+'-01',y+(dt(day).getMonth()<6?'-01-01':'-07-01'),y+'-01-01']
+ modal('Completion history','<p>Through '+fmt(day)+' · visible tasks and rituals</p>'+starts.map((s,i)=>{
+ const t=tally(s,daysBetween(s,day)+1)
+ return '<p>'+['Day','Week','Month','Half year','Year'][i]+' · '+t.done+' / '+t.count+' · '+t.missed+' missed repeats</p><progress value="'+t.percent+'" max=100></progress>'
+ }).join(''))
+}
+function agenda(){
+ const list=[...new Set([...D.rows.filter(r=>visible(r.type)&&due(r,day)),...deadlines(day)])].sort(prioritySort)
+ return '<article><div class=row><h2>'+fmt(day)+'</h2>'+btn('Open day','pick(day)','on')+(visible('Tasks')?add('Tasks'):'')+'</div><div id=scheduleNotes>'+scheduleNotes()+'</div>'+list.map(r=>scheduled(r)?planRow(r,day):'<small>'+esc(r.type)+'</small>'+item(r)).join('')+(list.length?'':'<p>No plans yet.</p>')+'</article>'
+}
+function taskList(){
+ return '<article><label>Search tasks<input id=taskQuery type=search oninput="filterTasks()"></label><label>Show<select id=taskFilter onchange="filterTasks()"><option>All</option><option>Open</option><option>Overdue</option><option>High priority</option><option>Completed</option></select></label></article><div id=taskResults class=grid>'+taskMatches('','All')+'</div>'
+}
+function taskMatches(q,filter){
+ return rows('Tasks').filter(r=>{
+ const done=r.done.includes(oneTask(r)?r.Date:day)
+ return [r.Title,r.Project,r.Notes,r.Trip].join(' ').toLowerCase().includes(q.toLowerCase())&&({'All':true,Open:!done,Overdue:oneTask(r)&&!done&&r.Date<day,'High priority':r.Priority==='High',Completed:done})[filter]
+ }).sort(prioritySort).map(r=>item(r,true)).join('')||'<p>No matching tasks.</p>'
+}
+function filterTasks(){$('taskResults').innerHTML=taskMatches($('taskQuery').value,$('taskFilter').value)}
+function toggle(i,d){let r=D.rows[i];if(skipped(r,d))return;r.done=r.done.includes(d)?r.done.filter(x=>x!==d):[...r.done,d];save()}
 const cash=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:D.currency}).format(n),sum=(rs,k)=>rs.reduce((n,r)=>n+(+r[k]||0),0),expenses=rs=>sum(rs.filter(r=>r.Kind==='Expense'),'Amount')
-function item(r,full=false){
- let i=D.rows.indexOf(r),d=due(r,day)?day:r.Date,done=r.done.includes(d),check=['Tasks','Rituals','Learning'].includes(r.type)
- let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo'].includes(k)).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
- let out='<div class="row item">'+(check?btn(done?'✓':'','toggle('+i+','+js(d)+')','check'):'')+btn('<strong>'+esc(r.Title)+'</strong><br><small>'+info+'</small>','edit('+js(r.type)+','+i+')','grow '+(done?'done':''))+'</div>'
+function item(r,full=false,occurrence){
+ let i=D.rows.indexOf(r),d=occurrence||(due(r,day)?day:r.Date),done=r.done.includes(d),check=!skipped(r,d)&&(!scheduled(r)||due(r,d))&&['Tasks','Rituals','Learning'].includes(r.type)
+ let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_plan'].includes(k)).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
+ let out='<div class="row item">'+(check?btn(done?'✓':'','toggle('+i+','+js(d)+')','check').replace('<button ','<button aria-label="'+(done?'Undo completion':'Mark complete')+'" '):'')+btn('<strong>'+esc(r.Title)+'</strong><br><small>'+info+'</small>','edit('+js(r.type)+','+i+')','grow '+(done?'done':''))+'</div>'
  if(!full)return out
  let extra='',pair={Reading:['Current page','Total pages'],Savings:['Saved','Target'],Loans:['Paid','Principal'],'Bucket list':['Completed','Target']}[r.type]
  if(pair&&+r[pair[1]]){let p=Math.round(100*r[pair[0]]/r[pair[1]]);extra='<progress max=100 value="'+p+'"></progress>'+p+'%'}
@@ -507,7 +664,9 @@ function item(r,full=false){
 }
 let lastClock
 setInterval(()=>{
- if(!admitted()||page!=='Today'||box.open||!lastClock)return
+ if(!admitted()||box.open)return
+ if($('scheduleNotes'))$('scheduleNotes').innerHTML=scheduleNotes()
+ if(page!=='Today'||!lastClock)return
  const c=localClock()
  if(c.date!==lastClock.date||c.hour!==lastClock.hour){
  if(day===lastClock.date)day=c.date
@@ -519,14 +678,14 @@ const month=()=>day.slice(0,7),monthRows=()=>D.rows.filter(r=>r.Date.startsWith(
 function dashboard(){
  if(!admitted())return ""
  lastClock=localClock();let h=lastClock.hour,m=dt(day).getMonth(),start=shift(day,-((dt(day).getDay()+6)%7)),today=D.rows.filter(r=>due(r,day)&&visible(r.type))
- return '<section class=hero>'+(D.profile?.cover?'<img class=cover src="'+D.profile.cover+'" alt="">':scene(h,m))+'<div class=label>'+fmt(day)+'</div><h1>'+(day===now()?greeting(h)+(D.name?', '+esc(D.name):''):'Your day')+'</h1><p>'+esc(routineLine(D.profile,h)||'A little progress every day.')+'</p>'+(visible('Journal')?btn('Write a reflection','edit("Journal")','primary'):'')+'</section><div class=week>'+btn('‹','pick(shift(day,-7))')+range(7).map(i=>{let d=shift(start,i);return btn(fmt(d,{weekday:'short'})+'<b>'+dt(d).getDate()+'</b>','pick('+js(d)+')',day===d?'on':'')}).join('')+btn('›','pick(shift(day,7))')+'</div><div class=grid>'+(D.profile?.order||cards).filter(visible).map((t,i)=>{
- let rs=today.filter(r=>r.type===t).sort((a,b)=>(a.Time||'').localeCompare(b.Time||'')),n=rs.filter(r=>r.done.includes(day)).length
- return '<article><div class=row><h2><span aria-hidden=true class=motif>'+({Tasks:'✎',Rituals:'☀',Journal:'❀',Money:'◈',Wellness:'♡',Kitchen:'♨'})[t]+'</span>'+(({Tasks:'Priorities',Rituals:'Daily rituals',Journal:'Reflections',Kitchen:'On the menu'})[t]||t)+'</h2><span class=push>'+add(t)+'</span></div>'+(rs.length&&['Tasks','Rituals'].includes(t)?n+' / '+rs.length+' complete<progress value="'+n+'" max="'+rs.length+'"></progress>':'')+(t==='Money'?'<h3>'+cash(expenses(rs))+' spent</h3>':'')+(rs.map(r=>item(r)).join('')||'<p class=muted>'+({Tasks:'What matters most today?',Rituals:'Start a habit you’d like to keep.',Journal:'What made you smile today?',Money:'Log a purchase or income.',Wellness:'Check in with your body.',Kitchen:'Plan your next meal.'})[t]+'</p>')+link(t)+'</article>'}).join('')+'</div>'+today.filter(r=>!['Tasks','Rituals','Journal','Money','Wellness','Kitchen'].includes(r.type)).map(r=>item(r)).join('')
+ return '<section class=hero>'+(D.profile?.cover?'<img class=cover src="'+D.profile.cover+'" alt="">':scene(h,m))+'<div class=label>'+fmt(day)+'</div><h1>'+(day===now()?greeting(h)+(D.name?', '+esc(D.name):''):'Your day')+'</h1><p>'+esc(routineLine(D.profile,h)||'A little progress every day.')+'</p>'+(visible('Journal')?btn('Write a reflection','edit("Journal")','primary'):'')+'</section><div class=week>'+btn('‹','pick(shift(day,-7))')+range(7).map(i=>{let d=shift(start,i);return btn(fmt(d,{weekday:'short'})+'<b>'+dt(d).getDate()+'</b>','pick('+js(d)+')',day===d?'on':'')}).join('')+btn('›','pick(shift(day,7))')+'</div>'+dailyPanel()+'<div class=grid>'+(D.profile?.order||cards).filter(visible).map((t,i)=>{
+ let rs=today.filter(r=>r.type===t).sort(prioritySort),required=rs.filter(r=>!skipped(r,day)),n=required.filter(r=>r.done.includes(day)).length
+ return '<article><div class=row><h2><span aria-hidden=true class=motif>'+({Tasks:'✎',Rituals:'☀',Journal:'❀',Money:'◈',Wellness:'♡',Kitchen:'♨'})[t]+'</span>'+(({Tasks:'Priorities',Rituals:'Daily rituals',Journal:'Reflections',Kitchen:'On the menu'})[t]||t)+'</h2><span class=push>'+add(t)+'</span></div>'+(required.length&&['Tasks','Rituals'].includes(t)?n+' / '+required.length+' complete<progress value="'+n+'" max="'+required.length+'"></progress>':'')+(t==='Money'?'<h3>'+cash(expenses(rs))+' spent</h3>':'')+(rs.map(r=>scheduled(r)?planRow(r,day):item(r)).join('')||'<p class=muted>'+({Tasks:'What matters most today?',Rituals:'Start a habit you’d like to keep.',Journal:'What made you smile today?',Money:'Log a purchase or income.',Wellness:'Check in with your body.',Kitchen:'Plan your next meal.'})[t]+'</p>')+link(t)+'</article>'}).join('')+'</div>'+today.filter(r=>!['Tasks','Rituals','Journal','Money','Wellness','Kitchen'].includes(r.type)).map(r=>item(r)).join('')
 }
 function nextMonth(n){let d=dt(month()+'-01');d.setMonth(d.getMonth()+n);day=iso(d);render()}
 function calendar(){
  let first=month()+'-01',last=new Date(dt(day).getFullYear(),dt(day).getMonth()+1,0).getDate()
- return '<div class=cal>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat((dt(first).getDay()+6)%7)+range(last).map(i=>{let d=shift(first,i),n=D.rows.filter(r=>visible(r.type)&&due(r,d)).length;return btn((i+1)+'<br><small>'+(n?'• '+n:'')+'</small>','pick('+js(d)+')',d===day?'on':'')}).join('')+'</div>'
+ return '<div class=cal>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<small>'+x+'</small>').join('')+'<span></span>'.repeat((dt(first).getDay()+6)%7)+range(last).map(i=>{let d=shift(first,i),n=new Set([...D.rows.filter(r=>visible(r.type)&&due(r,d)&&!skipped(r,d)),...deadlines(d)]).size;return btn((i+1)+'<br><small>'+(n?'• '+n:'')+'</small>','day='+js(d)+';render()',d===day?'on':'')}).join('')+'</div>'
 }
 function validateV2(v){
   const week = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -670,7 +829,14 @@ function checkJournal(j){
  check(r&&schemas.has(r.type)&&str(r.Title)&&r.Title&&date(r.Date)&&str(r.Notes)&&Array.isArray(r.done)&&r.done.every(date))
  const specs=schemas.get(r.type).split('|')
  check(!Object.hasOwn(r,'_photo')||validPhoto(r._photo))
- check(Object.keys(r).length===5+specs.length+(r._photo?1:0))
+ if(Object.hasOwn(r,'_plan')){
+ const p=r._plan
+ check(scheduled(r)&&p&&canonical(Object.keys(p).sort())===canonical(Object.keys(blankPlan()).sort()))
+ check(Array.isArray(p.checked)&&p.checked.every(x=>str(x)&&/^\d{4}-\d\d-\d\d\|\d+$/.test(x)&&date(x.slice(0,10))))
+ check(Number.isInteger(p.every)&&p.every>=1&&p.every<=365&&Array.isArray(p.week)&&p.week.every(w=>Number.isInteger(w)&&w>=0&&w<=6))
+ check((p.anchor===''||date(p.anchor)&&p.anchor<=r.Date)&&(p.until===''||date(p.until))&&Array.isArray(p.skip)&&p.skip.every(date)&&str(p.steps)&&str(p.finish)&&(!p.finish||/^([01]\d|2[0-3]):[0-5]\d$/.test(p.finish)))
+ }
+ check(Object.keys(r).length===5+specs.length+(r._photo?1:0)+(r._plan?1:0))
  for(const s of specs){
  const [k,opts]=s.split(/[@=#]/),v=r[k]
  check(str(v))
@@ -826,7 +992,7 @@ async function replaceCopy(next,s){
  const rec={owner:user,revision:rev+1,journal:next},table=client.from('journals')
  const {data,error}=await (rev?table.update(rec).eq('owner',user).eq('revision',rev):table.insert(rec)).select('revision').single()
  if(error||data?.revision!==rec.revision||user!==s.uid)throw Error()
- D=next;rev=data.revision;status='Saved · Journal replaced';page='Backup';box.close()
+ sessionTimer=null;D=next;rev=data.revision;status='Saved · Journal replaced';page='Backup';box.close()
  }catch{status='Replacement unconfirmed. Reload before editing.';throw Error('Could not verify replacement. Reload and check the latest revision before trying again.')}
  finally{busy=false;box.oncancel=null;box.inert=false;render()}
 }
@@ -837,8 +1003,36 @@ function custom(){
  if(!name||name in types||all().includes(name)||new Set(fields).size!==fields.length||fields.some(k=>!/^([A-Za-z][A-Za-z0-9 ]*)$/.test(k)||['Title','Date','Notes','type','done','Repeat','Kind','Amount','constructor'].includes(k)))return alert('Use a unique name and simple, distinct field names.'),false
  D.custom.push({name,fields:fields.join('|')});page=name})
 }
-let end=0
-function tick(){if($('timer')){let s=end?Math.max(0,Math.ceil((end-Date.now())/1000)):1500;$('timer').textContent=s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Time for a break'}}
+let sessionTimer=null
+function remaining(s=sessionTimer){return !s?0:s.end?Math.max(0,Math.ceil((s.end-Date.now())/1000)):s.left}
+function startTimer(kind,minutes){
+ if(sessionTimer&&!confirm('Replace the current timer?'))return
+ sessionTimer={kind,total:minutes*60,end:Date.now()+minutes*60000,left:0,date:now()}
+ render()
+}
+function pauseTimer(){
+ const s=sessionTimer
+ if(!s||!remaining())return
+ if(s.end){s.left=remaining();s.end=0}else s.end=Date.now()+1000*s.left
+ render()
+}
+function logTimer(){
+ const s=sessionTimer
+ if(!s||s.kind==='Break'||!admitted())return
+ const minutes=Math.floor((s.total-remaining())/60)
+ if(!minutes)return alert('Complete at least one minute first.')
+ const row=makeRow('Focus',s.kind+' session',s.date)
+ row.Minutes=String(minutes);D.rows.unshift(row);sessionTimer=null;save()
+}
+function tick(){
+ const s=sessionTimer,n=s?remaining():1500
+ if($('timer'))$('timer').textContent=s&&!n?'Session complete':Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
+ if(s&&!n&&!s.announced&&!box.open){s.announced=true;if(admitted())render()}
+}
+function focusPanel(){
+ const s=sessionTimer
+ return '<article class=pulse><small>'+esc(s?s.kind+' · '+s.date:'Work or study')+'</small><h1 id=timer role=timer>25:00</h1><div class=row>'+(s?btn(s.end?'Pause':'Resume','pauseTimer()')+(s.kind==='Break'?'':btn('Log elapsed minutes','logTimer()','primary'))+btn('Discard','if(confirm("Discard the timer without logging?")){sessionTimer=null;render()}'):'')+'</div><div class=row>'+[['Work',25],['Study',50],['Break',5]].map(([k,n])=>btn(k+' · '+n+' min','startTimer('+js(k)+','+n+')','on')).join('')+'</div><p>The timer runs in this tab for the current date. Log whole minutes before closing or reloading.</p><small>'+sum(rows('Focus').filter(r=>r.Date===day),'Minutes')+' minutes logged · '+fmt(day)+'</small></article>'
+}
 setInterval(tick,1000)
 function findRows(q){$('results').innerHTML=D.rows.filter(r=>visible(r.type)&&js(r).toLowerCase().includes(q.toLowerCase())).map(r=>item(r,true)).join('')||'No matches'}
 function view(){
@@ -846,12 +1040,13 @@ function view(){
  if(page==='Today')return dashboard()
  let rs=rows(page).sort((a,b)=>b.Date.localeCompare(a.Date)),out='<div class=row><h1>'+esc(page)+'</h1><span class=push></span>'+(schema(page)?add(page):'')+'</div>'
  if(['Calendar','Money','Look back'].includes(page))out+='<div class=row>'+btn('‹','nextMonth(-1)')+'<h2>'+fmt(day,{month:'long',year:'numeric'})+'</h2>'+btn('›','nextMonth(1)')+'</div><br>'
- if(page==='Calendar')return out+calendar()
+ if(page==='Calendar')return out+calendar()+agenda()+upcoming()
+ if(page==='Tasks')return out+taskList()
  if(page==='Settings')return out+btn('Personalise journal','settings()','primary')+(user?btn('Change password','passwordDialog()'):'')
  if(page==='Backup')return out+vaultView()
  if(page==='Custom trackers')return out+btn('Create tracker','custom()','primary')+D.custom.map(c=>link(c.name)).join('')
  if(page==='Companion')return out+'<p>Search all visible sections by word, date or category.</p><input placeholder="Search your journal" oninput="findRows(this.value)"><div class=grid id=results></div>'
- if(page==='Focus')out+='<article><h1 id=timer>25:00</h1>'+btn('Start 25 minutes','end=Date.now()+1500000;tick()','primary')+btn('Reset','end=0;tick()')+btn('Log session','edit("Focus",-1,{Minutes:25})')+'</article>'
+ if(page==='Focus')out+=focusPanel()
  if(page==='Money'||page==='Look back'){
  rs=monthRows().filter(r=>page==='Money'?r.type==='Money':visible(r.type))
  let income=sum(rs.filter(r=>r.Kind==='Income'),'Amount'),spent=expenses(rs)
@@ -872,7 +1067,7 @@ function render(){
  }
  palette.forEach((v,i)=>document.body.style.setProperty(['--a','--b','--paper'][i],v))
  $('head').innerHTML='<b class=logo>❀ '+esc(D.title)+'</b><nav>'+['Today','Calendar','Journal','Money','Focus'].filter(visible).map(link).join('')+btn('Explore ▾','menu()')+'</nav>'+(access==='owner'?btn('Admin · Payment reviews','reviews()','on'):btn('My membership · Inbox','membership()','on'))+btn('Sign out','account()','push')+btn('＋ Add','menu(true)','primary')
- app.innerHTML='<div class=row style="margin-bottom:12px"><small role=status>'+(user?esc(status):'Guest preview · Entries disappear on refresh. Sign in before writing to save online.')+'</small>'+btn('Personalise','settings()','push')+(dirty&&!busy?btn('Export','backup()')+btn('Retry','sync()'):'')+'</div>'+dataNotice()+view()
+ app.innerHTML='<div class=row style="margin-bottom:12px"><small role=status>'+(user?esc(status):'Guest preview · Entries disappear on refresh. Sign in before writing to save online.')+'</small>'+btn('Personalise','settings()','push')+(dirty&&!busy?btn('Export','backup()')+btn('Retry','sync()'):'')+'</div>'+dataNotice()+(sessionTimer&&page!=='Focus'&&visible('Focus')?btn(remaining()?'Return to timer':'Session complete · Review','go("Focus")','on'):'')+view()
  tick()
 }
 render()
