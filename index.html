@@ -230,6 +230,27 @@ body[data-home-b1=yes] main{margin-top:8px}
 .sectionsC2{margin:12px 0}
 .sectionsC2 summary{cursor:pointer;padding:12px 0;color:var(--a)}
 div.stripC1{padding:12px;border-radius:18px}
+.historyC3 article{margin:12px 0;min-width:0}
+.historyC3 .pairC2 article{margin:0}
+.historyC3 h2{font-size:clamp(26px,3vw,38px);margin:12px 0}
+.historyC3 .worthC3{background:linear-gradient(145deg,var(--b),var(--paper))}
+.historyC3 summary{cursor:pointer;padding:12px 0;color:var(--a)}
+.historyC3 .row{margin:8px 0}
+.historyC3 button,.winC3 button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.tableC3{overflow:auto;max-width:100%;margin:12px 0}
+.tableC3 table{border-collapse:collapse;width:100%;font-size:15px}
+.tableC3 td,.tableC3 th{padding:12px 10px;white-space:nowrap;text-align:right;border-bottom:1px solid var(--line)}
+.tableC3 td:first-child,.tableC3 th:first-child{text-align:left}
+.wheelC3{display:grid;place-items:center;margin:18px auto;width:min(192px,85%);aspect-ratio:1;border-radius:50%}
+.wheelC3 div{background:var(--paper);border-radius:50%;display:grid;place-content:center;text-align:center;width:67%;aspect-ratio:1}
+.historyC3 .mline i{width:12px;height:12px;border-radius:50%}
+.winC3,.hintC3{background:linear-gradient(115deg,var(--b),var(--paper));padding:16px;border-radius:18px;overflow-wrap:anywhere}
+@media(max-width:670px){.historyC3 .push{margin-left:0}.historyC3 .row{gap:6px}.historyC3 .pairC2{grid-template-columns:minmax(0,1fr)}}
+.curveC3{color:var(--a);margin:20px 0 16px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.curveC3 figcaption{font-weight:650;font-size:15px}
+.curveC3 svg{width:100%;display:block;margin-top:8px}
+.curveC3 div{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.historyC3 .worthC3 h2{font-size:clamp(32px,4vw,48px)}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -1121,8 +1142,8 @@ function openC1(n=0,d=now()){
  stepC1=n;subB2=n<0?'eveningC1':'setupC1';draftC1=null
  render();scrollTo(0,0)
 }
-function bannerC1(title,subtitle){
- return '<section class=coverC1>'+scene(localClock().hour,dt(dateC1).getMonth())+'<div><small>'+esc(subtitle)+'</small><h1>'+esc(title)+'</h1></div></section>'
+function bannerC1(title,subtitle,date=dateC1){
+ return '<section class=coverC1>'+scene(localClock().hour,dt(date).getMonth())+'<div><small>'+esc(subtitle)+'</small><h1>'+esc(title)+'</h1></div></section>'
 }
 function navC1(){
  return '<div class=row>'+btn('‹ Money','go("Money")')+btn('Household setup','openC1(0)','on push')+btn('Evening check-in','openC1(-1)','primary')+'</div>'
@@ -1386,9 +1407,10 @@ function cashFlowC2(asOf=now()){
  const previous=current.pending.find(v=>v.r===x.r)?.n||0
  if(!previous)return x
  const outstanding=progressMoney(x.r,current.tx).left
- const rate=x.r.type==='Loans'?(+x.r['Annual rate (%)']||0)/1200:0
+ const rate=x.r.type==='Loans'?(rateC3(x.r,current.pending.find(v=>v.r===x.r)?.date||asOf)||0)/1200:0
+ const nextRate=x.r.type==='Loans'?(rateC3(x.r,x.date||next.from)||0)/1200:0
  const after=Math.max(0,outstanding+Math.round(outstanding*rate)-previous)
- return {...x,n:Math.min(x.n,after+Math.round(after*rate))}
+ return {...x,n:Math.min(x.n,after+Math.round(after*nextRate))}
  }).filter(x=>x.n)
  next.reserved=totalC2(next.pending)
  const due=current.expected.filter(x=>x.date>=asOf)
@@ -1471,7 +1493,7 @@ function flowPageC2(){
  '<p>Received income is already in your balances. Only scheduled income still to arrive is added to the projected closing amount.</p>'+
  detailListC2('Still to cover',a.pending)+detailListC2('Expected income',a.expected)+'</article>'+
  '<article><h2>Next cycle</h2>'+(f.carry===null?'<p>Opening balance unknown</p>':moneyLine('Projected opening balance',f.carry))+moneyLine('Expected income',totalC2(b.expected))+breakdown(b)+
- '<p>Includes dated card amounts once, plus scheduled payments. Unplanned purchases and future interest changes are outside this estimate.</p>'+
+ '<p>Includes dated card amounts once, plus scheduled payments. Unplanned purchases and unrecorded rate changes are outside this estimate.</p>'+
  detailListC2('Planned payments',b.pending)+detailListC2('Expected income',b.expected)+'</article></div>'+
  '<div class="row toolsC2">'+(visible('Commitments')?incomeButtonsC2():btn('Record income','edit("Money",-1,{Kind:"Income",Date:now()})','on'))+btn('Cycle & cushion','moneySettings()')+'</div>'+
  (visible('Card bills')?'<h2>Card payment dates</h2><p>Each date assigns the remaining amount to a financial cycle. Enter payments already reflected in a closing balance only once.</p><div class=pairC2>'+a.cards.map(cardViewC2).join('')+'</div>':'')+'</div>'
@@ -1509,15 +1531,15 @@ function financialReport(m=month(),asOf=now()){
  const date=occursIn(r,from,to)
  if(!date)continue
  const change=rows('Plan changes').find(x=>x.Date>=from&&x.Date<=to&&x.Flow===r.Flow&&moneyKey(x.Title)===moneyKey(r.Title))
- const n=Math.max(0,cents((change||r).Amount)-cents(change?.['Covered outside ledger'])-totalMoney(period.filter(x=>x.Kind===r.Flow&&moneyKey(x.Category)===moneyKey(r.Title))))
+ const n=Math.max(0,cents(change?.Amount??(r.Flow==='Income'?atC3(r,date).value:r.Amount))-cents(change?.['Covered outside ledger'])-totalMoney(period.filter(x=>x.Kind===r.Flow&&moneyKey(x.Category)===moneyKey(r.Title))))
  if(n)(r.Flow==='Income'?expected:pending).push({r,n,date})
  }
  for(const r of [...rows('Loans'),...rows('Savings')]){
  const loan=r.type==='Loans',date=loan?occursIn(r,from,to):r.Deadline
  if(r.Date>to||loan&&!date)continue
  const {left,entries}=progressMoney(r,tx)
- const n=Math.max(0,cents(loan?r['Monthly payment']:r['Monthly contribution'])-totalMoney(entries.filter(x=>x.Date>=from)))
- if(left&&n)pending.push({r,date,n:loan?Math.min(n,left+Math.round(left*(+r['Annual rate (%)']||0)/1200)):Math.min(n,left)})
+ const n=Math.max(0,cents(loan?r['Monthly payment']:r['Monthly contribution'])-totalMoney(entries.filter(x=>x.Date>=from&&!x._c3?.extra)))
+ if(left&&n)pending.push({r,date,n:loan?Math.min(n,left+Math.round(left*(rateC3(r,date)||0)/1200)):Math.min(n,left)})
  }
  const reserved=pending.reduce((n,x)=>n+x.n,0)
  const unmatched=tx.filter(x=>x.Date>=from&&(![...banks,...cards].some(a=>moneyKey(a.row.Title)===moneyKey(x.Account))||['Transfer','Card repayment'].includes(x.Kind)&&![...banks,...cards].some(a=>moneyKey(a.row.Title)===moneyKey(x.Destination))))
@@ -1544,7 +1566,7 @@ function moneyView(){
  const actual=totalMoney(a.period.filter(x=>x.Kind==='Expense'&&(!r.Category||moneyKey(x.Category)===moneyKey(r.Category))))
  return '<article>'+moneyJump(r)+moneyLine('Budget',cents(r.Amount))+moneyLine('Spent',actual)+'<progress max="'+Math.max(1,cents(r.Amount))+'" value="'+actual+'"></progress>'+moneyLine('Remaining',cents(r.Amount)-actual)+'</article>'
  }).join('')
- return '<div class=row>'+btn('Current cycle','day=cycleName(now())+"-01";render()')+btn('Cycle & cushion','moneySettings()','on')+btn('Annual report','annualMoney()')+'<small>'+a.from+' – '+a.to+'</small></div>'+nav+
+ return milestonesC3()+'<div class=row>'+btn('Current cycle','day=cycleName(now())+"-01";render()')+btn('Cycle & cushion','moneySettings()','on')+btn('Annual report','annualMoney()')+'<small>'+a.from+' – '+a.to+'</small></div>'+nav+
  (live?pairC2(live)+'<div class=row>'+'<span>'+(live.issues.length?live.issues.length+' items to review · Estimates may be incomplete':'Cash after reserves · Expected income only affects projections')+'</span></div>':'<article class=pulse><small>'+(a.from>now()?'SCENARIO · LATEST CASH LESS SELECTED PLANS · ':'AFTER RESERVES · AS OF ')+a.cut+'</small><h1>'+(a.banks.length?valueOfMoney(a.surplus):'—')+'</h1><strong>'+warning+'</strong>'+moneyLine('Bank balances',a.funds)+moneyLine('Remaining plans & bills',a.reserved)+moneyLine('Desired cushion',cents(p.cushion))+
  (a.unmatched.length?'<p role=status>'+a.unmatched.length+' transactions have unmatched accounts. Balance estimates may be incomplete.</p>':'')+'<small>Based on entered balances and this cycle’s plans. Expected income is excluded. Only log purchases once.</small></article>')+
  moneyTiles([['Income',a.income],['Purchases',a.spent],['Income less purchases',a.income-a.spent]])+
@@ -1608,43 +1630,310 @@ function sharedView(){
  return '<article><h3>'+esc(name)+'</h3>'+moneyLine('Group spending',g.spent)+(g.invalid?'<p>'+g.invalid+' incomplete splits excluded.</p>':'')+(html||'<p>Settled</p>')+'</article>'
  }).join('')+'</div>'
 }
-function paymentSchedule(i){
- const r=D.rows[i],{left}=progressMoney(r,rows('Money').filter(x=>x.Date<=now()))
- let balance=left,interest=0,months=0,lines=''
- const instalment=cents(r['Monthly payment'])
- while(balance>0&&months<600){
- const cost=Math.round(balance*(+r['Annual rate (%)']||0)/1200),paid=Math.min(balance,instalment-cost)
- if(paid<=0)break
- balance-=paid;interest+=cost;months++
- lines+=moneyLine('Month '+months+' · principal',paid)+moneyLine('Interest',cost)+moneyLine('Remaining',balance)
- }
- modal('Estimated repayment','<p>Illustration using the current principal, constant annual rate divided by 12 and fixed monthly payments. Excludes fees and future prepayments.</p>'+moneyLine('Opening principal',left)+moneyLine('Estimated interest',interest)+'<p>'+(balance?'Not cleared within 600 payments. Check rate and payment.':months+' monthly payments')+'</p>'+lines)
+// Monetary totals are in currency minor units. Prices, units and annual rates
+// stay in their original units until a value or instalment is calculated.
+const seriesKindC3=r=>r.type==='Portfolio'?'price':r.type==='Loans'?'rate':r.type==='Commitments'&&r.Flow==='Income'?'salary':''
+const numberC3=x=>typeof x==='string'&&x.trim()!==''&&Number.isFinite(+x)&&+x>=0&&+x<=Number.MAX_SAFE_INTEGER
+function validC3(r){
+ const p=r._c3
+ if(!p||typeof p!=='object'||Array.isArray(p)||!Object.keys(p).length)return false
+ return Object.entries(p).every(([k,v])=>{
+ if(k==='id')return r.type==='Savings'&&stable11(v)
+ if(k==='goal')return r.type==='Portfolio'&&stable11(v)
+ if(k==='seen')return ['Savings','Loans'].includes(r.type)&&dayA2(v)&&v>=r.Date
+ if(k==='extra')return r.type==='Money'&&r.Kind==='Loan payment'&&v===true&&numberC3(r.Amount)&&+r.Amount>0&&+r['Principal portion']===+r.Amount
+ if(k==='expense')return r.type==='Money'&&r.Kind==='Expense'&&['Fixed','Variable'].includes(v)
+ if(k!=='history'||!seriesKindC3(r)||!Array.isArray(v))return false
+ return v.every((x,i)=>x&&dayA2(x.date)&&x.date>=r.Date&&(!i||x.date>v[i-1].date)&&numberC3(x.value)&&
+ (r.type==='Portfolio'?Object.keys(x).length===4&&numberC3(x.units)&&numberC3(x.cost):Object.keys(x).length===2))
+ })
 }
+function openingC3(r){
+ const value=r.type==='Portfolio'?r['Current price']:r.type==='Loans'?r['Annual rate (%)']:r.Amount
+ return {date:r.Date,value,units:r.Units,cost:r['Unit cost']}
+}
+function atC3(r,d){
+ if(!r||d<r.Date)return null
+ return (r._c3?.history||[]).findLast(x=>x.date<=d)||openingC3(r)
+}
+function rateC3(r,d){
+ const v=atC3(r,d)?.value
+ return numberC3(v)?+v:null
+}
+function revisionC3(r,entry,replace=false){
+ const history=[...(r._c3?.history||[])]
+ const i=history.findIndex(x=>x.date===entry.date)
+ if(i!==-1&&!replace)throw Error('This date already has a value. Edit that entry instead.')
+ if(i===-1)history.push(entry);else history[i]=entry
+ history.sort((a,b)=>a.date.localeCompare(b.date))
+ const result={...r,_c3:{...r._c3,history}}
+ if(!validC3(result))throw Error('Check the values and choose a date on or after the opening record.')
+ return result
+}
+function datedC3(i,at=''){
+ const r=D.rows[i]
+ if(!allowC1()||!r||!visible(r.type)||!seriesKindC3(r))return
+ const holding=r.type==='Portfolio',salary=r.type==='Commitments'
+ const title=holding?'Holding valuation':salary?'Salary amount':'Annual interest rate'
+ const d=at||[now(),r.Date].sort().at(-1),initial=atC3(r,d)
+ form(title,'<p>'+esc(r.Title)+' · Opening date '+esc(r.Date)+'</p>'+(at?'<p>Correct the value for '+esc(at)+'</p>':field('Effective date',d,'date',true))+
+ (holding?field('Units',initial.units,'number',true)+field('Unit cost',initial.cost,'number',true):'')+
+ field('Value',initial.value,'number',true).replace('>Value<','>'+(holding?'Price per unit':salary?'Expected amount':'Annual rate (%)')+'<')+
+ '<small>'+(holding?'Use a dated price and the units held on that date.':salary?'Applies on paydays from this date. No deposit is posted.':'Applies to instalments due on or after this date.')+'</small>',x=>{
+ try{
+ if(D.rows[i]!==r||!allowC1())throw Error('Reopen the entry and try again.')
+ const entry={date:at||x['Effective date'],value:salary?amountC1(x.Value):x.Value}
+ if(holding){
+ if(entry.date>now())throw Error('Valuations cannot be future dated.')
+ Object.assign(entry,{units:x.Units,cost:x['Unit cost']})
+ if(![entry.cost,entry.value].every(v=>Number.isSafeInteger(cents(+v*+entry.units))))throw Error('Check the holding amount.')
+ }
+ D.rows[i]=revisionC3(r,entry,!!at)
+ }catch(e){alert(e.message);return false}
+ })
+}
+function goalLinkC3(i){
+ const r=D.rows[i],goals=rows('Savings')
+ if(!allowC1()||!visible('Savings')||!visible('Portfolio')||r?.type!=='Portfolio')return
+ form('Link a savings goal','<label>Goal<select name=goal><option value="">No goal</option>'+goals.map((g,n)=>'<option value="'+n+'" '+(r._c3?.goal&&g._c3?.id===r._c3.goal?'selected':'')+'>'+esc(g.Title)+'</option>').join('')+'</select></label><p>A link groups a holding with a goal. Only recorded principal counts toward the target.</p>',x=>{
+ if(!allowC1()||D.rows[i]!==r)return false
+ const goal=goals[+x.goal]
+ const p={...r._c3}
+ if(x.goal==='')delete p.goal
+ else{
+ if(!D.rows.includes(goal))return false
+ p.goal=goal._c3?.id||crypto.randomUUID()
+ goal._c3={...goal._c3,id:p.goal}
+ }
+ if(Object.keys(p).length)r._c3=p;else delete r._c3
+ })
+}
+function holdingC3(r,d){
+ const point=atC3(r,d)
+ if(!point||![point.units,point.cost,point.value].every(numberC3))return null
+ return {r,point,cost:cents(+point.units*+point.cost),value:cents(+point.units*+point.value)}
+}
+function worthC3(d){
+ const tx=rows('Money').filter(x=>x.Date<=d)
+ const balances=t=>visible(t)?accountReport(t,d,tx):[]
+ const banks=balances('Balances'),cards=balances('Card bills')
+ const assets=visible('Portfolio')?rows('Portfolio').filter(r=>r.Date<=d):[]
+ const holdings=assets.map(r=>holdingC3(r,d)).filter(Boolean)
+ const cash=banks.reduce((s,x)=>s+x.current,0)
+ const debt=cards.reduce((s,x)=>s+x.current,0)+(visible('Loans')?rows('Loans').filter(x=>x.Date<=d).reduce((s,r)=>s+progressMoney(r,tx).left,0):0)
+ const value=holdings.reduce((s,h)=>s+h.value,0),cost=holdings.reduce((s,h)=>s+h.cost,0)
+ const classes=new Map()
+ for(const h of holdings){
+ const k=h.r['Asset class']||'Other'
+ classes.set(k,(classes.get(k)||0)+h.value)
+ }
+ const known=(banks.length||holdings.length)&&holdings.length===assets.length
+ return {holdings,cash,debt,cost,value,classes,net:known?cash+value-debt:null}
+}
+function paymentDateC3(first,n){
+ const d=dt(first),anchor=d.getDate()
+ d.setMonth(d.getMonth()+n,1)
+ d.setDate(Math.min(anchor,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))
+ return iso(d)
+}
+function completedC3(r,tx){
+ const p=progressMoney(r,tx)
+ if(!p.target||p.left)return ''
+ let paid=cents(r.type==='Loans'?r.Paid:r.Saved)
+ if(paid>=p.target)return r.Date
+ for(const e of [...p.entries].sort((a,b)=>a.Date.localeCompare(b.Date))){
+ paid+=cents(r.type==='Loans'?e['Principal portion']:e.Amount)
+ if(paid>=p.target)return e.Date
+ }
+ return ''
+}
+function amortC3(r,d){
+ const tx=rows('Money').filter(x=>x.Date<=d)
+ const p=progressMoney(r,tx),schedule=[],emi=cents(r['Monthly payment'])
+ const extra=totalMoney(p.entries.filter(x=>x._c3?.extra),'Principal portion')
+ const actual=p.entries.some(x=>!numberC3(x['Principal portion']))?null:totalMoney(p.entries)-totalMoney(p.entries,'Principal portion')
+ const result={...p,schedule,extra,actual,interest:0,closed:completedC3(r,tx),end:'',reason:''}
+ if(!p.left)return result
+ if(!r.Due||!emi){result.reason='Add a due date and monthly payment for a projection.';return result}
+ const first=dt(r.Due),cur=dt(d)
+ let n=Math.max(0,(cur.getFullYear()-first.getFullYear())*12+cur.getMonth()-first.getMonth())
+ const paid=p.entries.filter(x=>!x._c3?.extra&&x.Date.slice(0,7)===d.slice(0,7))
+ const paidThisMonth=totalMoney(paid)
+ const due=paymentDateC3(r.Due,n)
+ if(due<d||due.slice(0,7)===d.slice(0,7)&&paidThisMonth>=emi)n++
+ let balance=p.left
+ while(balance>0&&schedule.length<600){
+ const date=paymentDateC3(r.Due,n++),rate=rateC3(r,date)
+ if(rate===null){result.reason='Rate unknown. Record a rate, including zero for an interest-free loan.';break}
+ const partial=date.slice(0,7)===d.slice(0,7)?paidThisMonth:0
+ const opening=balance+(partial?totalMoney(paid,'Principal portion'):0)
+ const interest=Math.max(0,Math.round(opening*rate/1200)-(partial?partial-totalMoney(paid,'Principal portion'):0))
+ const principal=Math.min(balance,emi-partial-interest)
+ if(principal<=0){result.reason='The remaining payment does not cover interest. Review the rate and instalment.';break}
+ balance-=principal;result.interest+=interest
+ schedule.push({date,rate,interest,principal,balance})
+ }
+ if(!balance)result.end=schedule.at(-1).date
+ else if(!result.reason)result.reason='The entered terms exceed the 600-payment projection limit.'
+ return result
+}
+function milestoneListC3(d){
+ if(!allowC1())return []
+ const tx=rows('Money').filter(x=>x.Date<=d)
+ return D.rows.flatMap((r,i)=>{
+ if(!['Savings','Loans'].includes(r.type)||!visible(r.type)||r.Date>d)return []
+ const date=completedC3(r,tx)
+ if(!date||r._c3?.seen===date)return []
+ return [{r,i,date,n:cents(r.type==='Loans'?r['Monthly payment']:r['Monthly contribution'])}]
+ })
+}
+function acknowledgeC3(i,date){
+ const item=milestoneListC3(now()).find(x=>x.i===i&&x.date===date)
+ if(!item)return
+ item.r._c3={...item.r._c3,seen:date};save()
+}
+function milestonesC3(){
+ const items=milestoneListC3(now())
+ if(!items.length)return ''
+ return '<article class=winC3><div class=row><span class=iconC1>'+vase(6)+'</span><h2>Milestones</h2></div>'+items.map(({r,i,n,date})=>'<div class="row mline"><span>'+esc(r.Title)+(r.type==='Loans'?' · Paid off':' · Principal reached')+' · '+date+'<br><b>'+valueOfMoney(n)+' a month available to reassign</b></span>'+btn('Acknowledge','acknowledgeC3('+i+','+js(date)+')','on push')+'</div>').join('')+'<small>No money has been moved. Acknowledge to clear this reminder.</small></article>'
+}
+let tabC3='Overview',dateC3=''
+function openC3(tab='Overview',d=now()){
+ if(!allowC1()||!discardA3())return
+ box.close();page='Money';subB2='historyC3';tabC3=tab
+ dateC3=dayA2(d)&&d<=now()?d:now();day=cycleName(dateC3)+'-01'
+ render();scrollTo(0,0)
+}
+function changesC3(r,d){
+ const i=D.rows.indexOf(r),kind=seriesKindC3(r)
+ const verb={price:'Add valuation',salary:'Change salary',rate:'Change rate'}[kind]
+ const describe=x=>!numberC3(x.value)?'Unknown':kind==='rate'?x.value+'%':kind==='price'?x.units+' units × '+cash(+x.value):cash(+x.value)
+ return '<div class=row>'+btn(verb,'datedC3('+i+')','on')+'<details><summary>History</summary><div class=mline>Opening · '+esc(r.Date)+' · '+esc(describe(openingC3(r)))+'</div>'+
+ (r._c3?.history||[]).map(x=>'<div class="row mline">'+x.date+(x.date>d?' · Later':'')+' · '+esc(describe(x))+btn('Correct','datedC3('+i+','+js(x.date)+')')+'</div>').join('')+'</details></div>'
+}
+function scheduleC3(p){
+ return '<p>Estimated interest remaining · '+(p.reason?'Unknown':valueOfMoney(p.interest))+'</p>'+(p.reason?'<p>'+esc(p.reason)+'</p>':'')+
+ (p.schedule.length?'<details><summary>Monthly breakdown</summary><div class=tableC3><table><thead><tr><th>Due</th><th>Rate</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody>'+
+ p.schedule.map(x=>'<tr><td>'+x.date+'</td><td>'+x.rate+'%</td><td>'+valueOfMoney(x.principal)+'</td><td>'+valueOfMoney(x.interest)+'</td><td>'+valueOfMoney(x.balance)+'</td></tr>').join('')+'</tbody></table></div></details>':'')
+}
+function paymentSchedule(i){
+ const p=amortC3(D.rows[i],now())
+ modal('Estimated repayment',moneyLine('Remaining principal',p.left)+scheduleC3(p)+'<p>Fixed instalments at the dated annual rates divided by twelve. Future fees and extra payments are excluded.</p>')
+}
+function loanC3(r,d){
+ const p=amortC3(r,d),rate=rateC3(r,d)
+ const title=p.closed?'Paid off · '+p.closed:p.end?p.schedule.length+' instalments · '+p.end:'Payoff date unknown'
+ const pay=extra=>btn(extra?'Prepay principal':'Log instalment','edit("Money",-1,'+js({Title:r.Title,Category:r.Title,Kind:'Loan payment',Date:d,Owner:r.Owner,extraC3:extra})+')',extra?'primary':'on')
+ return '<article><div class=row>'+moneyJump(r)+'<small class=push>'+(rate===null?'Rate unknown':rate+'% annual')+'</small></div><h2>'+valueOfMoney(p.left)+'</h2><p>'+title+'</p>'+
+ (p.end&&p.schedule.length<=2?'<p class=hintC3>Nearly paid off · '+valueOfMoney(cents(r['Monthly payment']))+' per month to review after closure.</p>':'')+
+ (p.end?lineC3([p.left,...p.schedule.map(x=>x.balance)],'Projected principal remaining',d,p.end):'')+
+ moneyLine('Principal repaid',p.paid)+moneyLine('Extra principal',p.extra)+
+ (p.actual===null||!p.entries.length?'<p>Interest paid · Unknown</p>':moneyLine('Interest in logged payments',p.actual))+
+ scheduleC3(p)+changesC3(r,d)+(p.left?'<div class=row>'+pay(false)+pay(true)+'</div>':'')+'</article>'
+}
+function goalC3(r,d){
+ const tx=rows('Money').filter(x=>x.Date<=d),p=progressMoney(r,tx),monthly=cents(r['Monthly contribution'])
+ const linked=r._c3?.id&&visible('Portfolio')?rows('Portfolio').filter(v=>v._c3?.goal===r._c3.id&&v.Date<=d):[]
+ const count=monthly?Math.ceil(p.left/monthly):0
+ const first=cycle(cycleName(d)),paid=totalMoney(p.entries.filter(x=>x.Date>=first.from))
+ const end=count&&count<1200?paymentDateC3(first.from,Math.ceil((p.left+Math.min(paid,monthly))/monthly)-1):''
+ return '<article><div class=row>'+moneyJump(r)+'<span class=push>'+Math.min(100,Math.floor(100*p.paid/Math.max(1,p.target)))+'%</span></div><progress max="'+Math.max(1,p.target)+'" value="'+p.paid+'"></progress>'+
+ moneyLine('Principal contributed',p.paid)+moneyLine('Remaining',p.left)+moneyLine('Returns outside principal',cents(r.Returns))+
+ '<p>'+(p.left?end?'Estimated completion cycle · '+cycleName(end):'Completion date unknown':'Reached · '+completedC3(r,tx))+'</p>'+
+ linked.map(x=>'<p>Linked holding · '+esc(x.Title)+'</p>').join('')+
+ btn('Add deposit','edit("Money",-1,'+js({Title:r.Title,Category:r.Title,Kind:'Goal deposit',Date:d,Owner:r.Owner})+')','on')+'</article>'
+}
+function holdingViewC3(r,d){
+ const h=holdingC3(r,d),goal=visible('Savings')&&r._c3?.goal&&rows('Savings').find(g=>g._c3?.id===r._c3.goal&&g.Date<=d)
+ return '<article><div class=row>'+moneyJump(r)+'<small class=push>'+esc(r['Asset class']||'Other')+'</small></div>'+
+ (h?'<h2>'+valueOfMoney(h.value)+'</h2><p>Valued '+h.point.date+' · '+esc(h.point.units)+' units</p>'+moneyLine('Invested principal',h.cost)+moneyLine('Change in value',h.value-h.cost):'<p>Valuation unknown</p>')+
+ changesC3(r,d)+(visible('Savings')?btn(goal?'Goal · '+esc(goal.Title):r._c3?.goal?'Review missing goal':'Link goal','goalLinkC3('+D.rows.indexOf(r)+')','on'):'')+'</article>'
+}
+function allocationC3(w){
+ if(!w.value)return '<p>No positive portfolio value recorded for this date.</p>'
+ const list=Array.from(w.classes,([k,v])=>({k,v})).sort((a,b)=>b.v-a.v)
+ const colours=['#427565','#bf7865','#87739e','#d39b41','#4d799d','#8e9966']
+ let start=0
+ const gradient=list.map(({v},i)=>{const end=start+100*v/w.value,part=colours[i%6]+' '+start+'% '+end+'%';start=end;return part}).join(',')
+ return '<div class=wheelC3 style="background:conic-gradient('+gradient+')"><div><small>Holdings</small><b>'+list.length+' classes</b></div></div>'+
+ list.map(({k,v},i)=>'<div class="row mline"><i style="background:'+colours[i%6]+'"></i>'+esc(k)+' · '+(100*v/w.value).toFixed(1)+'%<b class=push>'+valueOfMoney(v)+'</b></div>').join('')
+}
+function trendC3(d){
+ const base=cycle(cycleName(d)).from
+ return '<article><h2>Six-cycle review</h2><p>Savings rate uses recorded income less purchases, divided by recorded income. A blank rate means income or spending data is missing.</p><div class=tableC3><table><thead><tr><th>Cycle</th><th>Income</th><th>Fixed</th><th>Variable</th><th>Unclassified</th><th>Savings rate</th></tr></thead><tbody>'+range(6).map(i=>{
+ const m=cycleName(paymentDateC3(base,i-5)),a=financialReport(m,d)
+ const expenses=a.period.filter(x=>x.Kind==='Expense')
+ const group=k=>expenses.length?valueOfMoney(totalMoney(expenses.filter(x=>(x._c3?.expense||'')===k))):'—'
+ return '<tr><td>'+m+'</td><td>'+(a.income?valueOfMoney(a.income):'—')+'</td><td>'+group('Fixed')+'</td><td>'+group('Variable')+'</td><td>'+group('')+'</td><td>'+(a.income&&expenses.length?((a.income-a.spent)*100/a.income).toFixed(1)+'%':'—')+'</td></tr>'
+ }).join('')+'</tbody></table></div></article>'
+}
+function overviewC3(d){
+ const w=worthC3(d)
+ return '<div class=pairC2><article class=worthC3><small>Recorded net worth</small><h2>'+(w.net===null?'Unknown':valueOfMoney(w.net))+'</h2>'+
+ moneyLine('Bank & cash',w.cash)+moneyLine('Investments',w.value)+moneyLine('Card & loan balances',w.debt)+trailC3(d)+'<p>Uses visible records through '+d+'. List each asset once. Savings targets are excluded because the money may already be in a bank or holding.</p></article>'+
+ '<article><h2>Asset allocation</h2>'+allocationC3(w)+'</article></div>'+trendC3(d)
+}
+function historyPageC3(){
+ const d=dateC3
+ const tabs={Overview:'Money',Salaries:'Commitments',Loans:'Loans',Holdings:'Portfolio',Goals:'Savings'}
+ const tab=Object.hasOwn(tabs,tabC3)&&visible(tabs[tabC3])?tabC3:'Overview',type=tabs[tab]
+ const selector=Object.keys(tabs).filter(k=>visible(tabs[k])).map(k=>btn(k,'openC3('+js(k)+','+js(d)+')',tab===k?'primary':'on')).join('')
+ const hints={Salaries:'Dated changes apply on the scheduled payday. A cycle override takes priority. Income is recorded separately.',Loans:'Projections use the remaining principal, a fixed monthly instalment and dated annual rates divided by 12. They assume on-time future payments, no arrears and no fees. Logged interest is the amount above principal.',Goals:'Only opening principal and deposits count. Linked holdings and returns are shown separately. Completion assumes monthly contributions continue.',Holdings:'Add a valuation on each review date. Values use the most recent recorded units and price through the selected date.'}
+ const relevant=rows(type).filter(r=>r.Date<=d&&(tab!=='Salaries'||r.Flow==='Income'))
+ const salary=r=>{
+ const period=cycle(cycleName(d)),due=occursIn(r,period.from,period.to)
+ const received=totalMoney(rows('Money').filter(x=>x.Date>=period.from&&x.Date<=d&&x.Kind==='Income'&&moneyKey(x.Category)===moneyKey(r.Title)))
+ const override=rows('Plan changes').find(x=>x.Flow==='Income'&&x.Date>=period.from&&x.Date<=period.to&&moneyKey(x.Title)===moneyKey(r.Title))
+ return '<article>'+moneyJump(r)+'<h2>'+cash(atC3(r,d).value)+'</h2><p>Effective '+atC3(r,d).date+' · '+esc(r.Owner||'Household')+'</p>'+(due?moneyLine('Planned · '+due,cents(override?.Amount||atC3(r,due).value)):'<p>No payday this cycle.</p>')+moneyLine('Received this cycle',received)+changesC3(r,d)+'</article>'
+ }
+ const show={Loans:loanC3,Holdings:holdingViewC3,Goals:goalC3,Salaries:salary}[tab]
+ return '<div class="houseC1 historyC3"><div class=row>'+btn('‹ Money','go("Money")')+btn('Cash flow','openC2()','on push')+'</div>'+bannerC1('Financial history','As of · '+d,d)+'<div class=row>'+selector+'<label class=push>As of<input type=date value="'+d+'" max="'+now()+'" onchange="openC3(tabC3,this.value)"></label></div>'+
+ (d===now()?milestonesC3():'')+(tab==='Overview'?overviewC3(d):'<p>'+hints[tab]+'</p>'+btn('Add '+({Salaries:'income',Loans:'loan',Holdings:'holding',Goals:'goal'})[tab],'edit('+js(type)+',-1,'+js({Date:d,...(tab==='Salaries'?{Flow:'Income'}:{})})+')','on')+'<div class=pairC2>'+(relevant.map(r=>show(r,d)).join('')||'<p>No entries through this date.</p>')+'</div>')+'</div>'
+}
+function lineC3(data,label,first,last){
+ if(data.length<2)return ''
+ const high=Math.max(...data),low=Math.min(0,...data)
+ if(high===low)return ''
+ const coords=data.map((v,i)=>[10+380*i/(data.length-1),106-93*(v-low)/(high-low)])
+ const path=coords.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join('')
+ const points=coords.map(([x,y],i)=>i===0||i===data.length-1||data.length<14?'<circle cx="'+x+'" cy="'+y+'" r="4" fill="var(--paper)" stroke="currentColor" stroke-width="2"/>':'').join('')
+ return '<figure class=curveC3><figcaption>'+esc(label)+'</figcaption><svg aria-hidden="true" viewBox="0 0 400 116"><path d="M10 14H390M10 60H390M10 106H390" fill="none" stroke="currentColor" opacity=".14" stroke-dasharray="4 4"/><path d="'+path+'V106H10Z" fill="currentColor" opacity=".10"/><path d="'+path+'" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'+points+'</svg><div><small>'+esc(first)+'</small><small>'+esc(last)+'</small></div></figure>'
+}
+function trailC3(d){
+ const base=cycle(cycleName(d)).from
+ const points=range(6).map(i=>{
+ const end=cycle(cycleName(paymentDateC3(base,i-5))).to
+ const date=end>d?d:end
+ return {date,net:worthC3(date).net}
+ })
+ const start=points.findLastIndex(x=>x.net===null)+1
+ const known=points.slice(start)
+ return known.length<2?'<small>More dated records are needed for a trend.</small>':lineC3(known.map(x=>x.net),'Recorded net worth by cycle',known[0].date,d)
+}
+
 function financeDetail(r,i){
  if(r.type==='Shared'){
  const split=splitExpense(r)
  return split?split.names.map((n,j)=>moneyLine(n,split.shares[j])).join(''):'<p>Check participants and shares.</p>'
  }
+ if(r.type==='Commitments'&&r.Flow==='Income')return changesC3(r,now())
  if(!['Loans','Savings'].includes(r.type))return ''
  const loan=r.type==='Loans',p=progressMoney(r,rows('Money').filter(x=>x.Date<=now())),contribution=cents(r['Monthly contribution'])
  return moneyLine(loan?'Principal paid':'Principal saved',p.paid)+moneyLine('Remaining',p.left)+'<progress max="'+Math.max(p.target,1)+'" value="'+p.paid+'"></progress>'+
  (!p.left&&p.target?'<p>Reached · review your monthly allocation.</p>':'')+
- (loan?btn('Repayment estimate','paymentSchedule('+i+')'):moneyLine('Returns',cents(r.Returns))+(contribution&&p.left?'<p>'+Math.ceil(p.left/contribution)+' planned contributions remaining</p>':''))+
+ (loan?btn('Loan history','openC3("Loans")','on'):btn('Goal history','openC3("Goals")','on')+moneyLine('Returns',cents(r.Returns))+(contribution&&p.left?'<p>'+Math.ceil(p.left/contribution)+' planned contributions remaining</p>':''))+
  btn(loan?'Log payment':'Log deposit','edit("Money",-1,'+js({Title:r.Title,Category:r.Title,Kind:loan?'Loan payment':'Goal deposit'})+')','on')
 }
 function portfolioView(){
- const holdings=rows('Portfolio'),classes=new Map()
- let cost=0,value=0
- for(const r of holdings){
- const v=cents(+r.Units*+r['Current price']),k=r['Asset class']||'Other'
- cost+=cents(+r.Units*+r['Unit cost']);value+=v;classes.set(k,(classes.get(k)||0)+v)
- }
- return moneyTiles([['Principal',cost],['Market value',value],['Change',value-cost]])+Array.from(classes,([k,n])=>moneyLine(k+' · '+(value?(n*100/value).toFixed(1):0)+'%',n)+'<progress max="'+Math.max(1,value)+'" value="'+n+'"></progress>').join('')
+ const w=worthC3(now())
+ return btn('Holding history','openC3("Holdings")','primary')+moneyTiles([['Principal',w.cost],['Market value',w.value],['Change',w.value-w.cost]])+allocationC3(w)
 }
 function financeError(r,old){
  if(!financeTypes.includes(r.type))return ''
  const key=moneyKey(r.Title),other=rows(r.type).filter(x=>x!==old)
  if(!key)return 'Enter a label.'
+ if(old&&r.type==='Loans'&&progressMoney(r,rows('Money')).paid>cents(r.Principal))return 'Principal would be less than payments already recorded.'
+ if(old&&['Loans','Savings'].includes(r.type)&&r.Date>old.Date&&progressMoney(old,rows('Money')).entries.some(x=>x.Date<r.Date))return 'The opening date must include the earliest payment.'
  if(r.type==='Savings'&&!(+r.Target>0))return 'Enter a positive savings target.'
  if(r.type==='Loans'&&(!(+r.Principal>0)||+r.Paid>+r.Principal))return 'Check the original principal and repayments.'
  if(r.type==='Portfolio'&&(!r.Units||!r['Unit cost']||!r['Current price']))return 'Enter units, unit cost and current price.'
@@ -1663,6 +1952,10 @@ function financeError(r,old){
  }
  if(r.type==='Money'){
  if(['Card repayment','Transfer'].includes(r.Kind)&&(!moneyKey(r.Account)||!moneyKey(r.Destination)||moneyKey(r.Account)===moneyKey(r.Destination)))return 'Enter distinct sending and receiving labels.'
+ if(r.Kind==='Loan payment'){
+ const loan=rows('Loans').find(v=>moneyKey(v.Title)===moneyKey(r.Category))
+ if(loan&&cents(r['Principal portion'])>progressMoney(loan,rows('Money').filter(v=>v!==old)).left)return 'Principal exceeds the outstanding loan.'
+ }
  if(r.Kind==='Loan payment'&&(!r['Principal portion']||+r['Principal portion']>+r.Amount))return 'Enter the principal portion, no greater than the payment.'
  if(['Loan payment','Goal deposit'].includes(r.Kind)&&!rows(r.Kind==='Loan payment'?'Loans':'Savings').some(x=>moneyKey(x.Title)===moneyKey(r.Category)&&x.Date<=r.Date))return 'Enter an existing loan or goal title in Category. Check its opening date.'
  }
@@ -2165,12 +2458,30 @@ function edit(t,i=-1,seed={}){
  return field(k,r[k],s.includes('=')?x.split(','):s.endsWith('#')?'number':x||'text',k==='Amount')}).join('')
  if(t==='Card bills')fields+=field('Issue date',r._cycleC2?.issued||'','date')+field('Unbilled payment date',r._cycleC2?.unbilledDue||'','date')+'<small>Use the expected payment date for purchases outside the issued statement. Without a date they stay outside the forecast.</small>'
  if(t==='Money'&&!old)fields+='<label><input type=checkbox name=afterCloseC2> Update matching closing balances on the same date</label><p>Check only if this happened after your check-in and is missing from those balances. Otherwise the closing amounts already include it. Later corrections to the transaction require reviewing the closing amounts separately.</p>'
+ if(t==='Money'){
+ fields+=field('Expense pattern',r._c3?.expense||'Unclassified',['Unclassified','Fixed','Variable'])+'<label><input name=extraC3 type=checkbox '+(r.extraC3||r._c3?.extra?'checked':'')+'> Extra loan principal payment</label><small>For prepayments choose Loan payment. Enter the entire extra amount as principal. This leaves the scheduled instalment due.</small>'
+ }
+ if(old&&seriesKindC3(old))fields+='<p>These are opening values. Use Financial history for later changes. Correcting an opening value affects earlier reports.</p>'
  form(r._investC1?'Scheduled investment':t,(Object.hasOwn(travelHelp,t)?'<p>'+esc(travelHelp[t])+'</p>':'')+(Object.hasOwn(growHelp,t)?'<p>'+esc(growHelp[t])+'</p>':'')+(Object.hasOwn(lifeHelp,t)?'<p>'+esc(lifeHelp[t])+'</p>':'')+(Object.hasOwn(financeHelp,t)?'<p>'+esc(financeHelp[t])+'</p>':'')+(t==='Accounts'?'<p>Use Date for creation, Updated for the last change and Review for the next reminder. Never enter passwords, secret keys or recovery codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+eventOptions(t,r)+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Photo · optional<input id=entryPhoto type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Remove photo</button>'+(old?btn('Delete','removeRow('+i+')'):''),
  (x,f)=>{if(scheduled({type:t})&&!prepareEvent(x,old,{...seed,selectedDays:f.getAll("weekday").map(Number)}))return false
  if(scheduled({type:t})&&!readPlan(x,f,old))return alert('Check end date and finish time.'),false
  if(t==='Reading'&&+x['Total pages']&&+x['Current page']>+x['Total pages'])return alert('Check the page count.'),false
  if(userTracker)for(const spec of validateFields(schema(t)))if(spec.type==='checkbox')x[spec.label]=f.has(spec.label)?'Yes':'No'
  let record={...x,type:t,done:old?.done||[]};const photo=getPhoto();if(photo===false)return false
+ if(old?._c3)record._c3=old._c3
+ if(t==='Money'){
+ const meta={}
+ if(record.extraC3){
+ if(record.Kind!=='Loan payment')return alert('Select Loan payment for an extra principal payment.'),false
+ if(!record['Principal portion'])record['Principal portion']=record.Amount
+ if(cents(record['Principal portion'])!==cents(record.Amount))return alert('Enter extra principal separately from interest.'),false
+ meta.extra=true
+ }
+ if(record.Kind==='Expense'&&record['Expense pattern']!=='Unclassified')meta.expense=record['Expense pattern']
+ delete record.extraC3;delete record['Expense pattern'];delete record._c3
+ if(Object.keys(meta).length)record._c3=meta
+ }
+ if(record._c3&&!validC3(record))return alert('Keep the original record type and an opening date before its history.'),false
  const adjustClosing=t==='Money'&&!old&&!!record.afterCloseC2
  if(t==='Money')delete record.afterCloseC2
  if(t==='Accounts'&&record.Updated&&record.Updated<record.Date)return alert('Updated cannot precede creation.'),false
@@ -2790,12 +3101,17 @@ function toggle(i,d){let r=D.rows[i];if(r.type==='Learning'){studyToggle(r);save
 const cash=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:D.currency}).format(n),sum=(rs,k)=>rs.reduce((n,r)=>n+(+r[k]||0),0),expenses=rs=>sum(rs.filter(r=>r.Kind==='Expense'),'Amount')
 function item(r,full=false,occurrence){
  let i=D.rows.indexOf(r),d=occurrence||(due(r,day)?day:startDay(r)),done=r.type==='Learning'?studyComplete(r):r.done.includes(d),check=!skipped(r,d)&&(!scheduled(r)||noDate(r)||due(r,d))&&['Tasks','Rituals','Learning'].includes(r.type)
- let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_plan','_event','_uid','_refs','_sessions','_ticks','_sleepB2','_daysB2','_investC1','_cycleC2'].includes(k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
+ let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_plan','_event','_uid','_refs','_sessions','_ticks','_sleepB2','_daysB2','_investC1','_cycleC2','_c3'].includes(k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
  let out='<div class="row item">'+(check?btn(done?'✓':'','toggle('+i+','+js(d)+')','check').replace('<button ','<button aria-label="'+(done?'Undo completion':'Mark complete')+'" '):'')+btn('<strong>'+esc(r.Title)+'</strong><br><small>'+info+'</small>','edit('+js(r.type)+','+i+')','grow '+(done?'done':''))+'</div>'
  if(!full)return out
  let extra=careHistory(r)+financeDetail(r,i)+lifeDetail(r,i),pair={Reading:['Current page','Total pages'],'Bucket list':['Completed','Target']}[r.type]
  if(pair&&+r[pair[1]]){let p=Math.round(100*r[pair[0]]/r[pair[1]]);extra='<progress max=100 value="'+p+'"></progress>'+p+'%'}
- if(r.type==='Portfolio')extra='Value '+cash(r.Units*r['Current price'])+' · Change '+cash(r.Units*(r['Current price']-r['Unit cost']))
+ if(r.type==='Portfolio'){
+ const h=holdingC3(r,now())
+ extra=(h?'Value '+valueOfMoney(h.value)+' · Change '+valueOfMoney(h.value-h.cost):'Valuation unknown')+changesC3(r,now())
+ }
+ if(r._c3?.extra)extra+='<p>Extra principal payment</p>'
+ if(r._c3?.expense)extra+='<p>'+esc(r._c3.expense)+' expense</p>'
  extra+=journeyDetail(r,i)
  return '<article class=keepsake>'+(D.profile?.mode==='Creative'&&r.Sticker&&r.Sticker!=='None'?'<span class=sticker>'+esc(r.Sticker)+'</span>':'')+'<small>'+esc(r.type)+' · '+(noDate(r)?'Undated':esc(r.Date))+(r._event?.zone?' · '+esc(r._event.zone):'')+'</small>'+out+linkedButtons(r,i)+extra+growDetail(r,i)+entryPicture(r._photo)+'<div class=note>'+esc(r.Notes)+'</div></article>'
 }
@@ -2941,7 +3257,7 @@ function dashboard(){
  return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Layout','preferencesB1()')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
  (visible('Companion')?'<small class=voiceB1>Speak in English. Your browser may send audio to its speech provider.</small>':'')+
  heroB1(h,p)+(year?'':week)+cardsB1(p,today)+
- (year?'':dailyMoneyC1(day)+shortcutsB2())+layout+
+ (year?'':(day===now()?milestonesC3():'')+dailyMoneyC1(day)+shortcutsB2())+layout+
  (intro?'<p>'+esc(intro)+'</p>':'')+(quietB3()?stripB3():'<div id=scheduleNotes>'+scheduleNotes()+'</div>'+workStrip()+weatherStrip()+upcoming()+careSchedule())+
  '<div class=grid>'+details+'</div>'+
  today.filter(r=>!cards.includes(r.type)).map(r=>item(r)).join('')+'</div>'
@@ -3770,6 +4086,7 @@ function checkJournal(j){
  const e=r._event
  check(e&&scheduled(r)&&Object.keys(e).length===3&&typeof e.undated==='boolean'&&(!e.undated||oneTask(r)&&!r.Time)&&(e.zone===''||options.zone.includes(e.zone)&&validTime(r.Time))&&(e.source===''||idOK(e.source)))
  }
+ if(Object.hasOwn(r,'_c3'))check(validC3(r))
  if(Object.hasOwn(r,'_cycleC2'))check(validCardC2(r))
  if(Object.hasOwn(r,'_investC1'))check(r.type==='Commitments'&&r.Flow==='Expense'&&r._investC1===true)
  if(Object.hasOwn(r,'_sleepB2')){
@@ -3782,7 +4099,7 @@ function checkJournal(j){
  check(['Reading','Hobbies'].includes(r.type)&&Array.isArray(r._sessions)&&r._sessions.every(v=>v&&Object.keys(v).length===3&&date(v.date)&&Number.isSafeInteger(v.amount)&&v.amount>0&&str(v.note)))
  if(r.type==='Reading')check(sessionTotal(r)<=+r['Current page']&&r._sessions.every((v,i)=>!i||v.date>=r._sessions[i-1].date))
  }
- check(Object.keys(r).length===5+specs.length+(r._cycleC2?1:0)+(r._investC1?1:0)+(r._sleepB2?1:0)+(r._daysB2?1:0)+(r._ticks?1:0)+(r._sessions?1:0)+(j.linkVersion===1&&r._refs?1:0)+(r._uid?1:0)+(r._event?1:0)+(r._photo?1:0)+(r._plan?1:0))
+ check(Object.keys(r).length===5+specs.length+(r._c3?1:0)+(r._cycleC2?1:0)+(r._investC1?1:0)+(r._sleepB2?1:0)+(r._daysB2?1:0)+(r._ticks?1:0)+(r._sessions?1:0)+(j.linkVersion===1&&r._refs?1:0)+(r._uid?1:0)+(r._event?1:0)+(r._photo?1:0)+(r._plan?1:0))
  for(const s of specs){
  const [k,opts]=s.split(/[@=#]/),v=r[k]
  check(str(v))
@@ -3791,6 +4108,8 @@ function checkJournal(j){
  if(s.endsWith('@date')&&v)check(date(v))
  }
  }
+ const goalIds=j.rows.filter(r=>r._c3?.id).map(r=>r._c3.id)
+ check(goalIds.length===new Set(goalIds).size)
  return j
 }
 const digestJournal=data=>hashText(canonical(data))
@@ -4470,14 +4789,8 @@ function ask10(input,today=now()){
  }
  if(/\bloan\b/.test(q)&&/end|left|remaining|payoff|finish/.test(q)){
  need('Loans','Money')
- const r=match('Loans'),{left}=progressMoney(r,tx()),payment=cents(r['Monthly payment'])
- let n=0,balance=left
- while(balance>0&&n<600){
- const paid=payment-Math.round(balance*(+r['Annual rate (%)']||0)/1200)
- if(paid<=0)break
- balance-=paid;n++
- }
- return r.Title+' · principal remaining '+valueOfMoney(left)+'. '+(balance>0?'Check payment and rate. No payoff within 600 payments.':n+' monthly payments estimated at the recorded fixed rate and instalment, excluding fees and prepayments.')
+ const r=match('Loans'),p=amortC3(r,today)
+ return r.Title+' · principal remaining '+valueOfMoney(p.left)+'. '+(p.closed?'Paid off '+p.closed:p.reason||p.schedule.length+' estimated payments through '+p.end+'.')
  }
  if(/\b(goal|deposit|target)\b/.test(q)&&/need|left|remaining|progress/.test(q)){
  need('Savings','Money');const r=match('Savings');return r.Title+' · '+valueOfMoney(progressMoney(r,tx()).left)+' left to reach the recorded target.'
@@ -4635,6 +4948,7 @@ function listen10(){
 function view(){
  if(!admitted())return ""
  if(page==='Money'&&allowC1()){
+ if(subB2==='historyC3')return historyPageC3()
  if(subB2==='flowC2')return flowPageC2()
  if(subB2==='setupC1')return setupC1()
  if(subB2==='eveningC1')return eveningC1()
@@ -4648,7 +4962,7 @@ function view(){
  if(page==='Calendar')return out+calendar()+workStrip()+agenda()+upcoming()
  if(Object.hasOwn(travelBase,page))return out+journeyPanel(page,rs)
  if(page==='Tasks')return out+taskList()
- if(page==='Money')return out+(allowC1()?'<div class="row stripC1">'+btn('Household setup','openC1()','on')+btn('Cash flow','openC2()','on')+btn('Evening check-in','openC1(-1)','primary')+'</div>':'')+moneyView()
+ if(page==='Money')return out+(allowC1()?'<div class="row stripC1">'+btn('Household setup','openC1()','on')+btn('Cash flow','openC2()','on')+btn('Financial history','openC3()','on')+btn('Evening check-in','openC1(-1)','primary')+'</div>':'')+moneyView()
  if(lifeTypes.includes(page))return out+lifePanel(page)+'<div class=grid id=lifeCards>'+(rs.map(r=>item(r,true)).join('')||'<article>No entries yet. '+add(page)+'</article>')+'</div>'
  if(['Shared','Settlements'].includes(page))out+=sharedView()
  if(page==='Portfolio')out+=portfolioView()
