@@ -39,7 +39,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 2 · Recovery and data ownership | Complete | Versioned backups, validated restore preview, rollback, safe reset, account export and deletion controls |
 | 3 · Personalisation | Complete | Guided onboarding, regional and lifestyle settings, illustrated seasonal scenes, dashboard ordering, creative mode and mobile accessibility |
 | 4 · Daily planning | Released · iOS Simulator verified | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
-| 5 · Money | In progress | Accounts, budgets, cash-flow warnings, savings, loans, portfolio, group settlements and reconciled reports |
+| 5 · Money | Core released | Accounts, budgets, cash-flow warnings, savings, loans, portfolio, group settlements and reconciled reports |
 | 6 · Wellness and home | Planned | Mood, sleep, movement, care, meals, groceries, home projects, garden and wardrobe schedules |
 | 7 · Learning and creating | Planned | Nested milestones, reading history, hobbies, creator pipeline and custom trackers with validated imports |
 | 8 · Travel and memories | Planned | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
@@ -149,3 +149,7 @@ Open **Money → Bank check-in** to start. Use a distinct nickname for each bank
 - **Annual report** shows logged monthly bank flows, purchases, income, deposits and principal repaid. Snapshot differences show discrepancies versus recorded activity. Figures depend on the completeness of entries and labels.
 
 Automated tests use fictional figures for cycle cutoffs, transfers, card statements, repayment calculations, reconciliation, single-cycle overrides, group rounding, partial settlements and backup compatibility.
+
+[Phase 5 release 51](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52451623941) verified on GitHub Pages. Checked the signed-in dashboard and transaction choices. The bank, card, budget, cycle, annual report, shared expense and settlement screens fit at 390 CSS pixels. Drafts were closed without saving. Automated tests exercised fictional data and backup round trips. Finance-specific cloud writes and physical-device entry have not been tested.
+
+Limits of this release include manual balance and price updates, matching by label, and separate group and personal ledgers. Unpaid recurring plans from earlier cycles are not automatically carried forward. Annual reconciliation compares the latest snapshot with its predecessor and logged activity. It does not independently verify statements.
