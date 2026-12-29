@@ -1,0 +1,84 @@
+# My Journal 2027 · Implementation order
+
+**Next up — A1.** Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
+
+Phases 0–10 are the public baseline. The review branch has an interactive fictional Today concept, record identifiers and task links, undo, recovery rehearsals and English Speak previews. None of these branch changes imply approval for public deployment. The visual direction and physical microphone checks remain open.
+
+## How we close an item
+
+1. Start from the last verified revision. Use fictional records and keep real journals, secrets, screenshots of private data and reference clips out of GitHub.
+2. Implement one row and run targeted tests plus the existing regression suite. For screens, check narrow and wide layouts, keyboard use, contrast and reduced motion. For stored data, test sync, failure, retry and restore. For sharing, test access from a separate account.
+3. Record the commit, behaviour, evidence and open checks in the README. Mark work **In review** until the stated checks pass. Keep physical device evidence separate from simulation. Show a preview for design decisions.
+4. Mark the row complete and advance the next item. Keep the old versions and public site unchanged until release approval.
+
+## 11A · Protect existing journals and agree on Today
+
+| Order | Change | Ready when |
+|---|---|---|
+| A1 | Build a read-only import report for earlier V2, integrated V3 and current web backups. Count converted, partially converted, archive-only and invalid records by section. | Fictional fixtures include dated tasks, a timed event, reading history, money, medicines, trips and photos. Counts reconcile to the inputs. Invalid files fail safely. Preview and cancel leave the journal and server untouched. |
+| A2 | Expand conversion in small batches. Start with task dates, events and reading history, then daily logs, money, trips, media and custom trackers. Preserve the original archive. | Compare dates, totals, images, links and histories. Repeat import produces no duplicates. Explain every unsupported field before replacement. |
+| A3 | Complete account-aware restore, verified current safety copy, reset options, unsaved form warnings and undo. | A stale or unrelated copy cannot overwrite data. Rehearse a failed upgrade and rollback. Undo restores linked items. Test closing a changed form. |
+| A4 | Revise Today with original artwork. Show a structured annual desktop view, a phone daily log, grouped navigation and a shared visual language for Everyday and Creative. | Compare the same fictional day on phone, tablet and desktop in light, dark and reduced motion. Obtain visual approval before expanding the design. |
+
+## 11B · Make a full day easy to log
+
+| Order | Change | Ready when |
+|---|---|---|
+| B1 | Connect approved Today to signed-in records. Add device start preferences, Still open today, quick add, separate task and routine progress and collapsible Done. | Overdue, undated, skipped and completed items behave correctly. Editing here or in Tasks updates both views once. |
+| B2 | Add selectable water, meals, mood, movement, sleep, care, medication schedules and counters. Include an illustrated filling glass and optional flowers for completed routines. | One tap and undo work across devices. Bedtime across midnight, time changes and two independent medicine schedules remain accurate. |
+| B3 | Add actual start/end work, recurring shifts, commute buffers, quiet mode, finish reminders and resumable focus and rest with optional garden or candle visuals. | Reload during a break, finish once and verify focus minutes and restored prompts. |
+| B4 | Extend Speak to daily commands including water, task completion and rescheduling. Use the same actions as manual entry. | A mixed command previews each change. Ambiguous tasks require selection. Cancelling or switching apps saves nothing. Verify an actual short English command on iPhone and desktop. |
+
+## 11C · Household finances
+
+| Order | Change | Ready when |
+|---|---|---|
+| C1 | Guide setup of people, accounts, salary dates, cards, bills, loans, investments, savings and cushion. Add one evening balance form. | A two-person household can update balances without listing every purchase. Household labels confer no account access. |
+| C2 | Separate available cash from next-cycle projections. Handle billed and unbilled amounts, partial payments, irregular income and transfers. | Reconcile two card cycles, a December salary for January and a transfer without counting income twice. |
+| C3 | Add salary and interest rate history, prepayments, closing dates, investment valuations, asset allocation, net worth and goal links. | Historical totals remain reproducible. Goal completion uses principal. A payoff shows freed funds once without moving money. |
+
+## 11D · Dashboards and visual identity
+
+| Order | Change | Ready when |
+|---|---|---|
+| D1 | Build one annual dashboard with Daily Mosaic and Year in Pixels, calendar drill-down, progress by section, comparative charts and selective report copying. | A leap year has 366 cells. Missing and zero differ. Two periods compare equivalent elapsed days. Only selected information is copied. |
+| D2 | Add active savings jars, milestone mountains, walking paths and focus gardens. | Every illustration reflects the underlying record. Completed goals remain in history. Provide equivalent text and still views. |
+| D3 | Apply Everyday and Creative across the app. Add palettes, fonts, monthly overrides, original lake, meadow and winter scenes, time of day and optional weather. | Preferences survive sign-in. Scenes remain legible with motion off, location denied or weather unavailable. Hidden animations pause. |
+
+## 11E · Collections and linked projects
+
+| Order | Change | Ready when |
+|---|---|---|
+| E1 | Estimate storage first. Add private media, progress, retries, multiple images per caption, covers and ordering. | Old embedded photos still open. Test export, deletion, capacity limits and denied access from another account. |
+| E2 | Build yearly scrapbooks, freeform vision boards, photo collections and creator project boards. | Placement, crop, rotation, stickers, captions and full-board photos survive restore. Keyboard controls work. |
+| E3 | Add trip postcards, previewed itinerary import, timelines, packing, bookings, rosters, expense exclusions and links to wishes, tasks and albums. | Import twice without duplicate stops. Excluding one traveller leaves their balance unchanged. A linked private item stays private. |
+| E4 | Extend custom trackers with choices, formulas, progress, recurrence, relationships, history and charts. | A reading tracker handles missing totals. Invalid calculations and circular references fail safely. |
+
+## 11F · Complete the remaining workflows
+
+| Order | Change | Ready when |
+|---|---|---|
+| F1 | Connect movement imports, care history, recipes, pantry, home projects, garden growth albums, wardrobe and birthdays. | Both movement formats preview correctly. Plant care, shopping and replenishment updates reach the right tasks once. |
+| F2 | Add interactive bookshelves, reading corrections, study sessions, resource links, achievements, hobby and creator calendars. | Correcting pages updates progress once. Dates link to their projects. No external publishing occurs. |
+| F3 | Add evening closure, missed-log corrections, review reminders, linked answers and dismissible suggestions. Expand approved English commands to other ready sections. | Confirm selected changes only. No unrestricted chat, background audio or mandatory AI. A repeated prompt creates no duplicate action. |
+| F4 | Finish the fictional walkthrough, optional privacy lock, reminder preferences, account filters, plan status, expiry, member inbox and owner review screens. | A member can skip setup, decline permissions and use the app. Trial stays optional. Full personal access stays approval-controlled. Keep UPI closed until configured. |
+
+## 11G · Collaboration for every paid plan
+
+| Order | Change | Ready when |
+|---|---|---|
+| G1 | Build one shared task list with server-enforced roles, verified expiring invitations, Shared with me and revocation. | Monthly and lifetime hosts have equal access. A verified invitee can join free without opening a personal journal. An unrelated account cannot read or edit. |
+| G2 | Count unique people per host and reserve pending invitations. Handle cancellation, expiry, reused places, host suspension and optional capacity requests. | Test simultaneous last-place requests, duplicate grants and approval retries. Keep checkout disabled while terms are undecided. |
+| G3 | Extend verified permissions to selected projects, trackers, events, goals, trips, albums and selected shared expenses. Add comments and change history. | Preview exact access. Private siblings, balances, health, diary, backup and payment details remain inaccessible. Revoked users lose access on every device. |
+
+Five included collaborators and ₹200 per additional five are illustrative settings. Confirm final allowance, price, duration and renewal before paid expansion. Only hosts pay. Use separate manual approval for extra capacity.
+
+## 11H · Release rehearsal
+
+| Order | Change | Ready when |
+|---|---|---|
+| H1 | Run a full day on iPhone, tablet and desktop. Verify real speech, touch, keyboard, screen reader, reduced motion, performance and denied permissions. | Document device results, unresolved issues and fixes. Confirm a complete day remains possible without speaking. |
+| H2 | Rehearse conflicting saves, network interruptions, recovery, private media, quota limits, permission changes, subscription expiry and rollback. | Verify data and access after each scenario. Document cost limits, fixes and remaining dependencies. |
+| H3 | Prepare release notes, final README, tested revision and rollback instructions. | Obtain explicit release approval before merge or publication. After approval, verify the public link, sign-in, save, restore and access boundaries. |
+
+The app stays online-only. A live bank connection, paid AI integration, open-ended conversation and background listening are outside this plan.
