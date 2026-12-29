@@ -125,4 +125,11 @@ Run `node test.cjs` to check calendar boundaries, history splits, validation, ov
 
 [Release 42](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52449061434) passed live navigation from Calendar to Today, review history, task search and schedule control checks, and work timer start, pause and resume. Test drafts were discarded. Schedule writes and backup round trips were tested with fictional data. Physical phone checks remain open.
 
-Extended planning still to do includes per-event time zones, holiday and shift exceptions, automated work-hour blocking, undated tasks, linked task creation across modules and weather.
+### Extended daily planning
+
+- **Work hours & holidays** uses the weekday profile and date-specific overrides. Custom overnight shifts continue into the next day. A holiday removes shifts starting that day. Timed task and ritual forms check the first 31 days of the entered series against work blocks. Choose a different time or explicitly allow overlap. Later conflicts appear as agenda warnings.
+- **Event time zone** interprets task and ritual times in the selected zone. Today and Calendar display journal time, including date changes. The editor retains the source time. Completion records use journal dates.
+- **No date** keeps a task in the Undated filter without calendar or overdue alerts. Use **Create linked task** on an entry card to connect a task to its source. The source opens the existing unfinished task.
+- **Weather** is optional. Choose a city or enter coordinates, then request a forecast. Only the request sends rounded coordinates to [MET Norway](https://docs.api.met.no/doc/locationforecast/HowTO). The app keeps the returned forecast in memory for an hour. The range covers the available forecast hours on the selected day.
+
+Tests include cross-midnight zone changes, daylight saving gaps, holidays, work overrides, linked and undated records, forecast formatting and backup restoration.
