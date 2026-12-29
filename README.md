@@ -4,9 +4,22 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## B3 · Work day and Focus
+## B4 · Speak to update your day
 
-**7 of 28 steps complete on the review branch.** [B4 is next](IMPLEMENTATION.md) for English Speak commands to log water, complete tasks and reschedule them. Public deployment remains on hold.
+**8 of 28 steps implemented on the review branch.** B4 remains in review for live microphone checks. [C1 is next](IMPLEMENTATION.md) for household finance setup and an evening balance check-in. Public deployment remains on hold.
+
+Open **Today → Speak** or **Companion**. Speak once in English or type a message and choose **Ask or preview**. Your browser may send speech to its recognition provider. The journal starts listening only after a tap. Leaving the app cancels listening and clears the pending review. The transcript can be edited and previewed again.
+
+- “Log two glasses of water” shows the old and new totals. Today is the default. Yesterday and past YYYY-MM-DD dates also work.
+- “Mark grocery shopping complete” checks off an open dated task. For recurring tasks, only today’s due occurrence is eligible.
+- “Move my meeting to tomorrow at 4 pm” moves an open one-time task. Omit the time to preserve the original time. Use the task editor to change the time of an event in another time zone. Work and travel conflicts require an explicit selection.
+- Try “Log one glass of water, finish packing and move my call to tomorrow” with matching tasks. Choose a specific task or explicitly skip each ambiguous request. Uncheck any unwanted updates. **Save selected updates** applies the selection together. **Cancel review** leaves records untouched.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/ceff317050168101bedc05a368c9922d233c4d69) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/547f009aa4f8806e6351dae4a45b86982a4d9cbb)
+
+All 29 automated groups passed. Isolated Chrome at 320, 390, 820, 1080 and 1440 CSS pixels passed simulated English recognition, choice enforcement, cancellation, page exit, selective saving and a water update. These checks used fictional records and simulated saves. Live desktop and physical iPhone speech recognition remain unverified. For each device, try a short spoken command, check the transcript and preview, cancel once, then confirm once with a test account and verify exactly one saved change after reopening.
+
+## B3 · Work day and Focus
 
 - Open **Work day** in the sidebar or **Explore → Work day** on a phone. Select a weekday to set its repeating shift. **Edit this date** overrides the weekly pattern for a shift, holiday, leave or day off. Default returns to the weekly pattern or weekday profile.
 - **Edit buffers** sets preparation and travel time. Travel uses the commute setting in Personalise and applies both ways except for home working. These blocks appear in schedule conflict checks.
@@ -157,7 +170,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 9 · Reviews and insights | Core released | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
 | 10 · Companion | Core released | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
 | 11A · Preserve data and preview Today | Complete in review | Restore fixtures, undo, stable links and visual approval |
-| 11B · Daily log and work mode | B1–B3 complete in review · B4 next | Quick taps, open items, sleep, shifts and focus |
+| 11B · Daily log and work mode | B1–B3 complete in review · B4 implemented, live speech checks open | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | Proposed | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | Proposed | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | Proposed | Private albums, scrapbook, travel import and calculated fields |
