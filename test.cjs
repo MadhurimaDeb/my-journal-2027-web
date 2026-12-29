@@ -2,8 +2,8 @@
 const assert=require('node:assert/strict')
 const html=require('node:fs').readFileSync(__dirname+'/index.html','utf8')
 const script=html.split('<script>')[1].split('</script>')[0]
-const elements=new Map()
-const document={getElementById(id){if(!elements.has(id))elements.set(id,{close(){},showModal(){},querySelector(){return {}}});return elements.get(id)},body:{style:{setProperty(){}}}}
+const elements=new Map(),events={}
+const document={addEventListener(name,fn){events[name]=fn},dispatch(name){events[name]()},getElementById(id){if(!elements.has(id))elements.set(id,{close(){},showModal(){},querySelector(){return {}}});return elements.get(id)},body:{style:{setProperty(){}}}}
 new Function('document','window','setInterval','assert','location','alert',script+`
 return (async()=>{
 
@@ -487,7 +487,36 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  assert.deepEqual(proposedTracker.fields.map(x=>x.type),['text','number','date','status'])
  assert.equal(D.custom.length,0)
  assert.match(ask10('What groceries do I need to buy?',today),/pantry/)
- assert.ok(companionView().includes('Voice options'))
+ const previousUser=user
+ user='voice-test'
+ assert.ok(companionView().includes('Speak'))
+ const field=$('words10'),out=$('answers10'),mic=$('mic10'),snapshot=js(D)
+ Object.assign(field,{isConnected:true,value:'',focus(){}})
+ out.replaceChildren=()=>{out.innerHTML=''}
+ let instance,starts=0
+ window.webkitSpeechRecognition=class{
+ start(){instance=this;starts++}
+ abort(){this.aborted=true}
+ say(transcript){this.onresult({results:[[{transcript}]]})}
+ }
+ listen10();listen10()
+ assert.equal(starts,1);assert.equal(instance.lang,'en-IN');assert.equal(instance.continuous,false)
+ instance.say('Schedule a call tomorrow at 6 p.m. and add a task to buy milk tomorrow.')
+ assert.match(out.innerHTML,/18:00/);assert.match(out.innerHTML,/buy milk/)
+ assert.equal((out.innerHTML.match(/type=checkbox/g)||[]).length,2)
+ assert.equal(js(D),snapshot)
+ const original=field.value
+ listen10();document.hidden=true;document.dispatch('visibilitychange')
+ assert.ok(instance.aborted);listen10();assert.equal(starts,2)
+ document.hidden=false;document.dispatch('visibilitychange');assert.equal(starts,2)
+ instance.say('Walked 20 minutes');assert.equal(field.value,original)
+ listen10();leaveVoice11();instance.say('Spent 30 on tea');assert.equal(field.value,original)
+ listen10();instance.onerror({error:'not-allowed'});instance.onend();assert.match(mic.textContent,/denied/)
+ listen10();user=null;instance.say('Slept 8 hours');instance.onend();assert.equal(field.value,original)
+ assert.equal(voiceButton11(),'');listen10();assert.equal(starts,5)
+ delete window.webkitSpeechRecognition;user='voice-test';listen10();assert.match(mic.textContent,/keyboard dictation/)
+ user=previousUser
+ console.log('Passed English Speak preview, foreground only, cancel, stale results, permission denial and fallback')
  console.log('Passed five-action previews, selected updates, reading ambiguity, duplicate checks, dates, currency, JSON, answers, hidden sections and backups')
 }
 {
