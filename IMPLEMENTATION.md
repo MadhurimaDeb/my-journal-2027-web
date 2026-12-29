@@ -1,6 +1,6 @@
 # My Journal 2027 · Implementation order
 
-**A4 is ready for visual approval.** Compare [the interactive design](preview11/Garden.html) across devices. B1 follows approval. A1 through A3 passed on the review branch. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
+**Next up — B2.** The A4 design direction carries into B1. Five steps are complete on the review branch. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
 
 Phases 0–10 are the public baseline. The review branch has an interactive fictional Today concept, record identifiers and task links, undo, recovery rehearsals and English Speak previews. None of these branch changes imply approval for public deployment. The visual direction and physical microphone checks remain open.
 
@@ -18,13 +18,13 @@ Phases 0–10 are the public baseline. The review branch has an interactive fict
 | A1 · Complete in review | Build a read-only import report for earlier V2, integrated V3 and current web backups. Count converted, partially converted, archive-only and invalid records by section. | Fictional fixtures include dated tasks, a timed event, reading history, money, medicines, trips and photos. Counts reconcile to the inputs. Invalid files fail safely. Preview and cancel leave the journal and server untouched. |
 | A2 · Complete in review | Expand conversion in small batches. Start with task dates, events and reading history, then daily logs, money, trips, media and custom trackers. Preserve the original archive. | Compare dates, totals, images, links and histories. Repeat import produces no duplicates. Explain every unsupported field before replacement. |
 | A3 · Complete in review | Complete account-aware restore, verified current safety copy, reset options, unsaved form warnings and undo. | A stale or unrelated copy cannot overwrite data. Rehearse a failed upgrade and rollback. Undo restores linked items. Test closing a changed form. |
-| A4 · In review | Revise Today with original artwork. Show a structured annual desktop view, a phone daily log, grouped navigation and a shared visual language for Everyday and Creative. | Compare the same fictional day on phone, tablet and desktop in light, dark and reduced motion. Obtain visual approval before expanding the design. |
+| A4 · Design accepted | Revise Today with original artwork. Show a structured annual desktop view, a phone daily log, grouped navigation and a shared visual language for Everyday and Creative. | Compare the same fictional day on phone, tablet and desktop in light, dark and reduced motion. Obtain visual approval before expanding the design. |
 
 ## 11B · Make a full day easy to log
 
 | Order | Change | Ready when |
 |---|---|---|
-| B1 | Connect approved Today to signed-in records. Add device start preferences, Still open today, quick add, separate task and routine progress and collapsible Done. | Overdue, undated, skipped and completed items behave correctly. Editing here or in Tasks updates both views once. |
+| B1 · Complete in review | Connect approved Today to signed-in records. Add device start preferences, Still open today, quick add, separate task and routine progress and collapsible Done. | Overdue, undated, skipped and completed items behave correctly. Editing here or in Tasks updates both views once. |
 | B2 | Add selectable water, meals, mood, movement, sleep, care, medication schedules and counters. Include an illustrated filling glass and optional flowers for completed routines. | One tap and undo work across devices. Bedtime across midnight, time changes and two independent medicine schedules remain accurate. |
 | B3 | Add actual start/end work, recurring shifts, commute buffers, quiet mode, finish reminders and resumable focus and rest with optional garden or candle visuals. | Reload during a break, finish once and verify focus minutes and restored prompts. |
 | B4 | Extend Speak to daily commands including water, task completion and rescheduling. Use the same actions as manual entry. | A mixed command previews each change. Ambiguous tasks require selection. Cancelling or switching apps saves nothing. Verify an actual short English command on iPhone and desktop. |
