@@ -251,6 +251,40 @@ div.stripC1{padding:12px;border-radius:18px}
 .curveC3 svg{width:100%;display:block;margin-top:8px}
 .curveC3 div{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
 .historyC3 .worthC3 h2{font-size:clamp(32px,4vw,48px)}
+#atlasD1{background:linear-gradient(146deg,#f6f7ef,#fbf0ed 65%,#eff6ee);color:#263f38;min-width:0}
+#atlasD1 label{max-width:100%;min-width:0}
+#atlasD1 select{max-width:100%}
+.scrollD1{overflow:auto;padding:4px}
+.gardenD1,.chartsD1{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px}
+.chartsD1{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.chartsD1 article{min-width:0;margin:0}
+.gardenD1 section{background:#ffffffb8;padding:10px;border:1px solid #76534819;border-radius:18px}
+.gardenD1 h3{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 9px;font:22px Georgia;color:#794759}
+.gardenD1 h3 small{font:14px system-ui}
+.monthD1,.pixelsD1,.labelsD1{display:grid;text-align:center;align-items:center;gap:4px;grid-template-columns:repeat(7,minmax(0,1fr))}
+.labelsD1{grid-template-columns:repeat(4,1fr)}
+.pixelsD1{grid-template-columns:34px repeat(31,minmax(24px,1fr));min-width:910px;font-size:12px}
+.scrollD1 button,.legendD1 i{border:0;padding:0;min-width:0;min-height:0;width:100%;aspect-ratio:1;border-radius:30%;font:12px system-ui;color:#303d33}
+.scrollD1 button{min-height:24px}
+.legendD1{margin:12px 0;font-size:12px}
+.legendD1 i{display:inline-block;width:14px;vertical-align:middle;margin-right:4px}
+#atlasD1 .emptyD1{background:#e9e8e0}
+#atlasD1 .futureD1{background:#fff9;border:1px dashed #9c9e91}
+#atlasD1 .zeroD1{background:#fff2c5;border:2px solid #b57429}
+#atlasD1 .lowD1{background:#b9ddcb}
+#atlasD1 .midD1{background:#42826e;color:white}
+#atlasD1 .highD1{background:#844563;color:white}
+.scrollD1 button:is(:hover,:focus-visible,.chosenD1){outline:2px solid #73304f;outline-offset:1px}
+.railD1{height:8px;background:#e8e9df;border-radius:8px;overflow:hidden}
+.railD1 i{display:block;height:100%;background:#397d6b;border-radius:8px}
+.railD1:last-child:not(:first-child) i{background:#995575}
+.ringD1{padding:11px;border-radius:50%;background:conic-gradient(#4c8775 var(--fill),#ede5d9 0)}
+.ringD1 b{display:grid;place-items:center;width:76px;aspect-ratio:1;background:#fffefa;border-radius:50%;font-size:14px;color:#263f38}
+#atlasD1~article form label{display:block;margin:10px 0}
+#atlasD1~article form input{width:auto}
+.pixelsD1>b{position:sticky;left:0;z-index:1;background:#faf3ef;line-height:2.3;border-radius:6px}
+.pixelsD1 button{scroll-margin-left:42px}
+#atlasD1 .scrollD1 button{touch-action:manipulation}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -3131,7 +3165,7 @@ const month=()=>day.slice(0,7),monthRows=()=>D.rows.filter(r=>r.Date.startsWith(
 // Device choices only. Never write journal records to local storage.
 let homeB1='today',prefsB1={},doneOpenB1=false,skipOpenB1=false
 const lateB1=new WeakMap()
-function startB1(){draftC1=null;;subB2='';
+function startB1(){lensD1='all';pixelsD1=false;periodD1='Month';draftC1=null;;subB2='';
  prefsB1={}
  try{const p=JSON.parse(window.localStorage.getItem('journal.home.'+user))
  if(p&&typeof p==='object')prefsB1={start:['today','year'].includes(p.start)?p.start:'auto',scene:p.scene==='lake'?'lake':'meadow',compact:p.compact===true,late:p.late!==false}
@@ -3155,7 +3189,7 @@ function preferencesB1(){
 }
 function openB1(mode){
  if(!admitted()||!discardA3())return;subB2='';
- homeB1=mode;box.close();page='Today';day=now();render();scrollTo(0,0)
+ if(mode!=='year'||page!=='Today')day=now();homeB1=mode;box.close();page='Today';render();scrollTo(0,0)
 }
 function quickB1(){
  if(!admitted())return
@@ -3199,28 +3233,120 @@ function openListB1(p){
  (p.excluded.length?'<details '+(skipOpenB1?'open':'')+' ontoggle="if(this.isConnected)skipOpenB1=this.open"><summary>Skipped · '+p.excluded.length+'</summary>'+p.excluded.map(entryB1).join('')+'</details>':'')+
  '<div class=row>'+(visible('Tasks')?btn('Priorities · Tasks','go("Tasks")'):'')+(visible('Rituals')?link('Rituals'):'')+btn('Day review','dayReview()','push')+'</div></article>'
 }
-function yearB1(){
- const y=day.slice(0,4),logs=new Map()
- function hit(d){if(d?.startsWith(y))logs.set(d,(logs.get(d)||0)+1)}
- if(visible('Wellness'))for(const c of prefsB2().counters)Object.keys(c.days).forEach(hit)
+let lensD1='all',pixelsD1=false,periodD1='Month'
+function compareD1(mode,d,today=now()){
+ const a=reviewRange(mode,d),b=reviewRange(mode,d,-1)
+ if(a.a>today||b.a.length!==10||b.a<'1000-01-01')return null
+ const n=1+Math.min(daysBetween(a.a,a.b),daysBetween(a.a,today),daysBetween(b.a,b.b))
+ return [a,b].map(({a})=>({a,b:shift(a,n-1),n}))
+}
+function seriesD1(){
+ const series=new Map()
+ function add(key,label,unit='records'){
+ const data=new Map()
+ series.set(key,{key,label,unit,data})
+ return (d,n=1)=>{if(d&&Number.isFinite(n))data.set(d,(data.get(d)??0)+n)}
+ }
+ const all=add('all','All activity'),sections=new Map()
+ const fields=[['Wellness','Water glasses','Water','glasses'],['Wellness','Sleep hours','Sleep','hours'],['Focus','Minutes','Focus time','min'],['Movement','Minutes','Movement time','min']]
+ .filter(([t])=>visible(t)).map(([t,f,label,u])=>[t,f,add(label,label,u)])
+ for(const t of Object.keys(types))if(visible(t)&&!['Memories','Vision board','Look back','Companion'].includes(t))sections.set(t,add(t,t,['Tasks','Rituals'].includes(t)?'completed':'records'))
+ function hit(t,d){all(d);sections.get(t)?.(d)}
+ if(visible('Wellness'))prefsB2().counters.forEach((c,i)=>{
+ const log=add('custom'+i,c.name||c.label||'Counter '+(i+1),'counts')
+ for(const [d,n] of Object.entries(c.days)){hit('Wellness',d);log(d,+n)}
+ })
  for(const r of D.rows){
  if(!visible(r.type))continue
- if(scheduled(r)){for(const d of r.done)if(!skipped(r,d))hit(d)}
- else hit(r.Date)
- }
- let m=''
- for(let i=0;i<12;i++){
- const date=y+'-'+String(i+1).padStart(2,'0')+'-01'
- m+='<span>'+fmt(date,{month:'short'})+'</span>'
- const end=new Date(+y,i+1,0).getDate()
- for(let j=1;j<=31;j++){
- if(j>end){m+='<span></span>';continue}
- const d=date.slice(0,8)+String(j).padStart(2,'0'),n=logs.get(d)||0
- const title=esc(fmt(d)+' · '+(n===1?'1 record':n?n+' records':'No entries'))
- m+='<button type=button class="pixB1 l'+Math.min(3,n)+(d===day?' selectedB1':'')+'" aria-label="'+title+'" title="'+title+'" tabindex="'+(d===day?'0':'-1')+'" data-date="'+d+'" onclick="pick(this.dataset.date)"></button>'
+ if(scheduled(r)){
+ for(const d of r.done)if(!skipped(r,d))hit(r.type,zoned(r)?convertTime(d,r.Time,r._event.zone,journalZone())?.date||d:d)
+ }else{
+ hit(r.type,r.Date)
+ for(const [t,f,log] of fields)if(t===r.type&&String(r[f]??'').trim()&&(t!=='Movement'||!r.Progress||r.Progress==='Completed'||r.done.includes(r.Date)))log(r.Date,+r[f])
  }
  }
- return '<article class=annualB1><div class=row><h2>Year in pixels</h2><b class=push>'+y+'</b></div><p><small>Visible entries and completed plans · Select a day to open it.</small></p><div class=mapB1 onkeydown="keysB1(event)">'+m+'</div><div class="row keyB1">'+['No entries','1','2','3+'].map((v,i)=>'<i class="pixB1 l'+i+'"></i><small>'+v+'</small>').join('')+'</div></article>'
+ return series
+}
+function totalsD1(data,a,b){
+ let n=0,count=0
+ for(const [d,v] of data)if(d>=a&&d<=b){n+=v;count++}
+ return {count,n:count?+n.toFixed(2):null}
+}
+function valueD1(n,u){return n===null?'No entries':+n.toFixed(2)+' '+(n===1&&u==='records'?'record':u)}
+function copyD1(){
+ if(!admitted())return
+ const out=$('previewD1')
+ previewD1($('selectD1'))
+ if(!out.value)return
+ const manual=()=>{out.focus();out.select();$('noticeD1').textContent='Text selected. Use Copy on your device.'}
+ try{navigator.clipboard.writeText(out.value).then(()=>{$('noticeD1').textContent='Copied selected summaries.'},manual)}catch{manual()}
+}
+function previewD1(form){
+ const lines=Array.from(form.querySelectorAll('input:checked'),el=>el.value)
+ $('previewD1').value=lines.join('\n')
+ $('copyD1').disabled=!lines.length
+ $('noticeD1').textContent=''
+}
+function trendD1(vals){
+ const max=Math.max(1,...vals),point=(n,i)=>(10+i*30)+','+(78-68*n/max)
+ return '<svg viewBox="0 0 350 88" aria-hidden="true"><path stroke="#c4d2c5" d="M10 78H340 M10 44H340 M10 10H340"/>'+vals.map((n,i)=>n===null?'':(i&&vals[i-1]!==null?'<path stroke="#327360" stroke-width="2" d="M'+point(vals[i-1],i-1)+' L'+point(n,i)+'"/>':'')+'<circle fill="#964964" r="4" cx="'+(10+i*30)+'" cy="'+(78-68*n/max)+'"/>').join('')+'</svg>'
+}
+function yearB1(){
+ const y=day.slice(0,4),today=now(),series=seriesD1(),s=series.get(lensD1)||series.get('all'),u=s.unit
+ const dates=range(12).map(i=>y+'-'+String(i+1).padStart(2,'0'))
+ const name=esc(s.label),num=n=>valueD1(n,u)
+ const panes=[],months=[],vals=[],rowsD=[]
+ for(const [i,month] of dates.entries()){
+ const start=month+'-01',end=new Date(+y,i+1,0).getDate(),short=fmt(start,{month:'short'})
+ const {n}=totalsD1(s.data,start,month+'-31')
+ vals.push(n);months.push(short+' '+(n??'—'))
+ let cells=''
+ for(let j=1;j<=end;j++){
+ const d=month+'-'+String(j).padStart(2,'0'),v=s.data.get(d)??null
+ const title=esc(d+' · '+s.label+' · '+num(v))
+ const level=v===null?(d>today?'future':'empty'):v===0?'zero':v<2?'low':v<3?'mid':'high'
+ cells+='<button type=button class="'+level+'D1 '+(day===d?'chosenD1':'')+'" aria-label="'+title+'" title="'+title+'" tabindex="'+(d===day?'0':'-1')+'" data-date="'+d+'" onclick="pick(this.dataset.date);scrollTo(0,0)">'+(pixelsD1?'':j)+'</button>'
+ }
+ panes.push(pixelsD1?'<b>'+short+'</b>'+cells+'<span></span>'.repeat(31-end):
+ '<section><h3>'+fmt(start,{month:'long'})+' <small>'+ (n??'—')+'</small></h3><div class=monthD1>'+Array.from('MTWTFSS',v=>'<small>'+v+'</small>').join('')+'<span></span>'.repeat((dt(start).getDay()+6)%7)+cells+'</div></section>')
+ }
+ const total=totalsD1(s.data,y+'-01-01',y+'-12-31'),span=compareD1(periodD1,day)
+ const annual=y+' · '+name+' · '+num(total.n)+' · '+total.count+' days logged'
+ rowsD.push(annual,y+' · '+name+' ('+u+') · '+months.join(' / '))
+ let compare='<p>This period or its previous period is unavailable.</p>'
+ if(span){
+ const amounts=span.map(p=>totalsD1(s.data,p.a,p.b).n),peak=Math.max(1,...amounts)
+ compare='<p>First '+span[0].n+(span[0].n===1?' day':' days')+' of each period</p>'+span.map(({a,b},i)=>{
+ const text=a+' – '+b+' · '+num(amounts[i])
+ rowsD.push(name+' · '+text)
+ return '<p>'+text+'</p><div class=railD1><i style="width:'+100*amounts[i]/peak+'%"></i></div>'
+ }).join('')
+ }
+ const daysD=daysBetween(y+'-01-01',y+'-12-31')+1,tracked=[...series.values()].filter(t=>Object.hasOwn(types,t.key)&&t.unit!=='min')
+ const progress=tracked.map(t=>{
+ const {count,n}=totalsD1(t.data,y+'-01-01',y+'-12-31')
+ if(!count)return ''
+ const line=esc(t.label)+' · '+valueD1(n,t.unit)+' · '+count+' active days'
+ rowsD.push(y+' · '+line)
+ return '<div><button type=button onclick="'+esc('lensD1='+js(t.key)+';render();document.getElementById("atlasD1").scrollIntoView()')+'">'+line+'</button><div class=railD1><i style="width:'+100*count/daysD+'%"></i></div></div>'
+ })
+ const shares=[['Tasks','Rituals'],['Journal'],['Wellness','Movement','Personal care']]
+ const counts=shares.map(group=>group.reduce((sum,key)=>sum+(series.has(key)?totalsD1(series.get(key).data,y+'-01-01',y+'-12-31').n||0:0),0))
+ const records=totalsD1(series.get('all').data,y+'-01-01',y+'-12-31').n||0
+ counts.push(records-counts.reduce((a,b)=>a+b,0))
+ const colors=['#477966','#964964','#c88a41','#7976a4']
+ let angle=0
+ const parts=counts.map((v,i)=>colors[i]+' '+angle+'deg '+(angle+=360*v/(records||1))+'deg')
+ const allocation=records?'<div class=row><div class=ringD1 aria-hidden=true style="background:conic-gradient('+parts.join(',')+')"><b>'+records+'</b></div><div><h3>All activity · '+y+'</h3>'+counts.map((v,i)=>v?'<div><span style="color:'+colors[i]+'">●</span> '+['Plans completed','Reflections','Health and care','Other records'][i]+' · '+v+'</div>':'').join('')+'</div></div>':''
+ const switcher=(v,action,active)=>btn(v,action,active?'primary':'')
+ return '<article id=atlasD1><div class=row><h2>'+y+' · '+name+'</h2><span class=push></span><label>Explore date<input type=date min="1000-01-01" max="9999-12-31" value="'+day+'" onchange="if(this.value&&this.validity.valid){day=this.value;render()}"></label><label>Activity<select onchange="lensD1=this.value;render()">'+[...series.values()].map(t=>'<option value="'+esc(t.key)+'" '+(t===s?'selected':'')+'>'+esc(t.label)+'</option>').join('')+'</select></label></div>'+
+ '<div class=row>'+switcher('Daily Mosaic','pixelsD1=false;render()',!pixelsD1)+switcher('Year in Pixels','pixelsD1=true;render()',pixelsD1)+btn('Open day','pick(day);scrollTo(0,0)')+'</div><p>'+annual+'</p><small>Visible dated records, including future entries. Tasks and rituals count completions. Select a date to open Today.</small>'+
+ '<div class="row legendD1">'+['empty','future','zero','low','mid','high'].map((k,i)=>'<span><i class="'+k+'D1"></i>'+['Empty','Future empty','0','Under 2','2 to &lt;3','3+'][i]+'</span>').join('')+'</div>'+
+ (pixelsD1?'<small>Scroll across for later dates.</small>':'')+'<div class=scrollD1 onkeydown="keysB1(event)"><div class="'+(pixelsD1?'pixelsD1':'gardenD1')+'">'+(pixelsD1?'<span></span>'+range(31).map(i=>'<small>'+(i+1)+'</small>').join(''):'')+panes.join('')+'</div></div></article>'+
+ '<div class=chartsD1><article><h2>Monthly rhythm</h2><p>'+name+' · '+u+' · — means no entry</p>'+trendD1(vals)+'<div class=labelsD1>'+months.map(m=>'<small>'+m+'</small>').join('')+'</div></article>'+
+ '<article><h2>Compare '+name+'</h2><div class=row>'+['Week','Month','Year'].map(k=>switcher(k,'periodD1='+js(k)+';render()',k===periodD1)).join('')+'</div>'+compare+'</article></div>'+
+ '<article><div class=chartsD1>'+allocation+'<div class=row><div class=ringD1 style="--fill:'+360*total.count/daysD+'deg"><b>'+total.count+'/'+daysD+'</b></div><div><h2>Days logged · '+name+'</h2><small>Logged days out of all calendar days in '+y+'</small></div></div></div><h3>Active days by section</h3><div class=chartsD1>'+(progress.join('')||'No recorded activity yet.')+'</div></article>'+
+ '<article><h2>Build a report</h2><p>Select the summaries to copy. Titles and notes stay private.</p><form id=selectD1 onchange="previewD1(this)">'+[...new Set(rowsD)].map(line=>'<label><input type=checkbox value="'+esc(line)+'"> '+line+'</label>').join('')+'</form><label>Selected text<textarea readonly id=previewD1 rows=4></textarea></label><button type=button class=primary disabled id=copyD1 onclick="copyD1()">Copy selected</button> <span role=status id=noticeD1></span></article>'
 }
 function keysB1(e){
  const d=e.target.dataset.date
@@ -3251,8 +3377,8 @@ function dashboard(){
  const open=openListB1(p)
  const custom=!year&&D.profile&&js(D.profile.order)!==js(cards)
  const planner=order.find(t=>['Tasks','Rituals'].includes(t))
- const layout=custom?'<div class=grid>'+order.map(t=>t===planner?open:['Tasks','Rituals'].includes(t)?'':section(t)).join('')+'</div>':
- '<div class="splitB1 '+(!open||!year&&!visible('Journal')?'singleB1':'')+'">'+(year?yearB1()+open:open+(visible('Journal')?section('Journal'):''))+'</div>'
+ const layout=year?yearB1()+open:custom?'<div class=grid>'+order.map(t=>t===planner?open:['Tasks','Rituals'].includes(t)?'':section(t)).join('')+'</div>':
+ '<div class="splitB1 '+(!open||!year&&!visible('Journal')?'singleB1':'')+'">'+(open+(visible('Journal')?section('Journal'):''))+'</div>'
  const details=custom?'':order.filter(t=>!['Tasks','Rituals'].includes(t)&&(year||t!=='Journal')).map(section).join('')
  return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Layout','preferencesB1()')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
  (visible('Companion')?'<small class=voiceB1>Speak in English. Your browser may send audio to its speech provider.</small>':'')+
