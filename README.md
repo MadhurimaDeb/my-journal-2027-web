@@ -4,9 +4,20 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## Next up · A4
+## A4 · Ready for visual review
 
-[Implementation order and acceptance checks](IMPLEMENTATION.md) · 3 of 28 steps complete on the review branch. Next, compare original Everyday and Creative designs for the same day on phone, tablet and desktop. Review light, dark and reduced motion before applying the design to signed-in pages.
+[Interactive Garden preview](preview11/Garden.html) · [Implementation order](IMPLEMENTATION.md) · [Reproducible browser checks](preview11/check-garden.py)
+
+Open the HTML file in a browser to explore Mira’s fictional Saturday, 21 August 2027. GitHub’s file view displays source. This review has no sign-in, storage or microphone. Changes clear on reload. The signed-in web app and hosted version are unchanged.
+
+- At widths of 700 pixels and above the preview opens on **My year**. Select Mood, Water or Rituals, choose a day in the 365-day grid and open its summary. Arrow keys move between dates. Narrower screens open on **Today**.
+- Compare **Everyday** with **Creative**. Toggle the moon or sun and tap the landscape name to switch between the meadow and lake. Creative adds flowers for completed items and scrapbook styling. Use Motion in the sidebar or mobile menu to pause effects. Device reduced motion takes priority.
+- Try Water → +, change the mood, complete a ritual and reopen Done to reverse it. Add a task, write a sample note or explore the travel packing list, reading progress, focus flowers and savings jar. These are visual interactions with sample data. Focus minutes and deposits are simulated.
+- For direct comparisons append `?year`, `?today&creative`, `?today&creative&night&lake` or `?year&still` to the preview URL.
+
+**Checks.** Fictional interactions and horizontal overflow passed in isolated Chrome frames at 320, 375, 390, 680, 700, 820, 1024, 1080, 1280 and 1440 CSS pixels. All 25 signed-in app regression groups passed. This was a browser rehearsal. Physical devices, full accessibility review and real data integration remain open. Run `python3 preview11/check-garden.py` and open the generated HTML to repeat the layout checks.
+
+**Approval pending.** Three steps are complete. Step four is in review. Approve the design or identify changes before B1 connects Today to private records.
 
 ## A3 · Recovery safeguards completed in review
 
@@ -55,7 +66,7 @@ Each tap requests one short English utterance (en-IN). Switching away or cancell
 
 22 automated groups passed, including simulated recognition, cancellation, hidden pages, account changes, permission denial and keyboard fallback. Real microphone checks on iPhone and desktop remain open. This review build is separate from the public site.
 
-## Phase 11A · Design review
+## Phase 11A · Earlier design comparison
 
 [Today prototype](preview11/Today.html) · [Before and after screenshots](preview11/Comparison.svg) · [Review notes and rollback](#phase-11a--rehearsal)
 
@@ -108,7 +119,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 8 · Travel and memories | Core released | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
 | 9 · Reviews and insights | Core released | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
 | 10 · Companion | Core released | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
-| 11A · Preserve data and preview Today | In review · A4 next | Restore fixtures, undo, stable links and visual approval |
+| 11A · Preserve data and preview Today | A4 awaiting approval | Restore fixtures, undo, stable links and visual approval |
 | 11B · Daily log and work mode | Proposed | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | Proposed | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | Proposed | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
