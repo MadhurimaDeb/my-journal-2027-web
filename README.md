@@ -4,9 +4,22 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## D2 · Progress garden
+## D3 · Appearance
 
-**13 of 28 steps implemented on the review branch.** [D3 is next](IMPLEMENTATION.md) for Everyday and Creative modes, palettes, fonts and seasonal scenes. Public deployment remains on hold.
+**14 of 28 steps implemented on the review branch.** [E1 is next](IMPLEMENTATION.md), beginning with a storage estimate for private media. Public deployment remains on hold.
+
+Open **Today → Appearance** or **Personalise → Appearance**. Preview a month, then choose **Save preferences**. Reset appearance restores the style defaults in the editor. To remove your own photo, choose **Use illustrated landscape**.
+
+- Choose Everyday or Creative, a light, dark or device setting, a seasonal rotation or one of 12 palettes. Use a six-digit hex accent for the base or any month. The app adjusts colours for contrast. A monthly palette takes precedence over the base colour, and a monthly accent takes precedence over both.
+- Choose Classic, Book, Rounded, Modern or a custom installed font. Only its name is saved. Device fonts vary and unavailable fonts fall back to system text.
+- Auto shows winter in December–February, the lake in June–September and the meadow otherwise. Select an individual scene or persistent night instead. Lighting follows the journal clock. A cover photo takes priority. Compact planner hides the landscape.
+- Choose gentle, lively or still effects. Reduced motion takes precedence. Weather is off by default. To show weather, opt in and request a forecast from **Weather** on Today. The app uses the requested city or rounded coordinates for the existing MET Norway forecast. The cache lasts up to an hour and stays out of journal backups. Without a forecast, the landscape follows local time.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/f6127adec209ec6e6f2c1cfedc256d0c9c4a4a9a) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/cd4af3b8b52ff08162d2fb44160e1077498314eb)
+
+All 35 regression groups passed. Isolated Chrome checks at 320, 390, 820, 1080 and 1440 px used fictional accounts, simulated saves and reloads, keyboard focus, reduced motion and a blocked forecast request. Live cross-device preferences, physical device checks and B4 speech tests remain open.
+
+## D2 · Progress garden
 
 Open **My year → Progress garden** for the first active savings goal and wish, plus walking and focus minutes for the selected week. Open each section for the full list and edits. **Text only** hides the still illustrations for this session and keeps the figures visible.
 
@@ -238,8 +251,8 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11A · Preserve data and preview Today | Complete in review | Restore fixtures, undo, stable links and visual approval |
 | 11B · Daily log and work mode | B1–B3 complete in review · B4 implemented, live speech checks open | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | C1–C3 complete in review | One-time setup, quick balance updates, future bills and financial history |
-| 11D · Dashboard and appearance | D1–D2 in review · D3 next | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
-| 11E · Media and flexible trackers | Proposed | Private albums, scrapbook, travel import and calculated fields |
+| 11D · Dashboard and appearance | D1–D3 in review | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
+| 11E · Media and flexible trackers | E1 next | Private albums, scrapbook, travel import and calculated fields |
 | 11F · Connected workflows | Proposed | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
 | 11G · Collaboration | Proposed | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
 | 11H · Release checks | Pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
