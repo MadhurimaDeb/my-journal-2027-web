@@ -177,6 +177,37 @@ body[data-home-b1=yes] main{margin-top:8px}
 #answers10 input{width:20px;height:20px;flex-shrink:0;accent-color:var(--a)}
 .dailySpeakB4{background:linear-gradient(125deg,var(--paper),var(--b))}
 .dailySpeakB4 button{white-space:normal;text-align:left}
+.houseC1{max-width:1060px;margin:auto;overflow-wrap:anywhere}
+.coverC1{position:relative;isolation:isolate;border-radius:23px;overflow:hidden;background:var(--b);margin:18px 0;min-height:152px;display:flex;align-items:center}
+.coverC1 svg{position:absolute;inset:0 0 0 auto;height:100%;width:78%;z-index:-1;mask-image:linear-gradient(90deg,transparent,black 68%)}
+.coverC1>div{padding:22px 6%;background:linear-gradient(90deg,var(--b) 38%,transparent);width:100%}
+.coverC1 h1{margin:8px 0 0;color:var(--a);font-size:clamp(30px,4.3vw,48px)}
+.coverC1 small{color:var(--a);font-weight:600}
+.houseC1 .stepsC1{gap:5px}
+.houseC1 .stepsC1 button{padding:10px 13px}
+.houseC1 .panelC1{margin:20px 0;padding:clamp(17px,3vw,32px)}
+.houseC1 .panelC1 p{max-width:680px;margin:0 0 18px}
+.entriesC1{margin-top:18px}
+.stripC1{background:linear-gradient(115deg,var(--paper),var(--b));margin:16px 0;overflow-wrap:anywhere}
+.stripC1 h3{margin:0 0 5px}
+.balancesC1{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px;margin:16px 0}
+.balancesC1 fieldset{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0;margin:0}
+.balancesC1 fieldset:has(input:checked){border-color:var(--a);box-shadow:inset 0 0 0 1px var(--a)}
+.balancesC1 legend{font:25px Baskerville,Georgia,serif;color:var(--a);max-width:100%;padding:0 6px}
+.balancesC1 .confirmC1{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--a);cursor:pointer}
+.confirmC1 input{accent-color:var(--a);width:20px;height:20px;flex:none}
+.houseC1 .saveC1{padding:14px 18px;border-radius:17px;background:var(--b);color:var(--a)}
+.houseC1 input,.houseC1 select{min-width:0;max-width:100%;font-size:16px}
+@media(max-width:620px){.coverC1{min-height:128px}.coverC1>div{background:linear-gradient(90deg,var(--b) 35%,transparent 99%)}.coverC1 h1{max-width:68%}.houseC1 .stepsC1 button{font-size:14px;padding:9px}.houseC1 .saveC1 button{margin:0;width:100%}}
+.houseC1 .balancesC1{align-items:start}
+.balancesC1 .bankHeadC1{background:linear-gradient(120deg,var(--b),var(--paper));padding:10px 12px;border-radius:13px}
+.bankHeadC1 h3{margin:0;font-size:23px;color:var(--a)}
+.iconC1,.iconC1 svg{display:block;width:55px;height:55px}
+.stampC1{margin-top:10px}
+.balancesC1 p strong{font-size:24px;font-family:Baskerville,Georgia,serif;color:var(--a)}
+.chosenC1{display:none}.balancesC1 fieldset:has(input:checked) .chosenC1{display:inline-block;color:var(--a);font-weight:700}
+.balancesC1 fieldset:has(input:checked) .stampC1 small:first-child{display:none}
+.balancesC1 .chosenC1{margin-left:0}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -1028,8 +1059,206 @@ function cycleName(date){
  if(financePrefs().start>1&&d.getDate()>=financePrefs().start)d.setMonth(d.getMonth()+1,1)
  return iso(d).slice(0,7)
 }
+// Labels belong to one journal. No invitation or membership code reads them.
+const stepsC1=[
+ ['Household','','Use first names or nicknames. These labels organise your money and never give anyone access.'],
+ ['Accounts','Balances','Add one opening balance per bank or cash wallet. Give each a unique nickname, even across people. Use labels only.'],
+ ['Salaries','Commitments','Use the first expected payday as the date. Choose Monthly for a salary or Once for a single payment. Expected income stays separate from cash.'],
+ ['Cards','Card bills','Enter total outstanding. If a statement is ready, add its full amount, due date and payments already made.'],
+ ['Bills','Commitments','Set the first due date and how often each bill repeats. Leave loan payments and savings contributions to their own steps.'],
+ ['Loans','Loans','Enter original principal, principal already paid, monthly payment and the next due date.'],
+ ['Investments','Portfolio','Add holdings and optionally schedule a recurring contribution. A scheduled amount reserves cash without creating a purchase or changing the holding.'],
+ ['Savings','Savings','Set a target, starting principal and monthly contribution. Avoid counting the same contribution in two steps.'],
+ ['Cushion','','Choose your month boundary and the cash you want to keep available after commitments.']
+]
+const homeC1=()=>D.householdC1||{people:[],checks:{}}
+const kindsC1=['Balances','Card bills']
+let stepC1=0,dateC1='',draftC1=null
+function validateHomeC1(h){
+ if(!h||Object.keys(h).length!==2||!Array.isArray(h.people)||!h.people.every(x=>typeof x==='string'&&x.trim()===x&&x.length&&x.length<=80)||new Set(h.people.map(moneyKey)).size!==h.people.length)return false
+ if(!h.checks||typeof h.checks!=='object'||Array.isArray(h.checks))return false
+ return Object.entries(h.checks).every(([d,items])=>dayA2(d)&&Array.isArray(items)&&items.every(v=>Array.isArray(v)&&v.length===3&&kindsC1.includes(v[0])&&typeof v[1]==='string'&&!!v[1].trim()&&dayA2(v[2])&&v[2]<=d)&&new Set(items.map(v=>js([v[0],moneyKey(v[1])]))).size===items.length)
+}
+function ownersC1(){
+ const list=[...homeC1().people,...D.rows.filter(r=>financeTypes.includes(r.type)&&visible(r.type)).map(r=>r.Owner)]
+ return [...new Map(list.filter(x=>moneyKey(x)).map(x=>[moneyKey(x),x.trim()])).values()]
+}
+function labelsC1(){
+ form('Household names','<p>One nickname per line. Removing a suggestion keeps existing entries intact.</p><label>Names<textarea required name=names rows=5 placeholder="Mira&#10;Dev">'+esc(homeC1().people.join('\n'))+'</textarea></label>',x=>{
+ const people=x.names.split('\n').map(n=>n.trim()).filter(Boolean)
+ const next={...homeC1(),people}
+ if(!people.length||!validateHomeC1(next))return alert('Use distinct names of up to 80 characters each.'),false
+ D.householdC1=next
+ })
+}
+const allowC1=()=>!!user&&admitted()&&visible('Money')
+function openC1(n=0,d=now()){
+ if(!allowC1()||!discardA3())return
+ if(!dayA2(d)||d>now())d=now()
+ box.close();page='Money';day=cycleName(d)+'-01';dateC1=d
+ stepC1=n;subB2=n<0?'eveningC1':'setupC1';draftC1=null
+ render();scrollTo(0,0)
+}
+function bannerC1(title,subtitle){
+ return '<section class=coverC1>'+scene(localClock().hour,dt(dateC1).getMonth())+'<div><small>'+esc(subtitle)+'</small><h1>'+esc(title)+'</h1></div></section>'
+}
+function navC1(){
+ return '<div class=row>'+btn('‹ Money','go("Money")')+btn('Household setup','openC1(0)','on push')+btn('Evening check-in','openC1(-1)','primary')+'</div>'
+}
+function setupC1(){
+ const n=stepC1,[title,t,hint]=stepsC1[n],p=financePrefs(),seen=new Set()
+ const nav=stepsC1.map(([label],i)=>btn((i+1)+' · '+label,'openC1('+i+')',i===n?'primary':'on')).join('')
+ const include=r=>n===2?r.Flow==='Income':n===4?r.Flow==='Expense'&&!r._investC1:true
+ const records=t&&visible(t)?rows(t).filter(include).sort((a,b)=>b.Date.localeCompare(a.Date)).filter(r=>{
+ if(!kindsC1.includes(t))return true
+ const key=moneyKey(r.Title)
+ if(seen.has(key))return false
+ seen.add(key);return true
+ }):[]
+ if(n===6&&visible('Commitments'))records.push(...rows('Commitments').filter(r=>r._investC1))
+ let content=''
+ if(!n)content=btn('Edit names','labelsC1()','primary')+'<p>'+ownersC1().map(esc).join(' · ')+'</p><small>Names already used in records also appear in suggestions.</small>'
+ else if(n===8)content='<h2>'+valueOfMoney(cents(p.cushion))+'</h2><p>Cycle starts on day '+p.start+'</p>'+btn('Cycle & cushion','moneySettings()','on')
+ else {
+ const seed={Owner:ownersC1()[0]||'',Date:now()}
+ if(n===2)seed.Flow='Income'
+ if(n===3)seed.Generated='No'
+ const create=(type,values,label)=>btn(label,'edit('+js(type)+',-1,'+js(values)+')','on')
+ content=visible(t)?create(t,seed,['','Add account','Add income','Add card','Add bill','Add loan','Add holding','Add goal'][n]):'<p>'+esc(t)+' is hidden. Enable it in Personalise to use this step.</p>'
+ if(n===6&&visible('Commitments'))content+=create('Commitments',{...seed,Flow:'Expense',_investC1:true},'Schedule contribution')
+ content+='<div class=entriesC1>'+records.map(r=>'<div class="row mline"><div><b>'+esc(r.Title)+'</b><br><small>'+esc([r.Owner,r.Date,r._investC1?'Investment':r.Frequency].filter(Boolean).join(' · '))+'</small></div><b class=push>'+valueOfMoney(cents(r.Balance||r.Outstanding||r.Amount||r.Principal||r.Target||+r.Units*+r['Current price']))+'</b>'+btn('Edit','edit('+js(r.type)+','+D.rows.indexOf(r)+')','on')+'</div>').join('')+'</div>'
+ }
+ return '<div class=houseC1>'+navC1()+bannerC1(title,'Money setup · '+(n+1)+' of 9')+'<div class="row stepsC1">'+nav+'</div><article class=panelC1><p>'+esc(hint)+'</p>'+content+'</article><div class=row>'+(n?btn('Back','openC1('+(n-1)+')'):'')+btn(n<8?'Next · '+stepsC1[n+1][0]:'Open evening check-in','openC1('+(n<8?n+1:-1)+')','primary push')+'</div><p>Each saved entry is available right away. Skip any step you don’t need.</p></div>'
+}
+function accountsC1(d){
+ const tx=rows('Money').filter(r=>r.Date<=d)
+ return kindsC1.filter(visible).flatMap(t=>accountReport(t,d,tx)).map(a=>{
+ const r=a.row,card=r.type==='Card bills',key=moneyKey(r.Title)
+ const checked=r.Date===d||(homeC1().checks[d]||[]).some(([kind,name,stamp])=>kind===r.type&&moneyKey(name)===key&&stamp===r.Date)
+ const fields={amount:String(a.current/minor())}
+ if(card)Object.assign(fields,{generated:r.Generated,statement:r.Statement,due:r.Due,paid:r.Generated==='Yes'?String((cents(r.Statement)-a.bill)/minor()):''})
+ return {...a,card,checked,fields}
+ })
+}
+function dailyMoneyC1(d){
+ if(!allowC1()||d>now())return ''
+ const list=accountsC1(d),checked=list.filter(a=>a.checked).length
+ const labels=[...new Set(list.map(a=>a.row.Owner).filter(Boolean))].map(esc)
+ return '<article class="row stripC1"><div><h3>'+ (list.length?'Evening balances':'Household money')+'</h3><small>'+(list.length?checked+' of '+list.length+' checked · '+labels.join(' · '):'Add accounts and choose a cushion')+'</small></div>'+btn(list.length?'Check balances':'Set up money','openC1('+(list.length?-1:0)+','+js(d)+')','on push')+'</article>'
+}
+function amountC1(v,optional=false){
+ if(optional&&v==='')return ''
+ if(typeof v!=='string'||!/^\d+(?:\.\d+)?$/.test(v)||!Number.isSafeInteger(cents(v))||cents(v)/minor()!==Number(v))throw Error('Use a non-negative amount in '+D.currency+' with the correct decimal places.')
+ return String(Number(v))
+}
+function batchC1(d,changes){
+ if(!allowC1()||!dayA2(d)||d>now())throw Error('Choose today or an earlier date.')
+ const accounts=accountsC1(d),seen=new Set(),h=homeC1()
+ let stamps=(h.checks[d]||[]).slice(),changed=0
+ const next={...D,rows:D.rows.slice()}
+ if(!changes.length)throw Error('Select at least one balance to confirm.')
+ for(const {index,fields} of changes){
+ const a=accounts[index]
+ if(!a||seen.has(index))throw Error('Review your list of accounts again.')
+ seen.add(index)
+ const old=a.row,k=a.card?'Outstanding':'Balance',same=old.Date===d
+ const r=same?{...old}:{...makeRow(old.type,old.Title,d),Owner:old.Owner}
+ r[k]=amountC1(fields.amount)
+ let differs=cents(r[k])!==cents(old[k])||cents(r[k])!==a.current
+ if(a.card){
+ if(!['Yes','No'].includes(fields.generated))throw Error('Choose whether a statement was generated.')
+ const issued=fields.generated==='Yes'
+ if(issued&&!dayA2(fields.due))throw Error('Enter the statement due date.')
+ Object.assign(r,{Generated:fields.generated,Statement:issued?amountC1(fields.statement):'',Due:issued?fields.due:'','Already paid':issued?amountC1(fields.paid,true):''})
+ differs=differs||r.Generated!==old.Generated||r.Due!==old.Due||cents(r.Statement)!==cents(old.Statement)||cents(r['Already paid'])!==cents(old['Already paid'])
+ }
+ const issue=financeError(r,same?old:undefined)
+ if(issue)throw Error(old.Title+' · '+issue)
+ stamps=stamps.filter(([kind,name])=>kind!==r.type||moneyKey(name)!==moneyKey(r.Title))
+ if(differs){
+ if(same)next.rows[next.rows.indexOf(old)]=r
+ else next.rows.unshift(r)
+ changed++
+ }else if(!same)stamps.push([old.type,old.Title,old.Date])
+ }
+ const checks={...h.checks}
+ if(stamps.length)checks[d]=stamps
+ else delete checks[d]
+ next.householdC1={...h,checks}
+ delete next.tapUndoB2
+ assignNew11(next);checkJournal(next)
+ if(new Blob([js(next)]).size>30000000)throw Error('Journal storage limit reached.')
+ return {next,changed}
+}
+function sameDraftC1(){
+ return draftC1&&allowC1()&&page==='Money'&&subB2==='eveningC1'&&user===draftC1.user&&draftC1.d===dateC1&&D===draftC1.source
+}
+function readC1(form){
+ const values=[]
+ for(const block of form.querySelectorAll('fieldset')){
+ const fields={}
+ for(const input of block.querySelectorAll('[name]'))fields[input.name]=input.value
+ values.push({index:+block.dataset.i,fields,selected:block.querySelector('input[type=checkbox]').checked})
+ }
+ return values
+}
+function totalC1(values){
+ const amounts=[0,0]
+ let selected=0
+ for(const v of values)if(v.selected){
+ selected++
+ try{amounts['generated' in v.fields?1:0]+=cents(amountC1(v.fields.amount))}catch{return 'Check the selected amounts.'}
+ }
+ return selected?selected+' selected · Bank & cash '+valueOfMoney(amounts[0])+' · Cards '+valueOfMoney(amounts[1]):'Select balances to review totals'
+}
+function artC1(card){
+ const bg=card?'#ac6b68':'#3f7363',tint=card?'#f9c4af':'#a5d4be'
+ const body=card?'<rect x="10" y="24" width="100" height="70" rx="13" fill="'+bg+'"/><path d="M10 41h100v12H10z" fill="#532b4366"/><rect x="23" y="64" width="24" height="16" rx="3" fill="#f6cb84"/><circle cx="80" cy="73" r="10" fill="#f6cb84"/><circle cx="91" cy="73" r="10" fill="'+tint+'"/>':'<rect x="20" y="27" width="79" height="62" rx="9" fill="'+tint+'" transform="rotate(-12 60 55)"/><rect x="11" y="38" width="95" height="61" rx="11" fill="'+bg+'"/><path d="M23 50h71v37H23Z" fill="none" stroke="#ffffff77" stroke-width="2" stroke-dasharray="4 4"/><rect x="67" y="55" width="45" height="26" rx="8" fill="#edb47d"/><circle cx="81" cy="68" r="5" fill="#fff4d8"/>'
+ return '<span class=iconC1>'+svg(body)+'</span>'
+}
+function changeC1(form,input){
+ const block=input.closest('fieldset')
+ if(block&&input.type!=='checkbox')block.querySelector('input[type=checkbox]').checked=true
+ if(block&&input.name==='generated')block.querySelector('.statementC1').hidden=input.value!=='Yes'
+ const values=readC1(form)
+ draftC1={values,source:D,user,d:dateC1}
+ $('summaryC1').textContent=totalC1(values)
+ $('errorC1').textContent=''
+}
+function selectC1(form,on){
+ for(const item of form.querySelectorAll('input[type=checkbox]'))item.checked=on
+ changeC1(form,form)
+}
+function submitC1(form){
+ try{
+ if(!form.isConnected||!sameDraftC1()||busy||dirty)throw Error('Select balances and wait for the current save to finish.')
+ const items=readC1(form).filter(v=>v.selected)
+ const {next,changed}=batchC1(dateC1,items)
+ draftC1=null
+ const count=items.length
+ D=next;save()
+ if($('summaryC1'))$('summaryC1').textContent=count+' checked · '+changed+' updated · '+(count-changed)+' unchanged'
+ }catch(e){$('errorC1').textContent=e.message}
+}
+function eveningC1(){
+ const list=accountsC1(dateC1)
+ const panel=list.map((a,i)=>{
+ const r=a.row,previous=sameDraftC1()?draftC1.values[i]:null
+ const fields=previous?.fields||a.fields
+ const input=(name,label,type='text')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" '+(type==='text'?'inputmode=decimal':'')+' value="'+esc(fields[name])+'"></label>'
+ const state=a.checked?r.Date===dateC1?'Recorded':'Confirmed unchanged':'Not checked'
+ return '<fieldset aria-label="'+esc(r.Title)+'" data-i="'+i+'"><div class="row bankHeadC1">'+artC1(a.card)+'<div><h3>'+esc(r.Title)+'</h3><small>'+esc(r.Owner)+' · '+(a.card?'Card':'Bank or cash')+'</small></div></div><div class="row stampC1"><small>'+state+'</small><small class="push chosenC1">Selected · Awaiting save</small></div><p>Last recorded · '+esc(r.Date)+'<br><strong>'+valueOfMoney(a.opening)+'</strong></p>'+
+ input('amount',a.card?'Outstanding':'Closing balance')+
+ (a.card?'<label>Statement issued<select name=generated><option '+(fields.generated==='Yes'?'selected':'')+'>Yes</option><option '+(fields.generated==='No'?'selected':'')+'>No</option></select></label><div class=statementC1 '+(fields.generated==='Yes'?'':'hidden')+'>'+input('statement','Full statement')+input('paid','Already paid')+input('due','Due date','date')+'</div>':'')+
+ '<label class=confirmC1><input type=checkbox '+(previous?.selected?'checked':'')+'> Confirm '+esc(r.Title)+'</label></fieldset>'
+ }).join('')
+ const counts=list.filter(v=>v.checked).length
+ return '<div class=houseC1>'+navC1()+bannerC1('Evening balances',D.currency+' · '+counts+' of '+list.length+' checked')+
+ '<div class=row><label>Closing date<input type=date value="'+dateC1+'" max="'+now()+'" onchange="if(this.value){openC1(-1,this.value);this.value=dateC1}"></label><p>Enter closing amounts after all activity for this date. Estimates include logged transactions. Select unchanged balances to confirm them.</p></div>'+
+ (list.length?'<form oninput="changeC1(this,event.target)" onchange="changeC1(this,event.target)" onsubmit="event.preventDefault();submitC1(this)" novalidate><div class=row>'+btn('Select all','selectC1(this.form,true)','on')+btn('Clear selection','selectC1(this.form,false)')+'</div><div class=balancesC1>'+panel+'</div><div class="row saveC1"><span id=summaryC1 role=status>'+totalC1(sameDraftC1()?draftC1.values:[])+'</span><button type=submit class="primary push">Save selected balances</button></div><p role=alert id=errorC1></p></form>':'<article><h2>Start with an account</h2><p>No visible balances or cards for this date.</p>'+btn('Add accounts','openC1(1)','primary')+btn('Add cards','openC1(3)','on')+'</article>')+'</div>'
+}
+
 function financeInputs(t){
- if(t!=='Money')return
  const addList=(key,items)=>{
  const f=$('details')
  if(!f.elements)return
@@ -1037,6 +1266,19 @@ function financeInputs(t){
  f.elements.namedItem(key).setAttribute('list',id)
  f.insertAdjacentHTML('beforeend','<datalist id="'+id+'">'+[...new Set(items.filter(Boolean))].map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist>')
  }
+ if(subB2==='setupC1'&&financeTypes.includes(t)&&$('details').elements){
+ const labels={Balances:['Account nickname','Closing date'],'Card bills':['Card nickname','Balance date'],Commitments:['Schedule name','First payment date'],Loans:['Loan name','Opening date'],Portfolio:['Holding name','Valuation date'],Savings:['Goal name','Opening date']}
+ const pair=labels[t]
+ if(pair){
+ if(t==='Commitments'&&$('details').elements.namedItem('Flow').value==='Income')pair[1]='First expected payday'
+ for(const [i,k] of ['Title','Date'].entries()){
+ const node=$('details').elements.namedItem(k).parentElement.firstChild
+ if(node?.nodeType===3)node.textContent=pair[i]
+ }
+ }
+ }
+ if(financeTypes.includes(t)&&$('details').elements?.namedItem('Owner'))addList('Owner',ownersC1())
+ if(t!=='Money')return
  const labels=[...rows('Balances'),...rows('Card bills')].map(r=>r.Title)
  addList('Destination',labels)
  addList('Account',labels)
@@ -1241,7 +1483,8 @@ function financeError(r,old){
  }
  if(old&&['Loans','Savings','Balances','Card bills','Commitments'].includes(r.type)&&key!==moneyKey(old.Title)&&rows('Money').some(x=>[x.Account,x.Destination,x.Category].some(y=>moneyKey(y)===moneyKey(old.Title))))return 'Keep this label while transactions reference it.'
  if(['Balances','Card bills'].includes(r.type)){
- if(!r.Owner||!(r.type==='Balances'?r.Balance:r.Outstanding))return 'Enter the owner and balance, including zero.'
+ if(!old&&subB2==='setupC1'&&other.some(x=>moneyKey(x.Title)===key))return 'Use a different nickname for each account. Use Evening check-in for a new balance.'
+ if(!moneyKey(r.Owner)||!(r.type==='Balances'?r.Balance:r.Outstanding))return 'Enter the owner and balance, including zero.'
  if(other.some(x=>moneyKey(x.Title)===key&&x.Date===r.Date))return 'Edit the existing snapshot for this date.'
  if(rows(r.type==='Balances'?'Card bills':'Balances').some(x=>moneyKey(x.Title)===key))return 'Use distinct card and bank labels.'
  if(r.Generated==='Yes'&&(!r.Statement||!r.Due||+r['Already paid']>+r.Statement||+r.Statement-(+r['Already paid']||0)>+r.Outstanding+.000001))return 'Check statement, due date, outstanding and paid amounts.'
@@ -1294,7 +1537,7 @@ async function permission(){
  if(error||!['owner','approved','locked','pending','declined','revoked'].includes(data))throw Error('Cannot verify access. Reconnect and try again.')
  return data
 }
-function limited(){subB2='';
+function limited(){draftC1=null;subB2='';
  if(document.body.dataset)delete document.body.dataset.homeB1
  observerB1?.disconnect()
  forget11()
@@ -1498,7 +1741,7 @@ async function refreshGate(){
  finally{busy=false}
 }
 setInterval(()=>{if(identity&&(admitted()||!box.open))refreshGate()},45000)
-async function openJournal(session){subB2='';
+async function openJournal(session){draftC1=null;subB2='';
  forget11()
  identity={user:{id:session.user.id}};backupPrefs=null
  const next=await permission()
@@ -1623,6 +1866,10 @@ let draftChangedA3=false
 function markDraftA3(){if(box.open)draftChangedA3=true}
 function hasDraftA3(){return !!box.open&&draftChangedA3}
 function discardA3(){
+ if(!box.open&&sameDraftC1()){
+ if(!confirm('Discard unsubmitted balance changes?'))return false
+ draftC1=null
+ }
  if(hasDraftA3()&&!confirm('Discard your unsaved changes?'))return false
  draftChangedA3=false
  return true
@@ -1637,7 +1884,7 @@ box.addEventListener?.('click',e=>{
  const b=box.getBoundingClientRect()
  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeDraftA3()
 })
-window.onbeforeunload=e=>{if(hasDraftA3()||dirty||(user&&busy)){e.preventDefault();e.returnValue=true}}
+window.onbeforeunload=e=>{if(sameDraftC1()||hasDraftA3()||dirty||(user&&busy)){e.preventDefault();e.returnValue=true}}
 const btn=(label,action,cls='')=>'<button type=button class="'+cls+'" onclick="'+esc(action)+'">'+label+'</button>',js=JSON.stringify,link=t=>btn(esc(t),'go('+js(t)+')',t===page?'on':''),add=t=>btn('＋ Add','edit('+js(t)+')','on'),visible=t=>!D.hidden.includes(t)
 function go(t){if(!discardA3())return;;subB2='';box.close();page=t;if(t==='Today'){day=now();homeB1='today'}if(t==='Money'&&cycleName(day)!==month())day=cycleName(day)+'-01';render();scrollTo(0,0)}
 function modal(title,body){draftChangedA3=false;box.innerHTML='<div class=row><h2>'+esc(title)+'</h2>'+btn('Close','closeDraftA3()','push')+'</div>'+body;if(!box.open)box.showModal();box.scrollTop=0}
@@ -1744,7 +1991,7 @@ function edit(t,i=-1,seed={}){
  if(userTracker&&x==='No,Yes')return '<label><input type=checkbox name="'+esc(k)+'" value=Yes '+(r[k]==='Yes'?'checked':'')+'> '+esc(k)+'</label>'
  if(['Subtasks','Script','Storyboard','Shot list','Caption','Materials'].includes(k)&&Object.hasOwn(growBase,t))return '<label>'+esc(k)+'<textarea name="'+esc(k)+'">'+esc(r[k])+'</textarea></label>'
  return field(k,r[k],s.includes('=')?x.split(','):s.endsWith('#')?'number':x||'text',k==='Amount')}).join('')
- form(t,(Object.hasOwn(travelHelp,t)?'<p>'+esc(travelHelp[t])+'</p>':'')+(Object.hasOwn(growHelp,t)?'<p>'+esc(growHelp[t])+'</p>':'')+(Object.hasOwn(lifeHelp,t)?'<p>'+esc(lifeHelp[t])+'</p>':'')+(Object.hasOwn(financeHelp,t)?'<p>'+esc(financeHelp[t])+'</p>':'')+(t==='Accounts'?'<p>Use Date for creation, Updated for the last change and Review for the next reminder. Never enter passwords, secret keys or recovery codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+eventOptions(t,r)+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Photo · optional<input id=entryPhoto type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Remove photo</button>'+(old?btn('Delete','removeRow('+i+')'):''),
+ form(r._investC1?'Scheduled investment':t,(Object.hasOwn(travelHelp,t)?'<p>'+esc(travelHelp[t])+'</p>':'')+(Object.hasOwn(growHelp,t)?'<p>'+esc(growHelp[t])+'</p>':'')+(Object.hasOwn(lifeHelp,t)?'<p>'+esc(lifeHelp[t])+'</p>':'')+(Object.hasOwn(financeHelp,t)?'<p>'+esc(financeHelp[t])+'</p>':'')+(t==='Accounts'?'<p>Use Date for creation, Updated for the last change and Review for the next reminder. Never enter passwords, secret keys or recovery codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+eventOptions(t,r)+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Photo · optional<input id=entryPhoto type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Remove photo</button>'+(old?btn('Delete','removeRow('+i+')'):''),
  (x,f)=>{if(scheduled({type:t})&&!prepareEvent(x,old,{...seed,selectedDays:f.getAll("weekday").map(Number)}))return false
  if(scheduled({type:t})&&!readPlan(x,f,old))return alert('Check end date and finish time.'),false
  if(t==='Reading'&&+x['Total pages']&&+x['Current page']>+x['Total pages'])return alert('Check the page count.'),false
@@ -1754,6 +2001,7 @@ function edit(t,i=-1,seed={}){
  const problem=prepareTrip(record,old)||prepareGrow(record,old)||lifeError(record)||financeError(record,old)
  if(problem)return alert(problem),false
  if(['Money','Settlements','Shared'].includes(t)&&rows(t).some(v=>v!==old&&v.Date===record.Date&&moneyKey(v.Title)===moneyKey(record.Title)&&cents(v.Amount)===cents(record.Amount)&&v.Kind===record.Kind)&&!confirm('A similar entry exists. Save another copy?'))return false
+ if(r._investC1&&t==='Commitments'&&record.Flow==='Expense')record._investC1=true
  if(old?._uid)record._uid=old._uid
  if(old?._daysB2&&record.Record==='Medication')record._daysB2=old._daysB2
  if(D.linkVersion===1){
@@ -2356,7 +2604,7 @@ function toggle(i,d){let r=D.rows[i];if(r.type==='Learning'){studyToggle(r);save
 const cash=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:D.currency}).format(n),sum=(rs,k)=>rs.reduce((n,r)=>n+(+r[k]||0),0),expenses=rs=>sum(rs.filter(r=>r.Kind==='Expense'),'Amount')
 function item(r,full=false,occurrence){
  let i=D.rows.indexOf(r),d=occurrence||(due(r,day)?day:startDay(r)),done=r.type==='Learning'?studyComplete(r):r.done.includes(d),check=!skipped(r,d)&&(!scheduled(r)||noDate(r)||due(r,d))&&['Tasks','Rituals','Learning'].includes(r.type)
- let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_plan','_event','_uid','_refs','_sessions','_ticks','_sleepB2','_daysB2'].includes(k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
+ let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_plan','_event','_uid','_refs','_sessions','_ticks','_sleepB2','_daysB2','_investC1'].includes(k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
  let out='<div class="row item">'+(check?btn(done?'✓':'','toggle('+i+','+js(d)+')','check').replace('<button ','<button aria-label="'+(done?'Undo completion':'Mark complete')+'" '):'')+btn('<strong>'+esc(r.Title)+'</strong><br><small>'+info+'</small>','edit('+js(r.type)+','+i+')','grow '+(done?'done':''))+'</div>'
  if(!full)return out
  let extra=careHistory(r)+financeDetail(r,i)+lifeDetail(r,i),pair={Reading:['Current page','Total pages'],'Bucket list':['Completed','Target']}[r.type]
@@ -2381,7 +2629,7 @@ const month=()=>day.slice(0,7),monthRows=()=>D.rows.filter(r=>r.Date.startsWith(
 // Device choices only. Never write journal records to local storage.
 let homeB1='today',prefsB1={},doneOpenB1=false,skipOpenB1=false
 const lateB1=new WeakMap()
-function startB1(){;subB2='';
+function startB1(){draftC1=null;;subB2='';
  prefsB1={}
  try{const p=JSON.parse(window.localStorage.getItem('journal.home.'+user))
  if(p&&typeof p==='object')prefsB1={start:['today','year'].includes(p.start)?p.start:'auto',scene:p.scene==='lake'?'lake':'meadow',compact:p.compact===true,late:p.late!==false}
@@ -2507,7 +2755,7 @@ function dashboard(){
  return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Layout','preferencesB1()')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
  (visible('Companion')?'<small class=voiceB1>Speak in English. Your browser may send audio to its speech provider.</small>':'')+
  heroB1(h,p)+(year?'':week)+cardsB1(p,today)+
- (year?'':shortcutsB2())+layout+
+ (year?'':dailyMoneyC1(day)+shortcutsB2())+layout+
  (intro?'<p>'+esc(intro)+'</p>':'')+(quietB3()?stripB3():'<div id=scheduleNotes>'+scheduleNotes()+'</div>'+workStrip()+weatherStrip()+upcoming()+careSchedule())+
  '<div class=grid>'+details+'</div>'+
  today.filter(r=>!cards.includes(r.type)).map(r=>item(r)).join('')+'</div>'
@@ -3292,7 +3540,8 @@ async function verifyPictures(j){
 
 function checkJournal(j){
  const check=x=>{if(!x)throw Error('Incomplete or incompatible journal. Choose a full web journal backup.')},str=x=>typeof x==='string',date=x=>str(x)&&/^\d{4}-\d\d-\d\d$/.test(x)&&iso(dt(x))===x
- check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion'&&k!=='dailyB2'&&k!=='tapUndoB2'&&k!=='workB3').sort())===canonical(Object.keys(fresh).sort()))
+ check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion'&&k!=='dailyB2'&&k!=='tapUndoB2'&&k!=='workB3'&&k!=='householdC1').sort())===canonical(Object.keys(fresh).sort()))
+ if(Object.hasOwn(j,'householdC1'))check(validateHomeC1(j.householdC1))
  if(Object.hasOwn(j,'workB3'))check(validWorkB3(j.workB3))
  if(Object.hasOwn(j,'dailyB2'))check(validateDailyB2(j.dailyB2))
  if(Object.hasOwn(j,'financePrefs')){
@@ -3335,6 +3584,7 @@ function checkJournal(j){
  const e=r._event
  check(e&&scheduled(r)&&Object.keys(e).length===3&&typeof e.undated==='boolean'&&(!e.undated||oneTask(r)&&!r.Time)&&(e.zone===''||options.zone.includes(e.zone)&&validTime(r.Time))&&(e.source===''||idOK(e.source)))
  }
+ if(Object.hasOwn(r,'_investC1'))check(r.type==='Commitments'&&r.Flow==='Expense'&&r._investC1===true)
  if(Object.hasOwn(r,'_sleepB2')){
  const t=r._sleepB2
  check(r.type==='Wellness'&&r.Record==='Check-in'&&t&&Object.keys(t).length===2&&clockB2(t.start)&&clockB2(t.end)&&t.end-t.start>=60000&&t.end-t.start<=86400000&&r['Sleep hours']===hoursB2(t.start,t.end))
@@ -3345,7 +3595,7 @@ function checkJournal(j){
  check(['Reading','Hobbies'].includes(r.type)&&Array.isArray(r._sessions)&&r._sessions.every(v=>v&&Object.keys(v).length===3&&date(v.date)&&Number.isSafeInteger(v.amount)&&v.amount>0&&str(v.note)))
  if(r.type==='Reading')check(sessionTotal(r)<=+r['Current page']&&r._sessions.every((v,i)=>!i||v.date>=r._sessions[i-1].date))
  }
- check(Object.keys(r).length===5+specs.length+(r._sleepB2?1:0)+(r._daysB2?1:0)+(r._ticks?1:0)+(r._sessions?1:0)+(j.linkVersion===1&&r._refs?1:0)+(r._uid?1:0)+(r._event?1:0)+(r._photo?1:0)+(r._plan?1:0))
+ check(Object.keys(r).length===5+specs.length+(r._investC1?1:0)+(r._sleepB2?1:0)+(r._daysB2?1:0)+(r._ticks?1:0)+(r._sessions?1:0)+(j.linkVersion===1&&r._refs?1:0)+(r._uid?1:0)+(r._event?1:0)+(r._photo?1:0)+(r._plan?1:0))
  for(const s of specs){
  const [k,opts]=s.split(/[@=#]/),v=r[k]
  check(str(v))
@@ -3708,7 +3958,7 @@ async function replaceCopy(next,s){
  const rec={owner:user,revision:rev+1,journal:next},table=client.from('journals')
  const {data,error}=await (rev?table.update(rec).eq('owner',user).eq('revision',rev):table.insert(rec)).select('revision').single()
  if(error||data?.revision!==rec.revision||user!==s.uid)throw Error()
- forget11();D=next;subB2='';rev=data.revision;status='Saved · Journal replaced';page='Backup';box.close()
+ forget11();D=next;subB2='';draftC1=null;rev=data.revision;status='Saved · Journal replaced';page='Backup';box.close()
  }catch{status='Replacement unconfirmed. Reload before editing.';throw Error('Could not verify replacement. Reload and check the latest revision before trying again.')}
  finally{busy=false;box.oncancel=null;box.inert=false;render()}
 }
@@ -4197,6 +4447,10 @@ function listen10(){
 
 function view(){
  if(!admitted())return ""
+ if(page==='Money'&&allowC1()){
+ if(subB2==='setupC1')return setupC1()
+ if(subB2==='eveningC1')return eveningC1()
+ }
  if(subB2==='workB3'&&page==='Calendar')return workPageB3()
  if(subB2&&allowedB2(subB2)&&page===spacesB2[subB2][1])return detailB2(subB2)
  subB2='' 
@@ -4206,7 +4460,7 @@ function view(){
  if(page==='Calendar')return out+calendar()+workStrip()+agenda()+upcoming()
  if(Object.hasOwn(travelBase,page))return out+journeyPanel(page,rs)
  if(page==='Tasks')return out+taskList()
- if(page==='Money')return out+moneyView()
+ if(page==='Money')return out+(allowC1()?'<div class="row stripC1">'+btn('Household setup','openC1()','on')+btn('Evening check-in','openC1(-1)','primary')+'</div>':'')+moneyView()
  if(lifeTypes.includes(page))return out+lifePanel(page)+'<div class=grid id=lifeCards>'+(rs.map(r=>item(r,true)).join('')||'<article>No entries yet. '+add(page)+'</article>')+'</div>'
  if(['Shared','Settlements'].includes(page))out+=sharedView()
  if(page==='Portfolio')out+=portfolioView()
