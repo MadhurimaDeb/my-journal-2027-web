@@ -30,6 +30,8 @@ There is no automatic debit. Checkout starts closed. Only pay when the owner has
 
 ## Release roadmap
 
+**Phase 11 is open.** The [pre-release audit and implementation plan](PRE-RELEASE-PLAN.md) maps all 50 original sections to the current app, remaining work and release checks. The plan is for review. No application changes are included in this branch.
+
 Each phase ends with a README update recording the shipped changes, checks, limitations and next step. A working form alone does not count as a complete feature.
 
 | Phase | Status | Completion criteria |
@@ -45,7 +47,13 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 8 · Travel and memories | Core released | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
 | 9 · Reviews and insights | Core released | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
 | 10 · Companion | Core released | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
-| 11 · Release checks | Planned | Physical phone and desktop tests, accessibility, storage limits, recovery rehearsal, security review and release notes |
+| 11A · Preserve data and preview Today | Proposed | Restore fixtures, undo, stable links and visual approval |
+| 11B · Daily log and work mode | Proposed | Quick taps, open items, sleep, shifts and focus |
+| 11C · Household money | Proposed | One-time setup, quick balance updates, future bills and financial history |
+| 11D · Dashboard and appearance | Proposed | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
+| 11E · Media and flexible trackers | Proposed | Private albums, scrapbook, travel import and calculated fields |
+| 11F · Connected workflows | Proposed | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
+| 11G · Release checks | Pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
 
 The online edition is the priority. Existing journal versions remain separate. Desktop and commercial editions are outside this release.
 
