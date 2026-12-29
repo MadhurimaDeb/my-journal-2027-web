@@ -1,6 +1,6 @@
 # My Journal 2027 · Before release
 
-**Decision proposed for review — keep Phase 11 open.** Phases 0–10 delivered the foundations and core trackers. A member still has to open several forms to finish a day. The desktop opens the same Today page as the phone. The first milestone is one complete day that works across both devices, including an evening financial check-in.
+**Phase 11 is open.** Follow the [implementation order and acceptance checks](IMPLEMENTATION.md). Phases 0–10 delivered the foundations and core trackers. A member still has to open several forms to finish a day. The desktop opens the same Today page as the phone. The first milestone is one complete day that works across both devices, including an evening financial check-in.
 
 [Audited application](https://github.com/MadhurimaDeb/my-journal-2027-web/blob/8db4a570556c75d99a0229a49a22cb1a4b4b94a1/index.html) · [Regression suite](https://github.com/MadhurimaDeb/my-journal-2027-web/blob/8db4a570556c75d99a0229a49a22cb1a4b4b94a1/test.cjs) · [README](README.md)
 
@@ -73,7 +73,11 @@ Add an interactive fictional guest walkthrough, repeatable for members, and a sh
 
 **Pass when** both movement formats import to the same week, a repeated grocery or plant suggestion produces one task, a changed schedule removes stale reminders, and a corrected historical day updates the right review. Verify the guide never reads or writes real entries. Test enabled and disabled lock states, lost-device sign-out and account switching.
 
-### 11G · Release rehearsal
+### 11G · Collaboration
+
+Follow the [sharing rules](COLLABORATION.md) and [step-by-step plan](IMPLEMENTATION.md). Test one shared task list before extending access to other resources. Verify identical eligibility for both paid plans, free invited access to selected items, role enforcement, revocation and capacity limits. Keep add-on checkout closed pending final terms.
+
+### 11H · Release rehearsal
 
 Keep new features in review branches. Update the README with evidence per batch. Use a test account and synthetic entries. Record **passed**, **failed** or **untested** for each check, with device, build and expected result. Resolve defects or obtain an explicit scope decision before treating a gap as closed.
 
@@ -90,7 +94,7 @@ Numbers refer to the original 50-section inventory. **Core** means a working pat
 
 | Section | Current evidence | Remaining work and batch |
 |---|---|---|
-| 1–2 · Versions and platforms | Core · dedicated web repository, Pages and Supabase | Preserve earlier versions and prove migration and cost limits in A/G. |
+| 1–2 · Versions and platforms | Core · dedicated web repository, Pages and Supabase | Preserve earlier versions and prove migration and cost limits in A/H. |
 | 3 · Appearance | Partial · seasonal palettes, time-based Today scene, cover, creative mode | Section art, device layouts, palette and typography controls, automatic weather scenes, interaction and collage work in A/D/E. |
 | 4 · Onboarding | Partial · five steps, lifestyle presets, module visibility and prompts | Turn selected preferences into editable starter schedules, daily controls and account setup with previews. Add a fictional guided tour in B/C/F. |
 | 5 · Today | Partial · six reorderable cards, work strip, weather, progress and review | Centralise check-ins, completion hiding, missed fields and reset days in B/C. |
@@ -111,15 +115,15 @@ Numbers refer to the original 50-section inventory. **Core** means a working pat
 | 29–30 · Trips and wishes | Partial · linked costs, tasks, packing, repeat goals and retirement | Add previewed trip import, daily route, group roster, stable links and trip-specific gallery in E. |
 | 31–32 · Boards and memories | Partial · ordered cards and a searchable monthly gallery | Multi-image captions, free arrangement, yearly collages and full-board display in E. |
 | 33–34 · Custom dashboards | Partial · five field types, templates, tracker management and JSON preview | Retain imported descriptions. Add formula validation, custom choices, record links, recurrence, history and configurable charts in E. |
-| 35 · Accounts | Core · username, manager reference, review dates and status | Verify active/inactive filtering and safe deletion. Keep passwords and recovery codes out of the journal in A/G. |
-| 36–38 · Companion, voice and questions | Partial · rule-based commands, selectable previews, tracker drafts and deterministic questions | Add follow-up clarification, corrections to existing records, more action types, answer links and transparent date ranges. Check audio and persistence in F/G. |
-| 39–40 · Proactive help and cost | Partial · timed prompts, summaries and manual AI templates | Add deduplicated suggestions for approaching deadlines, low stock and completed funding goals. Keep external models optional in F/G. |
+| 35 · Accounts | Core · username, manager reference, review dates and status | Verify active/inactive filtering and safe deletion. Keep passwords and recovery codes out of the journal in A/H. |
+| 36–38 · Companion, voice and questions | Partial · rule-based commands, selectable previews, tracker drafts and deterministic questions | Keep English commands tap-initiated and foreground-only. Add structured disambiguation, corrections to existing records, more action types, answer links and transparent date ranges. Check audio and persistence in F/H. |
+| 39–40 · Proactive help and cost | Partial · timed prompts, summaries and manual AI templates | Add deduplicated suggestions for approaching deadlines, low stock and completed funding goals. Keep external models optional in F/H. |
 | 41–43 · Retrospectives | Partial · six ranges, comparisons, highlights and reflections | Scheduled closure and reset prompts, historical corrections, one-page yearly overview, investment history and date drill-down in B/C/D/F. |
-| 44 · Online architecture | Core · sign-in, sync, member approval and embedded photos | Rehearse private media, quotas, conflicts and revocation in A/E/G. |
-| 45 · Offline edition | Excluded · online-only direction | Handle interrupted saves safely in G. Do not create a second app. |
-| 46–48 · Recovery, privacy and releases | Core plus verification · export, snapshots, practice restore, deletion and access controls | Undo, optional privacy lock, migration fixtures, branch previews, backup rehearsal and rollback in A/F/G. |
-| 49 · Product and access | Core · fictional sample, optional approved trial, manual monthly/lifetime plans, inbox and owner tools | Guide, clearer plan status, expiry handling, owner alerts, tablet and phone administration review in F/G. Preserve existing pricing. |
-| 50 · Optional dependencies | Verify · deterministic features and manual imports available | Verify normal use without AI, bank feeds, corporate access, microphone, location or notifications in G. |
+| 44 · Online architecture | Core · sign-in, sync, member approval and embedded photos | Rehearse private media, quotas, conflicts and revocation in A/E/H. |
+| 45 · Offline edition | Excluded · online-only direction | Handle interrupted saves safely in H. Do not create a second app. |
+| 46–48 · Recovery, privacy and releases | Core plus verification · export, snapshots, practice restore, deletion and access controls | Undo, optional privacy lock, migration fixtures, branch previews, backup rehearsal and rollback in A/F/H. |
+| 49 · Product and access | Core · fictional sample, optional approved trial, manual monthly/lifetime plans, inbox and owner tools | Guide, clearer plan status, expiry handling, owner alerts, tablet and phone administration review in F/H. Preserve existing pricing. |
+| 50 · Optional dependencies | Verify · deterministic features and manual imports available | Verify normal use without AI, bank feeds, corporate access, microphone, location or notifications in H. |
 
 ## Where to inspect the implementation
 
