@@ -412,5 +412,39 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  assert.deepEqual(await unpackJournal(js(D)),D)
  console.log('Passed trip dates, packing, separate group costs, wish completion, linked memories, boards and legacy exports')
 }
+{
+ D=structuredClone(fresh);page='Look back';day='2024-02-29';access='approved'
+ assert.deepEqual(reviewRange('Week',day),{a:'2024-02-26',b:'2024-03-03'})
+ assert.deepEqual(reviewRange('Month',day),{a:'2024-02-01',b:'2024-02-29'})
+ assert.deepEqual(reviewRange('Half year',day,-1),{a:'2023-07-01',b:'2023-12-31'})
+ assert.deepEqual(reviewRange('Year',day,1),{a:'2025-01-01',b:'2025-12-31'})
+ const add9=(t,title,data={},d=day)=>{const r=Object.assign(makeRow(t,title,d),data);D.rows.push(r);return r}
+ add9('Rituals','Walk',{_plan:{...blankPlan(),skip:['2024-02-28'],until:'2024-03-02'},done:[day]},'2024-02-26')
+ add9('Money','Salary',{Kind:'Income',Amount:'100'})
+ add9('Money','Trip',{Amount:'15.25'})
+ add9('Money','Transfer',{Kind:'Transfer',Amount:'42'})
+ add9('Money','Deposit',{Kind:'Goal deposit',Amount:'10'})
+ add9('Money','Loan',{Kind:'Loan payment',Amount:'8','Principal portion':'6'})
+ add9('Movement','Run',{Progress:'Planned',Minutes:'32'})
+ add9('Movement','Swim',{Minutes:'18'})
+ add9('Wellness','Rest',{Record:'Check-in','Sleep hours':'7'})
+ add9('Reading','Book',{Finished:day,Status:'Completed','Current page':'80','Total pages':'80',_sessions:[{date:day,amount:5,note:'Last few pages'}]},'2023-12-22')
+ const account=add9('Accounts','Device',{Username:'Test',Review:'2024-03-01'})
+ const summary=reviewFacts('2024-02-01','2024-03-31',day)
+ assert.deepEqual([summary.done,summary.count,summary.skip,summary.missed],[1,3,1,2])
+ assert.deepEqual([summary.pages,summary.read,summary.minutes,summary.sleep],[5,1,18,'7.0 h'])
+ assert.deepEqual([summary.net,summary.deposits,summary.principal],[cents(84.75),cents(10),cents(6)])
+ assert.ok(deadlines('2024-03-01').includes(account));account.Status='Inactive';assert.ok(!deadlines('2024-03-01').includes(account))
+ assert.deepEqual(matchingRows('test device','Accounts',day,day),[account])
+ assert.deepEqual(matchingRows('Book','Reading',day,day),[])
+ D.hidden=['Money','Accounts']
+ assert.deepEqual(matchingRows('Device','All sections','',''),[])
+ assert.equal(reviewFacts('2024-02-01',day).spent,0)
+ for(const mode of reviewModes){reviewMode=mode;const html=reviewPanel();assert.ok(html.includes('Search entries'));assert.ok(!html.includes('Largest expenses'))}
+ assert.deepEqual(await unpackJournal(js(await packJournal(D))),D)
+ for(const k of ['Updated','Username','Status','Change required'])delete account[k]
+ assert.deepEqual(await unpackJournal(js(D)),D)
+ console.log('Passed leap dates, review windows, skip and future exclusions, finance totals, search privacy, account reminders and backup compatibility')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
