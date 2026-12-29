@@ -285,6 +285,23 @@ div.stripC1{padding:12px;border-radius:18px}
 .pixelsD1>b{position:sticky;left:0;z-index:1;background:#faf3ef;line-height:2.3;border-radius:6px}
 .pixelsD1 button{scroll-margin-left:42px}
 #atlasD1 .scrollD1 button{touch-action:manipulation}
+.progressD2{margin:18px 0;scroll-margin-top:20px;overflow-wrap:anywhere}
+.progressD2>.row{margin-bottom:12px}
+.galleryD2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.progressD2 .cardD2{margin:0;padding:0;min-width:0;overflow:hidden;border:1px solid #816d5133;border-radius:22px;background:linear-gradient(135deg,#fffef9,#faf1e9);color:#28463e}
+.cardD2 svg{display:block;width:100%;height:auto}
+.cardD2>div{padding:18px}
+.cardD2 h3{font:normal 25px Georgia;margin:6px 0;color:#81445c}
+.cardD2 p{font-size:14px;margin:9px 0}
+.cardD2 small{display:block;color:#475e54}
+.cardD2 button{margin-top:12px}
+.daysD2{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;font-size:12px;margin:12px 0}
+.daysD2 span{background:#e4ece3;padding:6px 0;border-radius:9px}
+.daysD2 b{display:block;margin-top:3px}
+.archiveD2{background:var(--paper);padding:14px;margin:12px 0;border-radius:12px}
+.archiveD2 summary{cursor:pointer;font-weight:bold}
+.progressD2>.cardD2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:center}
+@media(min-width:1100px){.galleryD2:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -1922,7 +1939,7 @@ function historyPageC3(){
  }
  const show={Loans:loanC3,Holdings:holdingViewC3,Goals:goalC3,Salaries:salary}[tab]
  return '<div class="houseC1 historyC3"><div class=row>'+btn('‹ Money','go("Money")')+btn('Cash flow','openC2()','on push')+'</div>'+bannerC1('Financial history','As of · '+d,d)+'<div class=row>'+selector+'<label class=push>As of<input type=date value="'+d+'" max="'+now()+'" onchange="openC3(tabC3,this.value)"></label></div>'+
- (d===now()?milestonesC3():'')+(tab==='Overview'?overviewC3(d):'<p>'+hints[tab]+'</p>'+btn('Add '+({Salaries:'income',Loans:'loan',Holdings:'holding',Goals:'goal'})[tab],'edit('+js(type)+',-1,'+js({Date:d,...(tab==='Salaries'?{Flow:'Income'}:{})})+')','on')+'<div class=pairC2>'+(relevant.map(r=>show(r,d)).join('')||'<p>No entries through this date.</p>')+'</div>')+'</div>'
+ (d===now()?milestonesC3():'')+(tab==='Overview'?overviewC3(d):'<p>'+hints[tab]+'</p>'+(tab==='Goals'?progressD2('Savings',d):'')+btn('Add '+({Salaries:'income',Loans:'loan',Holdings:'holding',Goals:'goal'})[tab],'edit('+js(type)+',-1,'+js({Date:d,...(tab==='Salaries'?{Flow:'Income'}:{})})+')','on')+'<div class=pairC2>'+(relevant.map(r=>show(r,d)).join('')||'<p>No entries through this date.</p>')+'</div>')+'</div>'
 }
 function lineC3(data,label,first,last){
  if(data.length<2)return ''
@@ -2825,7 +2842,7 @@ function focusPanel(){
  return '<article class="heroWorkB3 focusB3"><div class=row><small>'+today+' min logged today</small>'+btn('Work day','openWorkB3()','push on')+'</div>'+
  artB3(p.art,s?1-n/s.total:0)+'<small>'+esc(s?s.kind+' · '+s.date+(!s.end?' · Paused':''):'A little time for yourself')+'</small>'+
  '<h1 id=timer role=timer>'+(s?timeTextB3(n):'25:00')+'</h1><div class=row>'+controls+'</div><p>Timers resume when you reopen the journal. Log whole minutes once, on the start date. Breaks stay separate.</p><div class=row>'+
- ['Garden','Candle','Plain'].map(k=>btn(k,'changeB3({art:'+js(k)+'})',p.art===k?'primary':'on')).join('')+quietButtonB3()+'</div></article><h2>Focus history</h2>'
+ ['Garden','Candle','Plain'].map(k=>btn(k,'changeB3({art:'+js(k)+'})',p.art===k?'primary':'on')).join('')+quietButtonB3()+'</div></article>'+progressD2('Focus')+'<h2>Focus history</h2>'
 }
 setInterval(tick,1000)
 function shiftEditor(){
@@ -3165,7 +3182,7 @@ const month=()=>day.slice(0,7),monthRows=()=>D.rows.filter(r=>r.Date.startsWith(
 // Device choices only. Never write journal records to local storage.
 let homeB1='today',prefsB1={},doneOpenB1=false,skipOpenB1=false
 const lateB1=new WeakMap()
-function startB1(){lensD1='all';pixelsD1=false;periodD1='Month';draftC1=null;;subB2='';
+function startB1(){textD2=false;lensD1='all';pixelsD1=false;periodD1='Month';draftC1=null;;subB2='';
  prefsB1={}
  try{const p=JSON.parse(window.localStorage.getItem('journal.home.'+user))
  if(p&&typeof p==='object')prefsB1={start:['today','year'].includes(p.start)?p.start:'auto',scene:p.scene==='lake'?'lake':'meadow',compact:p.compact===true,late:p.late!==false}
@@ -3291,6 +3308,91 @@ function trendD1(vals){
  const max=Math.max(1,...vals),point=(n,i)=>(10+i*30)+','+(78-68*n/max)
  return '<svg viewBox="0 0 350 88" aria-hidden="true"><path stroke="#c4d2c5" d="M10 78H340 M10 44H340 M10 10H340"/>'+vals.map((n,i)=>n===null?'':(i&&vals[i-1]!==null?'<path stroke="#327360" stroke-width="2" d="M'+point(vals[i-1],i-1)+' L'+point(n,i)+'"/>':'')+'<circle fill="#964964" r="4" cx="'+(10+i*30)+'" cy="'+(78-68*n/max)+'"/>').join('')+'</svg>'
 }
+// The illustrations are read-only projections. No artwork or totals are saved.
+let textD2=false
+function sceneD2(kind,detail){
+ const pink=kind==='wish'||kind==='focus'
+ const leaf=(x,y,flip)=>'<g transform="translate('+x+' '+y+') scale('+flip+' 1)"><path d="M0 0Q7-36 34-57" stroke="#3d7161" fill="none"/>'+range(5).map(i=>'<ellipse cx="'+(3+i*6)+'" cy="'+(-6-i*10)+'" rx="5" ry="13" fill="'+(i%2?'#447565':'#799977')+'" transform="rotate('+(i%2?65:-30)+' '+(3+i*6)+' '+(-6-i*10)+')"/>').join('')+'</g>'
+ return '<svg viewBox="0 0 340 158" aria-hidden="true" focusable="false" style="background:linear-gradient('+(pink?'#f2d4cc,#ffefcb':'#c3dfdb,#fff2d9')+')"><circle cx="265" cy="39" r="31" fill="#fff5d4"/><circle cx="265" cy="39" r="39" stroke="#fff6dd" fill="none"/><path d="M0 50Q26 19 52 44Q73 32 88 48L124 55H0M340 63Q317 37 292 54L221 62Z" fill="#fff" opacity=".56"/><path d="M0 83Q77 38 174 87T340 77V158H0" fill="#a6bba2"/><path d="M0 105Q130 145 240 91T340 93V158H0" fill="#73927c"/><path d="M0 124Q167 99 340 131V158H0" fill="#4a7465"/>'+leaf(0,166,1)+leaf(340,166,-1)+detail+range(19).map(i=>'<circle fill="'+(i%2?'#f5ca70':'#f1c3bd')+'" cx="'+(7+i*47%330)+'" cy="'+(144+i*17%13)+'" r="'+(i%3+1)+'"/>').join('')+'</svg>'
+}
+function jarD2(f){
+ const top=126-88*f
+ return sceneD2('jar','<ellipse cx="170" cy="135" rx="75" ry="8" fill="#284f4b" opacity=".45"/><path d="M132 26V35Q111 40 111 54V116Q111 134 130 134H210Q229 134 229 116V54Q229 40 208 35V26Z" fill="#fff" fill-opacity=".67" stroke="#fffdf0" stroke-width="3"/>'+
+ (f?'<rect x="121" y="'+top+'" width="98" height="'+(126-top)+'" rx="'+Math.min(9,44*f)+'" fill="#df9c3d"/><ellipse cx="170" cy="'+top+'" rx="49" ry="'+Math.min(6,44*f)+'" fill="#ffd87b"/>':'')+
+ '<rect x="125" y="14" width="90" height="16" rx="6" fill="#9c633e"/><path d="M130 20H210M131 24H209" stroke="#d8a17a"/><path d="M119 55V108" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'+[60,82,104].map(y=>'<path d="M204 '+y+'h17" stroke="#774f36" stroke-width="2"/>').join('')+'<path fill="#a1545d" d="M170 95C129 69 164 57 170 73C176 57 211 69 170 95"/>')
+}
+function mountainD2(f){
+ const path='M35 137L93 94L123 105L198 30'
+ const points=[[35,137],[93,94],[123,105],[198,30]]
+ const lengths=points.slice(1).map(([x,y],i)=>Math.hypot(x-points[i][0],y-points[i][1]))
+ let left=f*lengths.reduce((a,b)=>a+b),k=0
+ while(k<2&&left>lengths[k])left-=lengths[k++]
+ const [x,y]=points[k].map((v,i)=>v+(points[k+1][i]-v)*left/lengths[k])
+ return sceneD2('wish','<path d="M0 124L85 52L151 115L260 67L340 134Z" fill="#a08089"/><path d="M35 137L93 94L123 105L198 30L314 137Z" fill="#675b78"/><path d="M198 30L218 138H314Z" fill="#84728c"/><path d="M163 65L198 30L238 67L206 54L198 68L188 54Z" fill="#fff5ec"/><path d="M198 30V5l24 6-24 6" fill="#ba4859" stroke="#85455a"/><path d="'+path+'" fill="none" stroke="#fff4cf" stroke-width="3" stroke-dasharray="4 4"/><path d="'+path+'" fill="none" stroke="#ffcd70" stroke-width="4" pathLength="3" stroke-dasharray="'+(3*f)+' 4"/><circle cx="'+x+'" cy="'+y+'" r="7" fill="#a43f55" stroke="#fff7dc" stroke-width="3"/>')
+}
+function weekD2(type,d){
+ const first=weekOf(d),list=rows(type),walk=type==='Movement'
+ return range(7).map(i=>{
+ const date=shift(first,i)
+ const logs=list.filter(r=>r.Date===date&&(!walk||(/^walk(ing)?$/i.test((r.Activity||'').trim())&&(!r.Progress||r.Progress==='Completed'||r.Progress==='Planned'&&r.done?.includes(date))))&&String(r.Minutes??'').trim())
+ return {date,n:logs.length?+sum(logs,'Minutes').toFixed(2):null}
+ })
+}
+function fieldD2(type,d){
+ const days=weekD2(type,d),walk=type==='Movement',peak=Math.max(1,...days.map(r=>r.n))
+ const spots=days.map(({n},i)=>[35+45*i,[118,97,84,93,112,100,75][i],n])
+ const path=walk?'<polyline points="'+spots.map(([x,y])=>x+','+y).join(' ')+'" fill="none" stroke="#f3d4a6" stroke-width="15" stroke-linejoin="round"/>':''
+ const art=path+spots.map(([x,y,n],i)=>{
+ if(walk)return '<circle cx="'+x+'" cy="'+y+'" r="'+(9+7*n/peak)+'" stroke="#fff6dd" stroke-width="2" fill="'+(n>0?'#245b50':n===0?'#cd8c45':'#afaa98')+'"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="12" fill="'+(n>0?'white':'#282c21')+'">'+(i+1)+'</text>'
+ if(!n)return '<ellipse cx="'+x+'" cy="131" rx="8" ry="4" fill="'+(n===0?'#efc075':'#355848')+'"/>'
+ const h=30+72*n/peak
+ return '<g transform="translate('+x+' 132)"><path d="M0 0V-'+h+'" stroke="#315643" stroke-width="3"/><path d="M0-8Q-21-9-19-25Q-3-24 0-8M0-13Q18-13 18-30Q3-28 0-13" fill="#b3cc89"/><g transform="translate(0 -'+h+')">'+range(7).map(k=>'<ellipse cy="-9" rx="6" ry="10" transform="rotate('+k*360/7+')" fill="'+['#fff2da','#e59799','#ffd588'][i%3]+'"/>').join('')+'<circle r="6" fill="#994f43"/></g></g>'
+ }).join('')
+ const total=+days.reduce((n,r)=>n+(r.n||0),0).toFixed(2)
+ return cardD2(type,walk?'Walking path':'Focus garden',days.some(r=>r.n!==null)?total+' min':'No minutes logged',sceneD2(walk?'walk':'focus',art),
+ '<p>'+days[0].date+' – '+days[6].date+'</p><div class=daysD2>'+days.map(({date,n})=>'<span>'+esc(fmt(date,{weekday:'short'}))+'<b>'+(n??'—')+'</b></span>').join('')+'</div><small>Minutes from Monday to Sunday · — means no log. '+(walk?'Completed walks only. Larger stones mark longer walks.':'Taller flowers mark more logged time.')+'</small>')
+}
+function cardD2(type,title,headline,art,body){
+ return '<article class=cardD2>'+(textD2?'':art)+'<div><small>'+esc(type)+'</small><h3>'+esc(title)+'</h3><strong>'+esc(headline)+'</strong>'+body+(page==='Today'?btn('Open '+esc(type),'go('+js(type)+')','on'):'')+'</div></article>'
+}
+function goalsD2(type,d,preview){
+ const jar=type==='Savings',tx=jar?rows('Money').filter(r=>r.Date<=d):[]
+ const active=[],history=[]
+ for(const r of rows(type)){
+ if(jar&&r.Date>d||!jar&&r.Status==='Retired')continue
+ const {target,paid}=jar?progressMoney(r,tx):{target:+(r.Target||1),paid:+r.Completed||0}
+ if(!(target>0))continue
+ const label=jar?valueOfMoney(paid)+' of '+valueOfMoney(target):paid+' of '+target
+ const returns=jar?'<p>Returns outside principal · '+valueOfMoney(cents(r.Returns))+'</p>':''
+ if(paid>=target||!jar&&r.Status==='Achieved'){
+ const date=jar?completedC3(r,tx):r['Achieved on']
+ history.push('<li><b>'+esc(r.Title)+'</b> · '+esc(label)+(date?' · '+esc(date):'')+returns+'</li>')
+ continue
+ }
+ if(preview&&active.length)continue
+ const f=Math.max(0,paid/target)
+ active.push(cardD2(type,r.Title,label,jar?jarD2(f):mountainD2(f),'<p>'+Math.floor(100*paid/target)+'% · '+(jar?'Principal through '+d:'Current wish progress')+'</p>'+returns))
+ }
+ if(preview)return active.join('')
+ return (active.length?'<div class=galleryD2>'+active.join('')+'</div>':'<p>No active '+(jar?'savings targets':'wishes')+'.</p>')+(history.length?'<details class=archiveD2><summary>Achievement history · '+history.length+'</summary><ul>'+history.join('')+'</ul></details>':'')
+}
+function progressD2(type='',d=day){
+ if(!admitted())return ''
+ const names={'Savings':'Savings jars','Bucket list':'Milestone mountains',Movement:'Walking path',Focus:'Focus garden'}
+ const cards=Object.keys(names).filter(t=>(!type||type===t)&&visible(t)&&(t!=='Savings'||allowC1())).map(t=>['Focus','Movement'].includes(t)?fieldD2(t,d):goalsD2(t,type?d:now(),!type)).join('')
+ if(!cards)return ''
+ return '<section id=progressD2 class=progressD2><div class=row><h2>'+(names[type]||'Progress garden')+'</h2>'+btn(textD2?'Show illustrations':'Text only','toggleD2()','push on')+'</div>'+
+ (['Movement','Focus'].includes(type)?'<label>Week containing<input type=date min="1000-01-01" max="9999-12-31" value="'+d+'" onchange="if(this.validity.valid&&this.value){day=this.value;render();document.getElementById(&quot;progressD2&quot;).scrollIntoView()}"></label>':'')+
+ (!type?'<p>Current goals and the week of your selected date. Open a section for all records.</p><div class=galleryD2>'+cards+'</div>':cards)+'</section>'
+}
+function toggleD2(){
+ textD2=!textD2
+ const target=$('progressD2')
+ target.outerHTML=page==='Today'?progressD2():page==='Money'?progressD2('Savings',dateC3):progressD2(page,page==='Savings'?now():day)
+ const el=document.querySelector('.progressD2')
+ el?.scrollIntoView({block:'start'});el?.querySelector('button')?.focus({preventScroll:true})
+}
+
 function yearB1(){
  const y=day.slice(0,4),today=now(),series=seriesD1(),s=series.get(lensD1)||series.get('all'),u=s.unit
  const dates=range(12).map(i=>y+'-'+String(i+1).padStart(2,'0'))
@@ -3377,7 +3479,8 @@ function dashboard(){
  const open=openListB1(p)
  const custom=!year&&D.profile&&js(D.profile.order)!==js(cards)
  const planner=order.find(t=>['Tasks','Rituals'].includes(t))
- const layout=year?yearB1()+open:custom?'<div class=grid>'+order.map(t=>t===planner?open:['Tasks','Rituals'].includes(t)?'':section(t)).join('')+'</div>':
+ const garden=year?progressD2():''
+ const layout=year?(garden?'<div class=row>'+btn('Progress garden','document.getElementById("progressD2").scrollIntoView()','on')+'</div>':'')+yearB1()+garden+open:custom?'<div class=grid>'+order.map(t=>t===planner?open:['Tasks','Rituals'].includes(t)?'':section(t)).join('')+'</div>':
  '<div class="splitB1 '+(!open||!year&&!visible('Journal')?'singleB1':'')+'">'+(open+(visible('Journal')?section('Journal'):''))+'</div>'
  const details=custom?'':order.filter(t=>!['Tasks','Rituals'].includes(t)&&(year||t!=='Journal')).map(section).join('')
  return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Layout','preferencesB1()')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
@@ -5086,10 +5189,10 @@ function view(){
  let rs=rows(page).sort((a,b)=>b.Date.localeCompare(a.Date)),out='<div class=row><h1>'+esc(page)+'</h1><span class=push></span>'+(schema(page)?add(page):'')+'</div>'
  if(['Calendar','Money'].includes(page))out+='<div class=row>'+btn('‹','nextMonth(-1)')+'<h2>'+fmt(day,{month:'long',year:'numeric'})+'</h2>'+btn('›','nextMonth(1)')+'</div><br>'
  if(page==='Calendar')return out+calendar()+workStrip()+agenda()+upcoming()
- if(Object.hasOwn(travelBase,page))return out+journeyPanel(page,rs)
+ if(Object.hasOwn(travelBase,page))return out+(page==='Bucket list'?progressD2(page):'')+journeyPanel(page,rs)
  if(page==='Tasks')return out+taskList()
  if(page==='Money')return out+(allowC1()?'<div class="row stripC1">'+btn('Household setup','openC1()','on')+btn('Cash flow','openC2()','on')+btn('Financial history','openC3()','on')+btn('Evening check-in','openC1(-1)','primary')+'</div>':'')+moneyView()
- if(lifeTypes.includes(page))return out+lifePanel(page)+'<div class=grid id=lifeCards>'+(rs.map(r=>item(r,true)).join('')||'<article>No entries yet. '+add(page)+'</article>')+'</div>'
+ if(lifeTypes.includes(page))return out+(page==='Movement'?progressD2(page):'')+lifePanel(page)+'<div class=grid id=lifeCards>'+(rs.map(r=>item(r,true)).join('')||'<article>No entries yet. '+add(page)+'</article>')+'</div>'
  if(['Shared','Settlements'].includes(page))out+=sharedView()
  if(page==='Portfolio')out+=portfolioView()
  if(financeTypes.includes(page))out+=btn('Money overview','go("Money")','on')
@@ -5100,6 +5203,7 @@ function view(){
  if(page==='Companion')return out+companionView()
  if(page==='Accounts')return out+accountPanel(rs)
  if(page==='Look back')return out+reviewPanel()
+ if(page==='Savings')out+=progressD2(page,now())
  if(page==='Focus')out+=focusPanel()
  return out+'<div class=grid>'+(rs.map(r=>item(r,true)).join('')||'<article>No entries yet. '+(schema(page)?add(page):'')+'</article>')+'</div>'
 }
