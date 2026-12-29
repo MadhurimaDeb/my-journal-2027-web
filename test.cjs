@@ -490,5 +490,50 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  assert.ok(companionView().includes('Voice options'))
  console.log('Passed five-action previews, selected updates, reading ambiguity, duplicate checks, dates, currency, JSON, answers, hidden sections and backups')
 }
+{
+ const source=structuredClone(fresh),when='2027-02-06'
+ const first=makeRow('Home','Corner',when),second=makeRow('Home','Corner','2027-02-07')
+ const photo=Object.assign(makeRow('Memories','Morning',when),{'Home project':'Corner',Trip:'Hills',_photo:photoSample,_uid:crypto.randomUUID()})
+ const trip=makeRow('Travel','Hills',when),expense=Object.assign(makeRow('Money','Ticket',when),{Trip:'Hills',Amount:'100'})
+ const task=Object.assign(makeRow('Tasks','Frame print',when),{_event:{undated:false,zone:'',source:photo._uid}})
+ source.custom.push({name:'Art supplies',fields:'Pencils#'})
+ source.rows.push(first,second,photo,trip,expense,task,{type:'Art supplies',Title:'Pencil',Date:when,Notes:'',done:[],Pencils:'2'})
+ const original=js(source),originalBackup=js(await packJournal(source))
+ const review=migrate11(source)
+ assert.equal(review.questions.length,1);assert.equal(js(source),original)
+ const {draft,questions}=migrate11(source,{[review.questions[0].name]:'1'})
+ assert.equal(questions.length,0);assert.equal(draft.rows[2]._refs['Home project'],draft.rows[1]._uid)
+ assert.equal(draft.rows[5]._event.source,draft.rows[2]._uid)
+ assert.equal(draft.rows[2]._uid,photo._uid)
+ assert.deepEqual(migrate11(draft).draft,draft)
+ assert.equal(new Set(draft.rows.map(r=>r._uid)).size,draft.rows.length)
+ for(const fixture of [converted,previousHome,earlyFinance,sample,draft]){
+ const v=migrate11(fixture).draft
+ const copy=await packJournal(v)
+ assert.equal(copy.version,2)
+ assert.deepEqual(await unpackJournal(js(copy)),v)
+ assert.deepEqual(migrate11(await unpackJournal(js(copy))).draft,v)
+ }
+ const broken=structuredClone(draft);broken.rows[0]._uid=broken.rows[1]._uid
+ assert.throws(()=>migrate11(broken))
+ const invalid=structuredClone(draft);invalid.rows[2]._refs.Trip=invalid.rows[0]._uid
+ assert.throws(()=>checkJournal(invalid))
+ assert.equal(js(source),original)
+ D=structuredClone(draft);access='approved';user='fictional';dirty=false;busy=false
+ assert.equal(journeyRefs(D.rows[0]).length,0);assert.equal(journeyRefs(D.rows[1]).length,1)
+ assert.ok(takeOut11(2));assert.ok(canUndo11());checkJournal(D)
+ user='different';assert.equal(putBack11(),false);user='fictional'
+ assert.ok(putBack11());assert.deepEqual(D,draft);assert.ok(!putBack11())
+ assert.ok(takeOut11(3));checkJournal(D)
+ const freshTrip=makeRow('Travel','Hills',when);D.rows.push(freshTrip);assignNew11(D)
+ assert.equal(tripNumbers(freshTrip).spent,0)
+ forget11();assert.equal(putBack11(),false)
+ D=structuredClone(source);client.from=()=>({update(){return this},eq(){return this},select(){return this},single(){return {error:true}}})
+ await assert.rejects(replaceCopy(draft,vaultStamp()));assert.deepEqual(D,source)
+ client.from=()=>({update(){return this},eq(){return this},select(){return this},single(){return {data:{revision:rev+1}}}})
+ await replaceCopy(draft,vaultStamp());assert.deepEqual(D,draft)
+ await replaceCopy(await unpackJournal(originalBackup),vaultStamp());assert.deepEqual(D,source)
+ console.log('Passed stable links, duplicate resolution, V2 and older exports, photo undo, isolation, failed upgrade and rollback')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
