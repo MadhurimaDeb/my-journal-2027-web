@@ -4,9 +4,21 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## B4 · Speak to update your day
+## C1 · Household setup and evening balances
 
-**8 of 28 steps implemented on the review branch.** B4 remains in review for live microphone checks. [C1 is next](IMPLEMENTATION.md) for household finance setup and an evening balance check-in. Public deployment remains on hold.
+**9 of 28 steps implemented on the review branch.** [C2 is next](IMPLEMENTATION.md) for current cash, next-cycle forecasts, payments and reconciliation. Live B4 speech checks are still open. Public deployment remains on hold.
+
+Open **Money → Household setup**. The nine steps cover people, bank and cash accounts, salary dates, cards, bills, loans, investments, savings and the financial cycle with its cushion. Skip steps you do not use. Names are private suggestions for the Owner field. They confer no access. Use a distinct nickname for each account. Never enter credentials or account numbers.
+
+- Set salary dates from the first expected payday. Scheduled investment contributions reserve cash separately from the valuation of a holding. Avoid scheduling the same contribution again as a bill or savings goal.
+- Use **Today → Check balances** or **Money → Evening check-in**. Choose the closing date. The form shows previous records, estimates based on logged transactions and card statement details. Edit the accounts you want to update. Select an unchanged balance to confirm it.
+- Review the selected totals for banks and cards, then use **Save selected balances**. A validation error stops the entire update. Same-day corrections update the existing snapshot. Unchanged confirmations stay distinct from missed check-ins. Balance changes do not create purchases or assign spending categories. Wait for Saved before switching devices.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/48faf1bf1948c5d279728f0937d681c7e72e41bd) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/17ec29206ecc54ca64df79080cc1a202340a7a15)
+
+All 30 automated groups passed. The two-person test covered an invalid card blocking the batch, unchanged and missing updates, zero balances, corrections, privacy and a backup round trip. Isolated Chrome at 320, 390, 820, 1080 and 1440 CSS pixels passed setup, draft protection and a single batch save using fictional records and simulated saves. Live sync and physical devices remain unverified for C1.
+
+## B4 · Speak to update your day
 
 Open **Today → Speak** or **Companion**. Speak once in English or type a message and choose **Ask or preview**. Your browser may send speech to its recognition provider. The journal starts listening only after a tap. Leaving the app cancels listening and clears the pending review. The transcript can be edited and previewed again.
 
@@ -171,7 +183,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 10 · Companion | Core released | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
 | 11A · Preserve data and preview Today | Complete in review | Restore fixtures, undo, stable links and visual approval |
 | 11B · Daily log and work mode | B1–B3 complete in review · B4 implemented, live speech checks open | Quick taps, open items, sleep, shifts and focus |
-| 11C · Household money | Proposed | One-time setup, quick balance updates, future bills and financial history |
+| 11C · Household money | C1 complete in review · C2 next | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | Proposed | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | Proposed | Private albums, scrapbook, travel import and calculated fields |
 | 11F · Connected workflows | Proposed | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
