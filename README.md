@@ -4,9 +4,20 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## Next up · A3
+## Next up · A4
 
-[Implementation order and acceptance checks](IMPLEMENTATION.md) · 2 of 28 steps complete on this branch. Next, verify backup ownership and a current safety copy before replacement, protect unsaved edits and test reset and undo.
+[Implementation order and acceptance checks](IMPLEMENTATION.md) · 3 of 28 steps complete on the review branch. Next, compare original Everyday and Creative designs for the same day on phone, tablet and desktop. Review light, dark and reduced motion before applying the design to signed-in pages.
+
+## A3 · Recovery safeguards completed in review
+
+- **Before replacing a journal**, download the current web backup and select that file under Verify current backup. The app checks the account ID, revision, checksum, full journal contents and embedded pictures. Type RESTORE, RESET or UPGRADE for the intended action. Each check applies to one preview and one replacement. A concurrent server revision blocks a stale update.
+- **Older copies** can still be inspected under Check a backup. A different web account ID blocks restoration. Earlier files without a matching web ID, including separate legacy profiles, require an exact journal match against the current journal or a saved recovery point. Keep the original if no match exists. Account tags and checksums help catch mix-ups. They do not authenticate an edited file. Keep unencrypted exports private.
+- **Start fresh** offers Keep my layout or Repeat setup. Both remove entries, photos, trackers, financial settings, shift overrides and embedded archives. Membership and recovery points stay separate. Keeping the layout preserves selected appearance, work and language preferences. Review the reset screen before continuing.
+- **Drafts and undo** protect changed journal forms when closing, pressing Escape or leaving the page where the browser supports a warning. Undo up to ten consecutive entry or custom tracker deletions in reverse order. A different edit, dismissal, reload or account change clears the stack. Use a verified backup for rollback after replacement.
+
+[Safeguards](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/fe15199286263c41aec06101391d4a0711d7d630) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/bdcdd486000b6891de4438796c415f193a55037e)
+
+All 25 automated groups passed with fictional records, including wrong account, stale revision, altered contents, target changes, reset options, multi-step undo, failed write and simulated rollback. Isolated Chrome checks at 390 and 1280 CSS pixels exercised form discard, a simulated Escape cancellation, file selection, confirmation gating and a matching earlier recovery point. Real device downloads, hosted restores and cross-device rollback remain open for release rehearsal.
 
 ## A2 · Expanded conversion completed in review
 
@@ -97,7 +108,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 8 · Travel and memories | Core released | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
 | 9 · Reviews and insights | Core released | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
 | 10 · Companion | Core released | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
-| 11A · Preserve data and preview Today | In review · A3 next | Restore fixtures, undo, stable links and visual approval |
+| 11A · Preserve data and preview Today | In review · A4 next | Restore fixtures, undo, stable links and visual approval |
 | 11B · Daily log and work mode | Proposed | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | Proposed | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | Proposed | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
@@ -138,7 +149,7 @@ Keep OAuth secrets in Supabase’s provider settings. Never paste them into an i
 
 ## Phase 2 · Completed and verified
 
-Open **Explore → Backup** while signed in with journal access. Download a private, unencrypted JSON copy and store it separately. Version 1 uses a SHA-256 checksum to detect accidental changes. Earlier unversioned exports from this web app receive structural checks only. Imports up to 32 MiB replace the journal after preview and typed confirmation. They cannot change membership. Reset clears journal settings and entries.
+Open **Explore → Backup** while signed in with journal access. Download a private, unencrypted JSON copy and store it separately. Version 1 uses a SHA-256 checksum to detect accidental changes. Earlier unversioned exports from this web app receive structural checks only. The input size limit is 32 MiB. On the review branch, see the A3 checks above before restoring or resetting. Membership stays unchanged.
 
 The database keeps the previous 10 changed versions per user, including changes from restore and reset. Replacing a journal checks the current revision. If a response is interrupted, reload to verify the latest saved version. Run `node test.cjs` for simulated restore, reset, corruption and concurrent-write checks. A rolled-back database test checked retention and isolation with two fictional members.
 
@@ -290,9 +301,9 @@ All 20 automated test groups passed. Tests covered the five-update example, part
 **Review branch only.** No accounts or cloud records were migrated. The link upgrade is opt-in in Backup → Review record links. It preserves existing task source IDs, assigns IDs to other records, resolves unique trip, wish and project titles, and asks which matching record to use when there are duplicates. It leaves unmatched labels as text. Finance account and category names still use the existing ledger rules.
 
 1. For a controlled rehearsal, start with a fictional account, close older clients, download a private copy and verify the original backup. Never commit an export to GitHub.
-2. Resolve duplicate titles, compare entry and photo counts and type UPGRADE only in the intended test environment. The upgrade uses the existing revision check. New exports from upgraded journals use web backup version 2. Previous versions remain readable.
+2. Resolve duplicate titles, compare entry and photo counts, verify your current backup and type UPGRADE only in the intended test environment. The upgrade uses the existing revision check. New exports from upgraded journals use web backup version 2. Previous versions remain readable.
 3. To roll back, use the new reader to restore the verified pre-upgrade backup before reverting the client. Preserve a separate export of any later edits first. A restore replaces the journal. If a response is lost, reload and verify the revision before retrying.
-4. Undo deletion restores the most recently deleted ordinary entry, including its attachments and references, until the next edit, dismissal, reload or account switch. It does not undo bulk tracker removal, journal replacement, reset or account deletion.
+4. See A3 above for the ten-step undo history, including custom tracker removal. Use the restore workflow for journal replacement or reset.
 
 **Results.** All 21 groups in `node test.cjs` passed, including legacy fixtures, V2 conversion, custom fields, photos, repeated migration, duplicate IDs, invalid references, task links, undo, access changes, failed writes and rollback. An isolated browser fixture used in-memory save and backup adapters. A three-entry upgrade resolved two same-named projects. Deleting and undoing the memory restored exactly one project link. Browser layouts were reviewed at 360, 390, 820 and 1280 CSS pixels.
 
