@@ -43,7 +43,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 6 · Wellness and home | Core released | Mood, sleep, movement, care, meals, groceries, home projects, garden and wardrobe schedules |
 | 7 · Learning and creating | Core released | Nested milestones, reading history, hobbies, creator pipeline and custom trackers with validated imports |
 | 8 · Travel and memories | Core released | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
-| 9 · Reviews and insights | Planned | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
+| 9 · Reviews and insights | Core released | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
 | 10 · Companion | Planned | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
 | 11 · Release checks | Planned | Physical phone and desktop tests, accessibility, storage limits, recovery rehearsal, security review and release notes |
 
@@ -198,3 +198,16 @@ Open **Explore → Bucket list** to start with a wish, or **Explore → Travel**
 The board uses ordered cards. Freeform placement and multi-photo scrapbook layouts remain open. Conversion rates are manual.
 
 Automated checks passed for trip dates and preparation reminders, packing, separate personal and shared totals, wish progress, board order, linked records and legacy backup loading. [GitHub Pages deployed successfully](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52453967600). All four live forms fit a 390 px browser viewport. The gallery filter responded on an empty timeline. No live records were saved during these checks. Physical iPhone verification and live gallery testing with photos remain open.
+
+## Phase 9 · Reviews and insights
+
+Open **Explore → Look back**. Choose Day, Week, Month, Half year, Year or Lifetime. Jump to a date or move between periods. Weeks start on Monday. Reviews use calendar dates, with current periods capped at today. Partial periods compare against the same number of days in the previous period where available.
+
+- Routine consistency excludes skipped dates. Today’s unfinished routines count as open until the day ends. Today → Day review also shows pending tasks and daily totals.
+- Charts cover routine consistency, movement, average logged sleep and spending. Review cards separate income less spending, goal deposits and loan principal payments. Portfolio figures use the latest entered prices against purchase cost. Historical investment returns require dated valuations and remain open.
+- Highlights use recorded completion dates for books, topics, hobbies and wishes. Completed trips use the return date when available. Completed home projects use the entry date. A course counts when every recorded topic has a completion date.
+- Browse photos and entries or write a reflection in Journal. The next 30 days show in-app reminders based on the current schedule after the review cutoff.
+- Look back and Companion support keyword, section and entry-date searches. Hidden sections are excluded from review metrics and search results.
+- **Explore → Accounts** tracks creation date, username, password manager reference, last update, status, change requirements and review dates. Inactive accounts stop reporting reminders. Keep passwords, keys and recovery codes in a dedicated password manager.
+
+All 19 automated test groups passed, including leap dates, skip handling, finance totals, hidden sections, account reminders and older backups. [GitHub Pages deployed successfully](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52501479237). At 390 px, all six review periods, year navigation, search against an existing sample, the reflection editor and account form were checked. No live entries were saved during verification. Physical iPhone testing remains open.
