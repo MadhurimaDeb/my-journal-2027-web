@@ -38,7 +38,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 1 · Accounts, paid access and private saving | Complete | Email signup and confirmation, Google sign-in, session restore, password recovery, sign-out, account isolation, cross-device saves and conflict tests |
 | 2 · Recovery and data ownership | Complete | Versioned backups, validated restore preview, rollback, safe reset, account export and deletion controls |
 | 3 · Personalisation | Complete | Guided onboarding, regional and lifestyle settings, illustrated seasonal scenes, dashboard ordering, creative mode and mobile accessibility |
-| 4 · Daily planning | Core released | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
+| 4 · Daily planning | Released · iPhone check pending | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
 | 5 · Money | Planned | Accounts, budgets, cash-flow warnings, savings, loans, portfolio, group settlements and reconciled reports |
 | 6 · Wellness and home | Planned | Mood, sleep, movement, care, meals, groceries, home projects, garden and wardrobe schedules |
 | 7 · Learning and creating | Planned | Nested milestones, reading history, hobbies, creator pipeline and custom trackers with validated imports |
@@ -123,7 +123,7 @@ New journals open a five-step guide. Existing members can choose **Personalise**
 
 Run `node test.cjs` to check calendar boundaries, history splits, validation, overdue behaviour, agenda overlap, filtering and timer arithmetic.
 
-[Release 42](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52449061434) passed live navigation from Calendar to Today, review history, task search and schedule control checks, and work timer start, pause and resume. Test drafts were discarded. Schedule writes and backup round trips were tested with fictional data. Physical phone checks remain open.
+[Release 42](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52449061434) passed live navigation from Calendar to Today, review history, task search and schedule control checks, and work timer start, pause and resume. Test drafts were discarded. Schedule writes and backup round trips were tested with fictional data.
 
 ### Extended daily planning
 
@@ -133,3 +133,5 @@ Run `node test.cjs` to check calendar boundaries, history splits, validation, ov
 - **Weather** is optional. Choose a city or enter coordinates, then request a forecast. Only the request sends rounded coordinates to [MET Norway](https://docs.api.met.no/doc/locationforecast/HowTO). The app keeps the returned forecast in memory for an hour. The range covers the available forecast hours on the selected day.
 
 Tests include cross-midnight zone changes, daylight saving gaps, holidays, work overrides, linked and undated records, forecast formatting and backup restoration.
+
+[Release 46](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52449918884) delivered a live Kolkata forecast from the city preset. At 390 CSS pixels, the holiday picker, undated toggle and linked-task draft opened without horizontal overflow. The calendar also fit at 320 pixels. The test did not save changes. Physical iPhone verification is pending.
