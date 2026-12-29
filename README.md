@@ -41,7 +41,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 4 · Daily planning | Released · iOS Simulator verified | Linked Today, calendar, recurring tasks, routines, reminders, focus sessions and daily closure |
 | 5 · Money | Core released | Accounts, budgets, cash-flow warnings, savings, loans, portfolio, group settlements and reconciled reports |
 | 6 · Wellness and home | Core released | Mood, sleep, movement, care, meals, groceries, home projects, garden and wardrobe schedules |
-| 7 · Learning and creating | Planned | Nested milestones, reading history, hobbies, creator pipeline and custom trackers with validated imports |
+| 7 · Learning and creating | Core released | Nested milestones, reading history, hobbies, creator pipeline and custom trackers with validated imports |
 | 8 · Travel and memories | Planned | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
 | 9 · Reviews and insights | Planned | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
 | 10 · Companion | Planned | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
@@ -170,3 +170,17 @@ Automated tests cover care dates, hidden sections, shopping list matching and du
 [Release 55](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52452512647) verified across all seven sections at 390 CSS pixels. The live test checked the sleep chart, conditional medication fields, pantry form, artificial plant exclusions, home and wardrobe controls, and a three-session movement preview with four rest days. Drafts were closed without saving. Physical phone entry and cloud writes for these new fields have not been tested.
 
 The movement planner uses a template and structured imports. AI coaching, exercise form instruction and automatic adaptation to health limitations are outside this release. Grocery tasks are created on request. Ingredient units are not converted automatically.
+
+## Phase 7 · Learning and creating
+
+Open Explore to find the five updated areas.
+
+- **Learning** groups topics by course and module. Enter one subtask per line and check them off on the topic card. Track assignments, deadlines, milestones and achievements.
+- **Reading** records the last page reached. Starting at page 10 and logging pages 30 and 50 adds 40 pages to history. Repeating page 50 adds nothing. Reaching the final page completes the book.
+- **Hobbies** tracks materials, costs, project progress, stickers and dated practice sessions.
+- **Creator studio** tracks drafts through publication, including scripts, captions, shot lists, recording dates and performance. Import ideas as a JSON array such as `[{"title":"Morning walk","platform":"Video"}]`. Review the preview before confirming. Duplicate title and platform pairs are skipped.
+- **Custom trackers** supports text, number, date, status and checkbox fields. Rename, reorder, duplicate a structure, archive, export or delete trackers. Import a saved tracker under a unique name or preview a definition such as `{"title":"Sketches","fields":[{"label":"Minutes","type":"number"}]}`.
+
+The prompt builder creates text you can copy. The app does not send drafts to an AI service. Natural-language dashboard creation, custom formulas and freeform photo collages remain open.
+
+All automated tests passed, including older reading records, multiple sessions, learning completion, duplicate ideas, invalid imports and backup round trips. [Pages deployment](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52453397315) succeeded. All five forms and both import previews fit a 390 px browser viewport. The live checks stopped before saving or confirming imports. Physical iPhone testing of these new controls remains open.
