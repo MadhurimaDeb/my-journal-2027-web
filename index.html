@@ -121,6 +121,26 @@ body[data-home-b1=yes] main{margin-top:8px}
 .homeB1 .barB1{margin-bottom:9px}.voiceB1{font-size:11px;line-height:1.35;margin-bottom:10px}
 }
 @media(max-width:365px){.dockB1 button{font-size:12px;padding:4px}.tileB1 strong{font-size:19px}.homeB1 .entryB1 button{padding:5px}}
+.spaceB2,.dailyB2{overflow-wrap:anywhere;min-width:0;grid-column:1/-1}
+.spaceB2{max-width:1040px;margin:auto}
+.spaceB2 article,.dailyB2{margin:16px 0;padding:clamp(14px,3vw,32px)}
+.spaceB2 .heroB2{background:linear-gradient(120deg,var(--paper),#90bc982e)}
+.spaceB2 .heroB2.blueB1{background:linear-gradient(125deg,var(--paper),#88c8ef57)}
+.spaceB2 .heroB2.peachB1{background:linear-gradient(125deg,var(--paper),#f6ad9157)}
+.heroB2 svg{width:clamp(86px,19vw,175px);margin-left:auto}
+.quickB2,.weekB2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:12px;margin:16px 0}
+.quickB2 section{border-top:1px solid var(--line);padding:10px 0}
+.quickB2 .labelB2{font-weight:650;padding-left:0}
+.quickB2 .row,.actionB2{gap:6px;margin-top:4px}
+.weekB2{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.weekB2 button{padding:12px 2px;border-radius:14px;white-space:normal;overflow-wrap:anywhere}
+.weekB2 b{display:block;margin-top:7px}
+.logB2{padding:14px 0;border-top:1px solid var(--line)}
+.undoB2{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(330px,93vw);padding:6px 14px;z-index:30;background:var(--paper);border-radius:22px;box-shadow:0 4px 20px #0002}
+@media(max-width:700px){.weekB2{grid-template-columns:repeat(3,minmax(0,1fr))}.spaceB2 .tabsB2{gap:3px}.tabsB2 button{padding:8px}}
+@media(prefers-reduced-motion:no-preference){.waterline{transform-origin:bottom;transform-box:fill-box;animation:riseB2 .4s ease-out}@keyframes riseB2{from{transform:scaleY(.8)}}}
+.weekB2 button small{color:inherit}
+.undoB2{font-size:13px;gap:3px}.undoB2 button{padding:8px}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -705,6 +725,7 @@ function recurringCare(r){
  return r.type==='Wellness'&&['Medication','Appointment','Test','Checkup'].includes(r.Record)||r.type==='Personal care'||r.type==='Home'&&['Cleaning','Maintenance'].includes(r.Type)
 }
 function careOn(r,d){
+ if(r._daysB2&&!r._daysB2.includes((dt(d).getDay()+6)%7))return false
  return recurringCare(r)&&r.Date<=d&&(!r.Until||r.Until>=d)&&(d===r.Date||+r['Interval days']>0&&daysBetween(r.Date,d)%+r['Interval days']===0)
 }
 function plantJobs(r){
@@ -760,7 +781,7 @@ function careHistory(r){
  return '<details><summary>Completion history · '+r.done.length+'</summary><p>'+r.done.slice().sort().reverse().map(d=>esc(fmt(d))).join('<br>')+'</p></details>'
 }
 function checkInToday(){
- const r=rows('Wellness').find(x=>x.Date===day&&(!x.Record||x.Record==='Check-in'))
+ const r=rows('Wellness').find(x=>!x._sleepB2&&x.Date===day&&(!x.Record||x.Record==='Check-in'))
  edit('Wellness',r?D.rows.indexOf(r):-1,{Title:'Daily check-in'})
 }
 function lifeForm(t){
@@ -797,7 +818,7 @@ function wellnessPanel(){
  const avg=k=>{const a=list.filter(r=>r[k]!==''&&r[k]!=null);return a.length?(sum(a,k)/a.length).toFixed(1):'—'}
  const moods=new Map()
  for(const r of list)if(r.Mood&&r.Mood!=='Unspecified')moods.set(r.Mood,(moods.get(r.Mood)||0)+1)
- return '<article class=pulse><h3>Seven days through '+fmt(day)+'</h3><p>Only recorded check-ins contribute to averages. These are personal observations.</p>'+btn('Daily check-in','checkInToday()','primary')+btn('Medication schedule','edit("Wellness",-1,{Record:"Medication"})','on')+btn('Appointment','edit("Wellness",-1,{Record:"Appointment"})')+'<p>'+Array.from(moods,([k,n])=>esc(k)+' · '+n).join('　')+'</p>'+sleepWeek(list)+'</article>'+lifeStats([['Average sleep · hours',avg('Sleep hours')],['Average water · glasses',avg('Water glasses')],['Check-ins',list.length]])
+ return navB2()+'<article class=pulse><h3>Seven days through '+fmt(day)+'</h3><p>Only recorded check-ins contribute to averages. These are personal observations.</p>'+btn('Daily check-in','checkInToday()','primary')+btn('Medication schedule','spaceB2("meds")','on')+btn('Appointment','edit("Wellness",-1,{Record:"Appointment"})')+'<p>'+Array.from(moods,([k,n])=>esc(k)+' · '+n).join('　')+'</p>'+sleepWeek(list)+'</article>'+lifeStats([['Average sleep · hours',avg('Sleep hours')],['Average water · glasses',avg('Water glasses')],['Check-ins',list.length]])
 }
 const moveKinds=['Walking','Running','Gym','Yoga','Pilates']
 function movementWeek(){
@@ -1237,7 +1258,7 @@ async function permission(){
  if(error||!['owner','approved','locked','pending','declined','revoked'].includes(data))throw Error('Cannot verify access. Reconnect and try again.')
  return data
 }
-function limited(){
+function limited(){subB2='';
  if(document.body.dataset)delete document.body.dataset.homeB1
  observerB1?.disconnect()
  forget11()
@@ -1441,7 +1462,7 @@ async function refreshGate(){
  finally{busy=false}
 }
 setInterval(()=>{if(identity&&(admitted()||!box.open))refreshGate()},45000)
-async function openJournal(session){
+async function openJournal(session){subB2='';
  forget11()
  identity={user:{id:session.user.id}};backupPrefs=null
  const next=await permission()
@@ -1538,7 +1559,7 @@ function passwordDialog(){
  if(busy||dirty)return alert('Finish saving before changing your password.')
  modal('Change password','<form onsubmit="event.preventDefault();changePassword(this)"><p>You will be signed out after this change.</p><label>New password<input name=password required minlength=8 type=password autocomplete=new-password></label><label>Repeat password<input name=repeat required minlength=8 type=password autocomplete=new-password></label><button class=primary>Update password</button><p id=message role=status></p></form>')
 }
-function save(keepUndo=false){if(!keepUndo)forget11();assignNew11(D);if(user){dirty=true;sync()}render()}
+function save(keepUndo=false,tap=false){if(!tap)delete D.tapUndoB2;if(!keepUndo)forget11();assignNew11(D);if(user){dirty=true;sync()}render()}
 function canonical(value){
  return JSON.stringify(value,(key,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)
 }
@@ -1582,7 +1603,7 @@ box.addEventListener?.('click',e=>{
 })
 window.onbeforeunload=e=>{if(hasDraftA3()||dirty||(user&&busy)){e.preventDefault();e.returnValue=true}}
 const btn=(label,action,cls='')=>'<button type=button class="'+cls+'" onclick="'+esc(action)+'">'+label+'</button>',js=JSON.stringify,link=t=>btn(esc(t),'go('+js(t)+')',t===page?'on':''),add=t=>btn('＋ Add','edit('+js(t)+')','on'),visible=t=>!D.hidden.includes(t)
-function go(t){if(!discardA3())return;box.close();page=t;if(t==='Today'){day=now();homeB1='today'}if(t==='Money'&&cycleName(day)!==month())day=cycleName(day)+'-01';render();scrollTo(0,0)}
+function go(t){if(!discardA3())return;;subB2='';box.close();page=t;if(t==='Today'){day=now();homeB1='today'}if(t==='Money'&&cycleName(day)!==month())day=cycleName(day)+'-01';render();scrollTo(0,0)}
 function modal(title,body){draftChangedA3=false;box.innerHTML='<div class=row><h2>'+esc(title)+'</h2>'+btn('Close','closeDraftA3()','push')+'</div>'+body;if(!box.open)box.showModal();box.scrollTop=0}
 function menu(adding=false){modal(adding?'Add to your journal':'Explore',Object.entries({...groups,'My trackers':D.custom.map(c=>c.name)}).map(([g,ts])=>'<p class=label>'+g+'</p>'+ts.filter(visible).filter(t=>!adding||schema(t)).map(t=>adding?btn(esc(t),'edit('+js(t)+')'):link(t)).join('')).join(''))}
 function field(k,v='',type='text',req=false){return '<label>'+esc(k)+(Array.isArray(type)?'<select name="'+esc(k)+'">'+type.map(x=>'<option '+(v===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':'<input '+(req?'required ':'')+'name="'+esc(k)+'" type="'+type+'" '+(type==='number'?'min=0 step=any':'')+' value="'+esc(v)+'">')+'</label>'}
@@ -1675,6 +1696,7 @@ function settings(){
  }
 }
 function edit(t,i=-1,seed={}){
+ if(D.rows[i]?._sleepB2)return sleepEditB2(i)
  if(!admitted())return
  const defaultDate=page==='Money'&&month()===cycleName(now())?now():day
  let getPhoto,old=D.rows[i],r=old||{Date:defaultDate,...seed}
@@ -1695,6 +1717,7 @@ function edit(t,i=-1,seed={}){
  if(problem)return alert(problem),false
  if(['Money','Settlements','Shared'].includes(t)&&rows(t).some(v=>v!==old&&v.Date===record.Date&&moneyKey(v.Title)===moneyKey(record.Title)&&cents(v.Amount)===cents(record.Amount)&&v.Kind===record.Kind)&&!confirm('A similar entry exists. Save another copy?'))return false
  if(old?._uid)record._uid=old._uid
+ if(old?._daysB2&&record.Record==='Medication')record._daysB2=old._daysB2
  if(D.linkVersion===1){
  try{resolve11(record,indexLinks11(D),selectLink11,old)}catch(e){alert(e.message);return false}
  }
@@ -2027,7 +2050,7 @@ function toggle(i,d){let r=D.rows[i];if(r.type==='Learning'){studyToggle(r);save
 const cash=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:D.currency}).format(n),sum=(rs,k)=>rs.reduce((n,r)=>n+(+r[k]||0),0),expenses=rs=>sum(rs.filter(r=>r.Kind==='Expense'),'Amount')
 function item(r,full=false,occurrence){
  let i=D.rows.indexOf(r),d=occurrence||(due(r,day)?day:startDay(r)),done=r.type==='Learning'?studyComplete(r):r.done.includes(d),check=!skipped(r,d)&&(!scheduled(r)||noDate(r)||due(r,d))&&['Tasks','Rituals','Learning'].includes(r.type)
- let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_plan','_event','_uid','_refs','_sessions','_ticks'].includes(k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
+ let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_plan','_event','_uid','_refs','_sessions','_ticks','_sleepB2','_daysB2'].includes(k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
  let out='<div class="row item">'+(check?btn(done?'✓':'','toggle('+i+','+js(d)+')','check').replace('<button ','<button aria-label="'+(done?'Undo completion':'Mark complete')+'" '):'')+btn('<strong>'+esc(r.Title)+'</strong><br><small>'+info+'</small>','edit('+js(r.type)+','+i+')','grow '+(done?'done':''))+'</div>'
  if(!full)return out
  let extra=careHistory(r)+financeDetail(r,i)+lifeDetail(r,i),pair={Reading:['Current page','Total pages'],'Bucket list':['Completed','Target']}[r.type]
@@ -2047,12 +2070,12 @@ setInterval(()=>{
  render()
  }
 },30000)
-function pick(d){day=d;homeB1='today';page='Today';render()}
+function pick(d){;subB2='';day=d;homeB1='today';page='Today';render()}
 const month=()=>day.slice(0,7),monthRows=()=>D.rows.filter(r=>r.Date.startsWith(month())),range=n=>Array.from({length:n},(_,i)=>i)
 // Device choices only. Never write journal records to local storage.
 let homeB1='today',prefsB1={},doneOpenB1=false,skipOpenB1=false
 const lateB1=new WeakMap()
-function startB1(){
+function startB1(){;subB2='';
  prefsB1={}
  try{const p=JSON.parse(window.localStorage.getItem('journal.home.'+user))
  if(p&&typeof p==='object')prefsB1={start:['today','year'].includes(p.start)?p.start:'auto',scene:p.scene==='lake'?'lake':'meadow',compact:p.compact===true,late:p.late!==false}
@@ -2075,7 +2098,7 @@ function preferencesB1(){
  }
 }
 function openB1(mode){
- if(!admitted()||!discardA3())return
+ if(!admitted()||!discardA3())return;subB2='';
  homeB1=mode;box.close();page='Today';day=now();render();scrollTo(0,0)
 }
 function quickB1(){
@@ -2123,6 +2146,7 @@ function openListB1(p){
 function yearB1(){
  const y=day.slice(0,4),logs=new Map()
  function hit(d){if(d?.startsWith(y))logs.set(d,(logs.get(d)||0)+1)}
+ if(visible('Wellness'))for(const c of prefsB2().counters)Object.keys(c.days).forEach(hit)
  for(const r of D.rows){
  if(!visible(r.type))continue
  if(scheduled(r)){for(const d of r.done)if(!skipped(r,d))hit(d)}
@@ -2177,11 +2201,255 @@ function dashboard(){
  return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Layout','preferencesB1()')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
  (visible('Companion')?'<small class=voiceB1>Speak in English. Your browser may send audio to its speech provider.</small>':'')+
  heroB1(h,p)+(year?'':week)+cardsB1(p,today)+
- layout+
+ (year?'':shortcutsB2())+layout+
  (intro?'<p>'+esc(intro)+'</p>':'')+'<div id=scheduleNotes>'+scheduleNotes()+'</div>'+workStrip()+weatherStrip()+upcoming()+careSchedule()+
  '<div class=grid>'+details+'</div>'+
  today.filter(r=>!cards.includes(r.type)).map(r=>item(r)).join('')+'</div>'
 }
+// Daily logging shares the planner's dated records. Only preferences, counter values
+// and the unfinished sleep clock need journal-level storage.
+const spacesB2={
+ water:['Water','Wellness'],sleep:['Sleep','Wellness'],mood:['Mood','Journal'],food:['Meals','Kitchen'],
+ move:['Movement','Movement'],care:['Personal care','Personal care'],meds:['Medicines','Wellness'],counts:['Counters','Wellness']
+}
+const moodsB2=['Joyful','Calm','Okay','Anxious','Low'],foodsB2=['Breakfast','Lunch','Dinner','Snack']
+let subB2=''
+const defaultB2=()=>({goal:8,off:[],flowers:true,start:null,counters:[]})
+const prefsB2=()=>D.dailyB2||defaultB2()
+const allowedB2=k=>Object.hasOwn(spacesB2,k)&&visible(spacesB2[k][1])
+const showB2=k=>allowedB2(k)&&!prefsB2().off.includes(k)
+const clockB2=t=>Number.isSafeInteger(t)&&t>0&&t<253402214400000
+const quantityB2=n=>Number.isSafeInteger(n)&&n>=0&&n<=999999
+const hoursB2=(start,end)=>String(Math.round((end-start)/36000)/100)
+function validateDailyB2(p){
+ if(!p||Object.keys(p).length!==5||!Number.isInteger(p.goal)||p.goal<1||p.goal>100||typeof p.flowers!=='boolean'||!Array.isArray(p.off)||!p.off.every(k=>Object.hasOwn(spacesB2,k))||!(p.start===null||clockB2(p.start))||!Array.isArray(p.counters)||p.counters.length>30)return false
+ return p.counters.every(c=>c&&Object.keys(c).length===3&&typeof c.name==='string'&&c.name.trim()&&c.name.length<=50&&quantityB2(c.goal)&&c.days&&typeof c.days==='object'&&!Array.isArray(c.days)&&Object.entries(c.days).every(([d,n])=>dayA2(d)&&quantityB2(n)))
+}
+function spaceB2(k){
+ if(!admitted()||!allowedB2(k)||!discardA3())return
+ box.close();subB2=k;page=spacesB2[k][1];render();scrollTo(0,0)
+}
+function navB2(){
+ return '<div class="row tabsB2">'+Object.keys(spacesB2).filter(allowedB2).map(k=>btn(spacesB2[k][0],'spaceB2('+js(k)+')',subB2===k?'primary':'on')).join('')+'</div>'
+}
+function configB2(){
+ const p=prefsB2()
+ form('Daily shortcuts','<p>Select what appears on Today. Section visibility still applies.</p>'+Object.entries(spacesB2).filter(([k])=>allowedB2(k)).map(([k,[title]])=>'<label><input type=checkbox name="'+k+'" '+(showB2(k)?'checked':'')+'> '+title+'</label>').join('')+
+ '<label><input type=checkbox name=flowers '+(p.flowers?'checked':'')+'> Bloom when rituals are completed</label>'+
+ (visible('Wellness')?'<label>Water goal in glasses<input name=goal type=number min=1 max=100 step=1 required value="'+p.goal+'"></label>':''),
+ x=>{
+ const next={...p,flowers:!!x.flowers,goal:+(x.goal||p.goal),off:Object.keys(spacesB2).filter(k=>allowedB2(k)?!x[k]:p.off.includes(k))}
+ if(!validateDailyB2(next))return false
+ D.dailyB2=next
+ })
+}
+function counterFormB2(i=-1){
+ const p=prefsB2(),c=p.counters[i]
+ form(c?'Edit counter':'New counter','<label>Name<input required name=name maxlength=50 value="'+esc(c?.name||'')+'"></label><label>Daily target · 0 for none<input name=goal type=number min=0 max=999999 step=1 required value="'+(c?.goal||0)+'"></label>',x=>{
+ const counters=p.counters.slice(),next={name:x.name.trim(),goal:+x.goal,days:c?.days||{}}
+ if(!next.name||counters.some((v,n)=>n!==i&&moneyKey(v.name)===moneyKey(next.name)))return alert('Choose a unique name.'),false
+ if(c)counters[i]=next;else counters.push(next)
+ if(!validateDailyB2({...p,counters}))return alert('Check the target. You can keep up to 30 counters.'),false
+ D.dailyB2={...p,counters}
+ })
+}
+function bedtimeB2(ms){
+ const v=wall(ms,journalZone())
+ return v.date+'T'+v.time
+}
+function instantB2(input,previous){
+ if(previous&&bedtimeB2(previous)===input)return previous
+ const [d,t]=input.split('T')
+ if(!dayA2(d)||!timeA2(t))return NaN
+ const utc=convertTime(d,t,journalZone(),'UTC')
+ return utc?Date.parse(utc.date+'T'+utc.time+'Z'):NaN
+}
+function nightB2(start,end,old){
+ if(!clockB2(start)||!clockB2(end)||end-start<60000||end-start>86400000||end>Date.now())return null
+ const date=wall(end,journalZone()).date
+ return {...(old||makeRow('Wellness','Sleep',date)),Date:date,'Sleep hours':hoursB2(start,end),_sleepB2:{start,end}}
+}
+function sleepEditB2(i){
+ const r=D.rows[i]
+ if(!r?._sleepB2)return
+ const {start,end}=r._sleepB2
+ form('Correct sleep',field('Bedtime',bedtimeB2(start),'datetime-local',true)+field('Wake time',bedtimeB2(end),'datetime-local',true)+field('Notes',r.Notes)+btn('Delete session','removeRow('+i+')'),x=>{
+ const next=nightB2(instantB2(x.Bedtime,start),instantB2(x['Wake time'],end),r)
+ if(!next)return alert('Choose valid times, from one minute to 24 hours apart, ending no later than now.'),false
+ D.rows[i]={...next,Notes:x.Notes}
+ })
+}
+function editStartB2(){
+ const p=prefsB2()
+ form('Correct bedtime',field('Bedtime',bedtimeB2(p.start),'datetime-local',true),x=>{
+ const start=instantB2(x.Bedtime,p.start)
+ if(!clockB2(start)||start>Date.now())return alert('Use a valid bedtime through now.'),false
+ D.dailyB2={...p,start}
+ })
+}
+function medFormB2(){
+ form('Add medicine times',field('Name','','text',true)+field('Dose or label')+field('Meal timing','','text')+field('Start',day,'date',true)+field('Until','','date')+'<label>Times · comma separated<input name=times placeholder="08:00, 20:00" required></label>'+field('Repeat','Daily',['Daily','Alternate days','Selected weekdays'])+'<div class=row>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((s,i)=>'<label><input type=checkbox name=weekday value="'+i+'"> '+s+'</label>').join('')+'</div><p>Each time has its own editable schedule and completion history.</p>',(x,f)=>{
+ const slots=x.times.split(',').map(t=>t.trim()),week=f.getAll('weekday').map(Number)
+ if(!x.Name.trim()||!slots.every(timeA2)||slots.length>24||slots.length!==new Set(slots).size||x.Until&&x.Until<x.Start||x.Repeat==='Selected weekdays'&&!week.length)return alert('Check times, dates and weekday selection.'),false
+ const records=slots.map(t=>{
+ const r=Object.assign(makeRow('Wellness',x.Name.trim(),x.Start,[x['Dose or label'],x['Meal timing']].filter(Boolean).join(' · ')),{Record:'Medication',Time:t,Until:x.Until,'Interval days':x.Repeat==='Alternate days'?'2':'1'})
+ if(x.Repeat==='Selected weekdays')r._daysB2=week
+ return r
+ })
+ if(records.some(r=>rows('Wellness').some(a=>a.Record==='Medication'&&moneyKey(a.Title)===moneyKey(r.Title)&&a.Time===r.Time&&(!a.Until||a.Until>=r.Date)&&(!r.Until||r.Until>=a.Date))))return alert('A schedule already exists at that time. Check the existing schedule first.'),false
+ D.rows.push(...records)
+ })
+}
+function waterB2(d){
+ const a=rows('Wellness').filter(r=>r.Date===d&&r['Water glasses']!=='')
+ return a.length?sum(a,'Water glasses'):null
+}
+const moodB2=d=>rows('Journal').find(r=>r.Date===d&&r.Mood!=='Unspecified')
+function tapB2(k,v,i,ms=Date.now()){
+ if(!admitted()||!user||!allowedB2(k)||day>now())return false
+ const before=D,p=prefsB2(),list=D.rows.slice(),next={...D,rows:list}
+ const add=(type,title,data)=>list.unshift(Object.assign(makeRow(type,title,day),data))
+ if(k==='water'){
+ if(![1,-1,0].includes(v))return false
+ const logs=list.filter(r=>r.Date===day&&r.type==='Wellness'&&r['Water glasses']!=='')
+ if(!v&&logs.length)return false
+ const r=logs.find(x=>v>0||+x['Water glasses']>=1)
+ if(!r&&v<0)return false
+ if(r)list[list.indexOf(r)]={...r,'Water glasses':String(+r['Water glasses']+v)}
+ else add('Wellness','Water',{'Water glasses':String(v)})
+ }else if(k==='mood'){
+ if(!moodsB2.includes(v))return false
+ const r=moodB2(day)
+ if(r?.Mood===v)return false
+ if(r)list[list.indexOf(r)]={...r,Mood:v}
+ else add('Journal','Mood check-in',{Mood:v})
+ }else if(k==='food'){
+ if(!foodsB2.includes(v)||rows('Kitchen').some(r=>r.Date===day&&r.Type===v&&r.done.includes(day)))return false
+ const meal=rows('Kitchen').find(r=>r.Date===day&&r.Type===v)
+ if(meal)list[list.indexOf(meal)]={...meal,done:[...meal.done,day]}
+ else add('Kitchen',v,{Type:v,done:[day]})
+ }else if(k==='move'){
+ if(![5,10,15,30].includes(v))return false
+ add('Movement','Walking',{Activity:'Walking',Minutes:String(v)})
+ }else if(k==='care'||k==='meds'){
+ const r=list[i]
+ if(!r||r.type!==spacesB2[k][1]||k==='meds'&&r.Record!=='Medication'||!careOn(r,day)||skipped(r,day)||r.done.includes(day))return false
+ list[i]={...r,done:[...r.done,day]}
+ }else if(k==='counts'){
+ const c=p.counters[i]
+ if(!c||![1,-1,0].includes(v)||v===0&&day in c.days)return false
+ const n=(c.days[day]||0)+v
+ if(!quantityB2(n))return false
+ const counters=p.counters.slice()
+ counters[i]={...c,days:{...c.days,[day]:n}}
+ next.dailyB2={...p,counters}
+ }else if(k==='sleep'){
+ if((day!==now()&&!p.start)||!clockB2(ms)||ms>Date.now())return false
+ if(v==='start'&&!p.start)next.dailyB2={...p,start:ms}
+ else if(v==='cancel'&&p.start)next.dailyB2={...p,start:null}
+ else if(v==='wake'&&p.start){
+ const r=nightB2(p.start,ms)
+ if(!r){alert('Check the bedtime. The session must last between one minute and 24 hours.');return false}
+ list.unshift(r);next.dailyB2={...p,start:null}
+ }else return false
+ }else return false
+ // Persist only the previous scalar and changed row index. Any later edit
+ // clears this single undo, so the index belongs to this journal revision.
+ const added=list.length>before.rows.length
+ const n=k==='counts'?i:added?0:list.findIndex((r,j)=>r!==before.rows[j])
+ const old=before.rows[n]
+ const prior=k==='sleep'?p.start:k==='counts'?p.counters[i].days[day]??null:added?null:k==='water'?old['Water glasses']:k==='mood'?old.Mood:false
+ next.tapUndoB2={k,d:k==='sleep'&&added?list[0].Date:day,n,added,prior}
+ if(k==='sleep'&&added)day=list[0].Date
+ D=next
+ save(false,true);return true
+}
+function validUndoB2(j){
+ const a=j.tapUndoB2
+ if(!a||Object.keys(a).length!==5||!Object.hasOwn(spacesB2,a.k)||!dayA2(a.d)||!Number.isInteger(a.n)||typeof a.added!=='boolean')return false
+ const {k,d,n,added,prior}=a,r=j.rows[n]
+ if(k==='counts')return !added&&n>=0&&j.dailyB2?.counters[n]?.days[d]!=null&&(prior===null||quantityB2(prior))
+ if(k==='sleep'&&(!j.dailyB2||prior!==null&&!clockB2(prior)))return false
+ if(k==='sleep'&&!added)return n===-1
+ if(!r||r.type!==spacesB2[k][1])return false
+ if(added)return n===0&&(k==='sleep'?r._sleepB2?.start===prior:prior===null&&r.Date===d&&({water:['Water'],move:['Walking'],food:foodsB2,mood:['Mood check-in']})[k]?.includes(r.Title))
+ if(k==='water')return r.Date===d&&typeof prior==='string'&&Number.isFinite(+prior)&&+prior>=0
+ if(k==='mood')return r.Date===d&&moodsB2.includes(prior)
+ return ['meds','food','care'].includes(k)&&prior===false&&r.done.includes(d)
+}
+function canUndoB2(){return admitted()&&!!user&&validUndoB2(D)&&allowedB2(D.tapUndoB2.k)}
+function undoB2(){
+ if(!canUndoB2())return
+ const {k,d,n,added,prior}=D.tapUndoB2
+ const draft=structuredClone(D)
+ delete draft.tapUndoB2
+ if(k==='sleep')draft.dailyB2.start=prior
+ if(added)draft.rows.shift()
+ else if(k==='counts'){
+ const days=draft.dailyB2.counters[n].days
+ if(prior===null)delete days[d];else days[d]=prior
+ }else if(k==='water')draft.rows[n]['Water glasses']=prior
+ else if(k==='mood')draft.rows[n].Mood=prior
+ else if(k!=='sleep')draft.rows[n].done=draft.rows[n].done.filter(x=>x!==d)
+ checkJournal(draft)
+ D=draft;save()
+}
+function undoBarB2(){
+ return canUndoB2()?'<div class="row undoB2" role=status>'+spacesB2[D.tapUndoB2.k][0]+' · '+fmt(D.tapUndoB2.d,{day:'numeric',month:'short'})+btn('Undo','undoB2()','on push')+btn('Hide','this.parentElement.remove()')+'</div>':''
+}
+function recordsB2(k,d){
+ return rows(spacesB2[k][1]).filter(r=>{
+ if(k==='meds'||k==='care')return (k==='care'||r.Record==='Medication')&&careOn(r,d)&&!skipped(r,d)
+ if(r.Date!==d)return false
+ if(k==='food')return foodsB2.includes(r.Type)
+ if(k==='move')return r.Progress==='Completed'||r.Progress==='Planned'&&r.done.includes(d)
+ if(k==='water')return r['Water glasses']!==''
+ if(k==='sleep')return r['Sleep hours']!==''
+ return k==='mood'&&r.Mood!=='Unspecified'
+ }).sort((a,b)=>(a.Time||'').localeCompare(b.Time||''))
+}
+function valueB2(k,d){
+ const rs=recordsB2(k,d)
+ if(k==='counts')return prefsB2().counters.map(c=>c.days[d]??'–').join(' / ')||'–'
+ if(!rs.length)return '–'
+ if(k==='mood')return rs[0].Mood
+ if(k==='food'||k==='meds'||k==='care')return rs.filter(r=>r.done.includes(d)).length+' / '+rs.length
+ return Number(sum(rs,{move:'Minutes',water:'Water glasses',sleep:'Sleep hours'}[k]).toFixed(2))+({move:' min',sleep:' h'}[k]||'')
+}
+function controlsB2(k,full=false){
+ const p=prefsB2(),rs=recordsB2(k,day),future=day>now()
+ const tap=(label,v,i=-1,cls='on')=>btn(esc(label),'tapB2('+js(k)+','+js(v)+','+i+')',cls)
+ const step=(n,i)=>future?'':tap('+1',1,i,'primary')+(n>0?tap('−1',-1,i):n==null?tap('Log 0',0,i):'')
+ const row=s=>'<div class="row actionB2">'+s+'</div>'
+ const hint='<small>Choose today or a past date to log.</small>'
+ if(k==='counts')return p.counters.map((c,i)=>row('<b>'+esc(c.name)+' · '+(c.days[day]??'–')+(c.goal?' / '+c.goal:'')+'</b>'+step(c.days[day],i)+(full?btn('Edit','counterFormB2('+i+')'):''))).join('')+btn('New counter','counterFormB2()','on')
+ if(k==='meds'||k==='care')return rs.map(r=>{
+ const i=D.rows.indexOf(r),done=r.done.includes(day)
+ return row('<b>'+esc([r.Time,r.Title].filter(Boolean).join(' · '))+'</b>'+(future?'':done?btn('✓ Undo','toggle('+i+','+js(day)+')','on'):tap('Mark done',1,i,'primary'))+(full?btn('Edit','edit('+js(r.type)+','+i+')'):''))
+ }).join('')+((full||!rs.length)?k==='meds'?btn('Add medicine times','medFormB2()','on'):btn('Add routine','edit("Personal care")','on'):'')
+ if(future)return hint
+ if(k==='water')return step(waterB2(day))
+ if(k==='sleep')return day!==now()&&!p.start?btn('Log hours','edit("Wellness",-1,{Title:"Sleep"})','on'):(p.start?'<small>Since '+esc(bedtimeB2(p.start).replace('T',' '))+'</small>'+tap('Wake up','wake',undefined,'primary')+(full?btn('Correct','editStartB2()')+tap('Cancel clock','cancel'):''):tap('Start sleep','start',undefined,'primary'))
+ if(k==='move')return (full?[5,10,15,30]:[10]).map(n=>tap('Walk '+n+' min',n)).join('')+(full?add('Movement'):'')
+ if(k==='food')return foodsB2.map(v=>rs.some(r=>r.Type===v&&r.done.includes(day))?'<b>✓ '+v+'</b>':tap(v,v)).join('')
+ return moodsB2.map(v=>tap(v,v,undefined,moodB2(day)?.Mood===v?'primary':'on')).join('')
+}
+function shortcutsB2(){
+ return '<article class=dailyB2><div class=row><h2>Daily log</h2>'+btn('Customize','configB2()','on push')+'</div><div class=quickB2>'+Object.keys(spacesB2).filter(showB2).map(k=>'<section>'+btn(spacesB2[k][0]+' ›','spaceB2('+js(k)+')','labelB2')+(k==='counts'?'':'<b>'+esc(valueB2(k,day))+'</b>')+'<div class=row>'+controlsB2(k)+'</div></section>').join('')+'</div></article>'
+}
+function detailB2(k){
+ const p=prefsB2(),rs=recordsB2(k,day),m=moodsB2.indexOf(moodB2(day)?.Mood)
+ const art=k==='water'?glass(Math.min(8,8*waterB2(day)/p.goal)):k==='mood'?face(m<0?2:m):k==='sleep'?watch():p.flowers&&['care','meds'].includes(k)?vase(Math.min(7,rs.filter(r=>r.done.includes(day)).length)):''
+ const week=Array.from({length:7},(_,i)=>shift(day,i-6))
+ const history=week.map(d=>btn('<small>'+fmt(d,{weekday:'short',day:'numeric'})+'</small><b>'+esc(valueB2(k,d))+'</b>','dateB2('+js(d)+')',d===day?'primary':'on')).join('')
+ const detail=rs.map(r=>{const i=D.rows.indexOf(r),t=r._sleepB2
+ return '<div class="row logB2"><div><b>'+esc(r.Title)+'</b><br>'+esc(t?[bedtimeB2(t.start),bedtimeB2(t.end)].join(' → ').replaceAll('T',' '):[r.Time,r.Notes,r._daysB2?.map(n=>['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][n]).join(' ')].filter(Boolean).join(' · '))+'</div>'+btn('Edit','edit('+js(r.type)+','+i+')','on push')+'</div>'}).join('')
+ return '<div class=spaceB2>'+btn('‹ Today','openB1("today")')+navB2()+'<article class="heroB2 '+(k==='water'?'blueB1':k==='mood'?'peachB1':'greenB1')+'"><div class=row>'+btn('‹','shiftLife(-1)')+btn(fmt(day),'shiftLife(0)','on')+btn('›','shiftLife(1)')+btn('Customize','configB2()','push')+'</div><div class=row><div><h1>'+spacesB2[k][0]+'</h1><h2>'+esc(valueB2(k,day))+(k==='water'?' / '+p.goal+' glasses':'')+'</h2></div>'+art+'</div><div class=row>'+controlsB2(k,true)+'</div></article>'+
+ '<article><h2>Last seven days</h2><div class=weekB2>'+history+'</div><small>– means no record'+(k==='counts'?' · '+esc(p.counters.map(c=>c.name).join(' / ')):'')+(k==='sleep'?' · Sleep is recorded on the wake date in '+esc(journalZone()):'')+'</small></article>'+
+ (k==='counts'?'':'<article><div class=row><h2>Entries</h2>'+btn('Open '+spacesB2[k][1],'go('+js(spacesB2[k][1])+')','on push')+'</div>'+(detail||'<p>No entries for this date.</p>')+'</article>')+'</div>'
+}
+function dateB2(d){day=d;render()}
+
 function cardsB1(p,today){
  const logs=today.filter(r=>r.type==='Wellness'&&r['Water glasses']!=='')
  const water=sum(logs,'Water glasses'),focus=sum(today.filter(r=>r.type==='Focus'),'Minutes')
@@ -2189,13 +2457,13 @@ function cardsB1(p,today){
  const moods=['Joyful','Calm','Okay','Anxious','Low']
  const tile=(label,n,desc,art,action,color)=>btn('<span>'+label+'</span><strong>'+esc(n)+'</strong><span>'+esc(desc)+'</span>'+art,action,'tileB1 '+color)
  return '<div class=tilesB1>'+
- (visible('Wellness')?tile('Water',logs.length?water:'—',logs.length?'Glasses':'Log water',glass(Math.min(water,8)),'edit("Wellness",'+(logs.length?D.rows.indexOf(logs.at(-1)):-1)+')','blueB1'):'')+
- (visible('Rituals')?tile('Rituals',p.rituals.done+' / '+p.rituals.count,'View rituals',vase(Math.min(7,p.rituals.done)),'go("Rituals")','greenB1'):'')+
- (visible('Journal')?tile('Mood',note?.Mood||'—',note?'Edit entry':'Check in',note?face(moods.indexOf(note.Mood)):face(2),'edit("Journal",'+(note?D.rows.indexOf(note):-1)+')','peachB1'):'')+
+ (showB2('water')?tile('Water',logs.length?water:'—',logs.length?'Glasses':'Log water',glass(Math.min(water*8/prefsB2().goal,8)),'spaceB2("water")' ,'blueB1'):'')+
+ (visible('Rituals')?tile('Rituals',p.rituals.done+' / '+p.rituals.count,'View rituals',prefsB2().flowers?vase(Math.min(7,p.rituals.done)):'','go("Rituals")','greenB1'):'')+
+ (showB2('mood')?tile('Mood',note?.Mood||'—',note?'View mood':'Check in',note?face(moods.indexOf(note.Mood)):face(2),'spaceB2("mood")','peachB1'):'')+
  (visible('Focus')?tile('Focus',focus+' min','Open focus',watch(),'go("Focus")','pinkB1'):'')+'</div>'
 }
 function headerB1(){
- const rail=['Today','Calendar','Tasks','Rituals','Journal','Money','Focus','Companion'].filter(visible)
+ const rail=['Today','Calendar','Tasks','Rituals','Journal','Wellness','Money','Focus','Companion'].filter(visible)
  const year=btn('My year','openB1("year")',page==='Today'&&homeB1==='year'?'on':'')
  const daily=btn('Today','openB1("today")',page==='Today'&&homeB1==='today'?'on':'')
  const railLinks=rail.map(t=>t==='Today'?daily:link(t)).join('')
@@ -2720,7 +2988,8 @@ async function verifyPictures(j){
 
 function checkJournal(j){
  const check=x=>{if(!x)throw Error('Incomplete or incompatible journal. Choose a full web journal backup.')},str=x=>typeof x==='string',date=x=>str(x)&&/^\d{4}-\d\d-\d\d$/.test(x)&&iso(dt(x))===x
- check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion').sort())===canonical(Object.keys(fresh).sort()))
+ check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion'&&k!=='dailyB2'&&k!=='tapUndoB2').sort())===canonical(Object.keys(fresh).sort()))
+ if(Object.hasOwn(j,'dailyB2'))check(validateDailyB2(j.dailyB2))
  if(Object.hasOwn(j,'financePrefs')){
  const p=j.financePrefs
  check(p&&Object.keys(p).length===2&&Number.isInteger(p.start)&&p.start>=1&&p.start<=28&&Number.isFinite(p.cushion)&&p.cushion>=0)
@@ -2733,6 +3002,7 @@ function checkJournal(j){
  check(!Object.hasOwn(j,'profile')||validProfile(j.profile))
  check(str(j.name)&&str(j.title)&&j.title&&['Seasonal',...Object.keys(themes)].includes(j.theme)&&'INR USD GBP EUR AUD CAD JPY SGD BDT AED'.split(' ').includes(j.currency))
  check([j.custom,j.hidden,j.rows].every(Array.isArray))
+ if(Object.hasOwn(j,'tapUndoB2'))check(validUndoB2(j))
  if(Object.hasOwn(j,'linkVersion'))validateLinks11(j)
  const sections=Object.values(groups).flat(),schemas=new Map(Object.entries(types))
  for(const c of j.custom){
@@ -2760,12 +3030,17 @@ function checkJournal(j){
  const e=r._event
  check(e&&scheduled(r)&&Object.keys(e).length===3&&typeof e.undated==='boolean'&&(!e.undated||oneTask(r)&&!r.Time)&&(e.zone===''||options.zone.includes(e.zone)&&validTime(r.Time))&&(e.source===''||idOK(e.source)))
  }
+ if(Object.hasOwn(r,'_sleepB2')){
+ const t=r._sleepB2
+ check(r.type==='Wellness'&&r.Record==='Check-in'&&t&&Object.keys(t).length===2&&clockB2(t.start)&&clockB2(t.end)&&t.end-t.start>=60000&&t.end-t.start<=86400000&&r['Sleep hours']===hoursB2(t.start,t.end))
+ }
+ if(Object.hasOwn(r,'_daysB2'))check(r.type==='Wellness'&&r.Record==='Medication'&&Array.isArray(r._daysB2)&&r._daysB2.length&&new Set(r._daysB2).size===r._daysB2.length&&r._daysB2.every(n=>Number.isInteger(n)&&n>=0&&n<=6))
  if(Object.hasOwn(r,'_ticks'))check(r.type==='Learning'&&Array.isArray(r._ticks)&&new Set(r._ticks).size===r._ticks.length&&r._ticks.every(n=>Number.isInteger(n)&&n>=0&&n<subtasks(r).length))
  if(Object.hasOwn(r,'_sessions')){
  check(['Reading','Hobbies'].includes(r.type)&&Array.isArray(r._sessions)&&r._sessions.every(v=>v&&Object.keys(v).length===3&&date(v.date)&&Number.isSafeInteger(v.amount)&&v.amount>0&&str(v.note)))
  if(r.type==='Reading')check(sessionTotal(r)<=+r['Current page']&&r._sessions.every((v,i)=>!i||v.date>=r._sessions[i-1].date))
  }
- check(Object.keys(r).length===5+specs.length+(r._ticks?1:0)+(r._sessions?1:0)+(j.linkVersion===1&&r._refs?1:0)+(r._uid?1:0)+(r._event?1:0)+(r._photo?1:0)+(r._plan?1:0))
+ check(Object.keys(r).length===5+specs.length+(r._sleepB2?1:0)+(r._daysB2?1:0)+(r._ticks?1:0)+(r._sessions?1:0)+(j.linkVersion===1&&r._refs?1:0)+(r._uid?1:0)+(r._event?1:0)+(r._photo?1:0)+(r._plan?1:0))
  for(const s of specs){
  const [k,opts]=s.split(/[@=#]/),v=r[k]
  check(str(v))
@@ -3128,7 +3403,7 @@ async function replaceCopy(next,s){
  const rec={owner:user,revision:rev+1,journal:next},table=client.from('journals')
  const {data,error}=await (rev?table.update(rec).eq('owner',user).eq('revision',rev):table.insert(rec)).select('revision').single()
  if(error||data?.revision!==rec.revision||user!==s.uid)throw Error()
- forget11();sessionTimer=null;D=next;rev=data.revision;status='Saved · Journal replaced';page='Backup';box.close()
+ forget11();sessionTimer=null;D=next;subB2='';rev=data.revision;status='Saved · Journal replaced';page='Backup';box.close()
  }catch{status='Replacement unconfirmed. Reload before editing.';throw Error('Could not verify replacement. Reload and check the latest revision before trying again.')}
  finally{busy=false;box.oncancel=null;box.inert=false;render()}
 }
@@ -3619,6 +3894,8 @@ function listen10(){
 
 function view(){
  if(!admitted())return ""
+ if(subB2&&allowedB2(subB2)&&page===spacesB2[subB2][1])return detailB2(subB2)
+ subB2='' 
  if(page==='Today')return dashboard()
  let rs=rows(page).sort((a,b)=>b.Date.localeCompare(a.Date)),out='<div class=row><h1>'+esc(page)+'</h1><span class=push></span>'+(schema(page)?add(page):'')+'</div>'
  if(['Calendar','Money'].includes(page))out+='<div class=row>'+btn('‹','nextMonth(-1)')+'<h2>'+fmt(day,{month:'long',year:'numeric'})+'</h2>'+btn('›','nextMonth(1)')+'</div><br>'
@@ -3655,7 +3932,7 @@ function render(){
  const rail=$('head'),top=rail.scrollTop
  rail.innerHTML=headerB1();rail.scrollTop=top
 
- app.innerHTML=(dirty&&!busy?'<div class=row>'+btn('Export','backup()')+btn('Retry','sync()')+'</div>':'')+(['Calendar','Tasks'].includes(page)?voiceButton11():'')+undoBar11()+dataNotice()+(sessionTimer&&page!=='Focus'&&visible('Focus')?btn(remaining()?'Return to timer':'Session complete · Review','go("Focus")','on'):'')+view()
+ app.innerHTML=(dirty&&!busy?'<div class=row>'+btn('Export','backup()')+btn('Retry','sync()')+'</div>':'')+(['Calendar','Tasks'].includes(page)?voiceButton11():'')+undoBar11()+undoBarB2()+dataNotice()+(sessionTimer&&page!=='Focus'&&visible('Focus')?btn(remaining()?'Return to timer':'Session complete · Review','go("Focus")','on'):'')+view()
  drawB1();tick()
 }
 render()
