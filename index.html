@@ -446,6 +446,7 @@ body[data-shield]>*:not(#shieldF4){visibility:hidden!important;pointer-events:no
 #directoryList>article{border-top:4px solid var(--a)}
 .frameF4 .row:has(#memberQueryF4) .grow{flex:1 1 260px}
 @media(max-width:560px){.frameF4 .row:has(#memberQueryF4) .grow{flex-basis:100%}.frameF4 .summaryF4{padding:15px;gap:11px}.frameF4 .summaryF4 h2{font-size:23px}.frameF4 .summaryF4>div{min-width:0}.frameF4 .summaryF4 svg{width:19%}}
+.sharedG1{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.sharedG1 .grid{margin:0}.sharedG1 progress{width:100%}.sharedG1 article{overflow-wrap:anywhere}.sharedG1 article h3{font-size:23px;line-height:1.25}.sharedG1 .row button{max-width:100%;white-space:normal}.sharedG1 .grid article{border-top:4px solid var(--a)}.sharedG1 .mline .grow{min-width:min(165px,100%)}.sharedG1 details{margin-top:12px}.sharedG1 .summaryF4 small{color:var(--a);letter-spacing:1px}#formG1 label:first-letter{text-transform:uppercase}
 </style>
 <header id="head"></header><main id="app"></main><section hidden id="portalF4"></section><dialog id="box"></dialog><dialog id="shieldF4"></dialog>
 <script>
@@ -3174,13 +3175,149 @@ function limited(){projectF2=null;workspaceE3=null;bookE2=null;knownE1.clear();d
  const action=!identity?btn('Sign in or create an account','account()','primary'):btn('My membership · Inbox','membership()','primary')
  const title={guest:'A little space for every day',locked:'Request journal access',pending:'Awaiting admin approval',declined:'Payment could not be verified',revoked:'Access has been revoked',offline:'Access check unavailable'}[access]||'Checking access'
  app.innerHTML='<section class=hero>'+scene(new Date().getHours(),new Date().getMonth())+'<div class=label>My Journal · 2027</div><h1 style="max-width:55%;font-size:clamp(26px,3.4vw,42px)">'+title+'</h1>'+(access==='offline'?btn('Try again','refreshGate()','primary'):action)+'</section>'+
- (identity?dataNotice()+btn('My data','dataPanel()','on'):'')+btn('Try a fictional day','guideF4()','on')+(pending?'<p>Awaiting review. Open My membership to check your request.</p>':'')+plansCard()+
+ (identity?btn('Shared with me','openG1()','on')+dataNotice()+btn('My data','dataPanel()','on'):'')+btn('Try a fictional day','guideF4()','on')+(pending?'<p>Awaiting review. Open My membership to check your request.</p>':'')+plansCard()+
  '<div class=label>Sample day · Fictional entries · Read only</div><div class=grid><article><h2>Priorities</h2><p>✓　Pick up fresh flowers</p><p>○　Plan a weekend walk</p></article><article><h2>Daily rituals</h2><p>2 of 3 complete</p><progress value=2 max=3></progress><p>Stretch　·　Read　·　Reflect</p></article><article><h2>Reflections</h2><p>“The first jasmine bloomed today. I took my tea outside and stayed until sunset.”</p></article></div>'
 }
 // Independent full pages for the fictional guide and membership service.
 let screenF4='',tourF4=null,lockedF4=false,unlockingF4=false
 const panelF4=$('portalF4'),shieldF4=$('shieldF4')
+// Shared tasks stay outside D, personal saves, exports and recovery.
+let boardG1=null,epochG1=0,sendingG1=false,checkingG1=false
+const rolesG1={viewer:'Read tasks, assignments and comments',commenter:'Read and comment on tasks',editor:'Read, comment, add, edit, assign and complete tasks',host:'Manage this list and everyone’s access'}
+function resetG1(){
+ epochG1++;boardG1=null;sendingG1=false;checkingG1=false
+ if(screenF4==='shared'){draftChangedA3=false;box.close();box.innerHTML=''}
+}
+function currentG1(token,session){
+ return token===epochG1&&identity===session&&screenF4==='shared'&&!lockedF4
+}
+async function callG1(op,p,session){
+ const {data,error}=await client.rpc('shared_tasks_g1',{op,p,expected_user:session.user.id})
+ if(error||!data){
+ const msg=error?.message
+ throw Error(error?.code==='23505'?'Already recorded. Refresh the list or choose a different name.':msg==='Refresh the list before editing'?'Someone changed this task. Refresh and review the latest version.':msg==='List allowance reached'?'All five places are reserved. Cancel an invitation or remove a participant first.':msg==='Invitation unavailable'?'This invitation is no longer available.':'Shared access could not be verified. Check your connection, account and invitation.')
+ }
+ return data
+}
+function problemG1(message){
+ resetG1()
+ showF4('shared','Shared with me','<article><h2>List unavailable</h2><p>'+esc(message)+'</p>'+btn('Check again','openG1()','on')+'</article>')
+}
+async function openG1(board='',note=''){
+ if(!identity||lockedF4||sendingG1||!discardA3())return
+ resetG1()
+ const token=epochG1,session=identity
+ showF4('shared','Shared with me','<p role=status>Checking your access…</p>')
+ try{
+ const data=await callG1(board?'read':'home',board?{board}:{},session)
+ if(!currentG1(token,session))return
+ boardG1=board?data:null
+ showF4('shared',board?data.title:'Shared with me',(note?'<p role=status>'+esc(note)+'</p>':'')+(board?listG1(data):homeG1(data)))
+ }catch(e){if(currentG1(token,session))problemG1(e.message)}
+}
+async function verifyG1(){
+ if(!boardG1||screenF4!=='shared'||lockedF4||sendingG1||checkingG1||document.hidden)return
+ const token=epochG1,session=identity,b=boardG1
+ checkingG1=true
+ try{
+ const v=await callG1('watch',{board:b.id},session)
+ if(currentG1(token,session)&&b===boardG1&&!sendingG1&&v.version!==b.version){
+ if(box.open){
+ if(v.role!==b.role){problemG1('Your permission changed. Reopen the list to review access.');return}
+ if($('errorG1'))$('errorG1').textContent='This list changed. Check your edits before saving. Conflicting task edits will not overwrite another person’s work.'
+ return
+ }
+ await openG1(b.id)
+ }
+ }catch(e){if(currentG1(token,session)&&!sendingG1)problemG1(e.message)}
+ finally{if(epochG1===token)checkingG1=false}
+}
+setInterval(verifyG1,20000)
+function hideG1(){
+ if(screenF4==='shared')leaveF4()
+}
+async function writeG1(op,p){
+ if(!identity||lockedF4||sendingG1||screenF4!=='shared')return
+ const token=epochG1,session=identity
+ sendingG1=true
+ try{
+ const data=await callG1(op,p,session)
+ if(!currentG1(token,session))return
+ sendingG1=false;draftChangedA3=false
+ await openG1(['leave','decline'].includes(op)?'':data.id,op==='invite'?'Invitation ready in Shared with me. No email was sent.':'Saved to shared lists.')
+ }catch(e){
+ if(!currentG1(token,session))return
+ sendingG1=false
+ if(box.open&&$('errorG1')&&!e.message.includes('verified'))$('errorG1').textContent=e.message
+ else problemG1(e.message)
+ }
+}
+function confirmG1(op,p,question){
+ if(confirm(question))return writeG1(op,p)
+}
+function homeG1(data){
+ const card=x=>'<article><small>'+esc(x.role.toUpperCase())+'</small><h2>'+esc(x.title)+'</h2><p>'+esc(x.owner)+'</p>'+btn('Open list','openG1('+js(x.id)+')','on')+'</article>'
+ const own=data.lists.filter(x=>x.role==='host'),others=data.lists.filter(x=>x.role!=='host')
+ return '<div class=sharedG1><div class=summaryF4>'+letterF4()+'<div><small>SHARED TASKS</small><h2>'+esc(data.email)+'</h2><p>Accept an invitation for free. Your personal journal and plan stay separate.</p>'+btn('Refresh invitations','openG1()','on')+'</div></div>'+
+ '<h2>Invitations · '+data.pending.length+'</h2><div class=grid>'+data.pending.map(x=>{
+ const p=js({board:x.board,grant:x.id})
+ return '<article><small>FROM '+esc(x.owner)+'</small><h2>'+esc(x.title)+'</h2><p>'+esc(x.role)+' · '+esc(rolesG1[x.role])+'</p><p>Everyone on this list sees your name as '+esc(x.name)+'. Only the host sees your email. Comments and past activity stay after you leave.</p><p>Expires '+deadline(x.expires)+'</p>'+btn('Accept invitation','writeG1("accept",'+p+')','primary')+btn('Decline','confirmG1("decline",'+p+',"Decline this invitation?")')+'</article>'
+ }).join('')+'</div><h2>Joined lists</h2><div class=grid>'+(others.map(card).join('')||'<article>No joined lists yet. Check that the host invited your verified sign-in address.</article>')+'</div>'+
+ (data.host?'<h2>My shared list</h2><div class=grid>'+(own.map(card).join('')||'<article>Start with an empty list. Personal tasks are never copied here.<p>'+btn('Create shared list','createG1()','primary')+'</p></article>')+'</div>':'')+'</div>'
+}
+function formG1(title,html,submit,action='Save'){
+ modal(title,'<form id=formG1>'+html+'<p id=errorG1 role=status></p><button class=primary>'+esc(action)+'</button></form>')
+ const form=$('formG1'),token=epochG1
+ form.onsubmit=e=>{
+ e.preventDefault()
+ if(token!==epochG1||!form.isConnected||lockedF4||sendingG1)return
+ const x=Object.fromEntries(new FormData(form))
+ for(const k in x)x[k]=x[k].trim()
+ if(['title','name','body'].some(k=>k in x&&!x[k]))return $('errorG1').textContent='Enter a nonempty value.'
+ submit(x)
+ }
+}
+function createG1(){
+ formG1('Create shared list','<p>Everyone you invite will see the list title and your verified email address.</p><label>List title<input required name=title maxlength=90></label>',x=>writeG1('create',x),'Create list')
+}
+function roleFieldsG1(role){
+ return field('role',role,['viewer','commenter','editor'])+['viewer','commenter','editor'].map(k=>'<p><b>'+k+'</b> · '+rolesG1[k]+'</p>').join('')
+}
+function inviteG1(){
+ const b=boardG1
+ formG1('Invite to '+b.title,'<label>Verified sign-in email<input type=email name=email maxlength=254 required></label><label>Display name on this list<input name=name required maxlength=40></label>'+roleFieldsG1('viewer'),x=>{
+ const p={board:b.id,...x}
+ modal('Review invitation','<p>'+esc(x.email)+' · '+esc(x.name)+'</p><h3>'+esc(b.title)+'</h3><p>'+esc(x.role)+' · '+rolesG1[x.role]+'</p><p>Includes all '+b.tasks.length+' tasks, comments, activity, participant names and future tasks on this list. Your email appears on the invitation. Private journal entries stay private.</p><p>Valid for seven days. The recipient signs in and opens Shared with me. No email or public link.</p>'+btn('Create invitation','writeG1("invite",'+js(p)+')','primary'))
+ },'Preview access')
+}
+function roleG1(i){
+ const b=boardG1,x=b.people[i]
+ formG1('Change access','<p>'+esc(x.name)+' · Currently '+esc(x.role)+' on '+esc(b.title)+'</p>'+roleFieldsG1(x.role),v=>writeG1('role',{board:b.id,grant:x.id,role:v.role}),'Update role')
+}
+function taskG1(i=-1){
+ const b=boardG1,t=b.tasks[i],task=t?.id||crypto.randomUUID()
+ formG1(t?'Edit shared task':'New shared task','<p>Visible to everyone on '+esc(b.title)+'.</p><label>Task<input name=title required maxlength=180 value="'+esc(t?.title)+'"></label>'+field('due',t?.due||'','date')+'<label>Assign to<select name=assigned><option value="">Unassigned</option>'+b.people.filter(p=>p.state==='accepted').map(p=>'<option value="'+esc(p.id)+'" '+(p.id===t?.assigned?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label>',x=>writeG1(t?'edit':'add',{board:b.id,task,version:t?.version,...x}))
+}
+function commentG1(i){
+ const b=boardG1,t=b.tasks[i],id=crypto.randomUUID()
+ formG1('Comment on task','<p>'+esc(t.title)+'</p><label>Visible to everyone on the list<textarea name=body maxlength=1200 required></textarea></label>',x=>writeG1('comment',{board:b.id,task:t.id,id,...x}),'Post comment')
+}
+function listG1(b){
+ const host=b.role==='host',write=host||b.role==='editor',done=b.tasks.filter(t=>t.done).length
+ const tasks=b.tasks.map((t,i)=>{
+ const assignment=b.people.find(x=>x.id===t.assigned)?.name||'Unassigned'
+ const p=js({board:b.id,task:t.id,version:t.version})
+ return '<article><div class=row><small>'+esc(assignment)+'</small><small class=push>'+esc(t.due||'No date')+'</small></div><h3 class="'+(t.done?'done':'')+'">'+(t.done?'✓ ':'')+esc(t.title)+'</h3><p>Added by '+esc(t.author)+'</p><div class=row>'+(write?btn(t.done?'Reopen':'Complete','writeG1("'+(t.done?'reopen':'complete')+'",'+p+')','on')+btn('Edit','taskG1('+i+')'):'')+(b.role!=='viewer'?btn('Comment','commentG1('+i+')'):'')+'</div>'+
+ (t.comments.length?'<details><summary>Comments · '+t.comments.length+'</summary>'+t.comments.map(c=>'<p class=note><b>'+esc(c.author)+'</b> · '+esc(stamp(c.created))+'<br>'+esc(c.body)+'</p>').join('')+'</details>':'')+'</article>'
+ }).join('')
+ const people=b.people.map((x,i)=>{
+ const pending=x.state==='pending',p=js({board:b.id,grant:x.id})
+ return '<div class="row mline"><div class=grow><strong>'+esc(x.name)+'</strong> · '+esc(x.role)+(host?'<br>'+esc(x.email):'')+(pending?'<p>Pending · '+deadline(x.expires)+'</p>':'')+'</div>'+(host?(!pending?btn('Change role','roleG1('+i+')','on'):'')+btn(pending?'Cancel invitation':'Remove','confirmG1("'+(pending?'cancel':'remove')+'",'+p+',"End this person’s access to the list?")'):'')+'</div>'
+ }).join('')
+ return '<div class=sharedG1><div class=row>'+btn('‹ Shared with me','openG1()')+btn('Refresh','openG1('+js(b.id)+')','push')+'</div><div class=summaryF4>'+vase(5)+'<div class=grow><small>'+(host?'YOUR SHARED LIST':esc(b.name)+' · '+esc(b.role.toUpperCase()))+'</small><h2>'+done+' of '+b.tasks.length+' complete</h2><progress max="'+Math.max(b.tasks.length,1)+'" value="'+done+'"></progress><p>'+rolesG1[b.role]+'</p>'+(write?btn('Add task','taskG1()','primary'):'')+'</div></div><div class=grid>'+(tasks||'<article>Nothing on this list yet.</article>')+'</div><article><h2>People'+(host?' · '+b.people.length+' of 5 places reserved':'')+'</h2><p>Host · Full control</p>'+people+(host?(b.people.length<5?btn('Invite someone','inviteG1()','on'):'<p>Cancel an invitation or remove a participant to free a place.</p>'):btn('Leave list','confirmG1("leave",'+js({board:b.id})+',"Leave this list? Your contributions will remain.")'))+'</article><details><summary>Recent task activity</summary>'+b.history.map(x=>'<p>'+esc(stamp(x.created))+' · '+esc(x.author)+' · '+esc(x.action)+' · '+esc(b.tasks.find(t=>t.id===x.task)?.title)+'</p>').join('')+'</details></div>'
+}
 function leaveF4(){
+ if(screenF4==='shared')resetG1()
  screenF4='';tourF4=null;panelF4.innerHTML='';panelF4.hidden=true
  if(document.body.dataset)delete document.body.dataset.portal
 }
@@ -3306,6 +3443,7 @@ async function othersF4(){
 }
 function lockF4(){
  if(lockedF4||!lockDataF4()||!admitted())return
+ hideG1()
  lockedF4=true;leaveVoice11();window.speechSynthesis?.cancel()
  document.body.dataset.shield='yes'
  shieldF4.innerHTML='<small>MY JOURNAL</small><h2>Screen locked</h2><form id=unlockF4><label>Tab passphrase<input type=password required name=phrase autocomplete=off></label><button class=primary>Unlock</button></form><p id=lockedMsgF4 role=status></p>'+btn('Forgot passphrase · Sign out','recoverF4()')
@@ -3338,6 +3476,7 @@ function recoverF4(){
  if(!confirm('Sign out to reset this tab’s screen lock? Unsynced edits and drafts will be lost.'))return
  dirty=false;draftChangedA3=false;draftC1=null;logout()
 }
+window.addEventListener?.('pagehide',hideG1)
 window.addEventListener?.('pagehide',lockF4)
 const prices={trial:'7-day trial · Free',monthly:'Monthly · ₹199',lifetime:'Lifetime · ₹3,999'}
 const contact='debmadhurima370@gmail.com',feedbackLink='https://docs.google.com/forms/d/e/1FAIpQLSfzSC5KGuzPFpwSodB0w9dLpW2TdT65TNctuISmmCwaUdTEQQ/viewform'
@@ -3692,7 +3831,7 @@ function discardA3(){
 }
 function closeDraftA3(){if(discardA3())box.close()}
 for(const event of ['input','change'])box.addEventListener?.(event,e=>{
- if(e.target.closest('#details,#studio,#builder,#growImport,#movementForm,#noteform,#homePrefs'))markDraftA3()
+ if(e.target.closest('#details,#studio,#builder,#growImport,#movementForm,#noteform,#homePrefs,#formG1'))markDraftA3()
 })
 box.addEventListener?.('cancel',e=>{if(box.inert||!discardA3())e.preventDefault()})
 box.addEventListener?.('click',e=>{
@@ -5103,7 +5242,7 @@ function dashboard(){
  const details=custom?'':order.filter(t=>!['Tasks','Rituals'].includes(t)&&(year||t!=='Journal')).map(section).join('')
  return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Appearance','settings(3)')+btn('Layout','preferencesB1()')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
  (visible('Companion')?'<small class=voiceB1>Speak in English. Your browser may send audio to its speech provider.</small>':'')+
- heroB1(h,p)+(year?'':week)+(day<=now()?'<div class=row>'+btn('Evening review','closeF3(day)','on')+btn('Review reminders','setupF3()')+'</div><div id=remindersF3>'+promptsF3()+'</div>':'')+cardsB1(p,today)+
+ heroB1(h,p)+'<div class="row"><strong>Personal</strong>'+btn('Shared with me','openG1()','push on')+'</div>'+(year?'':week)+(day<=now()?'<div class=row>'+btn('Evening review','closeF3(day)','on')+btn('Review reminders','setupF3()')+'</div><div id=remindersF3>'+promptsF3()+'</div>':'')+cardsB1(p,today)+
  (year?'':(day===now()?milestonesC3():'')+dailyMoneyC1(day)+shortcutsB2())+layout+suggestionsF3(day)+
  (intro?'<p>'+esc(intro)+'</p>':'')+(quietB3()?stripB3():'<div id=scheduleNotes>'+scheduleNotes()+'</div>'+workStrip()+weatherStrip()+upcoming()+careSchedule())+
  '<div class=grid>'+details+'</div>'+
@@ -5391,7 +5530,7 @@ function drawB1(){
 }
 
 function accountMenuB1(){
- modal('My journal','<div class=row>'+btn('Try a fictional day','guideF4()','on')+btn('Privacy & devices','securityF4()')+(lockDataF4()?btn('Lock now','lockF4()','primary'):'')+btn('Review reminders','setupF3()')+btn('Personalise','settings()','on')+btn('Start page & layout','preferencesB1()')+(access==='owner'?btn('Admin · Payment reviews','reviews()','on'):btn('My membership · Inbox','membership()','on'))+btn('Sign out','account()')+'</div>')
+ modal('My journal','<div class=row>'+btn('Shared with me','openG1()','on')+btn('Try a fictional day','guideF4()','on')+btn('Privacy & devices','securityF4()')+(lockDataF4()?btn('Lock now','lockF4()','primary'):'')+btn('Review reminders','setupF3()')+btn('Personalise','settings()','on')+btn('Start page & layout','preferencesB1()')+(access==='owner'?btn('Admin · Payment reviews','reviews()','on'):btn('My membership · Inbox','membership()','on'))+btn('Sign out','account()')+'</div>')
 }
 
 const svg=(body,view='0 0 120 120')=>'<svg aria-hidden="true" viewBox="'+view+'">'+body+'</svg>'
@@ -6917,7 +7056,7 @@ function leaveVoice11(){
  if($('mic10'))$('mic10').textContent='Preview cancelled. Tap Ask or preview to review again.'
  }
 }
-document.addEventListener?.('visibilitychange',()=>{if(document.body.dataset)document.body.dataset.paused=document.hidden?'yes':'no';if(document.hidden){leaveVoice11();lockF4()}})
+document.addEventListener?.('visibilitychange',()=>{if(document.body.dataset)document.body.dataset.paused=document.hidden?'yes':'no';if(document.hidden){hideG1();leaveVoice11();lockF4()}})
 window.addEventListener?.('pagehide',leaveVoice11)
 function listen10(){
  if(lockedF4||document.hidden||listening10||!user||!admitted()||!visible('Companion'))return
