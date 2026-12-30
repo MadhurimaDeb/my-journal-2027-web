@@ -4,9 +4,21 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## E4 · Custom trackers
+## F1 · Daily routines and home
 
-**18 of 28 steps implemented on the review branch.** [F1 is next](IMPLEMENTATION.md) for connected daily routines and household tools. Public deployment remains on hold.
+**19 of 28 steps implemented on the review branch.** [F2 is next](IMPLEMENTATION.md) for reading, learning and creative projects. The public app above still runs the earlier release.
+
+- **Movement** accepts a dated JSON array or a weekday plan. For example, try `{"Monday":{"mode":"Yoga","minutes":15,"exercise":"Morning routine"}}`. Preview the week before saving. Missing days become rest days. Existing dates stay unchanged. Equipment, time, limitations, an alternative and an HTTPS reference are optional.
+- **Garden** lets you set seasonal intervals, link care to Tasks and date growth photos. Completing a linked reminder records care and schedules the next interval. Artificial plants have no care schedule. **Personal care** keeps usage and replenishment dates separately. Set a restock date to link it to Tasks.
+- **Kitchen** lets you choose several cooking days from a recipe, prepare a storyboard draft and set a weekly reset task. Only Home meals contribute ingredient demand. Use matching pantry names and units, then choose **Add missing items to Tasks**. Marking a linked purchase complete adds the shortage to stock. Existing manual tasks remain independent.
+- **Home** turns purchases into a checklist, one item per line. **Wardrobe** records wears by date. Select a past day to log a missed wear. Reviews count dated wears and replenishments within the selected period.
+- **Calendar → Birthday or anniversary** creates a yearly task. February 29 falls on February 28 in shorter years. Reminders are in-app.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/d7741374079e63c3c5575d43c9853c554a178445) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/024e1ef88794732aab89d5ec05ac38e7da3c7325)
+
+All 42 regression groups passed with fictional data. Isolated Chrome checks covered 320, 390, 820, 1080 and 1440 pixels with simulated saves. Live photo storage depends on E1. Physical-device and cross-device checks remain open for this build.
+
+## E4 · Custom trackers
 
 Open **Explore → Custom trackers → Reading template**. Give each book a consistent title and save a dated entry for each check-in. Pick a measure, line or bar chart and title. The chart shows up to 24 recent entries. **History** lists all matching dated entries. Latest and average reflect the selected series. To keep previous results, use **Log again** for a new entry. Editing an existing check-in corrects it in place.
 
@@ -327,7 +339,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11C · Household money | C1–C3 complete in review | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | D1–D3 in review | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | E1–E4 in review · E1 live checks open | Private albums, scrapbook, travel import and calculated fields |
-| 11F · Connected workflows | F1 next | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
+| 11F · Connected workflows | F1 in review, F2 next | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
 | 11G · Collaboration | Proposed | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
 | 11H · Release checks | Pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
 
