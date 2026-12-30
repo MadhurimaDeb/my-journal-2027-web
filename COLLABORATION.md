@@ -4,7 +4,7 @@
 
 ## G1 review and release hold
 
-The [web client](index.html) calls `shared_tasks_g1` only when sharing is requested. [The SQL draft](shared-g1.sql) creates a separate schema and a fixed set of operations. It does not read journal rows, write personal plans or use the personal backup pipeline. New lists start empty. G1 supports one list per eligible host. No sharing is deployed.
+In the developer preview, **Shared lists · Preview** is a fictional sample for signed-in accounts. No invitation or shared task is sent to the server. The [web client](index.html) calls `shared_tasks_g1` only in builds with the sharing service enabled. [The SQL draft](shared-g1.sql) creates a separate schema and a fixed set of operations. It does not read journal rows, write personal plans or use the personal backup pipeline. New lists start empty. G1 supports one list per eligible host. No sharing is deployed.
 
 - A host enters a verified sign-in address, a display name and a role. The preview shows the scope before creation. Invitations last seven days. Recipients sign in and open **Shared with me**. No email is sent. The list title and host email are visible before acceptance. Participants see one another’s display names and roles. Only the host receives the invitee email directory.
 - Accepted access follows the verified account ID. A host can cancel a pending invitation, change a member’s role or revoke access. Leaving or revocation unassigns the person’s tasks. Existing comments and attribution remain. The activity panel shows the last 30 task events. The host is not an assignment option in this slice.
