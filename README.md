@@ -4,9 +4,32 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## E2 · Scrapbooks and boards
+## E3 · Travel planner
 
-**16 of 28 steps implemented on the review branch.** [E3 is next](IMPLEMENTATION.md) for travel planning and itinerary import. Public deployment remains on hold.
+**17 of 28 steps implemented on the review branch.** [E4 is next](IMPLEMENTATION.md) for custom trackers. Public deployment remains on hold.
+
+Open **Explore → Travel**. Add a trip with departure and return dates, a comma-separated traveller list and one packing item per line. Open its postcard to see the timeline, personal budget, group bills, packing list and linked memories. Booking and document reminders create editable tasks using the preparation date or departure date. Keep passport numbers, passwords and access codes out of notes.
+
+**Import itinerary** accepts pasted JSON or a JSON file up to 200 KB and 100 stops. The planning prompt is optional and stays on your device unless you share it. A sample for an April 2027 trip follows.
+
+```json
+[
+  {"date":"2027-04-16","time":"10:00","title":"Mountain railway","notes":"Meet at the entrance."},
+  {"date":"2027-04-17","title":"Tea garden walk"}
+]
+```
+
+Use dates within the trip. Times are optional and follow the journal time zone. Preview shows new and skipped stops before any changes. The same title, date and time on one trip count as a duplicate even if the notes differ. Edit the existing task to correct it. Blocked hours need explicit confirmation.
+
+Under **Split bill**, untick travellers who did not participate. The roster and earlier bills stay unchanged. The payer still receives credit for what they paid. Re-enter percentage or amount shares after changing the participant list. Personal spending and shared bills are separate.
+
+New journals start with stable record IDs. Older journals retain title matching until you review and confirm the record-link upgrade. Hidden linked sections stay out of the trip view. A roster records names for planning and expenses and grants no access.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/9feae60c935f7946b92ec9e7fd764603788c9d97) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/b0a993d31b0134a71ce446ed65a37427dcbd793d)
+
+All 38 regression groups passed. Isolated Chrome checks at 320, 390, 820, 1080 and 1440 px used a fictional JSON file and simulated saves. Reimport created no additional stops. A bill shared by two travellers preserved the third traveller’s balance. Physical-device and live sync verification remain open, including E1 private photo storage.
+
+## E2 · Scrapbooks and boards
 
 Open **Memories → Yearly scrapbook**, **Vision board → Vision canvas** or **Creator studio → Project board**. Choose the year, collection and page. Each piece uses its source entry’s date. Create a collection by naming it and saving its first piece.
 
@@ -278,7 +301,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11B · Daily log and work mode | B1–B3 complete in review · B4 implemented, live speech checks open | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | C1–C3 complete in review | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | D1–D3 in review | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
-| 11E · Media and flexible trackers | E1–E2 in review · E3 next | Private albums, scrapbook, travel import and calculated fields |
+| 11E · Media and flexible trackers | E1–E3 in review · E4 next | Private albums, scrapbook, travel import and calculated fields |
 | 11F · Connected workflows | Proposed | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
 | 11G · Collaboration | Proposed | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
 | 11H · Release checks | Pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
