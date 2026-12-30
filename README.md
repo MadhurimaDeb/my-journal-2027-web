@@ -4,9 +4,18 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## Developer preview through G1
+
+[Open the current preview](https://madhurimadeb.github.io/my-journal-2027-web/index.html?release=d023a95) · [Application changes](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/d023a952e002e6a3ffb89546cc8b77465d931abe) · [Previous main](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/64a5eb28fef59caeb66516368adfcf1792bae181)
+
+- Signed out, choose **Try a fictional day**. Sign in with your approved account to review the current journal. Personal changes save to your real account. For owner controls, open **Admin · Payment reviews**. No automatic account or data migration runs.
+- **Shared lists · Preview** uses fictional tasks. Try editor, commenter and viewer roles. The sample resets on exit, tab hiding or role changes. Nothing is sent. The G1 hosting and invitation instructions below cover isolated tests only.
+- **Photos** use the existing single-photo journal format. Separate private album storage and multi-photo restore are disabled. The E1 and G1 SQL files are review drafts. Neither has been applied to production.
+- For rollback, revert the merge after evaluating compatibility with newly saved journal fields. Preserve a verified backup before switching builds. Do not revert user data as part of a code rollback.
+
 ## G1 · Shared task lists
 
-**23 of 28 steps implemented on the review branch.** [G2 is next](IMPLEMENTATION.md) for shared capacity and invitation limits. Sharing is not live. The public app above still runs the earlier release.
+**23 of 28 steps have review implementations.** [G2 is next](IMPLEMENTATION.md) for shared capacity and invitation limits. Live invitations remain disabled.
 
 - **Shared with me** is separate from personal tasks. Monthly and lifetime hosts have equal permissions. The platform owner can host but needs an invitation to see anyone else’s list.
 - Create an empty list, add tasks and preview access before inviting someone. Choose Viewer, Commenter or Editor. Invitees sign in with the intended verified address and accept within seven days. Joining is free and never starts a trial or unlocks a personal journal.
@@ -125,7 +134,7 @@ Open **Memories → Yearly scrapbook**, **Vision board → Vision canvas** or **
 
 All 37 regression groups passed, including backup round trips and year and collection boundaries. Chrome checks at 320, 390, 820, 1080 and 1440 px used fictional images, simulated drag events, keyboard movement and simulated saves. Physical touch and live cross-device checks remain open. E1 private photo storage still requires Supabase integration.
 
-## E1 · Private entry albums
+## E1 · Private entry albums (isolated testing only)
 
 **Capacity estimate.** One compressed JPEG uses up to 700,000 bytes as a data URL. Twenty can occupy 14 MB. Repeating that payload across 64 recovery points plus the current journal could require 910 MB of logical data per member. The review design stores a photo once per owner and ID in a separate private Postgres table. At the proposed limit of 16 MB or 200 uploads per owner, 100 owners could need 1.6 GB of image data before database overhead, backups and traffic. These are proposed technical limits. Actual project capacity and pricing need checking before rollout.
 
@@ -135,7 +144,7 @@ All 37 regression groups passed, including backup round trips and year and colle
 
 **Verification.** All 36 regression groups passed. Chrome tests at 320, 390, 820, 1080 and 1440 px used fictional images, interrupted uploads, retries, reordering, cover changes, backup decoding and removal. The [isolated PostgreSQL test](media-e1.test.mjs) uses @electric-sql/pglite 0.6.4 with simulated membership and history. Run `node media-e1.test.mjs` with that dependency installed. It checks denied direct and cross-owner reads, mismatched owners, revoked access, item and byte limits, history retention and deletion.
 
-**Release hold.** [SQL draft](media-e1.sql) has not been applied. Both Supabase connections denied schema inspection and security advisors were unavailable. Verify the actual journal and history types, grants, owner and membership policies, deletion job, recovery points and live multi-account round trip in staging before deploying the client. Check upload latency, device memory and physical iPhone behaviour. Keep public deployment on hold.
+**Album release hold.** [SQL draft](media-e1.sql) has not been applied. Both Supabase connections denied schema inspection and security advisors were unavailable. Verify the actual journal and history types, grants, owner and membership policies, deletion job, recovery points and live multi-account round trip in staging before deploying the client. Check upload latency, device memory and physical iPhone behaviour. Keep separate album storage disabled until those checks pass.
 
 [Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/dc9f01e1f7c05ba38c2e9fd4cfe4cd4fd39748c5) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/ae448a1a77c4bfd7a6b5fdd030c9a2bd3312510f)
 
@@ -364,7 +373,7 @@ There is no automatic debit. Checkout starts closed. Only pay when the owner has
 
 ## Release roadmap
 
-**Phase 11 is open.** The [pre-release audit and implementation plan](PRE-RELEASE-PLAN.md) maps all 50 original sections to the current app, remaining work and release checks. This branch includes the Phase 11A review build. The public site remains on its previous version.
+**Phase 11 is open.** The [pre-release audit and implementation plan](PRE-RELEASE-PLAN.md) maps all 50 original sections to the current app, remaining work and release checks. The developer preview includes the client through G1 with the service limits described above.
 
 Each phase ends with a README update recording the shipped changes, checks, limitations and next step. A working form alone does not count as a complete feature.
 
@@ -571,7 +580,7 @@ All 20 automated test groups passed. Tests covered the five-update example, part
 
 ## Phase 11A · Rehearsal
 
-**Review branch only.** No accounts or cloud records were migrated. The link upgrade is opt-in in Backup → Review record links. It preserves existing task source IDs, assigns IDs to other records, resolves unique trip, wish and project titles, and asks which matching record to use when there are duplicates. It leaves unmatched labels as text. Finance account and category names still use the existing ledger rules.
+**Record links.** No accounts or cloud records were migrated. The link upgrade is opt-in in Backup → Review record links. It preserves existing task source IDs, assigns IDs to other records, resolves unique trip, wish and project titles, and asks which matching record to use when there are duplicates. It leaves unmatched labels as text. Finance account and category names still use the existing ledger rules.
 
 1. For a controlled rehearsal, start with a fictional account, close older clients, download a private copy and verify the original backup. Never commit an export to GitHub.
 2. Resolve duplicate titles, compare entry and photo counts, verify your current backup and type UPGRADE only in the intended test environment. The upgrade uses the existing revision check. New exports from upgraded journals use web backup version 2. Previous versions remain readable.
