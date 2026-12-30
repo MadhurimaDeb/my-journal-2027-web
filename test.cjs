@@ -1625,6 +1625,14 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  D=structuredClone(fresh);D.rows=[makeRow('Journal','Personal note',now())]
  user=null;access='locked';identity={user:{id:'sample-free'}};page='Today';subB2=''
  const original=js(D)
+ assert(!services11.sharing&&!services11.albums)
+ await openG1()
+ assert(panelF4.innerHTML.includes('Fictional collaboration preview'))
+ await writeG1('complete',{board:'example',task:'0'})
+ assert(boardG1.tasks[0].done)
+ previewShared11('viewer');assert(!boardG1.tasks[0].done)
+ hideG1();assert(!boardG1&&!screenF4);assert.equal(js(D),original)
+ services11.sharing=true
  const sample={id:'board',title:'Picnic <test>',role:'editor',name:'Guest',version:1,people:[],history:[],
  tasks:[{id:'task',title:'Pack plates',author:'Guest',version:1,comments:[{body:'<b>Test</b>',author:'Guest'}]}]}
  const home={email:'sample@example.invalid',host:false,lists:[],pending:[{id:'invite',owner:'host@example.invalid',role:'editor',name:'Guest',title:'Sample',board:'board'}]}
@@ -1653,6 +1661,7 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  const pending=openG1('board')
  leaveF4();identity={user:{id:'different'}};release({data:sample});await pending
  assert(!screenF4&&!boardG1&&!panelF4.innerHTML)
+ services11.sharing=false
  console.log('Passed G1 free invitation, role changes, revocation, stale responses, escaped text and private backup isolation')
 }
 })()
