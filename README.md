@@ -4,9 +4,34 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## E3 · Travel planner
+## E4 · Custom trackers
 
-**17 of 28 steps implemented on the review branch.** [E4 is next](IMPLEMENTATION.md) for custom trackers. Public deployment remains on hold.
+**18 of 28 steps implemented on the review branch.** [F1 is next](IMPLEMENTATION.md) for connected daily routines and household tools. Public deployment remains on hold.
+
+Open **Explore → Custom trackers → Reading template**. Give each book a consistent title and save a dated entry for each check-in. Pick a measure, line or bar chart and title. The chart shows up to 24 recent entries. **History** lists all matching dated entries. Latest and average reflect the selected series. To keep previous results, use **Log again** for a new entry. Editing an existing check-in corrects it in place.
+
+Choose **Create tracker** for a blank definition. Write one field per line. Here is an example with an extra calculated field.
+
+```text
+Pages read: number
+Total pages: number
+Progress: progress: [Pages read] / [Total pages] * 100
+Remaining: formula: [Total pages] - [Pages read]
+Format: choice: Paperback, Digital, Audio
+Check in: repeat
+Related entry: link
+```
+
+- Formulas allow numeric references in brackets, numbers, parentheses and the four arithmetic operators. A missing input or division by zero gives **No value**. Recorded zero counts. Unknown fields, cycles and executable expressions are rejected. Progress uses percentage values. Trackers with progress fields omit cumulative number totals.
+- Add choices or reorder them while retaining values already in use. Editing a formula recalculates earlier results. Tracker descriptions travel with exports.
+- Set one repeat field to Once, Daily, Weekdays, Weekly, Monthly or Yearly. Today and Calendar offer a check-in when due. Monthly and yearly dates use the last available day in shorter months. Recording a matching title on that date clears the prompt. Future reminders alone contribute no chart values.
+- Link visible entries by ID. Hidden or deleted targets appear as unavailable. Standalone imports remap links within that tracker. External links resolve only when the target exists in the destination journal.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/c799d8933de2e4545d7290298fd75a8bbd0481d7) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/89fb299d2c4dafc127109f3d10e3ba3472b8777f)
+
+All 39 regression groups passed. Isolated Chrome tests with fictional entries and simulated saves passed at 320, 390, 820, 1080 and 1440 px. Physical-device verification, live cross-device sync and E1 private photo integration remain open.
+
+## E3 · Travel planner
 
 Open **Explore → Travel**. Add a trip with departure and return dates, a comma-separated traveller list and one packing item per line. Open its postcard to see the timeline, personal budget, group bills, packing list and linked memories. Booking and document reminders create editable tasks using the preparation date or departure date. Keep passport numbers, passwords and access codes out of notes.
 
@@ -301,8 +326,8 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11B · Daily log and work mode | B1–B3 complete in review · B4 implemented, live speech checks open | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | C1–C3 complete in review | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | D1–D3 in review | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
-| 11E · Media and flexible trackers | E1–E3 in review · E4 next | Private albums, scrapbook, travel import and calculated fields |
-| 11F · Connected workflows | Proposed | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
+| 11E · Media and flexible trackers | E1–E4 in review · E1 live checks open | Private albums, scrapbook, travel import and calculated fields |
+| 11F · Connected workflows | F1 next | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
 | 11G · Collaboration | Proposed | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
 | 11H · Release checks | Pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
 
