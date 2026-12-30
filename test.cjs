@@ -1362,5 +1362,45 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  D.hidden=[];user='somebody-else';assert.equal(tripE3(),null)
  console.log('Passed E3 itinerary preview, leap dates, duplicate import, private links, portable IDs and bill exclusions')
 }
+{
+ D=structuredClone(fresh);day='2028-01-31';page='Custom trackers';user='demo';access='approved';dirty=busy=false
+ const spec=structuredClone(readingE4)
+ spec.fields.push(fieldLineE4('Remaining: formula: [Total pages] - [Pages read]'),fieldLineE4('Double: formula: ([Remaining] + 1) * 2'))
+ const c=trackerSpec(spec),engine=compileE4(c.fields)
+ assert.deepEqual(trackerDefinition(c),spec)
+ const r={type:c.name,Title:'Hills',Date:day,Notes:'',done:[],_uid:crypto.randomUUID(),'Total pages':'','Pages read':'45',Progress:'',Remaining:'',Double:'',Format:'Paperback','Check in':'Monthly','Related entry':''}
+ const calc=()=>engine.values(r)
+ assert.equal(calc().get('Progress'),null)
+ r['Total pages']='0';assert.equal(calc().get('Progress'),null)
+ r['Total pages']='180';assert.equal(calc().get('Progress'),25);assert.equal(calc().get('Double'),272)
+ r['Pages read']='0';assert.equal(calc().get('Progress'),0)
+ for(const expr of ['1 +','([Pages read]','1 2','[Missing]','[Format]','alert(1)','Math.random()','globalThis.user','1;document','2 ** 4','[Remaining] + [Progress]']){
+ const bad=structuredClone(spec);bad.fields[2].expression=expr
+ assert.throws(()=>trackerSpec(bad))
+ }
+ assert.throws(()=>trackerSpec({title:'Circular',fields:['A: formula: [B]','B: formula: [A]'].map(fieldLineE4)}),/Circular/)
+ assert.throws(()=>trackerSpec({title:'Bad choices',fields:[fieldLineE4('Pick: choice: One, one')]}))
+ const edited=structuredClone(spec);edited.fields[3].options=['Digital','Audio']
+ assert.throws(()=>evolveE4(c,trackerSpec(edited),[r]),/saved entry/)
+ D.custom.push(c);D.rows.push(r)
+ assert(due(r,'2028-02-29'));assert(due(r,'2028-03-31'));assert(!due(r,'2028-03-30'))
+ const logged={...r,_uid:crypto.randomUUID(),Date:'2028-02-29','Pages read':'100','Check in':'Once','Related entry':r._uid}
+ D.rows.unshift(logged)
+ assert(!due(r,logged.Date));assert(due(r,'2028-03-31'))
+ assert.match(seriesE4(c.name,D.rows,'Progress','Bars','Hills'),/55.56%/)
+ assert.match(customCardE4(logged,0,c),/Related entry · Hills/)
+ const portable=portableE4(c)
+ assert.equal(portable.relations.length,1)
+ assert.deepEqual(await unpackJournal(js(await packJournal(D))),D)
+ const invalid=structuredClone(D);invalid.rows[0].Format='Unlisted'
+ assert.throws(()=>checkJournal(invalid))
+ D.hidden=[c.name];assert.equal(linkedE4(r._uid),undefined)
+ D=structuredClone(fresh)
+ const imported=parseTracker(portable)
+ assert.equal(imported.entries[0]['Related entry'],imported.entries[1]._uid)
+ assert.notEqual(imported.entries[1]._uid,r._uid)
+ assert.equal(imported.c.description,spec.description)
+ console.log('Passed E4 formula safety, editable choices, nulls, progress, recurrence, chart history, links, descriptions and tracker export')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
