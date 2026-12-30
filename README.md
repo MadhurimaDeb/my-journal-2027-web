@@ -4,9 +4,23 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## D3 · Appearance
+## E1 · Private entry albums
 
-**14 of 28 steps implemented on the review branch.** [E1 is next](IMPLEMENTATION.md), beginning with a storage estimate for private media. Public deployment remains on hold.
+**15 of 28 steps implemented on the review branch.** E1 is pending Supabase integration. The public site and database remain unchanged. [E2](IMPLEMENTATION.md) covers yearly scrapbooks and boards.
+
+**Capacity estimate.** One compressed JPEG uses up to 700,000 bytes as a data URL. Twenty can occupy 14 MB. Repeating that payload across 64 recovery points plus the current journal could require 910 MB of logical data per member. The review design stores a photo once per owner and ID in a separate private Postgres table. At the proposed limit of 16 MB or 200 uploads per owner, 100 owners could need 1.6 GB of image data before database overhead, backups and traffic. These are proposed technical limits. Actual project capacity and pricing need checking before rollout.
+
+- Add up to ten JPEG, PNG or WebP files per entry, up to 5 MB each before compression. Add descriptions, move images earlier or later and choose a cover. The entry title and notes apply to the album. Keep originals separately.
+- Save uploads images one at a time. Retry skips confirmed uploads in the same session. A failed journal save can leave private uploads pending cleanup. Current photos download on journal open, so a full account can require up to 200 requests. Old embedded photos and profile covers retain their existing format.
+- Portable JSON exports carry the images. Keep these files private. Account export and recovery rehydrate photo references. The album editor checks a 30 MB portable journal budget. Recovery copies keep referenced photos. **Backup → Clean unused photos** permanently removes unreferenced uploads older than 24 hours after confirmation. Account deletion cascades from the auth user.
+
+**Verification.** All 36 regression groups passed. Chrome tests at 320, 390, 820, 1080 and 1440 px used fictional images, interrupted uploads, retries, reordering, cover changes, backup decoding and removal. The [isolated PostgreSQL test](media-e1.test.mjs) uses @electric-sql/pglite 0.6.4 with simulated membership and history. Run `node media-e1.test.mjs` with that dependency installed. It checks denied direct and cross-owner reads, mismatched owners, revoked access, item and byte limits, history retention and deletion.
+
+**Release hold.** [SQL draft](media-e1.sql) has not been applied. Both Supabase connections denied schema inspection and security advisors were unavailable. Verify the actual journal and history types, grants, owner and membership policies, deletion job, recovery points and live multi-account round trip in staging before deploying the client. Check upload latency, device memory and physical iPhone behaviour. Keep public deployment on hold.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/dc9f01e1f7c05ba38c2e9fd4cfe4cd4fd39748c5) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/ae448a1a77c4bfd7a6b5fdd030c9a2bd3312510f)
+
+## D3 · Appearance
 
 Open **Today → Appearance** or **Personalise → Appearance**. Preview a month, then choose **Save preferences**. Reset appearance restores the style defaults in the editor. To remove your own photo, choose **Use illustrated landscape**.
 
@@ -252,7 +266,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11B · Daily log and work mode | B1–B3 complete in review · B4 implemented, live speech checks open | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | C1–C3 complete in review | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | D1–D3 in review | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
-| 11E · Media and flexible trackers | E1 next | Private albums, scrapbook, travel import and calculated fields |
+| 11E · Media and flexible trackers | E1 in review · E2 next | Private albums, scrapbook, travel import and calculated fields |
 | 11F · Connected workflows | Proposed | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
 | 11G · Collaboration | Proposed | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
 | 11H · Release checks | Pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
@@ -305,7 +319,7 @@ Members can type DELETE to schedule account removal and cancel in My data for se
 
 ### Photos and migration
 
-Entries accept one JPEG, PNG or WebP up to 5 MB. The app saves a compressed JPEG inside the journal, including in snapshots and exports. Keep original photos separately. Embedded pictures increase storage and sync traffic. File imports are limited to 32 MiB and converted journals to 30 MiB.
+The earlier single-photo version accepts one JPEG, PNG or WebP up to 5 MB. The app saves a compressed JPEG inside the journal, including in snapshots and exports. Keep original photos separately. Embedded pictures increase storage and sync traffic. File imports are limited to 32 MiB and converted journals to 30 MiB.
 
 Use **Explore → Backup → Choose backup** for web exports or the V2 repository’s version 1 my-journal-backup format. Only import your own files. The importer checks structure and checksum, but IDs differ between projects so it cannot verify ownership. It converts journal pages, tasks, events as tasks, memories, vision boards and books. The V2 archive remains downloadable with all unmapped details, including finance and custom trackers. Replacing the journal does not merge entries. Download a current copy first.
 
