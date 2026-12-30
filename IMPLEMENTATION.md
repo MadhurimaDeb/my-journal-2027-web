@@ -1,6 +1,6 @@
 # My Journal 2027 · Implementation order
 
-**E4 is next.** Seventeen of 28 steps have review implementations. E3 passed isolated itinerary, expense, privacy and browser checks. E1 is pending Supabase integration. Before release verify live schema, security advisors, capacity, recovery retention and cross-account denial. Live cross-device appearance verification remains open. B4 remains in review for spoken English commands on desktop and a physical iPhone. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
+**F1 is next.** Eighteen of 28 steps have review implementations. E4 passed isolated formula, recurrence, privacy, export and browser checks. E1 is pending Supabase integration. Before release verify live schema, security advisors, capacity, recovery retention and cross-account denial. Live cross-device appearance verification remains open. B4 remains in review for spoken English commands on desktop and a physical iPhone. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
 
 Phases 0–10 are the public baseline. The review branch has an interactive fictional Today concept, record identifiers and task links, undo, recovery rehearsals and English Speak previews. None of these branch changes imply approval for public deployment. The visual direction and physical microphone checks remain open.
 
@@ -56,7 +56,7 @@ Give each main activity its own page with the journal navigation available. Open
 | E1 · In review, live checks open | Estimate storage first. Add private media, progress, retries, multiple images per caption, covers and ordering. | Old embedded photos still open. Test export, deletion, capacity limits and denied access from another account. |
 | E2 · Complete in review | Build yearly scrapbooks, freeform vision boards, photo collections and creator project boards. | Placement, crop, rotation, stickers, captions and full-board photos survive restore. Keyboard controls work. |
 | E3 · Complete in review | Add trip postcards, previewed itinerary import, timelines, packing, bookings, rosters, expense exclusions and links to wishes, tasks and albums. | Import twice without duplicate stops. Excluding one traveller leaves their balance unchanged. A linked private item stays private. |
-| E4 | Extend custom trackers with choices, formulas, progress, recurrence, relationships, history and charts. | A reading tracker handles missing totals. Invalid calculations and circular references fail safely. |
+| E4 · Complete in review | Extend custom trackers with choices, formulas, progress, recurrence, relationships, history and charts. | A reading tracker handles missing totals. Invalid calculations and circular references fail safely. |
 
 ## 11F · Complete the remaining workflows
 
