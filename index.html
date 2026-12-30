@@ -430,8 +430,24 @@ dialog:has(#builder){width:min(780px,98%);background:var(--paper);color:inherit}
 .libraryF2 .row{gap:4px}.libraryF2 .row button{padding:8px 10px}.libraryF2 .shelfF2{grid-template-columns:repeat(auto-fill,minmax(min(158px,45%),1fr));column-gap:10px}.shelfF2>div{position:relative;box-shadow:none}.shelfF2>div:after{content:'';position:absolute;top:100%;left:-5px;right:-5px;height:8px;background:linear-gradient(#cfaa84,#b28662);border-bottom:3px solid #926445;box-shadow:0 6px 6px #46261b22}
 .coverF2:hover{color:#fff5df;filter:brightness(1.09);transform:translateY(-4px)}.todayF2{background:var(--b);border-radius:12px;padding:7px}.daysF2 button{min-height:40px}
  body main .eveningF3 article.duskF3{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(115deg,#352f52,#51436a 75%);color:#fff6ed;padding:clamp(16px,4vw,40px);margin:16px 0}.eveningF3 .duskF3 :is(small,h1){color:inherit}.duskF3 svg{width:24%;max-width:130px;flex-shrink:0}.eveningF3 h1{font-size:clamp(27px,4vw,48px);margin:5px 0}.eveningF3 input[type=date]{width:auto;max-width:100%}.eveningF3 button,.lineF3 button,#answers10 button{max-width:100%;white-space:normal;overflow-wrap:anywhere}.lineF3{padding:9px 0}.lineF3+.lineF3{border-top:1px solid var(--b)}.lineF3 .grow{min-width:min(150px,100%)}.eveningF3 article{min-width:0}
+body[data-portal] :is(#head,#app){display:none!important}
+body[data-shield]>*:not(#shieldF4){visibility:hidden!important;pointer-events:none!important}
+.frameF4 h1:focus{outline:none}
+#shieldF4::backdrop{background:#352e43}
+#portalF4{position:fixed;inset:0;overflow:auto;background:var(--paper);z-index:80;padding:clamp(12px,3vw,40px);overscroll-behavior:contain}
+.frameF4{max-width:1040px;margin:auto;padding:0 0 72px;overflow-wrap:anywhere}.frameF4 .club{grid-template-columns:minmax(0,1fr)}
+.frameF4 .club article{border-radius:20px;padding:clamp(14px,2vw,26px)}
+.frameF4 .club>article:first-of-type,.frameF4 .summaryF4{background:linear-gradient(112deg,var(--paper),color-mix(in srgb,var(--a) 14%,var(--paper)))}
+.frameF4 .club button,.frameF4 .row>*{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.frameF4 .landF4{height:clamp(165px,24vw,270px);padding:0;overflow:hidden}.landF4 svg{width:100%;height:100%;display:block}
+.demoF4{max-width:680px;position:relative;margin:-35px auto 0;font-size:17px}.demoF4 progress{display:block;width:100%;margin:12px 0}.demoF4 .row{margin-top:20px}
+.frameF4 .summaryF4{display:flex;align-items:center;gap:16px;border-radius:24px;padding:18px}.summaryF4 svg{width:22%;max-width:120px;flex:none}
+#directoryList,#messagesF4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:14px;align-items:start}
+#directoryList>article{border-top:4px solid var(--a)}
+.frameF4 .row:has(#memberQueryF4) .grow{flex:1 1 260px}
+@media(max-width:560px){.frameF4 .row:has(#memberQueryF4) .grow{flex-basis:100%}.frameF4 .summaryF4{padding:15px;gap:11px}.frameF4 .summaryF4 h2{font-size:23px}.frameF4 .summaryF4>div{min-width:0}.frameF4 .summaryF4 svg{width:19%}}
 </style>
-<header id="head"></header><main id="app"></main><dialog id="box"></dialog>
+<header id="head"></header><main id="app"></main><section hidden id="portalF4"></section><dialog id="box"></dialog><dialog id="shieldF4"></dialog>
 <script>
 const $=id=>document.getElementById(id),app=$('app'),box=$('box'),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),now=()=>localClock().date,dt=s=>new Date(s+'T12:00:00'),shift=(s,n)=>{let d=dt(s);d.setDate(d.getDate()+n);return iso(d)},fmt=(s,opt={weekday:'long',day:'numeric',month:'long',year:'numeric'})=>dt(s).toLocaleDateString(locales[D.profile?.language]||'en-GB',opt)
@@ -3158,9 +3174,171 @@ function limited(){projectF2=null;workspaceE3=null;bookE2=null;knownE1.clear();d
  const action=!identity?btn('Sign in or create an account','account()','primary'):btn('My membership · Inbox','membership()','primary')
  const title={guest:'A little space for every day',locked:'Request journal access',pending:'Awaiting admin approval',declined:'Payment could not be verified',revoked:'Access has been revoked',offline:'Access check unavailable'}[access]||'Checking access'
  app.innerHTML='<section class=hero>'+scene(new Date().getHours(),new Date().getMonth())+'<div class=label>My Journal · 2027</div><h1 style="max-width:55%;font-size:clamp(26px,3.4vw,42px)">'+title+'</h1>'+(access==='offline'?btn('Try again','refreshGate()','primary'):action)+'</section>'+
- (identity?dataNotice()+btn('My data','dataPanel()','on'):'')+(pending?'<p>Awaiting review. Open My membership to check your request.</p>':'')+plansCard()+
+ (identity?dataNotice()+btn('My data','dataPanel()','on'):'')+btn('Try a fictional day','guideF4()','on')+(pending?'<p>Awaiting review. Open My membership to check your request.</p>':'')+plansCard()+
  '<div class=label>Sample day · Fictional entries · Read only</div><div class=grid><article><h2>Priorities</h2><p>✓　Pick up fresh flowers</p><p>○　Plan a weekend walk</p></article><article><h2>Daily rituals</h2><p>2 of 3 complete</p><progress value=2 max=3></progress><p>Stretch　·　Read　·　Reflect</p></article><article><h2>Reflections</h2><p>“The first jasmine bloomed today. I took my tea outside and stayed until sunset.”</p></article></div>'
 }
+// Independent full pages for the fictional guide and membership service.
+let screenF4='',tourF4=null,lockedF4=false,unlockingF4=false
+const panelF4=$('portalF4'),shieldF4=$('shieldF4')
+function leaveF4(){
+ screenF4='';tourF4=null;panelF4.innerHTML='';panelF4.hidden=true
+ if(document.body.dataset)delete document.body.dataset.portal
+}
+function showF4(kind,title,html){
+ if(lockedF4||kind==='owner'&&access!=='owner'||kind==='member'&&!identity)return
+ leaveVoice11();window.speechSynthesis?.cancel();box.close();screenF4=kind
+ if(document.body.dataset)document.body.dataset.portal='yes'
+ panelF4.hidden=false
+ panelF4.innerHTML='<div class=frameF4><div class=row><b class=logo>❀ My Journal</b>'+btn(kind==='guide'?'Exit tour':'Back', 'leaveF4()','push on')+'</div><h1 tabindex="-1">'+esc(title)+'</h1>'+html+'</div>'
+ panelF4.querySelector('h1')?.focus?.()
+ panelF4.scrollTop=0
+}
+function guideF4(n=0,action=''){
+ if(!n&&!tourF4)tourF4={walk:false,water:2,mood:''}
+ const t=tourF4
+ if(!t||n<0||n>3||lockedF4)return
+ if(action==='walk')t.walk=!t.walk
+ if(action==='water')t.water=Math.min(8,t.water+1)
+ if(['Joyful','Calm','Low'].includes(action))t.mood=action
+ const title=['A day with Mira','A small plan','A moment for yourself','Evening review'][n]
+ const page=[
+ '<p>Try a day in a fictional journal. The tour starts fresh each time. Nothing here changes your entries.</p>',
+ '<p>Tap a priority to check it off or bring it back.</p>'+btn((t.walk?'✓ ':'○ ')+'Walk through the flower market','guideF4(1,"walk")','on'),
+ '<p>Log a glass of water and choose a mood.</p>'+btn('Water · '+t.water+' / 8　＋','guideF4(2,"water")','on')+'<div class=row>'+['Joyful','Calm','Low'].map(v=>btn(v,'guideF4(2,'+js(v)+')',t.mood===v?'primary':'on')).join('')+'</div>',
+ '<p>Market walk · '+(t.walk?'Complete':'Still open')+'</p><p>Water · '+t.water+' glasses</p><p>Mood · '+(t.mood||'Not logged')+'</p><p>Ready for your own journal? Request a paid plan directly or try the optional trial. Each needs approval.</p>'
+ ][n]
+ showF4('guide',title,'<article class=landF4>'+scene([8,11,17,21][n],3)+'</article><article class=demoF4><small>FICTIONAL DAY　·　'+(n+1)+' / 4</small><progress max=4 value="'+(n+1)+'"></progress>'+page+'<div class=row>'+(n?btn('Back','guideF4('+(n-1)+')'):'')+btn(n===3?'Finish tour':n?'Continue':'Try the sample',n===3?'leaveF4()':'guideF4('+(n+1)+')','primary push')+'</div></article>')
+}
+function memberStateF4(m,active){
+ if(m.paused)return 'Paused'
+ if(!m.plan)return 'No active plan'
+ if(m.ends&&Date.parse(m.ends)<=Date.now())return 'Expired'
+ if(!active)return access==='revoked'?'Access revoked':'Awaiting access'
+ if(m.cancelled)return 'Cancelled · active until period end'
+ if(m.ends&&Date.parse(m.ends)<=Date.now()+7*86400000)return 'Active · ending soon'
+ return 'Active'
+}
+function letterF4(){
+ return svg('<ellipse cx="60" cy="103" rx="46" ry="7" fill="#0001"/><path d="M10 46L60 8L110 46V99H10Z" fill="#aa6874"/><rect x="25" y="18" width="70" height="68" rx="6" fill="#fffae8"/><path d="M36 34H70M36 43H81M36 52H64" stroke="#ba9374" stroke-width="3"/><path d="M10 46L60 80L110 46V99H10Z" fill="#e39b98"/><path d="M10 99L60 64L110 99Z" fill="#f3beb3"/>'+flower(60,74,9,'#a65465'))
+}
+function inboxF4(mode='All'){
+ if(screenF4!=='member'||!identity)return
+ const seen=profile.member?.seen
+ const list=(profile.messages||[]).filter(x=>mode==='All'||(mode==='Sent'?x.from_member:!x.from_member&&(!seen||x.created>seen)))
+ $('messagesF4').innerHTML=list.map(x=>notice(x,false)).join('')||'<p>No messages in this view.</p>'
+}
+function matchesF4(m,q,filter){
+ if(![m.email,m.plan,...m.history.map(o=>o.ref)].join(' ').toLowerCase().includes(q.trim().toLowerCase()))return false
+ const end=Date.parse(m.ends)
+ return !!({'All':true,Pending:m.history.some(o=>o.state==='pending'),Paid:m.active&&['monthly','lifetime'].includes(m.plan),Trial:m.active&&m.plan==='trial','Ending soon':m.active&&end>Date.now()&&end<=Date.now()+604800000,Paused:m.paused,Expired:m.plan&&!m.paused&&!m.active,Applicants:!m.plan})[filter]
+}
+function accountsF4(mode){
+ const today=now(),list=rows('Accounts').filter(r=>{
+ const active=r.Status!=='Inactive'
+ return mode==='All'||(mode==='Inactive'?!active:active&&(mode==='Active'||mode==='Due'&&r.Review&&r.Review<=today||mode==='Change required'&&r['Change required']==='Yes'))
+ })
+ return list.sort((a,b)=>(a.Review||'z').localeCompare(b.Review||'z')).map(r=>item(r,true)).join('')||'<p>No matching accounts.</p>'
+}
+const categoriesF4=['Tasks','Rituals','Care','Accounts']
+const defaultAlertsF4=()=>({categories:[],from:'22:00',until:'07:00'})
+const alertsF4=()=>D.alertsF4||defaultAlertsF4()
+function validAlertsF4(x){
+ return !!x&&Object.keys(x).length===3&&timeA2(x.from)&&timeA2(x.until)&&Array.isArray(x.categories)&&new Set(x.categories).size===x.categories.length&&x.categories.every(k=>categoriesF4.includes(k))
+}
+function quietF4(t){
+ const {from,until}=alertsF4()
+ return quietB3()||!!D.alertsF4&&(from<until?t>=from&&t<until:from>until&&(t>=from||t<until))
+}
+function reminderFieldsF4(){
+ const a=alertsF4()
+ return '<h3>Daily reminders</h3><p>Choose the lists to show on Today after the time above. Existing tasks and routines keep their original dates.</p>'+categoriesF4.map(k=>'<label><input type=checkbox name=category value="'+k+'" '+(a.categories.includes(k)?'checked':'')+'> '+k+'</label>').join('')+'<div class=row>'+field('Quiet from',a.from,'time',true)+field('Quiet until',a.until,'time',true)+'</div><p>Matching times disable quiet hours. Reminders stay inside the app. No notification permission needed.</p>'+btn('Turn all off','document.querySelectorAll("#details input[type=checkbox]").forEach(el=>el.checked=false);markDraftA3()')
+}
+function openAlertsF4(d){
+ const groups=alertsF4().categories
+ const lines=[]
+ for(const x of planB1(d).open)if(groups.includes(x.r.type))lines.push(x.r)
+ const linked=new Set(lines.map(t=>t._event?.source).filter(Boolean))
+ if(groups.includes('Care'))for(const r of D.rows){
+ if(linked.has(r._uid))continue
+ if(!visible(r.type)||!['Garden','Personal care','Wellness'].includes(r.type))continue
+ if(careOn(r,d)&&!skipped(r,d)&&!r.done.includes(d)||r.type==='Garden'&&plantJobs(r).some(j=>j.date<=d)||r.type==='Personal care'&&r.Restock&&r.Restock<=d)lines.push(r)
+ }
+ if(groups.includes('Accounts')&&visible('Accounts'))lines.push(...rows('Accounts').filter(r=>r.Status!=='Inactive'&&r.Review&&r.Review<=d))
+ return lines.length?'<details><summary>Due or open · '+lines.length+'</summary><div class=row>'+lines.map(moneyJump).join('')+'</div></details>':''
+}
+// A per-tab screen lock. The existing server gate still decides membership.
+const lockKeyF4='journal-screen-f4'
+function lockDataF4(){
+ try{const v=JSON.parse(sessionStorage.getItem(lockKeyF4));return user&&v?.id===user?v:null}catch{return null}
+}
+async function verifierF4(pin,salt){
+ const bytes=new TextEncoder(),key=await crypto.subtle.importKey('raw',bytes.encode(pin),'PBKDF2',false,['deriveBits'])
+ const value=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:bytes.encode(salt),iterations:600000},key,256)
+ return Array.from(new Uint8Array(value)).join('.')
+}
+function securityF4(){
+ if(!user||!admitted()||lockedF4)return
+ const active=lockDataF4()
+ modal('Privacy & devices','<p>Optional screen lock for this tab. Locks when you leave the tab or reload. It hides the screen without encrypting your entries. Use a unique passphrase. Never use a bank PIN or your sign-in password.</p>'+
+ (active?btn('Lock now','lockF4()','primary'):'')+'<form id=privacyFormF4><label>'+(active?'Current passphrase':'New passphrase · 8 or more characters')+'<input name=phrase required minlength=8 maxlength=128 type=password autocomplete=off></label>'+(active?'':'<label>Repeat passphrase<input required name=repeat type=password autocomplete=off></label>')+'<button class=on>'+(active?'Remove screen lock':'Enable screen lock')+'</button><p role=status id=resultF4></p></form><p>Forgot it? Sign out and sign back in. Unsaved changes may be lost. Signing out clears this tab’s lock.</p>'+btn('Sign out other sessions','othersF4()')+'<p>Use this for a lost device. Existing access may continue until the current token expires.</p>')
+ const form=$('privacyFormF4'),owner=user
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ const pin=form.phrase.value,msg=$('resultF4')
+ if(!active&&(pin!==form.repeat.value||pin.trim().length<8)){msg.textContent='Use matching passphrases of at least eight characters.';return}
+ form.querySelector('button').disabled=true
+ try{
+ const salt=active?.salt||crypto.randomUUID(),check=await verifierF4(pin,salt)
+ if(owner!==user||!admitted()||lockedF4||!form.isConnected||!box.open)return
+ if(active&&active.check!==check)throw Error('Passphrase did not match.')
+ if(active)sessionStorage.removeItem(lockKeyF4)
+ else sessionStorage.setItem(lockKeyF4,js({id:owner,salt,check}))
+ box.close();box.innerHTML='';render()
+ if(!active)lockF4()
+ }catch(e){msg.textContent=e.message;form.querySelector('button').disabled=false}
+ }
+}
+async function othersF4(){
+ if(!user||!admitted()||lockedF4||!confirm('Sign out all other sessions? Keep this one signed in.'))return
+ try{const {error}=await client.auth.signOut({scope:'others'});if(error)throw error
+ alert('Other sessions signed out. Previously issued access tokens may remain valid until expiry.')}
+ catch{alert('Sign-out was not confirmed. Reconnect and retry.')}
+}
+function lockF4(){
+ if(lockedF4||!lockDataF4()||!admitted())return
+ lockedF4=true;leaveVoice11();window.speechSynthesis?.cancel()
+ document.body.dataset.shield='yes'
+ shieldF4.innerHTML='<small>MY JOURNAL</small><h2>Screen locked</h2><form id=unlockF4><label>Tab passphrase<input type=password required name=phrase autocomplete=off></label><button class=primary>Unlock</button></form><p id=lockedMsgF4 role=status></p>'+btn('Forgot passphrase · Sign out','recoverF4()')
+ shieldF4.oncancel=e=>e.preventDefault()
+ shieldF4.showModal()
+ $('unlockF4').onsubmit=e=>{e.preventDefault();const pin=e.target.phrase.value;e.target.reset();unlockF4(pin)}
+}
+function unshieldF4(){
+ if(!lockedF4)return
+ lockedF4=false;shieldF4.close();shieldF4.innerHTML='';delete document.body.dataset.shield
+}
+async function unlockF4(pin){
+ const v=lockDataF4(),owner=user
+ if(!lockedF4||unlockingF4||!v)return
+ unlockingF4=true
+ const msg=$('lockedMsgF4')
+ try{
+ msg.textContent='Checking access…'
+ if(await verifierF4(pin,v.salt)!==v.check){msg.textContent='Passphrase did not match.';return}
+ const gate=await permission()
+ if(user!==owner||!lockedF4||identity?.user?.id!==owner)return
+ if(gate!==access){await refreshGate();if(access!==gate||!admitted()){msg.textContent='Access changed. Please retry.';return}}
+ unshieldF4()
+ }catch{msg.textContent='Connect to verify your journal access and retry.'}
+ finally{unlockingF4=false}
+}
+function recoverF4(){
+ if(!lockedF4)return
+ if(busy){$('lockedMsgF4').textContent='Wait for saving to finish, then try again.';return}
+ if(!confirm('Sign out to reset this tab’s screen lock? Unsynced edits and drafts will be lost.'))return
+ dirty=false;draftChangedA3=false;draftC1=null;logout()
+}
+window.addEventListener?.('pagehide',lockF4)
 const prices={trial:'7-day trial · Free',monthly:'Monthly · ₹199',lifetime:'Lifetime · ₹3,999'}
 const contact='debmadhurima370@gmail.com',feedbackLink='https://docs.google.com/forms/d/e/1FAIpQLSfzSC5KGuzPFpwSodB0w9dLpW2TdT65TNctuISmmCwaUdTEQQ/viewform'
 let offer={},profile={},directory={},mailToken='',currentPlan='monthly'
@@ -3200,10 +3378,10 @@ async function fetchOffer(){
  offer=r.data||{}
 }
 function plansCard(){
- return '<article class=club><span class=label>Membership</span><h2>Make this journal yours</h2><p>7-day trial · ₹199 monthly · ₹3,999 lifetime</p><p>All plans need approval. No automatic debit. One trial per Gmail identity, starting on approval.</p><div id=offerInfo>'+offerInfo()+'</div><p>'+draft('My Journal membership','Hi, I have a question about My Journal.','Contact the administrator')+' · '+feedback+'</p></article>'
+ return '<article class=club><span class=label>Membership</span><h2>Make this journal yours</h2><p>7-day trial · ₹199 monthly · ₹3,999 lifetime</p><p>The trial is optional. You can request either paid plan directly. All plans need approval. No automatic debit. One trial per Gmail identity, starting on approval.</p><div id=offerInfo>'+offerInfo()+'</div><p>'+draft('My Journal membership','Hi, I have a question about My Journal.','Contact the administrator')+' · '+feedback+'</p></article>'
 }
 function offerInfo(){
- return offer.upi&&offer.qr?'<details><summary>View payment QR and UPI ID</summary>'+picture(offer.qr)+'<b>'+esc(offer.upi)+'</b><p>Verify the payee before paying. Sign in to submit your reference.</p></details>':'<small>UPI checkout is closed. Please wait before paying.</small>'
+ return offer.upi&&validPicture(offer.qr)?'<details><summary>View payment QR and UPI ID</summary>'+picture(offer.qr)+'<b>'+esc(offer.upi)+'</b><p>Verify the payee before paying. Sign in to submit your reference.</p></details>':'<small>UPI checkout is closed. Please wait before paying.</small>'
 }
 function feedbackDraft(k,email){
  return draft('My Journal · '+prices[k],'Hi,\n\nPlease review my '+prices[k]+' request for '+email+'.'+(k==='trial'?'':' I have paid via UPI. My reference is [enter reference]. I am attaching my payment screenshot.')+'\n\nThank you.',k==='trial'?'Request trial by email':'Email payment details')
@@ -3211,20 +3389,23 @@ function feedbackDraft(k,email){
 async function membership(){
  if(!identity)return account()
  await workOn(async()=>{
- await fetchOffer();profile=await club('home')
- let m=profile.member||{},orders=profile.orders||[],messages=profile.messages||[],pending=orders.find(o=>o.state==='pending'),paid=!!(offer.upi&&offer.qr)
- const active=access==='approved'
- modal('My membership','<div class=club><p>'+esc(profile.email)+'</p><article><h3>'+esc(prices[m.plan]||'Choose a plan')+'</h3><p>'+(m.plan?(m.paused?'Paused':m.cancelled?'Cancelled · access through period end':active?'Active':'Expired')+' · '+deadline(m.ends):'No automatic debit. Approval required.')+'</p>'+
+ const session=identity
+ await fetchOffer();const result=await club('home')
+ if(session!==identity||lockedF4)return
+ profile=result
+ let m=profile.member||{},orders=profile.orders||[],messages=profile.messages||[],pending=orders.find(o=>o.state==='pending'),paid=!!(offer.upi&&validPicture(offer.qr))
+ const active=access==='approved'&&!m.paused&&(!m.ends||Date.parse(m.ends)>Date.now())
+ showF4('member','My membership','<div class=club><div class=summaryF4>'+letterF4()+'<div><h2>'+esc(memberStateF4(m,active))+'</h2>'+esc(profile.email)+(active?'<p>No automatic renewal. Your entries stay with your account.</p>':'<p>The trial is optional. Paid access needs payment verification and approval.</p>')+btn('Refresh status','checkNow()','on')+'</div></div><article><h3>'+esc(prices[m.plan]||'Choose a plan')+'</h3><p>'+(m.plan?esc(memberStateF4(m,active))+' · '+deadline(m.ends):'No automatic debit. Approval required.')+'</p>'+
  (pending?'<p>Awaiting review · '+prices[pending.plan]+'</p>'+feedbackDraft(pending.plan,profile.email)+btn('Check approval','checkNow()'):
- (profile.trial?jump('Request free trial','applyForm','trial'):'')+
+ (profile.trial&&!active?jump('Request free trial','applyForm','trial'):'')+
  (paid&&!(active&&m.plan==='lifetime')?jump(active?'Renew monthly · ₹199':'Monthly · ₹199','applyForm','monthly')+jump('Lifetime · ₹3,999','applyForm','lifetime'):paid?'':'<p>Checkout is closed. Please wait before paying.</p>'))+
  (active&&!m.cancelled?btn(m.plan==='trial'?'End trial':'Cancel plan','cancelMember()'):'')+'</article>'+
- '<h3>Inbox · '+messages.filter(x=>!x.from_member&&(!m.seen||x.created>m.seen)).length+' new</h3>'+btn('Message admin','compose("message")','on')+btn('Mark all read','memberUpdate("seen",{})')+messages.map(x=>notice(x,false)).join('')+
+ '<h3>Inbox · '+messages.filter(x=>!x.from_member&&(!m.seen||x.created>m.seen)).length+' new</h3><div class=row><label>Show messages<select onchange="inboxF4(this.value)"><option>All</option><option>Unread</option><option>Sent</option></select></label>'+btn('Message admin','compose("message")','on')+btn('Mark all read','memberUpdate("seen",{})')+'</div><div id=messagesF4>'+ (messages.map(x=>notice(x,false)).join('')||'<p>No messages yet.</p>')+'</div>'+
  '<h3>Request and payment history</h3>'+orders.map(x=>orderCard(x,false)).join('')+
  '<p>Optional product news, offers and referral emails can continue after membership ends. Service notices are separate.</p>'+jump(m.news?'Unsubscribe from offers':'Subscribe to offers','memberUpdate','news',{yes:!m.news})+' '+feedback+'</div>')
  })
 }
-async function checkNow(){box.close();await refreshGate();if(!admitted())await membership()}
+async function checkNow(){box.close();await refreshGate();if(identity&&access!=='owner')await membership()}
 async function memberUpdate(op,p){
  try{await club(op,p);await membership()}catch(e){alert(e.message)}
 }
@@ -3234,12 +3415,15 @@ async function cancelMember(){
  try{await club('cancel');box.close();await refreshGate();await membership()}catch(e){alert(e.message)}
 }
 function applyForm(k){
+ if(!identity||lockedF4||!Object.hasOwn(prices,k)||profile.orders?.some(o=>o.state==='pending'))return
+ if(k==='trial'?!profile.trial:!offer.upi||!validPicture(offer.qr))return alert('This option is unavailable.')
  currentPlan=k
  modal(prices[k],'<form class=club onsubmit="event.preventDefault();applyPlan(this)">'+(k==='trial'?'<p>Your seven days start on approval. A protected identifier is retained to prevent repeat trials.</p>':picture(offer.qr)+'<p>UPI · <b>'+esc(offer.upi)+'</b></p><p>Verify the payee, then pay the selected amount. No automatic debit.</p><label>Transaction reference<input name=ref required minlength=4 maxlength=80></label><label>Payment screenshot (optional)'+upload+'</label><p>Crop out balances and unrelated details. Only the reviewer can retrieve the picture. It is removed 30 days after review.</p>')+'<button class=primary>Submit for review</button><p>'+feedbackDraft(k,profile.email)+'</p><small>If emailing instead, send the draft yourself and attach any payment screenshot manually. Never share a PIN or OTP.</small></form>')
 }
 async function applyPlan(f){
  const plan=currentPlan
- await workOn(async()=>{const proof=await imageData(f.photo?.files[0]);await club('apply',{plan,ref:f.ref?.value.trim(),proof});box.close();if(!admitted())access='pending';render();alert('Request submitted. Check My membership for the decision.')})
+ if(!identity||lockedF4||plan!=='trial'&&!(offer.upi&&validPicture(offer.qr)))return
+ await workOn(async()=>{const proof=await imageData(f.photo?.files[0]);await club('apply',{plan,ref:f.ref?.value.trim(),proof});box.close();if(!admitted())access='pending';leaveF4();render();alert('Request submitted. Check My membership for the decision.')})
 }
 function notice(x,admin){
  return '<article><small>'+esc(x.from_member?'Member':x.kind)+' · '+stamp(x.created)+'</small><h3>'+esc(x.subject)+'</h3><p class=note>'+esc(x.body)+'</p>'+(admin&&!x.from_member?(x.mailed?'Email sent · '+stamp(x.mailed):jump('Send by Gmail','emailNotice',x.id)):'')+'</article>'
@@ -3251,24 +3435,29 @@ function orderCard(o,admin){
 async function reviews(){
  if(access!=='owner')return
  try{
+ const session=identity
  await fetchOffer();let d=await club('admin')
+ if(identity!==session||access!=='owner'||lockedF4)return
  directory={members:d.members||[],orders:d.orders||[],messages:d.messages||[]}
  let {members,orders,messages}=directory,pending=orders.filter(x=>x.state==='pending'),active=members.filter(x=>x.active),trials=active.filter(x=>x.plan==='trial')
- modal('Admin · Members and payments','<div class=club><div class=row>'+btn('Refresh','reviews()')+btn('Grant access','grantForm()','primary')+btn('Checkout','checkoutForm()')+btn('Community','compose("broadcast")')+btn(mailToken?'Gmail authorized for this session':'Connect Gmail','connectMail()','on')+'</div><p>'+pending.length+' pending · '+(active.length-trials.length)+' paid · '+trials.length+' trials · '+members.filter(x=>x.plan&&!x.active).length+' expired or paused · '+members.filter(x=>x.news).length+' subscribers</p><p>'+ (offer.upi?'Checkout open · '+esc(offer.upi):'Checkout closed')+' · <a target="_blank" rel="noopener" href="https://docs.google.com/forms/d/1ZE-RzXrRHzoexwMXDR0T1l3e60sq1zJQpLHUBnBvCJ8/edit#responses">Feedback responses</a></p><label>Find a member or reference<input type=search oninput="directoryList(this.value)"></label><div id=directoryList></div><h3>Latest inbox activity</h3>'+messages.slice(0,60).map(x=>'<p>'+jump(memberName(x.uid),'memberThread',x.uid)+'</p>'+notice(x,true)).join('')+'</div>')
+ showF4('owner','Members & payments','<div class=club><div class=summaryF4>'+vase(8)+'<div><small>OWNER REVIEW</small><h2>'+pending.length+' awaiting approval</h2><p>'+messages.filter(x=>x.from_member).length+' member messages in recent activity</p><p>Verify payment independently before approving. A trial is optional.</p></div></div><div class=row>'+btn('Refresh','reviews()')+btn('Grant access','grantForm()','primary')+btn('Checkout','checkoutForm()')+btn('Community','compose("broadcast")')+btn(mailToken?'Gmail authorized for this session':'Connect Gmail','connectMail()','on')+'</div><p>'+pending.length+' pending · '+(active.length-trials.length)+' paid · '+trials.length+' trials · '+members.filter(x=>x.plan&&!x.active).length+' expired or paused · '+members.filter(x=>x.news).length+' subscribers</p><p>'+ (offer.upi&&validPicture(offer.qr)?'Checkout open · '+esc(offer.upi):'Checkout closed')+' · <a target="_blank" rel="noopener" href="https://docs.google.com/forms/d/1ZE-RzXrRHzoexwMXDR0T1l3e60sq1zJQpLHUBnBvCJ8/edit#responses">Feedback responses</a></p><div class=row><label class=grow>Find a member or reference<input id=memberQueryF4 type=search oninput="directoryList(this.value)"></label><label>Access<select id=filterF4 onchange="directoryList(document.getElementById(&quot;memberQueryF4&quot;).value)"><option>All</option><option>Pending</option><option>Applicants</option><option>Trial</option><option>Paid</option><option>Ending soon</option><option>Paused</option><option>Expired</option></select></label><a href="#latestF4" onclick="event.preventDefault();document.getElementById(&quot;latestF4&quot;).scrollIntoView()">Latest messages</a></div><div id=directoryList></div><h3 id=latestF4>Latest inbox activity</h3>'+messages.slice(0,60).map(x=>'<p>'+jump(memberName(x.uid),'memberThread',x.uid)+'</p>'+notice(x,true)).join('')+'</div>')
  directoryList('')
  }catch(e){alert(e.message)}
 }
 function memberName(uid){return directory.members.find(m=>m.uid===uid)?.email||'Member'}
 function directoryList(q){
- let query=q.trim().toLowerCase()
- $('directoryList').innerHTML=directory.members.map(m=>({...m,history:directory.orders.filter(o=>o.uid===m.uid)})).filter(m=>[m.email,m.plan,...m.history.map(o=>o.ref)].join(' ').toLowerCase().includes(query)).sort((a,b)=>Number(b.history.some(o=>o.state==='pending'))-Number(a.history.some(o=>o.state==='pending'))).map(m=>
+ if(access!=='owner'||screenF4!=='owner')return
+ const filter=$('filterF4')?.value||'All'
+ $('directoryList').innerHTML=directory.members.map(m=>({...m,history:directory.orders.filter(o=>o.uid===m.uid)})).filter(m=>matchesF4(m,q,filter)).sort((a,b)=>Number(b.history.some(o=>o.state==='pending'))-Number(a.history.some(o=>o.state==='pending'))).map(m=>
  '<article><h3>'+esc(m.email)+'</h3><p>'+esc(prices[m.plan]||'No membership')+' · '+(m.paused?'Paused':m.active?(m.cancelled?'Ending':'Active'):m.plan?'Expired':'Applicant')+'</p><small>'+(m.started?'Approved '+stamp(m.started)+'<br>'+deadline(m.ends)+'<br>':'')+(m.news?'Offers enabled':'Service only')+'</small><div class=row>'+jump('Messages','memberThread',m.uid)+jump('Grant or renew','grantForm',m.email)+(m.active?jump('Pause','manage','pause',m.uid):m.paused&&(!m.ends||Date.parse(m.ends)>Date.now())?jump('Resume','manage','resume',m.uid):'')+'</div>'+m.history.filter(o=>o.state==='pending').map(o=>orderCard(o,true)).join('')+'<details><summary>History</summary>'+m.history.filter(o=>o.state!=='pending').map(o=>orderCard(o,true)).join('')+'</details></article>').join('')||'<p>No matching members.</p>'
 }
 async function memberThread(uid){
- try{let a=await club('thread',{uid});modal(memberName(uid),'<div class=club>'+btn('Back','reviews()')+jump('Write message','compose','reply',uid)+(a||[]).map(x=>notice(x,true)).join('')+'</div>')}catch(e){alert(e.message)}
+ if(access!=='owner'||lockedF4)return
+ const session=identity
+ try{let a=await club('thread',{uid});if(session!==identity||access!=='owner'||lockedF4)return;modal(memberName(uid),'<div class=club>'+btn('Back','reviews()')+jump('Write message','compose','reply',uid)+(a||[]).map(x=>notice(x,true)).join('')+'</div>')}catch(e){alert(e.message)}
 }
-async function showProof(id){try{modal('Payment proof',picture(await club('proof',{id})) + btn('Back to reviews','reviews()'))}catch(e){alert(e.message)}}
-function adminWrite(op,p){return workOn(async()=>{await club(op,p);await reviews()})}
+async function showProof(id){if(access!=='owner'||lockedF4)return;const session=identity;try{const proof=await club('proof',{id});if(session!==identity||access!=='owner'||lockedF4)return;modal('Payment proof',picture(proof) + btn('Back to reviews','reviews()'))}catch(e){alert(e.message)}}
+function adminWrite(op,p){if(lockedF4||access!=='owner')return;return workOn(async()=>{await club(op,p);await reviews()})}
 function decision(id,op){
  const o=directory.orders.find(x=>x.id===id),paid=o.plan!=='trial'
  if(confirm((op==='decline'?'Decline':paid?'I verified receipt in full. Approve':'Approve')+' '+prices[o.plan]+' for '+memberName(o.uid)+'?'))adminWrite(op,{id,paid:paid&&op==='approve'})
@@ -3309,6 +3498,7 @@ function compose(op,uid=''){
  f.onsubmit=async e=>{e.preventDefault();let kind=many?templates[f.template.value][0]:'support'
  if(!confirm('Send this inbox message to '+(many?kind==='service'?'all active members':'all opted-in subscribers':op==='message'?'the administrator':memberName(uid))+'?'))return
  await workOn(async()=>{let n=await club(op,{uid,kind,body:f.body.value,subject:f.subject.value});box.close();alert(many?'Delivered to '+n+' inboxes.':'Message sent.')})
+ if(!box.open&&!lockedF4){if(access==='owner')await reviews();else if(identity)await membership()}
  }
 }
 function chooseTemplate(f){
@@ -3339,29 +3529,42 @@ async function emailNotice(id){
  await reviews()
  })
 }
+function clearServiceF4(){
+ leaveF4();profile={};directory={};mailToken='';offer={};backupPrefs=null
+}
 async function refreshGate(){
  if(!identity||busy||reviewing)return
  busy=true
+ const session=identity
  try{
  const next=await permission()
+ if(session!==identity)return
  if(!['approved','owner'].includes(next)){
  if(!admitted()&&access===next)return; if(admitted()&&dirty)alert('Access changed. Unsaved changes cannot be synced.')
- knownE1.clear();forecast=null;access=next;user=null;D=structuredClone(fresh);rev=0;dirty=false;box.close();render()
+ clearServiceF4();knownE1.clear();forecast=null;access=next;user=null;D=structuredClone(fresh);rev=0;dirty=false;box.close();box.innerHTML='';render();unshieldF4()
  }else if(!admitted())await openJournal(identity)
+ else if(access!==next){clearServiceF4();box.close();box.innerHTML='';access=next;render()}
  }catch(e){if(!admitted()){access='offline';render()}}
  finally{busy=false}
 }
 setInterval(()=>{if(identity&&(admitted()||!box.open))refreshGate()},45000)
 async function openJournal(session){draftC1=null;subB2='';
  forget11()
+ clearServiceF4()
+ if(identity&&identity.user.id!==session.user.id){
+ user=undefined;access='guest';D=structuredClone(fresh);knownE1.clear();rev=0;dirty=false;forecast=null;box.close();box.innerHTML='';render();unshieldF4()
+ }
  identity={user:{id:session.user.id}};backupPrefs=null
+ const opening=identity
  const next=await permission()
- if(!['owner','approved'].includes(next)){access=next;box.close();render();loadNotice();return}
+ if(identity!==opening)return
+ if(!['owner','approved'].includes(next)){access=next;if(user){user=undefined;D=structuredClone(fresh);knownE1.clear();rev=0;dirty=false}box.close();box.innerHTML='';render();unshieldF4();loadNotice();return}
  const u=session.user.id
  const {data,error}=await client.from('journals').select('revision,journal').eq('owner',u).maybeSingle()
+ if(identity!==opening)return
  if(error)throw error
- if(data?.journal&&photosE1(data.journal).length){await hydrateE1(data.journal,u);if(identity?.user?.id!==u)return}
- access=next;user=u;rev=data?.revision||0;D=data?.journal||{...structuredClone(fresh),linkVersion:1};status='Connected';box.close();startB1();day=now();page='Today';render();scrollTo(0,0);if(!data)settings();loadNotice()
+ if(data?.journal&&photosE1(data.journal).length){await hydrateE1(data.journal,u);if(identity!==opening)return}
+ access=next;user=u;rev=data?.revision||0;D=data?.journal||{...structuredClone(fresh),linkVersion:1};status='Connected';box.close();startB1();day=now();page='Today';lockF4();render();scrollTo(0,0);if(!data&&!lockedF4)settings();loadNotice()
 }
 function mailCallback(hash,requested){
  return requested==='yes'&&!!hash.get('access_token')&&!!hash.get('provider_token')&&!hash.has('error')&&!hash.has('error_description')
@@ -3410,7 +3613,7 @@ async function logout(){
  if(busy||dirty)return alert('Finish saving before signing out. Export a copy if saving failed.')
  busy=true
  try{await client.auth.signOut({scope:'local'})}finally{
- sessionStorage.removeItem('journal-web-session');sessionStorage.removeItem('journal-recovery');busy=false;location.replace(location.pathname)
+ sessionStorage.removeItem(lockKeyF4);sessionStorage.removeItem('journal-web-session');sessionStorage.removeItem('journal-recovery');busy=false;location.replace(location.pathname)
  }
 }
 async function login(f,mode){
@@ -3500,7 +3703,7 @@ box.addEventListener?.('click',e=>{
 window.onbeforeunload=e=>{if(sameDraftC1()||hasDraftA3()||dirty||(user&&busy)){e.preventDefault();e.returnValue=true}}
 const btn=(label,action,cls='')=>'<button type=button class="'+cls+'" onclick="'+esc(action)+'">'+label+'</button>',js=JSON.stringify,link=t=>btn(esc(t),'go('+js(t)+')',t===page?'on':''),add=t=>btn('＋ Add','edit('+js(t)+')','on'),visible=t=>!D.hidden.includes(t)
 function go(t){if(!discardA3())return;;subB2='';box.close();page=t;if(t==='Today'){day=now();homeB1='today'}if(t==='Money'&&cycleName(day)!==month())day=cycleName(day)+'-01';render();scrollTo(0,0)}
-function modal(title,body){draftChangedA3=false;box.innerHTML='<div class=row><h2>'+esc(title)+'</h2>'+btn('Close','closeDraftA3()','push')+'</div>'+body;if(!box.open)box.showModal();box.scrollTop=0}
+function modal(title,body){if(lockedF4)return;draftChangedA3=false;box.innerHTML='<div class=row><h2>'+esc(title)+'</h2>'+btn('Close','closeDraftA3()','push')+'</div>'+body;if(!box.open)box.showModal();box.scrollTop=0}
 function menu(adding=false){modal(adding?'Add to your journal':'Explore',(adding?'':btn('Work day','openWorkB3()','on'))+Object.entries({...groups,'My trackers':D.custom.map(c=>c.name)}).map(([g,ts])=>'<p class=label>'+g+'</p>'+ts.filter(visible).filter(t=>!adding||schema(t)).map(t=>adding?btn(esc(t),'edit('+js(t)+')'):link(t)).join('')).join(''))}
 function field(k,v='',type='text',req=false){return '<label>'+esc(k)+(Array.isArray(type)?'<select name="'+esc(k)+'">'+type.map(x=>'<option '+(v===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':'<input '+(req?'required ':'')+'name="'+esc(k)+'" type="'+type+'" '+(type==='number'?'min=0 step=any':'')+' value="'+esc(v)+'">')+'</label>'}
 function form(title,fields,cb){modal(title,'<form id=details>'+fields+'<button class=primary>Save</button></form>');$('details').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);if(cb(Object.fromEntries(f),f)===false)return;box.close();save()}}
@@ -4387,8 +4590,10 @@ function validF3(p){
 }
 function setupF3(){
  const p=prefsF3()
- form('Review reminders','<p>Show reminders on Today while the journal is open. Times follow your journal clock. Untick all to turn off.</p>'+field('Time',p.time,'time',true)+[['daily','Every evening'],['weekly','Sunday reset'],['monthly','Last day of the month']].map(([k,label])=>'<label><input type=checkbox name="'+k+'" '+(p[k]?'checked':'')+'> '+label+'</label>').join('')+(p.hidden.length?'<label><input type=checkbox name=reset> Restore dismissed suggestions and prompts</label>':''),x=>{
- if(!timeA2(x.Time))return false
+ form('Review reminders','<p>Show reminders on Today while the journal is open. Times follow your journal clock. Untick all to turn off.</p>'+field('Time',p.time,'time',true)+[['daily','Every evening'],['weekly','Sunday reset'],['monthly','Last day of the month']].map(([k,label])=>'<label><input type=checkbox name="'+k+'" '+(p[k]?'checked':'')+'> '+label+'</label>').join('')+reminderFieldsF4()+(p.hidden.length?'<label><input type=checkbox name=reset> Restore dismissed suggestions and prompts</label>':''),(x,f)=>{
+ const alerts={categories:f.getAll('category'),from:x['Quiet from'],until:x['Quiet until']}
+ if(!timeA2(x.Time)||!validAlertsF4(alerts))return false
+ D.alertsF4=alerts
  D.reviewF3={...p,time:x.Time,daily:!!x.daily,weekly:!!x.weekly,monthly:!!x.monthly,hidden:x.reset?[]:p.hidden}
  })
 }
@@ -4403,11 +4608,12 @@ function noticeF3(key,title,label,action){
 }
 function promptsF3(clock=wall(Date.now(),journalZone())){
  const p=prefsF3(),d=clock.date
- if(clock.time<p.time||quietB3()||day!==d)return ''
+ if(clock.time<p.time||quietF4(clock.time)||day!==d)return ''
  let s=p.daily&&!p.closed.includes(d)?noticeF3('Day:'+d,'Time to review your day','Day review','closeF3(day)'):''
  if(visible('Look back'))for(const [mode,on] of [['Week',p.weekly],['Month',p.monthly]]){
  if(on&&reviewRange(mode,d).b===d)s+=noticeF3(mode+':'+d,mode==='Week'?'Sunday reset':'Month in review','Open '+mode.toLowerCase(),'periodF3('+js(mode)+')')
  }
+ if(alertsF4().categories.length)s+=openAlertsF4(d)
  return s?'<article aria-label="Review reminders">'+s+'</article>':''
 }
 function periodF3(mode){
@@ -4415,7 +4621,7 @@ function periodF3(mode){
  reviewMode=mode;go('Look back')
 }
 function suggestionsF3(d){
- if(quietB3()||d!==now())return ''
+ if(quietF4(wall(Date.now(),journalZone()).time)||d!==now())return ''
  const lines=[]
  if(visible('Kitchen')){
  const list=shoppingList(d).filter(x=>!rows('Tasks').some(t=>visible('Tasks')&&t._f1?.job==='Buy'&&!t.done.length&&weekOf(t._f1.anchor)===weekOf(d)&&sameFoodF1(x,t._f1)))
@@ -5166,7 +5372,7 @@ function headerB1(){
  const state='<small role=status>'+esc(status)+'</small>'
  const account=access==='owner'?btn('Admin · Payment reviews','reviews()','on'):btn('My membership · Inbox','membership()','on')
  return '<b class=logo>❀ '+esc(D.title)+'</b><nav>'+year+railLinks+explore+'</nav><div class=phoneB1>'+state+btn('Account','accountMenuB1()','on')+'</div>'+
- '<div class=railEndB1>'+state+btn('Personalise','settings()')+account+btn('Sign out','account()')+btn('＋ Add','menu(true)','primary')+'</div>'+
+ '<div class=railEndB1>'+state+btn('Personalise','settings()')+account+btn('Guide & privacy','accountMenuB1()')+(lockDataF4()?btn('Lock now','lockF4()'):'')+btn('Sign out','account()')+btn('＋ Add','menu(true)','primary')+'</div>'+
  '<div class=dockB1>'+daily+year+btn('＋','quickB1()','primary').replace('<button ','<button aria-label="Quick add" ')+(visible('Tasks')?link('Tasks'):'')+explore+'</div>'
 }
 let observerB1,pauseD3
@@ -5185,7 +5391,7 @@ function drawB1(){
 }
 
 function accountMenuB1(){
- modal('My journal','<div class=row>'+btn('Personalise','settings()','on')+btn('Start page & layout','preferencesB1()')+(access==='owner'?btn('Admin · Payment reviews','reviews()','on'):btn('My membership · Inbox','membership()','on'))+btn('Sign out','account()')+'</div>')
+ modal('My journal','<div class=row>'+btn('Try a fictional day','guideF4()','on')+btn('Privacy & devices','securityF4()')+(lockDataF4()?btn('Lock now','lockF4()','primary'):'')+btn('Review reminders','setupF3()')+btn('Personalise','settings()','on')+btn('Start page & layout','preferencesB1()')+(access==='owner'?btn('Admin · Payment reviews','reviews()','on'):btn('My membership · Inbox','membership()','on'))+btn('Sign out','account()')+'</div>')
 }
 
 const svg=(body,view='0 0 120 120')=>'<svg aria-hidden="true" viewBox="'+view+'">'+body+'</svg>'
@@ -5818,7 +6024,8 @@ async function verifyPictures(j){
 
 function checkJournal(j){
  const check=x=>{if(!x)throw Error('Incomplete or incompatible journal. Choose a full web journal backup.')},str=x=>typeof x==='string',date=x=>str(x)&&/^\d{4}-\d\d-\d\d$/.test(x)&&iso(dt(x))===x
- check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion'&&k!=='dailyB2'&&k!=='tapUndoB2'&&k!=='workB3'&&k!=='householdC1'&&k!=='reviewF3').sort())===canonical(Object.keys(fresh).sort()))
+ check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion'&&k!=='dailyB2'&&k!=='tapUndoB2'&&k!=='workB3'&&k!=='householdC1'&&k!=='reviewF3'&&k!=='alertsF4').sort())===canonical(Object.keys(fresh).sort()))
+ if(Object.hasOwn(j,'alertsF4'))check(validAlertsF4(j.alertsF4))
  if(Object.hasOwn(j,'reviewF3'))check(validF3(j.reviewF3))
  if(Object.hasOwn(j,'householdC1'))check(validateHomeC1(j.householdC1))
  if(Object.hasOwn(j,'workB3'))check(validWorkB3(j.workB3))
@@ -6419,7 +6626,7 @@ function findRows(limit=50){
 }
 function accountPanel(rs){
  const active=rs.filter(r=>r.Status!=='Inactive'),today=now()
- return '<article class=pulse><h2>Account reviews</h2><p>Use Date for account creation and Review for your next check. Store passwords, recovery codes and keys only in a password manager.</p><p>'+active.length+' active · '+active.filter(r=>r.Review&&r.Review<=today).length+' due · '+active.filter(r=>r['Change required']==='Yes').length+' changes required</p></article>'+searchPanel('','Accounts')+'<div class=grid>'+rs.map(r=>item(r,true)).join('')+'</div>'
+ return '<article class=pulse><h2>Account reviews</h2><p>Use Date for account creation and Review for your next check. Store passwords, recovery codes and keys only in a password manager.</p><p>'+active.length+' active · '+active.filter(r=>r.Review&&r.Review<=today).length+' due · '+active.filter(r=>r['Change required']==='Yes').length+' changes required</p><label>Show accounts<select onchange="document.getElementById(&quot;accountsF4&quot;).innerHTML=accountsF4(this.value)"><option>All</option><option>Active</option><option>Inactive</option><option>Due</option><option>Change required</option></select></label></article>'+searchPanel('','Accounts')+'<div class=grid id=accountsF4>'+accountsF4('All')+'</div>'
 }
 function dailyFacts(d,compact=false){
  const stats=reviewFacts(d,d),notNeeded=stats.skip
@@ -6710,10 +6917,10 @@ function leaveVoice11(){
  if($('mic10'))$('mic10').textContent='Preview cancelled. Tap Ask or preview to review again.'
  }
 }
-document.addEventListener?.('visibilitychange',()=>{if(document.body.dataset)document.body.dataset.paused=document.hidden?'yes':'no';if(document.hidden)leaveVoice11()})
+document.addEventListener?.('visibilitychange',()=>{if(document.body.dataset)document.body.dataset.paused=document.hidden?'yes':'no';if(document.hidden){leaveVoice11();lockF4()}})
 window.addEventListener?.('pagehide',leaveVoice11)
 function listen10(){
- if(document.hidden||listening10||!user||!admitted()||!visible('Companion'))return
+ if(lockedF4||document.hidden||listening10||!user||!admitted()||!visible('Companion'))return
  if(page!=='Companion')go('Companion')
  if(page!=='Companion')return
  const field=$('words10'),status=$('mic10'),owner=user
