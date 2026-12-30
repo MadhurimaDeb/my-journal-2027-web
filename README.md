@@ -4,9 +4,21 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## E1 · Private entry albums
+## E2 · Scrapbooks and boards
 
-**15 of 28 steps implemented on the review branch.** E1 is pending Supabase integration. The public site and database remain unchanged. [E2](IMPLEMENTATION.md) covers yearly scrapbooks and boards.
+**16 of 28 steps implemented on the review branch.** [E3 is next](IMPLEMENTATION.md) for travel planning and itinerary import. Public deployment remains on hold.
+
+Open **Memories → Yearly scrapbook**, **Vision board → Vision canvas** or **Creator studio → Project board**. Choose the year, collection and page. Each piece uses its source entry’s date. Create a collection by naming it and saving its first piece.
+
+- Drag a piece or focus it and use the arrow keys. Hold Shift to move five percentage points at a time. Use **Selected piece** to reach overlapping items. The position sliders are an alternative to dragging.
+- Choose the album cover or another photo. Adjust crop, scale, rotation, sticker and page caption. Full-page photos need no caption. Blank titles for these photos receive the entry name “Board photograph”.
+- Layout changes save automatically. Reshuffle changes the arrangement on request. Tidy layout restores regular positions. Page edits leave the original image intact. The layout belongs to its entry and deleting the entry removes its piece.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/e5d2ae4b6fd7ddc2ee930b6b78872d55649736fb) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/7f81d3e4a9862fb50bcbdc6d87ae1ca575a25283)
+
+All 37 regression groups passed, including backup round trips and year and collection boundaries. Chrome checks at 320, 390, 820, 1080 and 1440 px used fictional images, simulated drag events, keyboard movement and simulated saves. Physical touch and live cross-device checks remain open. E1 private photo storage still requires Supabase integration.
+
+## E1 · Private entry albums
 
 **Capacity estimate.** One compressed JPEG uses up to 700,000 bytes as a data URL. Twenty can occupy 14 MB. Repeating that payload across 64 recovery points plus the current journal could require 910 MB of logical data per member. The review design stores a photo once per owner and ID in a separate private Postgres table. At the proposed limit of 16 MB or 200 uploads per owner, 100 owners could need 1.6 GB of image data before database overhead, backups and traffic. These are proposed technical limits. Actual project capacity and pricing need checking before rollout.
 
@@ -266,7 +278,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11B · Daily log and work mode | B1–B3 complete in review · B4 implemented, live speech checks open | Quick taps, open items, sleep, shifts and focus |
 | 11C · Household money | C1–C3 complete in review | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | D1–D3 in review | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
-| 11E · Media and flexible trackers | E1 in review · E2 next | Private albums, scrapbook, travel import and calculated fields |
+| 11E · Media and flexible trackers | E1–E2 in review · E3 next | Private albums, scrapbook, travel import and calculated fields |
 | 11F · Connected workflows | Proposed | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
 | 11G · Collaboration | Proposed | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
 | 11H · Release checks | Pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
