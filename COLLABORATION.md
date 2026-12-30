@@ -1,6 +1,23 @@
 # Collaboration · shared access on every paid plan
 
-**Planning only.** The agreed model gives every active paid host an included allowance of free collaborators. Only the host pays for additional capacity. Sharing and add-on checkout are not live. Existing personal journal prices and manual approval remain unchanged.
+**G1 is implemented for isolated review.** The agreed model gives every active paid host an included allowance of free collaborators. Only the host pays for additional capacity. Sharing and add-on checkout are not live. Existing personal journal prices and manual approval remain unchanged.
+
+## G1 review and release hold
+
+The [web client](index.html) calls `shared_tasks_g1` only when sharing is requested. [The SQL draft](shared-g1.sql) creates a separate schema and a fixed set of operations. It does not read journal rows, write personal plans or use the personal backup pipeline. New lists start empty. G1 supports one list per eligible host. No sharing is deployed.
+
+- A host enters a verified sign-in address, a display name and a role. The preview shows the scope before creation. Invitations last seven days. Recipients sign in and open **Shared with me**. No email is sent. The list title and host email are visible before acceptance. Participants see one another’s display names and roles. Only the host receives the invitee email directory.
+- Accepted access follows the verified account ID. A host can cancel a pending invitation, change a member’s role or revoke access. Leaving or revocation unassigns the person’s tasks. Existing comments and attribution remain. The activity panel shows the last 30 task events. The host is not an assignment option in this slice.
+- Every operation checks the signed-in account and current host eligibility. Writes serialize per list. Task version mismatches reject stale edits. An open list checks its version every 20 seconds while visible. Closing or hiding the tab clears the sharing view. Previously seen material cannot be recalled.
+- The five-place limit is a provisional single-list safeguard. Pending invitations reserve places. G2 covers general capacity, configuration, concurrency tests and additional places. Add-on purchases are disabled.
+
+### Required before release
+
+Both Supabase connections denied schema inspection. The migration’s empty `journal_g1.entitlements` view deliberately grants nobody access. Replace it in a staging migration only after verifying the authoritative membership and account status sources. Use one row per user, including verified free accounts. Project **uid** as the authenticated UUID, **blocked** for account restrictions, **paused** for suspended hosting, **plan** as the trusted owner, monthly, lifetime or non-host plan, and **ends** as the paid monthly cutoff with time zone. Personal expiry alone does not block joining. Never derive owner access from client-supplied values. Keep the private schema outside exposed API schemas.
+
+Review deletion and retention for shared content before release. The draft retains attribution and suspends lists whose host no longer exists. Confirm host transfer, final capacity and export policy. Rehearse real authentication, grants, concurrent edits, role changes and revocation across devices. Check security advisors, permissions and deployment rollback before any public rollout.
+
+Run `node test.cjs` for the app. For the isolated database test install `@electric-sql/pglite@0.6.4` in a disposable development workspace and run `node shared-g1.test.mjs` beside the SQL file. The test creates fictional identities and a test-only membership projection. It needs no Supabase credentials.
 
 ## Who can collaborate
 
