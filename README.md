@@ -4,9 +4,20 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## F1 · Daily routines and home
+## F2 · Books, study and creative projects
 
-**19 of 28 steps implemented on the review branch.** [F2 is next](IMPLEMENTATION.md) for reading, learning and creative projects. The public app above still runs the earlier release.
+**20 of 28 steps implemented on the review branch.** [F3 is next](IMPLEMENTATION.md) for evening reviews, missed logs, reminders, suggestions and English voice commands. The public app above still runs the earlier release.
+
+- In **Reading**, filter the bookshelf by status and tap a cover to open the book. **Record purchase** asks for the purchase date and total pages. Enter your opening page once and use **Log reading** for each session.
+- In **History → Correct**, change the date, note or page reached, or remove the session. Later page numbers stay fixed. For example, correcting page 40 to 35 when the following session ends at 60 changes the following session from 20 to 25 pages. Correcting a final page below the total reopens the book.
+- In **Learning**, open a topic to log dated study minutes, save HTTPS resources or capture an achievement with a dated note. Hours entered on the topic are the opening balance. Course totals include new sessions, while dated reviews count only minutes logged in the selected period.
+- **Hobbies** shows planned practice, logged minutes and finished projects. **Creator studio** shows recording and publication dates. Tap a single-event date or a project name below the calendar to open its page. Add inspiration notes and optional links there. Dates never publish content externally.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/1c575b2b59470725f166a72ccdb4f142cb2b76b0) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/02b75a6388e1e7a359919dad3aba9acdc176275a)
+
+All 44 regression groups passed. Chrome checks used fictional data and simulated saves at 320, 390, 820, 1080 and 1440 pixels. Live storage, device sync and physical phone checks remain open for this build.
+
+## F1 · Daily routines and home
 
 - **Movement** accepts a dated JSON array or a weekday plan. For example, try `{"Monday":{"mode":"Yoga","minutes":15,"exercise":"Morning routine"}}`. Preview the week before saving. Missing days become rest days. Existing dates stay unchanged. Equipment, time, limitations, an alternative and an HTTPS reference are optional.
 - **Garden** lets you set seasonal intervals, link care to Tasks and date growth photos. Completing a linked reminder records care and schedules the next interval. Artificial plants have no care schedule. **Personal care** keeps usage and replenishment dates separately. Set a restock date to link it to Tasks.
@@ -339,7 +350,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11C · Household money | C1–C3 complete in review | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | D1–D3 in review | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | E1–E4 in review · E1 live checks open | Private albums, scrapbook, travel import and calculated fields |
-| 11F · Connected workflows | F1 in review, F2 next | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
+| 11F · Connected workflows | F1–F2 in review, F3 next | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
 | 11G · Collaboration | Proposed | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
 | 11H · Release checks | Pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
 
