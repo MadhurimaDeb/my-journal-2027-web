@@ -419,6 +419,16 @@ dialog:has(#builder){width:min(780px,98%);background:var(--paper);color:inherit}
 .chartE4{display:grid;grid-template-columns:minmax(40px,auto) 1fr;grid-template-rows:1fr 1fr;align-items:start;gap:0 9px}
 .chartE4 .plotE4{grid-column:2;grid-row:1/3;align-self:center}.chartE4 small{grid-column:1;padding-top:8px;max-width:92px}.chartE4 small+small{align-self:end;padding:0 0 8px}
 @media(max-width:540px){.headE4{display:block;position:relative;padding:14px}.headE4 svg{width:90px;position:absolute;top:8px;right:10px}.headE4 .row{padding-right:96px}.headE4 p{font-size:14px}.trendsE4 label{flex-basis:115px}}
+.libraryF2,.heroF2,.boardF2{margin:18px 0;padding:clamp(12px,3vw,30px);border-radius:22px;background:linear-gradient(130deg,var(--paper),color-mix(in srgb,var(--a) 13%,var(--paper)));overflow-wrap:anywhere}
+.shelfF2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(125px,45%),1fr));gap:24px 12px;margin:18px 0}
+.shelfF2>div{box-shadow:0 7px 0 #b68a65,0 11px 0 #926445,0 15px 10px #46261b25}
+.coverF2{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:9px;min-height:212px;height:100%;width:100%;padding:16px 9px 14px 15px;box-shadow:inset 6px 0 #0002,inset 8px 0 #fff3,2px 1px 4px #0002;outline:1px solid #ffeabc70;outline-offset:-6px;border:0;border-radius:4px 10px 10px 4px;color:#fff5df;white-space:normal;overflow-wrap:anywhere}
+.coverF2:focus-visible{outline:3px solid currentColor}.coverF2 svg,.coverF2 img{height:65px;width:75%;object-fit:cover;color:#f1cb8c}.coverF2 b{font:normal 20px/1.12 Georgia,serif}.coverF2 small,.coverF2 span{font-size:12px;color:inherit}
+.heroF2{display:grid;grid-template-columns:minmax(98px,160px) minmax(0,1fr);align-items:center;gap:5%}.heroF2 h1{font-size:clamp(23px,4vw,46px)}.boardF2 .grid{margin-top:14px}.boardF2 article{border-top:5px solid var(--a)}
+.daysF2{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:3px;margin-top:16px}.daysF2 button{padding:8px 0;min-width:0;font-size:13px}.calendarF2 .row button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.headingF2{display:flex;align-items:center;justify-content:space-between}.headingF2 small{letter-spacing:2px;color:var(--a)}.headingF2 svg{width:80px;height:80px}.headingF2 h2{font-size:clamp(25px,3vw,38px);margin:0}
+.libraryF2 .row{gap:4px}.libraryF2 .row button{padding:8px 10px}.libraryF2 .shelfF2{grid-template-columns:repeat(auto-fill,minmax(min(158px,45%),1fr));column-gap:10px}.shelfF2>div{position:relative;box-shadow:none}.shelfF2>div:after{content:'';position:absolute;top:100%;left:-5px;right:-5px;height:8px;background:linear-gradient(#cfaa84,#b28662);border-bottom:3px solid #926445;box-shadow:0 6px 6px #46261b22}
+.coverF2:hover{color:#fff5df;filter:brightness(1.09);transform:translateY(-4px)}.todayF2{background:var(--b);border-radius:12px;padding:7px}.daysF2 button{min-height:40px}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -1079,7 +1089,7 @@ types.Reading+='|Purchased@date|Started@date|Finished@date'
 types.Hobbies+='|Hobby|Resource|Progress percent#|Cost#|Finished@date|Sticker=None,🌷,🌙,✨,🍃|Next idea'
 types['Creator studio']='Platform|Stage=Idea,Draft,Recording,Editing,Scheduled,Published|Link|Format|Script|Caption|Storyboard|Shot list|Record on@date|Publish on@date|Views#|Likes#|Equipment wishlist'
 const growHelp={
- Learning:'Use Title for a topic. Enter its course and module, then list subtasks one per line. Check them off on the topic card.',
+ Learning:'Hours are your opening balance. Log new study sessions on each topic. Use Title for a topic. Enter its course and module, then list subtasks one per line. Check them off on the topic card.',
  Reading:'Enter your starting page once. Use Log reading to add dated sessions. Ratings are out of five.',
  Hobbies:'Minutes is your opening practice time. Log additional sessions on the project card.',
  'Creator studio':'Use Record on and Publish on for calendar reminders. Drafts stay in your journal.'
@@ -1119,9 +1129,144 @@ function logProgress(r,d,n,note=''){
  ;(r._sessions??=[]).push({date:d,amount:reading?n-prior:n,note})
  return ''
 }
+let projectF2=null
+function openF2(i){
+ const r=D.rows[i]
+ if(!admitted()||!r||!Object.hasOwn(growBase,r.type)||!visible(r.type))return
+ page=r.type;subB2='projectF2';projectF2=r;render();scrollTo(0,0)
+}
+function jumpF2(r,label=r.Title,style='on'){
+ return btn(esc(label),'openF2('+D.rows.indexOf(r)+')',style)
+}
+const hoursF2=list=>Number((sum(list,'Hours')+sum(list.flatMap(historyOf),'amount')/60).toFixed(2))
+function endpointsF2(r){
+ let p=+r['Current page']-sessionTotal(r)
+ return historyOf(r).map(s=>p+=s.amount)
+}
+function correctF2(r,n,date,pageReached,note,remove=false){
+ const logs=historyOf(r),pages=endpointsF2(r),opening=+r['Current page']-sessionTotal(r)
+ if(r.type!=='Reading'||!Number.isInteger(n)||!logs[n])return false
+ const next=logs.map(x=>({...x}))
+ if(remove){next.splice(n,1);pages.splice(n,1)}
+ else{
+ if(!dayA2(date)||date>now()||typeof note!=='string'||!Number.isSafeInteger(pageReached)||pageReached>+r['Total pages'])return false
+ next[n]={...next[n],date,note};pages[n]=pageReached
+ }
+ for(let j=0;j<next.length;j++){
+ if(j&&next[j].date<next[j-1].date)return false
+ next[j].amount=pages[j]-(j?pages[j-1]:opening)
+ if(next[j].amount<=0)return false
+ }
+ const p=pages.at(-1)??opening,finished=p>0&&p===+r['Total pages']
+ if(!r.Started||r.Started===logs[0].date||next.length&&r.Started>next[0].date)r.Started=next[0]?.date||''
+ r._sessions=next;r['Current page']=String(p);r.Finished=finished?next.at(-1)?.date||'':''
+ r.Status=finished?'Completed':p?'Reading':'Yet to read'
+ return true
+}
+function fixF2(i,n){
+ const r=D.rows[i],s=historyOf(r)[n]
+ form('Correct reading','<p>'+esc(r.Title)+' · Later page numbers stay fixed. Pages between sessions are recalculated.</p>'+field('Date',s.date,'date',true)+field('Page reached',endpointsF2(r)[n],'number',true)+field('Note',s.note)+btn('Remove this session','removeLogF2('+i+','+n+')'),x=>{
+ if(!correctF2(r,n,x.Date,+x['Page reached'],x.Note))return alert('Keep dates in order through today. Pages must increase and stay within the book.'),false
+ })
+}
+function removeLogF2(i,n){
+ if(!confirm('Remove this reading session and recalculate the remaining history?'))return
+ if(correctF2(D.rows[i],n,'',0,'',true)){box.close();save()}
+}
+function historyF2(r,i){
+ const logs=historyOf(r),book=r.type==='Reading',pages=book?endpointsF2(r):[]
+ if(!logs.length)return ''
+ return '<details><summary>History · '+logs.length+' sessions</summary>'+logs.map((s,n)=>'<div class="row mline"><div class=grow>'+esc(fmt(s.date))+' · '+s.amount+(book?' pages · to page '+pages[n]:' min')+'<br>'+esc(s.note)+'</div>'+(book?btn('Correct','fixF2('+i+','+n+')','on'):'')+'</div>').reverse().join('')+'</details>'
+}
+function purchaseF2(i){
+ const r=D.rows[i]
+ form('Book details',field('Purchased',r.Purchased||((r.Status==='Yet to buy')?now():''),'date')+field('Total pages',r['Total pages'],'number',true),x=>{
+ if(!Number.isSafeInteger(+x['Total pages'])||+x['Total pages']<1||+x['Total pages']<+r['Current page']||x.Purchased>now())return alert('Check the purchase date and total pages.'),false
+ const updated={...makeRow('Reading',r.Title,r.Date),...r,...x}
+ if(updated.Purchased&&updated.Status==='Yet to buy')updated.Status='Yet to read'
+ const error=prepareGrow(updated,r)
+ if(error)return alert(error),false
+ Object.assign(r,updated)
+ })
+}
+const kindsF2={Learning:['Resource','Achievement'],Hobbies:['Inspiration','Practice plan'],'Creator studio':['Inspiration','Resource']}
+function validF2(r){
+ return Array.isArray(r._f2)&&Object.hasOwn(kindsF2,r.type)&&r._f2.every(x=>x&&Object.keys(x).length===5&&kindsF2[r.type].includes(x.kind)&&dayA2(x.date)&&typeof x.title==='string'&&x.title.trim()&&typeof x.note==='string'&&typeof x.url==='string'&&(!x.url||safeLinkF1(x.url)))
+}
+function pinF2(i,kind,n=-1){
+ const r=D.rows[i],old=r._f2?.[n],award=kind==='Achievement'
+ const context=[r.Course,r.Module,r.Title,hoursF2([r])+' study hours',(r._ticks||[]).length+' of '+subtasks(r).length+' steps'].filter(Boolean).join(' · ')
+ form(kind,field('Title',old?.title??(award?r.Achievement||r.Title:''),'text',true)+field('Date',old?.date||(award?now():day),'date',true)+field('HTTPS link',old?.url||'','url')+'<label>Note<textarea name=Note>'+esc(old?.note??(award?context:''))+'</textarea></label>'+(old?btn('Remove','unpinF2('+i+','+n+')'):''),x=>{
+ const v={kind,date:x.Date,title:x.Title.trim(),url:x['HTTPS link'].trim(),note:x.Note}
+ if(!validF2({type:r.type,_f2:[v]})||award&&v.date>now())return alert('Check the title and date. Optional links must use HTTPS without login details.'),false
+ const list=r._f2??=[]
+ if(n<0)list.push(v);else list[n]=v
+ })
+}
+function unpinF2(i,n){
+ if(confirm('Remove this item from the project?')){D.rows[i]._f2.splice(n,1);box.close();save()}
+}
+function resourceF2(url,label){
+ return safeLinkF1(url)?'<a target=_blank rel="noopener noreferrer" referrerpolicy=no-referrer href="'+esc(url)+'">'+esc(label)+' ↗</a>':''
+}
+function boardF2(r,i){
+ const kinds=kindsF2[r.type]
+ if(!kinds)return ''
+ const list=r._f2||[]
+ return '<section class=boardF2><h2>'+(r.type==='Learning'?'Resources & achievements':'Inspiration board')+'</h2><div class=row>'+kinds.map(k=>btn(k==='Achievement'?'Save achievement':'Add '+k.toLowerCase(),'pinF2('+i+','+js(k)+')','on')).join('')+resourceF2(r.Resource||r.Link,'Open project link')+'</div><div class=grid>'+list.map((p,n)=>'<article><small>'+esc(p.kind)+' · '+esc(p.date)+'</small><h3>'+esc(p.title)+'</h3><div class=note>'+esc(p.note)+'</div>'+resourceF2(p.url,'Visit resource')+btn('Edit','pinF2('+i+','+js(p.kind)+','+n+')')+'</article>').join('')+'</div></section>'
+}
+function datesF2(list,m){
+ const events=[]
+ for(const r of list){
+ const push=(date,label)=>{if(date?.slice(0,7)===m)events.push({date,r,label})}
+ if(r.type==='Hobbies'){
+ for(const s of historyOf(r))push(s.date,s.amount+' min practiced')
+ for(const p of r._f2||[])if(p.kind==='Practice plan')push(p.date,p.title)
+ push(r.Finished,'Finished')
+ }else{
+ push(r['Record on'],'Record')
+ push(r['Publish on'],r.Stage==='Published'?'Published':'Publish')
+ }
+ }
+ return events.sort((a,b)=>a.date.localeCompare(b.date))
+}
+function calendarF2(list){
+ const events=datesF2(list,month()),d=dt(month()+'-01'),offset=(d.getDay()+6)%7
+ const count=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()
+ return '<article class=calendarF2><div class=row>'+btn('‹ Month','nextMonth(-1)')+'<h2 class=grow>'+fmt(day,{month:'long',year:'numeric'})+'</h2>'+btn('Month ›','nextMonth(1)')+btn('Today','shiftLife(0)','on')+'</div><div class=daysF2>'+weekdaysF1.map(w=>'<small>'+w.slice(0,2)+'</small>').join('')+range(offset).map(()=>'<span></span>').join('')+range(count).map(j=>{
+ const date=shift(month()+'-01',j),has=events.some(e=>e.date===date)
+ const entries=events.filter(e=>e.date===date)
+ const action=entries.length===1?'openF2('+D.rows.indexOf(entries[0].r)+')':'day='+js(date)+';render()'
+ return btn(String(j+1)+(has?' •':''),action,date===day?'primary':has?'on':'').replace('<button ','<button aria-label="'+esc(fmt(date)+' '+entries.map(e=>e.label+' · '+e.r.Title).join(', '))+'" ')
+ }).join('')+'</div><p>'+fmt(day)+' '+btn('Add project','edit(page,-1,page==="Hobbies"?{Date:day}:{"Record on":day})','on')+'</p>'+
+ (events.map(e=>'<div class="row mline '+(e.date===day?'todayF2':'')+'"><strong>'+fmt(e.date,{day:'numeric',month:'short'})+'</strong><span class=grow>'+esc(e.label)+'</span>'+jumpF2(e.r)+'</div>').join('')||'<p>No dates this month.</p>')+'</article>'
+}
+function coverF2(r,i){
+ const pic=r._album?.find(p=>p.cover)?.src||r._photo
+ const colors=['#436053','#934c59','#685379','#90572f','#365b73','#764449']
+ const motif=svg('<circle cx="60" cy="60" r="52" fill="none" stroke="currentColor"/>'+range(8).map(j=>'<ellipse cx="60" cy="38" rx="10" ry="'+(17+i%7)+'" fill="none" stroke="currentColor" stroke-width="2" transform="rotate('+j*45+' 60 60)"/>').join('')+'<circle cx="60" cy="60" r="8" fill="currentColor"/>')
+ return '<button type=button class=coverF2 style="background-color:'+colors[i%colors.length]+'" onclick="openF2('+D.rows.indexOf(r)+')">'+(pic?'<img alt="" src="'+esc(pic)+'">':motif)+'<b>'+esc(r.Title)+'</b><span>'+esc(r.Author||r.Hobby||r.Platform||r.Course||r.type)+'</span>'+(r.type==='Reading'?'<small>'+esc(r.Status)+' · '+(+r['Current page']||0)+' / '+(+r['Total pages']||'–')+'</small>':'')+'</button>'
+}
+function shelfF2(list){
+ const filters=['All','Yet to buy','Yet to read','Reading','Completed']
+ return '<section class=libraryF2><div class=headingF2><div><small>THE READING ROOM</small><h2>My bookshelf</h2></div>'+vase(6)+'</div><div class=row>'+filters.map((f,n)=>btn(f,'filterF2(this,'+js(f)+')',n?'':'on')).join('')+'</div><div class=shelfF2>'+list.map((r,i)=>'<div data-status="'+esc(r.Status)+'">'+coverF2(r,i)+'</div>').join('')+'</div><p id=emptyF2 '+(list.length?'hidden':'')+'>No books here yet.</p></section>'
+}
+function filterF2(button,key){
+ let n=0
+ for(const el of document.querySelectorAll('.shelfF2 [data-status]')){
+ el.hidden=key!=='All'&&el.dataset.status!==key
+ if(!el.hidden)n++
+ }
+ $('emptyF2').hidden=n>0
+ for(const b of button.parentElement.children)b.classList.toggle('on',b===button)
+}
+function pageF2(r){
+ const i=D.rows.indexOf(r)
+ return '<div class=row>'+btn('‹ '+esc(page),'go(page)','on')+btn('Edit details','edit(page,'+i+')')+'</div><div class=heroF2>'+coverF2(r,i)+'<div><small>'+esc(r.type)+'</small><h1>'+esc(r.Title)+'</h1>'+esc(r.Course||r.Author||r.Hobby||r.Platform||'')+'</div></div>'+item(r,true)+boardF2(r,i)
+}
 function sessionForm(i){
  const r=D.rows[i],reading=r.type==='Reading'
- form(reading?'Log reading':'Log practice','<p>'+esc(r.Title)+(reading?' · Page '+(+r['Current page']||0)+' of '+(+r['Total pages']||0):'')+'</p>'+field('Date',day>now()?now():day,'date',true)+field(reading?'Page reached':'Minutes','','number',true)+field('Note'),x=>{
+ form(reading?'Log reading':r.type==='Learning'?'Log study':'Log practice','<p>'+esc(r.Title)+(reading?' · Page '+(+r['Current page']||0)+' of '+(+r['Total pages']||0):'')+'</p>'+field('Date',day>now()?now():day,'date',true)+field(reading?'Page reached':'Minutes','','number',true)+field('Note'),x=>{
  const error=logProgress(r,x.Date,+x[reading?'Page reached':'Minutes'],x.Note)
  if(error)return alert(error),false
  })
@@ -1130,7 +1275,9 @@ function prepareGrow(r,old){
  if(!Object.hasOwn(growBase,r.type))return ''
  if(!r.Title.trim())return 'Enter a title.'
  if(old?._sessions)r._sessions=old._sessions
+ if(old?._f2)r._f2=old._f2
  if(r.type==='Reading'){
+ if(r.Purchased&&r.Status==='Yet to buy')r.Status='Yet to read'
  const n=+r['Current page'],total=+r['Total pages']
  if(!Number.isSafeInteger(n)||!Number.isSafeInteger(total)||n>total||+r.Rating>5)return 'Check the page counts and rating.'
  if(historyOf(r).length&&n!==+old['Current page'])return 'Use Log reading to change your page after starting a history.'
@@ -1162,13 +1309,13 @@ function prepareGrow(r,old){
 function growDetail(r,i){
  if(r.type==='Learning'){
  const steps=subtasks(r)
- return steps.map((name,n)=>'<label><input type=checkbox '+(r._ticks?.includes(n)?'checked':'')+' onchange="studyClick('+i+','+n+')"> '+esc(name)+'</label>').join('')+(steps.length?'<progress value="'+(r._ticks?.length||0)+'" max="'+steps.length+'"></progress>':'')
+ return btn('Log study','sessionForm('+i+')','on')+historyF2(r,i)+steps.map((name,n)=>'<label><input type=checkbox '+(r._ticks?.includes(n)?'checked':'')+' onchange="studyClick('+i+','+n+')"> '+esc(name)+'</label>').join('')+(steps.length?'<progress value="'+(r._ticks?.length||0)+'" max="'+steps.length+'"></progress>':'')
  }
  if(r.type==='Reading'||r.type==='Hobbies'){
  const book=r.type==='Reading',total=+r['Total pages'],logs=historyOf(r)
  return (book?total?'<p>'+Math.max(0,total-(+r['Current page']||0))+' pages remaining</p>':'<p>Add a total page count to log reading.</p>':'<p>'+(+r.Minutes+sessionTotal(r))+' minutes of practice</p><progress value="'+(+r['Progress percent']||0)+'" max=100></progress>')+
- (book&&!total?'':btn(book?'Log reading':'Log practice','sessionForm('+i+')','on'))+
- (logs.length?'<details><summary>History · '+logs.length+' sessions</summary>'+logs.slice().reverse().map(s=>'<p>'+fmt(s.date)+' · '+s.amount+(book?' pages':' min')+'<br>'+esc(s.note)+'</p>').join('')+'</details>':'')
+ (book&&(!total||r.Status==='Yet to buy')?btn(r.Status==='Yet to buy'?'Record purchase':'Add page count','purchaseF2('+i+')','on'):book&&r.Status==='Completed'?'':btn(book?'Log reading':'Log practice','sessionForm('+i+')','on'))+
+ historyF2(r,i)
  }
  if(r.type==='Creator studio')return btn('Draft a prompt','ideaPrompt('+i+')','on')
  return ''
@@ -1181,17 +1328,17 @@ function groupedBy(rs,key){
 function roadmap(rs){
  return groupedBy(rs,'Course').map(([course,list])=>{
  const n=list.filter(studyComplete).length
- return '<article class=pulse><h3>'+esc(course)+'</h3><p>'+n+' of '+list.length+' topics · '+Math.round(100*n/list.length)+'% · '+sum(list,'Hours')+' hours</p><progress value="'+n+'" max="'+list.length+'"></progress>'+groupedBy(list,'Module').map(([m,topics])=>'<details open><summary>'+esc(m)+' · '+topics.filter(studyComplete).length+'/'+topics.length+'</summary>'+topics.map(r=>btn((studyComplete(r)?'✓ ':'○ ')+esc(r.Title),'edit("Learning",'+D.rows.indexOf(r)+')','on')).join('')+btn('Add topic','edit("Learning",-1,'+js({Course:list[0].Course,Module:topics[0].Module})+')')+'</details>').join('')+'</article>'
+ return '<article class=pulse><h3>'+esc(course)+'</h3><p>'+n+' of '+list.length+' topics · '+Math.round(100*n/list.length)+'% · '+hoursF2(list)+' hours</p><progress value="'+n+'" max="'+list.length+'"></progress>'+groupedBy(list,'Module').map(([m,topics])=>'<details open><summary>'+esc(m)+' · '+topics.filter(studyComplete).length+'/'+topics.length+'</summary>'+topics.map(r=>jumpF2(r,(studyComplete(r)?'✓ ':'○ ')+r.Title)).join('')+btn('Add topic','edit("Learning",-1,'+js({Course:list[0].Course,Module:topics[0].Module})+')')+'</details>').join('')+'</article>'
  }).join('')
 }
 function growPanel(t,list){
- if(t==='Learning')return lifeStats([['Topics',list.length],['Completed',list.filter(studyComplete).length],['Study hours',sum(list,'Hours')]])+roadmap(list)
+ if(t==='Learning')return lifeStats([['Topics',list.length],['Completed',list.filter(studyComplete).length],['Study hours',hoursF2(list)]])+roadmap(list)
  if(t==='Reading'){
  const dates=range(7).map(i=>shift(now(),i-6)),logs=list.flatMap(historyOf)
- return lifeStats([['Reading',list.filter(r=>r.Status==='Reading').length],['Books completed',list.filter(r=>r.Status==='Completed').length],['Pages today',sum(logs.filter(s=>s.date===now()),'amount')]])+'<details><summary>Seven-day reading history</summary>'+dates.map(d=>moneyLineText(fmt(d),sum(logs.filter(s=>s.date===d),'amount')+' pages')).join('')+'</details>'
+ return shelfF2(list)+lifeStats([['Reading',list.filter(r=>r.Status==='Reading').length],['Books completed',list.filter(r=>r.Status==='Completed').length],['Pages today',sum(logs.filter(s=>s.date===now()),'amount')]])+'<details><summary>Seven-day reading history</summary>'+dates.map(d=>moneyLineText(fmt(d),sum(logs.filter(s=>s.date===d),'amount')+' pages')).join('')+'</details>'
  }
- if(t==='Hobbies')return lifeStats([['Projects',list.length],['Minutes',sum(list,'Minutes')+sum(list.flatMap(historyOf),'amount')],['Spending',cash(sum(list,'Cost'))]])
- if(t==='Creator studio')return btn('Import ideas','importPanel("ideas")','on')+btn('Draft a prompt','ideaPrompt()')+'<div class="grid amounts">'+groupedBy(list,'Stage').map(([s,items])=>'<article><h3>'+esc(s)+' · '+items.length+'</h3>'+items.map(moneyJump).join('')+'</article>').join('')+'</div>'
+ if(t==='Hobbies')return calendarF2(list)+lifeStats([['Projects',list.length],['Minutes',sum(list,'Minutes')+sum(list.flatMap(historyOf),'amount')],['Spending',cash(sum(list,'Cost'))]])
+ if(t==='Creator studio')return calendarF2(list)+btn('Import ideas','importPanel("ideas")','on')+btn('Draft a prompt','ideaPrompt()')+'<div class="grid amounts">'+groupedBy(list,'Stage').map(([s,items])=>'<article><h3>'+esc(s)+' · '+items.length+'</h3>'+items.map(r=>jumpF2(r)).join('')+'</article>').join('')+'</div>'
  return ''
 }
 function ideaPrompt(i){
@@ -2997,7 +3144,7 @@ async function permission(){
  if(error||!['owner','approved','locked','pending','declined','revoked'].includes(data))throw Error('Cannot verify access. Reconnect and try again.')
  return data
 }
-function limited(){workspaceE3=null;bookE2=null;knownE1.clear();draftC1=null;
+function limited(){projectF2=null;workspaceE3=null;bookE2=null;knownE1.clear();draftC1=null;
  applyD3(defaultsD3(),'Rose',null,0)
  if(document.body.dataset)for(const k of ['size','mode','motion','font','tone'])delete document.body.dataset[k]
  pauseD3?.disconnect();subB2='';
@@ -3664,6 +3811,7 @@ function edit(t,i=-1,seed={}){
  }
  if(t==='Garden'||t==='Personal care')refreshJobsF1(record)
  if(t==='Kitchen')refreshFoodF1()
+ if(old&&projectF2===old)projectF2=record
  if(old&&workspaceE3?.r===old)workspaceE3.r=record
  if(seed.parent)seed.parent._uid=seed.source})
  getPhoto=editorE1(r)
@@ -4262,10 +4410,10 @@ function item(r,full=false,occurrence){
  let i=D.rows.indexOf(r),d=occurrence||(due(r,day)?day:startDay(r)),done=r.type==='Learning'?studyComplete(r):r.done.includes(d),check=!skipped(r,d)&&(!scheduled(r)||noDate(r)||due(r,d))&&['Tasks','Rituals','Learning'].includes(r.type)
  const custom=customE4(r)
  if(custom&&!full&&repeatE4(r,day))return '<div class="row item"><b>'+esc(r.Title)+'</b>'+btn('Log check-in','againE4('+i+',day)','on')+'</div>'
- let info=custom?'':full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_album','_artE2','_f1','_plan','_event','_uid','_refs','_sessions','_ticks','_sleepB2','_daysB2','_investC1','_cycleC2','_c3'].includes(k)&&!(r.type==='Home'&&k==='Purchases')&&!hiddenLinkE3(r.type,k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
+ let info=custom?'':full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_album','_artE2','_f1','_f2','_plan','_event','_uid','_refs','_sessions','_ticks','_sleepB2','_daysB2','_investC1','_cycleC2','_c3'].includes(k)&&!(r.type==='Home'&&k==='Purchases')&&!hiddenLinkE3(r.type,k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
  let out='<div class="row item">'+(check?btn(done?'✓':'','toggle('+i+','+js(d)+')','check').replace('<button ','<button aria-label="'+(done?'Undo completion':'Mark complete')+'" '):'')+btn('<strong>'+esc(r.Title)+'</strong><br><small>'+info+'</small>','edit('+js(r.type)+','+i+')','grow '+(done?'done':''))+'</div>'
  if(!full)return out
- let extra=careHistory(r)+financeDetail(r,i)+lifeDetail(r,i)+detailF1(r,i),pair={Reading:['Current page','Total pages'],'Bucket list':['Completed','Target']}[r.type]
+ let extra=(Object.hasOwn(growBase,r.type)&&subB2!=='projectF2'?jumpF2(r,r.type==='Reading'?'Open book':'Open project'):'')+careHistory(r)+financeDetail(r,i)+lifeDetail(r,i)+detailF1(r,i),pair={Reading:['Current page','Total pages'],'Bucket list':['Completed','Target']}[r.type]
  if(pair&&+r[pair[1]]){let p=Math.round(100*r[pair[0]]/r[pair[1]]);extra='<progress max=100 value="'+p+'"></progress>'+p+'%'}
  if(r.type==='Portfolio'){
  const h=holdingC3(r,now())
@@ -4294,7 +4442,7 @@ const month=()=>day.slice(0,7),monthRows=()=>D.rows.filter(r=>r.Date.startsWith(
 // Device choices only. Never write journal records to local storage.
 let homeB1='today',prefsB1={},doneOpenB1=false,skipOpenB1=false
 const lateB1=new WeakMap()
-function startB1(){workspaceE3=null;bookE2=null;textD2=false;lensD1='all';pixelsD1=false;periodD1='Month';draftC1=null;;subB2='';
+function startB1(){projectF2=null;workspaceE3=null;bookE2=null;textD2=false;lensD1='all';pixelsD1=false;periodD1='Month';draftC1=null;;subB2='';
  prefsB1={}
  try{const p=JSON.parse(window.localStorage.getItem('journal.home.'+user))
  if(p&&typeof p==='object')prefsB1={start:['today','year'].includes(p.start)?p.start:'auto',...(['meadow','lake'].includes(p.scene)?{scene:p.scene}:{}),compact:p.compact===true,late:p.late!==false}
@@ -5566,6 +5714,7 @@ function checkJournal(j){
  const e=r._event
  check(e&&scheduled(r)&&Object.keys(e).length===3&&typeof e.undated==='boolean'&&(!e.undated||oneTask(r)&&!r.Time)&&(e.zone===''||options.zone.includes(e.zone)&&validTime(r.Time))&&(e.source===''||idOK(e.source)))
  }
+ if(Object.hasOwn(r,'_f2'))check(validF2(r))
  if(Object.hasOwn(r,'_f1'))check(validF1(r))
  if(Object.hasOwn(r,'_c3'))check(validC3(r))
  if(Object.hasOwn(r,'_cycleC2'))check(validCardC2(r))
@@ -5577,10 +5726,10 @@ function checkJournal(j){
  if(Object.hasOwn(r,'_daysB2'))check(r.type==='Wellness'&&r.Record==='Medication'&&Array.isArray(r._daysB2)&&r._daysB2.length&&new Set(r._daysB2).size===r._daysB2.length&&r._daysB2.every(n=>Number.isInteger(n)&&n>=0&&n<=6))
  if(Object.hasOwn(r,'_ticks'))check(r.type==='Learning'&&Array.isArray(r._ticks)&&new Set(r._ticks).size===r._ticks.length&&r._ticks.every(n=>Number.isInteger(n)&&n>=0&&n<subtasks(r).length))
  if(Object.hasOwn(r,'_sessions')){
- check(['Reading','Hobbies'].includes(r.type)&&Array.isArray(r._sessions)&&r._sessions.every(v=>v&&Object.keys(v).length===3&&date(v.date)&&Number.isSafeInteger(v.amount)&&v.amount>0&&str(v.note)))
+ check(['Reading','Hobbies','Learning'].includes(r.type)&&Array.isArray(r._sessions)&&r._sessions.every(v=>v&&Object.keys(v).length===3&&date(v.date)&&Number.isSafeInteger(v.amount)&&v.amount>0&&str(v.note)))
  if(r.type==='Reading')check(sessionTotal(r)<=+r['Current page']&&r._sessions.every((v,i)=>!i||v.date>=r._sessions[i-1].date))
  }
- check(Object.keys(r).length===5+specs.length+(r._c3?1:0)+(r._cycleC2?1:0)+(r._investC1?1:0)+(r._sleepB2?1:0)+(r._daysB2?1:0)+(r._ticks?1:0)+(r._sessions?1:0)+(j.linkVersion===1&&r._refs?1:0)+(r._uid?1:0)+(r._event?1:0)+(r._f1?1:0)+(r._artE2?1:0)+(r._album?1:0)+(r._photo?1:0)+(r._plan?1:0))
+ check(Object.keys(r).length===5+specs.length+(r._c3?1:0)+(r._cycleC2?1:0)+(r._investC1?1:0)+(r._sleepB2?1:0)+(r._daysB2?1:0)+(r._ticks?1:0)+(r._sessions?1:0)+(j.linkVersion===1&&r._refs?1:0)+(r._uid?1:0)+(r._event?1:0)+(r._f2?1:0)+(r._f1?1:0)+(r._artE2?1:0)+(r._album?1:0)+(r._photo?1:0)+(r._plan?1:0))
  for(const s of specs){
  const [k,opts]=s.split(/[@=#]/),v=r[k]
  check(str(v))
@@ -5975,7 +6124,7 @@ function reviewFacts(a,b,today=now()){
  const exercise=by('Movement').filter(r=>!r.Progress||r.Progress==='Completed')
  const sleep=by('Wellness').filter(r=>r['Sleep hours']!=='')
  const marks=[],photos=[],rhythm=new Map(),courses=new Map()
- let done=0,count=0,missed=0,skip=0,pages=0,practice=0,read=0,topics=0,trips=0,wishes=0
+ let done=0,count=0,missed=0,skip=0,pages=0,study=0,practice=0,read=0,topics=0,trips=0,wishes=0
  for(const r of list){
  if(r.type==='Rituals'&&r.Date<=(zoned(r)?shift(end,1):end)){
  const ticks=new Set(r.done),begin=r.Date>a?r.Date:a
@@ -5991,8 +6140,9 @@ function reviewFacts(a,b,today=now()){
  if(ticks.has(d)){done++;bin.v++}else if(d<today)missed++
  }
  }
- if(r.type==='Reading'||r.type==='Hobbies')for(const s of historyOf(r))if(inside(s.date)){
+ if(['Reading','Learning','Hobbies'].includes(r.type))for(const s of historyOf(r))if(inside(s.date)){
  if(r.type==='Reading')pages+=s.amount
+ else if(r.type==='Learning')study+=s.amount
  else practice+=s.amount
  }
  const date=({'Reading':r.Finished,'Learning':r['Completed on']||r.done[0],'Bucket list':r['Achieved on'],Travel:r.Stage==='Completed'&&(r.End||r.Date),Hobbies:r.Finished,Memories:r.Date,Home:r.Status==='Done'&&r.Date})[r.type]
@@ -6012,7 +6162,7 @@ function reviewFacts(a,b,today=now()){
  }
  const finished=Array.from(courses.values()).filter(ds=>ds.every(Boolean)&&inside(ds.sort().at(-1))).length
  const income=amount('Income'),spent=amount('Expense')
- return {dated,marks:marks.sort((x,y)=>y.date.localeCompare(x.date)),photos,done,count,missed,skip,rhythm,pages,practice,read,topics,trips,wishes,finished,
+ return {dated,marks:marks.sort((x,y)=>y.date.localeCompare(x.date)),photos,done,count,missed,skip,rhythm,pages,study,practice,read,topics,trips,wishes,finished,
  percent:count?Math.round(100*done/count)+'%':'—',income,spent,net:income-spent,deposits:amount('Goal deposit'),principal:amount('Loan payment','Principal portion'),
  minutes:sum(exercise,'Minutes'),sessions:exercise.length,sleep:sleep.length?(sum(sleep,'Sleep hours')/sleep.length).toFixed(1)+' h':'—',
  wears:list.filter(r=>r.type==='Wardrobe').reduce((n,r)=>n+(r._f1?.worn||(r['Last worn']?[r['Last worn']]:[])).filter(inside).length,0),
@@ -6024,7 +6174,7 @@ function reviewMetrics(s){
  return [
  ['Rituals','Routine consistency',s.percent],['Movement','Movement',s.minutes+' min · '+s.sessions+' sessions'],['Wellness','Average sleep',s.sleep],
  ['Money','Income',valueOfMoney(s.income)],['Money','Spending',valueOfMoney(s.spent)],['Money','Income less spending',valueOfMoney(s.net)],['Money','Goal deposits',valueOfMoney(s.deposits)],['Money','Loan principal paid',valueOfMoney(s.principal)],
- ['Reading','Pages logged',s.pages],['Reading','Books finished',s.read],['Learning','Topics completed',s.topics],['Learning','Courses completed',s.finished],
+ ['Reading','Pages logged',s.pages],['Reading','Books finished',s.read],['Learning','Study minutes',s.study],['Learning','Topics completed',s.topics],['Learning','Courses completed',s.finished],
  ['Hobbies','Practice logged',s.practice+' min'],['Travel','Trips completed',s.trips],['Bucket list','Wishes achieved',s.wishes],
  ['Focus','Focus',s.focus+' min'],['Kitchen','Meals logged',s.meals],['Wardrobe','Wears logged',s.wears],['Personal care','Replenishments',s.refills],['Journal','Reflections',s.reflections]
  ].filter(([t])=>visible(t))
@@ -6433,6 +6583,7 @@ function listen10(){
 
 function view(){
  if(!admitted())return ""
+ if(subB2==='projectF2'&&projectF2?.type===page&&visible(page)&&D.rows.includes(projectF2))return pageF2(projectF2)
  if(tripE3())return travelPageE3(tripE3())
  if(activeE2())return bookPageE2()
  if(page==='Money'&&allowC1()){
