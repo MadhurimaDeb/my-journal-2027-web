@@ -1508,5 +1508,70 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  assert.deepEqual(await unpackJournal(js(await packJournal(D))),D)
  console.log('Passed F2 study time, historical reports, resource checks, project dates, same-name links, stage isolation and backups')
 }
+{
+ D=structuredClone(fresh);page='Companion';user=null;access='approved';subB2=''
+ const d='2024-03-31',y='2024-03-30';day=d
+ const book=rec('Reading','Sea',y,{'Total pages':'120','Current page':'20'})
+ logProgress(book,y,50);logProgress(book,d,90)
+ const topic=rec('Learning','Colour theory',y,{Course:'Drawing'})
+ const hobby=rec('Hobbies','Sketching',y,{Hobby:'Art'})
+ const meal=rec('Kitchen','Rice',y,{Type:'Lunch'})
+ D.rows.push(topic,hobby,book,meal)
+ const snapshot=js(D)
+ const commands=batch10('Studied 15 minutes on Colour theory yesterday and practiced 20 minutes on Sketching and log lunch yesterday and set my mood to Calm and correct last reading of Sea to page 75',d)
+ assert.equal(commands.length,5)
+ assert.deepEqual(commands.map(a=>a.r?.type||a.error),['Learning','Hobbies','Kitchen','Journal','Reading'])
+ assert.equal(js(D),snapshot)
+ const selected=proposed10([commands[0],commands[2],commands[4]])
+ assert.equal(js(D),snapshot)
+ D=selected
+ assert.equal(rows('Reading')[0]['Current page'],'75')
+ assert.equal(reviewFacts(d,d).pages,25);assert.equal(reviewFacts(y,y).study,15)
+ assert.equal(reviewFacts(d,d).practice,0);assert.equal(rows('Journal').length,0)
+ assert.equal(valueB2('food',y),'1 / 1')
+ assert.equal(reviewFacts(y,y).meals,1);assert.equal(reviewFacts(d,d).meals,0)
+ assert(batch10('Log lunch yesterday',d)[0].error)
+ day=y;undoMealF3(D.rows.indexOf(rows('Kitchen')[0]));assert.equal(reviewFacts(y,y).meals,0);assert.equal(rows('Kitchen').length,1);day=d
+ assert(batch10('Studied 15 minutes on Colour theory yesterday',d)[0].duplicate)
+ assert(batch10('Correct last reading of Sea to page 75',d)[0].error)
+ assert(batch10('Log breakfast tomorrow',d)[0].error)
+ assert(batch10('Set mood to Calm and set mood to Low',d)[1].error)
+ const sources=new Set(),matches=[]
+ assert.match(ask10('How long did I study yesterday?',d,sources,matches),/15 study minutes/)
+ assert.equal(matches[0],rows('Learning')[0]);assert(sources.has('Learning'))
+ assert(linksF3(sources,matches).includes('openF2'))
+ D.rows.push({...topic,Course:'Design'})
+ const ambiguous=batch10('Studied 15 minutes on Colour theory',d)[0]
+ assert.equal(ambiguous.options.length,2);assert.throws(()=>proposed10([ambiguous]))
+ assert.equal(proposed10([ambiguous.options[1]]).rows.at(-1)._sessions[0].amount,15)
+ D.hidden=['Learning']
+ assert.throws(()=>ask10('How long did I study yesterday?',d));assert(batch10('Studied 15 minutes on Colour theory',d)[0].error)
+ assert(!linksF3(sources,matches).includes('Colour theory'))
+ console.log('Passed F3 selected-only changes, ambiguous matches, meal and mood repeats, reading correction, historical study and hidden answer links')
+ D=structuredClone(fresh);page='Today';subB2='closeF3';day=d
+ D.reviewF3={...defaultsF3(),daily:true,weekly:true,monthly:true}
+ const clock={date:d,time:'20:00'}
+ assert.equal(promptsF3({...clock,time:'19:59'}),'')
+ const reminder=promptsF3(clock)
+ assert(reminder.includes('Sunday reset')&&reminder.includes('Month in review')&&reminder.includes('review your day'))
+ D.reviewF3.hidden.push('Month:'+d);assert(!promptsF3(clock).includes('Month in review'))
+ D.reviewF3.closed=[d];assert(!promptsF3(clock).includes('review your day'))
+ D.rows.push(rec('Wellness','Water',d,{'Water glasses':'0'}),rec('Rituals','Routine',y,{Repeat:'Daily'}))
+ assert.equal(valueB2('water',d),'0');assert.equal(valueB2('water',y),'–')
+ const frozen=js(D);assert(eveningF3().includes('Day reviewed'));assert.equal(js(D),frozen)
+ assert(!validF3({...defaultsF3(),closed:[d,d]}));assert(!validF3({...defaultsF3(),time:'26:00'}))
+ assert.deepEqual(await unpackJournal(js(await packJournal(D))),D)
+ day=now();subB2=''
+ const taskSource=rec('Learning','Project',day,{Deadline:shift(day,2),_uid:crypto.randomUUID()})
+ D.rows.push(taskSource,rec('Kitchen','Dinner',day,{Type:'Dinner',Ingredients:'Rice: 1 kg'}))
+ assert(suggestionsF3(day).includes('Plan task'));assert(suggestionsF3(day).includes('Rice'))
+ const before=js(D);assert.equal(suggestionsF3(day),suggestionsF3(day));assert.equal(js(D),before)
+ hideDueF3(D.rows.indexOf(taskSource),taskSource.Deadline)
+ assert(!suggestionsF3(day).includes('Project'));taskSource.Deadline=shift(day,1);assert(suggestionsF3(day).includes('Project'))
+ D.rows.push(rec('Tasks','Project',day,{_event:{source:taskSource._uid,zone:'',undated:false}}))
+ assert(!suggestionsF3(day).includes('Plan task'));D.hidden=['Kitchen'];assert(!suggestionsF3(day).includes('Rice'))
+ checkJournal(D)
+ console.log('Passed F3 evening closure, reminder timing, month and week overlap, zero vs missing logs, dismissals, linked tasks and backup restore')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
