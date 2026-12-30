@@ -450,6 +450,8 @@ body[data-shield]>*:not(#shieldF4){visibility:hidden!important;pointer-events:no
 </style>
 <header id="head"></header><main id="app"></main><section hidden id="portalF4"></section><dialog id="box"></dialog><dialog id="shieldF4"></dialog>
 <script>
+// Enable each service only after its server migration and access checks pass.
+const services11={albums:false,sharing:false}
 const $=id=>document.getElementById(id),app=$('app'),box=$('box'),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),now=()=>localClock().date,dt=s=>new Date(s+'T12:00:00'),shift=(s,n)=>{let d=dt(s);d.setDate(d.getDate()+n);return iso(d)},fmt=(s,opt={weekday:'long',day:'numeric',month:'long',year:'numeric'})=>dt(s).toLocaleDateString(locales[D.profile?.language]||'en-GB',opt)
 let day=iso(new Date),page='Today',db,D={name:'',title:'My Journal',currency:'INR',theme:'Seasonal',hidden:[],custom:[],rows:[]}
@@ -475,7 +477,7 @@ types.Memories+='|Category|Wish|Hobby project|Home project'
 const travelHelp={
  Travel:'Give each trip a unique title. Date is departure. Budget is your personal spending limit in journal currency. Separate travellers with commas and list one packing item per line. Keep document numbers and access codes out of notes.',
  'Bucket list':'Use Date for the day you added this wish. Leave Target blank for a one-time wish. Retire a wish to keep its history.',
- Memories:'Use the date of the moment. Add up to ten photos and link it to a trip, wish or project.',
+ Memories:'Use the date of the moment. Add a photo and link it to a trip, wish or project.',
  'Vision board':'Choose a date in the board year. Give related cards the same Board name. Lower position numbers appear first.'
 }
 const journeyLinks={Travel:{Trip:['Money','Tasks','Shared','Settlements','Memories']},'Bucket list':{Wish:['Travel','Memories','Vision board']},Home:{'Home project':['Memories']},Hobbies:{'Hobby project':['Memories']}}
@@ -979,7 +981,7 @@ function setupE2(r,old,seed){
  if(b){
  a.group=r.type==='Vision board'?'':b.group;a.sheet=b.sheet;a.whole=b.whole
  if(b.whole){
- if(!r._album?.length)return alert('Choose a board photograph first.'),false
+ if(!picturesE2(r).length)return alert('Choose a board photograph first.'),false
  a.turn=0;a.caption='';r.Title=r.Title.trim()||'Board photograph'
  }
  }
@@ -2120,7 +2122,7 @@ function detailF1(r,i){
  if(r.type==='Movement')return refF1(r)
  if(r.type==='Garden'){
  const photos=growthF1(r).sort((a,b)=>b.date.localeCompare(a.date))
- return link+(!r.Plant||r.Plant==='Live'?btn('Seasonal care','seasonF1('+i+')'):'')+btn('Add growth photos','edit("Garden",'+i+');$("entryPhoto")?.scrollIntoView()')+
+ return link+(!r.Plant||r.Plant==='Live'?btn('Seasonal care','seasonF1('+i+')'):'')+btn(services11.albums?'Add growth photos':'Edit plant photo','edit("Garden",'+i+');$("entryPhoto")?.scrollIntoView()')+
  (photos.length?'<details><summary>Growth album · '+photos.length+'</summary>'+photos.map(x=>{
  const p=r._album.find(y=>y.id===x.id)
  return '<figure style="margin:1em 0"><img loading=lazy style="max-width:100%;border-radius:16px" src="'+esc(p.src)+'" alt="'+esc(p.alt||'Growth photo')+'"><figcaption>'+esc(p.alt)+'<label>Photo date<input type=date value="'+x.date+'" max="'+now()+'" onchange="'+esc('growthDateF1('+i+','+js(x.id)+',this.value)')+'"></label></figcaption></figure>'
@@ -3175,7 +3177,7 @@ function limited(){projectF2=null;workspaceE3=null;bookE2=null;knownE1.clear();d
  const action=!identity?btn('Sign in or create an account','account()','primary'):btn('My membership · Inbox','membership()','primary')
  const title={guest:'A little space for every day',locked:'Request journal access',pending:'Awaiting admin approval',declined:'Payment could not be verified',revoked:'Access has been revoked',offline:'Access check unavailable'}[access]||'Checking access'
  app.innerHTML='<section class=hero>'+scene(new Date().getHours(),new Date().getMonth())+'<div class=label>My Journal · 2027</div><h1 style="max-width:55%;font-size:clamp(26px,3.4vw,42px)">'+title+'</h1>'+(access==='offline'?btn('Try again','refreshGate()','primary'):action)+'</section>'+
- (identity?btn('Shared with me','openG1()','on')+dataNotice()+btn('My data','dataPanel()','on'):'')+btn('Try a fictional day','guideF4()','on')+(pending?'<p>Awaiting review. Open My membership to check your request.</p>':'')+plansCard()+
+ (identity?btn(services11.sharing?'Shared with me':'Shared lists · Preview','openG1()','on')+dataNotice()+btn('My data','dataPanel()','on'):'')+btn('Try a fictional day','guideF4()','on')+(pending?'<p>Awaiting review. Open My membership to check your request.</p>':'')+plansCard()+
  '<div class=label>Sample day · Fictional entries · Read only</div><div class=grid><article><h2>Priorities</h2><p>✓　Pick up fresh flowers</p><p>○　Plan a weekend walk</p></article><article><h2>Daily rituals</h2><p>2 of 3 complete</p><progress value=2 max=3></progress><p>Stretch　·　Read　·　Reflect</p></article><article><h2>Reflections</h2><p>“The first jasmine bloomed today. I took my tea outside and stayed until sunset.”</p></article></div>'
 }
 // Independent full pages for the fictional guide and membership service.
@@ -3191,7 +3193,33 @@ function resetG1(){
 function currentG1(token,session){
  return token===epochG1&&identity===session&&screenF4==='shared'&&!lockedF4
 }
+function previewShared11(role='editor'){
+ if(!identity||lockedF4||services11.sharing||!['editor','commenter','viewer'].includes(role))return
+ resetG1()
+ boardG1={id:'example',role,name:'Mira',title:'Sunday in the garden',version:1,history:[],
+ people:[{name:'Mira',id:'m',state:'accepted',role},{name:'Tara',id:'t',state:'accepted',role:'editor'}],
+ tasks:['Bring the picnic blanket','Make lemon iced tea','Choose a quiet spot'].map((title,i)=>({title,id:String(i),version:1,done:i===2,due:shift(now(),i),assigned:i===1?'t':'m',author:'Host',comments:i?[]:[{body:'I can bring the cushions.',author:'Tara',created:new Date().toISOString()}]}))}
+ drawShared11()
+}
+function drawShared11(){
+ const b=boardG1
+ showF4('shared',b.title,'<article class=pulse><h2>Fictional collaboration preview</h2><p>Real invitations are off. Use sample details only. Closing, switching roles or leaving this tab resets the example.</p><div class=row>'+['editor','commenter','viewer'].map(k=>btn(k,'previewShared11('+js(k)+')',b.role===k?'primary':'on')).join('')+'</div></article>'+listG1(b))
+}
+function sampleChange11(op,p){
+ const b=boardG1
+ if(b?.id!=='example'||p.board!==b.id||b.role==='viewer')return
+ const t=b.tasks.find(x=>x.id===p.task)
+ if(op==='comment'&&t)t.comments.push({body:p.body,created:new Date().toISOString(),author:b.name})
+ else if(b.role!=='editor')return
+ else if(op==='add')b.tasks.push({id:p.task,title:p.title,assigned:p.assigned,due:p.due,done:false,version:1,author:b.name,comments:[]})
+ else if(t&&op==='edit')Object.assign(t,{title:p.title,assigned:p.assigned,due:p.due})
+ else if(t&&['complete','reopen'].includes(op))t.done=op==='complete'
+ else return
+ b.history.unshift({author:b.name,task:p.task,action:op,created:new Date().toISOString()})
+ draftChangedA3=false;drawShared11()
+}
 async function callG1(op,p,session){
+ if(!services11.sharing)throw Error('Shared service is not connected.')
  const {data,error}=await client.rpc('shared_tasks_g1',{op,p,expected_user:session.user.id})
  if(error||!data){
  const msg=error?.message
@@ -3205,6 +3233,7 @@ function problemG1(message){
 }
 async function openG1(board='',note=''){
  if(!identity||lockedF4||sendingG1||!discardA3())return
+ if(!services11.sharing)return previewShared11()
  resetG1()
  const token=epochG1,session=identity
  showF4('shared','Shared with me','<p role=status>Checking your access…</p>')
@@ -3216,7 +3245,7 @@ async function openG1(board='',note=''){
  }catch(e){if(currentG1(token,session))problemG1(e.message)}
 }
 async function verifyG1(){
- if(!boardG1||screenF4!=='shared'||lockedF4||sendingG1||checkingG1||document.hidden)return
+ if(!services11.sharing||!boardG1||screenF4!=='shared'||lockedF4||sendingG1||checkingG1||document.hidden)return
  const token=epochG1,session=identity,b=boardG1
  checkingG1=true
  try{
@@ -3238,6 +3267,7 @@ function hideG1(){
 }
 async function writeG1(op,p){
  if(!identity||lockedF4||sendingG1||screenF4!=='shared')return
+ if(!services11.sharing)return sampleChange11(op,p)
  const token=epochG1,session=identity
  sendingG1=true
  try{
@@ -3266,7 +3296,7 @@ function homeG1(data){
  (data.host?'<h2>My shared list</h2><div class=grid>'+(own.map(card).join('')||'<article>Start with an empty list. Personal tasks are never copied here.<p>'+btn('Create shared list','createG1()','primary')+'</p></article>')+'</div>':'')+'</div>'
 }
 function formG1(title,html,submit,action='Save'){
- modal(title,'<form id=formG1>'+html+'<p id=errorG1 role=status></p><button class=primary>'+esc(action)+'</button></form>')
+ modal(title,'<form id=formG1>'+(services11.sharing?'':'<p>Fictional preview · No changes are saved or sent.</p>')+html+'<p id=errorG1 role=status></p><button class=primary>'+esc(action)+'</button></form>')
  const form=$('formG1'),token=epochG1
  form.onsubmit=e=>{
  e.preventDefault()
@@ -3314,7 +3344,7 @@ function listG1(b){
  const pending=x.state==='pending',p=js({board:b.id,grant:x.id})
  return '<div class="row mline"><div class=grow><strong>'+esc(x.name)+'</strong> · '+esc(x.role)+(host?'<br>'+esc(x.email):'')+(pending?'<p>Pending · '+deadline(x.expires)+'</p>':'')+'</div>'+(host?(!pending?btn('Change role','roleG1('+i+')','on'):'')+btn(pending?'Cancel invitation':'Remove','confirmG1("'+(pending?'cancel':'remove')+'",'+p+',"End this person’s access to the list?")'):'')+'</div>'
  }).join('')
- return '<div class=sharedG1><div class=row>'+btn('‹ Shared with me','openG1()')+btn('Refresh','openG1('+js(b.id)+')','push')+'</div><div class=summaryF4>'+vase(5)+'<div class=grow><small>'+(host?'YOUR SHARED LIST':esc(b.name)+' · '+esc(b.role.toUpperCase()))+'</small><h2>'+done+' of '+b.tasks.length+' complete</h2><progress max="'+Math.max(b.tasks.length,1)+'" value="'+done+'"></progress><p>'+rolesG1[b.role]+'</p>'+(write?btn('Add task','taskG1()','primary'):'')+'</div></div><div class=grid>'+(tasks||'<article>Nothing on this list yet.</article>')+'</div><article><h2>People'+(host?' · '+b.people.length+' of 5 places reserved':'')+'</h2><p>Host · Full control</p>'+people+(host?(b.people.length<5?btn('Invite someone','inviteG1()','on'):'<p>Cancel an invitation or remove a participant to free a place.</p>'):btn('Leave list','confirmG1("leave",'+js({board:b.id})+',"Leave this list? Your contributions will remain.")'))+'</article><details><summary>Recent task activity</summary>'+b.history.map(x=>'<p>'+esc(stamp(x.created))+' · '+esc(x.author)+' · '+esc(x.action)+' · '+esc(b.tasks.find(t=>t.id===x.task)?.title)+'</p>').join('')+'</details></div>'
+ return '<div class=sharedG1><div class=row>'+(services11.sharing?btn('‹ Shared with me','openG1()')+btn('Refresh','openG1('+js(b.id)+')','push'):btn('Reset sample','previewShared11('+js(b.role)+')','push'))+'</div><div class=summaryF4>'+vase(5)+'<div class=grow><small>'+(host?'YOUR SHARED LIST':esc(b.name)+' · '+esc(b.role.toUpperCase()))+'</small><h2>'+done+' of '+b.tasks.length+' complete</h2><progress max="'+Math.max(b.tasks.length,1)+'" value="'+done+'"></progress><p>'+rolesG1[b.role]+'</p>'+(write?btn('Add task','taskG1()','primary'):'')+'</div></div><div class=grid>'+(tasks||'<article>Nothing on this list yet.</article>')+'</div><article><h2>People'+(host?' · '+b.people.length+' of 5 places reserved':'')+'</h2><p>Host · Full control</p>'+people+(host?(b.people.length<5?btn('Invite someone','inviteG1()','on'):'<p>Cancel an invitation or remove a participant to free a place.</p>'):services11.sharing?btn('Leave list','confirmG1("leave",'+js({board:b.id})+',"Leave this list? Your contributions will remain.")'):btn('Exit preview','leaveF4()'))+'</article><details><summary>Recent task activity</summary>'+b.history.map(x=>'<p>'+esc(stamp(x.created))+' · '+esc(x.author)+' · '+esc(x.action)+' · '+esc(b.tasks.find(t=>t.id===x.task)?.title)+'</p>').join('')+'</details></div>'
 }
 function leaveF4(){
  if(screenF4==='shared')resetG1()
@@ -4087,7 +4117,7 @@ function edit(t,i=-1,seed={}){
  fields+=field('Expense pattern',r._c3?.expense||'Unclassified',['Unclassified','Fixed','Variable'])+'<label><input name=extraC3 type=checkbox '+(r.extraC3||r._c3?.extra?'checked':'')+'> Extra loan principal payment</label><small>For prepayments choose Loan payment. Enter the entire extra amount as principal. This leaves the scheduled instalment due.</small>'
  }
  if(old&&seriesKindC3(old))fields+='<p>These are opening values. Use Financial history for later changes. Correcting an opening value affects earlier reports.</p>'
- form(r._investC1?'Scheduled investment':t,(Object.hasOwn(travelHelp,t)?'<p>'+esc(travelHelp[t])+'</p>':'')+(Object.hasOwn(growHelp,t)?'<p>'+esc(growHelp[t])+'</p>':'')+(Object.hasOwn(lifeHelp,t)?'<p>'+esc(lifeHelp[t])+'</p>':'')+(Object.hasOwn(financeHelp,t)?'<p>'+esc(financeHelp[t])+'</p>':'')+(t==='Accounts'?'<p>Use Date for creation, Updated for the last change and Review for the next reminder. Never enter passwords, secret keys or recovery codes.</p>':'')+(seed._boardSeed?.whole?field('Title',r.Title).replace('>Title<','>Title (optional)<'):field('Title',r.Title,'text',true))+field('Date',r.Date,'date',true)+fields+eventOptions(t,r)+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Entry photos · up to 10, 5 MB each<input id=entryPhoto multiple type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div>'+(old?btn('Delete','removeRow('+i+')'):''),
+ form(r._investC1?'Scheduled investment':t,(Object.hasOwn(travelHelp,t)?'<p>'+esc(travelHelp[t])+'</p>':'')+(Object.hasOwn(growHelp,t)?'<p>'+esc(growHelp[t])+'</p>':'')+(Object.hasOwn(lifeHelp,t)?'<p>'+esc(lifeHelp[t])+'</p>':'')+(Object.hasOwn(financeHelp,t)?'<p>'+esc(financeHelp[t])+'</p>':'')+(t==='Accounts'?'<p>Use Date for creation, Updated for the last change and Review for the next reminder. Never enter passwords, secret keys or recovery codes.</p>':'')+(seed._boardSeed?.whole?field('Title',r.Title).replace('>Title<','>Title (optional)<'):field('Title',r.Title,'text',true))+field('Date',r.Date,'date',true)+fields+eventOptions(t,r)+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label>'+(services11.albums?'<label>Entry photos · up to 10, 5 MB each<input id=entryPhoto multiple type=file accept="image/jpeg,image/png,image/webp"></label>':'<label>Entry photo · up to 5 MB<input id=entryPhoto type=file accept="image/jpeg,image/png,image/webp"></label><button type=button id=dropPhoto>Remove photo</button>')+'<div id=photoView></div>'+(old?btn('Delete','removeRow('+i+')'):''),
  (x,f)=>{if(scheduled({type:t})&&!prepareEvent(x,old,{...seed,selectedDays:f.getAll("weekday").map(Number)}))return false
  if(scheduled({type:t})&&!readPlan(x,f,old))return alert('Check end date and finish time.'),false
  if(t==='Reading'&&+x['Total pages']&&+x['Current page']>+x['Total pages'])return alert('Check the page count.'),false
@@ -4157,7 +4187,11 @@ function edit(t,i=-1,seed={}){
  if(old&&projectF2===old)projectF2=record
  if(old&&workspaceE3?.r===old)workspaceE3.r=record
  if(seed.parent)seed.parent._uid=seed.source})
- getPhoto=editorE1(r)
+ if(services11.albums)getPhoto=editorE1(r)
+ else{
+ const single=entryPhoto(r._photo)
+ getPhoto=()=>{const legacy=single();return legacy===false?false:{legacy,items:r._album||[]}}
+ }
  if(userTracker)liveE4(t)
  if(t==='Shared')billE3(old)
  financeInputs(t);lifeForm(t)
@@ -5242,7 +5276,7 @@ function dashboard(){
  const details=custom?'':order.filter(t=>!['Tasks','Rituals'].includes(t)&&(year||t!=='Journal')).map(section).join('')
  return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Appearance','settings(3)')+btn('Layout','preferencesB1()')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
  (visible('Companion')?'<small class=voiceB1>Speak in English. Your browser may send audio to its speech provider.</small>':'')+
- heroB1(h,p)+'<div class="row"><strong>Personal</strong>'+btn('Shared with me','openG1()','push on')+'</div>'+(year?'':week)+(day<=now()?'<div class=row>'+btn('Evening review','closeF3(day)','on')+btn('Review reminders','setupF3()')+'</div><div id=remindersF3>'+promptsF3()+'</div>':'')+cardsB1(p,today)+
+ heroB1(h,p)+'<div class="row"><strong>Personal</strong>'+btn(services11.sharing?'Shared with me':'Shared lists · Preview','openG1()','push on')+'</div>'+(year?'':week)+(day<=now()?'<div class=row>'+btn('Evening review','closeF3(day)','on')+btn('Review reminders','setupF3()')+'</div><div id=remindersF3>'+promptsF3()+'</div>':'')+cardsB1(p,today)+
  (year?'':(day===now()?milestonesC3():'')+dailyMoneyC1(day)+shortcutsB2())+layout+suggestionsF3(day)+
  (intro?'<p>'+esc(intro)+'</p>':'')+(quietB3()?stripB3():'<div id=scheduleNotes>'+scheduleNotes()+'</div>'+workStrip()+weatherStrip()+upcoming()+careSchedule())+
  '<div class=grid>'+details+'</div>'+
@@ -5530,7 +5564,7 @@ function drawB1(){
 }
 
 function accountMenuB1(){
- modal('My journal','<div class=row>'+btn('Shared with me','openG1()','on')+btn('Try a fictional day','guideF4()','on')+btn('Privacy & devices','securityF4()')+(lockDataF4()?btn('Lock now','lockF4()','primary'):'')+btn('Review reminders','setupF3()')+btn('Personalise','settings()','on')+btn('Start page & layout','preferencesB1()')+(access==='owner'?btn('Admin · Payment reviews','reviews()','on'):btn('My membership · Inbox','membership()','on'))+btn('Sign out','account()')+'</div>')
+ modal('My journal','<div class=row>'+btn(services11.sharing?'Shared with me':'Shared lists · Preview','openG1()','on')+btn('Try a fictional day','guideF4()','on')+btn('Privacy & devices','securityF4()')+(lockDataF4()?btn('Lock now','lockF4()','primary'):'')+btn('Review reminders','setupF3()')+btn('Personalise','settings()','on')+btn('Start page & layout','preferencesB1()')+(access==='owner'?btn('Admin · Payment reviews','reviews()','on'):btn('My membership · Inbox','membership()','on'))+btn('Sign out','account()')+'</div>')
 }
 
 const svg=(body,view='0 0 120 120')=>'<svg aria-hidden="true" viewBox="'+view+'">'+body+'</svg>'
@@ -6435,7 +6469,7 @@ async function inspectFile11(file){
 }
 
 function vaultView(){
- return '<article><h3>Private entry photos</h3><p>Up to 16 MB across uploads, including recovery copies. Export before removing entries. Only unreferenced uploads older than 24 hours can be cleaned up.</p>'+btn('Clean unused photos','cleanE1()','on')+'</article>'+(D.linkVersion===1?'<p>Stable record links enabled</p>':btn('Review record links','upgrade11()','on'))+(D.legacy?legacyNote(D)+btn('Download original V2 / V3 export','downloadCopy(JSON.parse(D.legacy),"Original-V2-")'):'')+btn('My data · Storage and reminders','dataPanel()','on')+'<article><h3>Keep a private copy</h3><p>'+D.rows.length+' entries · '+new Blob([js(D)]).size.toLocaleString()+' bytes · Revision '+rev+'</p><p>Includes all sections, settings and trackers. JSON files are unencrypted. Keep a copy on another device.</p>'+btn('Download backup','backup()','primary')+'</article>'+importCard11()+'<article><h3>Restore a journal</h3><p>Choose a web, V2 or V3 JSON file. Older exports without a matching web identity need an identical recovery point. Use Check a backup for read-only inspection. On iPhone, use Browse in Files.</p><label>Choose backup<input type=file onchange="readCopy(this.files[0]);this.value=\'\'"></label>'+btn('Browse recovery points','historyList()')+'</article><article><h3>Practice restore</h3><p>Download a fictional entry with a photo, then reopen it here. This test cannot replace your journal.</p>'+btn('Download practice file','sampleRestore()')+'<label>Open practice file<input type=file onchange="practiceFile(this.files[0])"></label></article><article><h3>Start fresh</h3><p>Choose whether to keep your layout or repeat setup. Both choices require a verified backup.</p>'+btn('Preview reset','resetOptionsA3()')+'</article>'
+ return (services11.albums?'<article><h3>Private entry photos</h3><p>Up to 16 MB across uploads, including recovery copies. Export before removing entries. Only unreferenced uploads older than 24 hours can be cleaned up.</p>'+btn('Clean unused photos','cleanE1()','on')+'</article>':'<article><h3>Entry photos</h3><p>One photo per entry is saved with your journal. Multiple-photo uploads are pending storage verification.</p></article>')+(D.linkVersion===1?'<p>Stable record links enabled</p>':btn('Review record links','upgrade11()','on'))+(D.legacy?legacyNote(D)+btn('Download original V2 / V3 export','downloadCopy(JSON.parse(D.legacy),"Original-V2-")'):'')+btn('My data · Storage and reminders','dataPanel()','on')+'<article><h3>Keep a private copy</h3><p>'+D.rows.length+' entries · '+new Blob([js(D)]).size.toLocaleString()+' bytes · Revision '+rev+'</p><p>Includes all sections, settings and trackers. JSON files are unencrypted. Keep a copy on another device.</p>'+btn('Download backup','backup()','primary')+'</article>'+importCard11()+'<article><h3>Restore a journal</h3><p>Choose a web, V2 or V3 JSON file. Older exports without a matching web identity need an identical recovery point. Use Check a backup for read-only inspection. On iPhone, use Browse in Files.</p><label>Choose backup<input type=file onchange="readCopy(this.files[0]);this.value=\'\'"></label>'+btn('Browse recovery points','historyList()')+'</article><article><h3>Practice restore</h3><p>Download a fictional entry with a photo, then reopen it here. This test cannot replace your journal.</p>'+btn('Download practice file','sampleRestore()')+'<label>Open practice file<input type=file onchange="practiceFile(this.files[0])"></label></article><article><h3>Start fresh</h3><p>Choose whether to keep your layout or repeat setup. Both choices require a verified backup.</p>'+btn('Preview reset','resetOptionsA3()')+'</article>'
 }
 const vaultStamp=()=>({uid:user,revision:rev})
 function ensureCurrent(s){
@@ -6551,6 +6585,7 @@ async function historyList(id=null){
 function previewCopy(next,label,word='RESTORE',report=null){
  const s=vaultStamp()
  try{ensureCurrent(s);checkJournal(next)}catch(e){return alert(e.message)}
+ if(!services11.albums&&photosE1(next).length)return alert('This backup uses multi-photo albums. Restore is unavailable until private photo storage is connected. No changes made.')
  const counts=new Map()
  for(const r of next.rows)counts.set(r.type,(counts.get(r.type)||0)+1)
  const same=canonical(next)===canonical(D)
