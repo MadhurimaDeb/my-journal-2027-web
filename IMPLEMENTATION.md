@@ -1,6 +1,6 @@
 # My Journal 2027 · Implementation order
 
-**G1 is next.** Twenty-two of 28 steps have review implementations. F4 passed isolated guest, member, owner, lock, backup and reminder checks. Live session revocation, expiry and device verification remain open. E1 is pending Supabase integration. Before release verify live schema, security advisors, capacity, recovery retention and cross-account denial. Live cross-device appearance verification remains open. B4 remains in review for spoken English commands on desktop and a physical iPhone. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
+**G2 is next.** Twenty-three of 28 steps have review implementations. G1 passed isolated PostgreSQL and browser checks. Live collaboration is blocked pending a verified entitlement mapping and staging tests. Live session revocation, expiry and device verification remain open. E1 is pending Supabase integration. Before release verify live schema, security advisors, capacity, recovery retention and cross-account denial. Live cross-device appearance verification remains open. B4 remains in review for spoken English commands on desktop and a physical iPhone. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
 
 Phases 0–10 are the public baseline. The review branch has an interactive fictional Today concept, record identifiers and task links, undo, recovery rehearsals and English Speak previews. None of these branch changes imply approval for public deployment. The visual direction and physical microphone checks remain open.
 
@@ -71,7 +71,7 @@ Give each main activity its own page with the journal navigation available. Open
 
 | Order | Change | Ready when |
 |---|---|---|
-| G1 | Build one shared task list with server-enforced roles, verified expiring invitations, Shared with me and revocation. | Monthly and lifetime hosts have equal access. A verified invitee can join free without opening a personal journal. An unrelated account cannot read or edit. |
+| G1 · Isolated review | Build one shared task list with server-enforced roles, verified expiring invitations, Shared with me and revocation. | Monthly and lifetime hosts have equal access. A verified invitee can join free without opening a personal journal. An unrelated account cannot read or edit. |
 | G2 | Count unique people per host and reserve pending invitations. Handle cancellation, expiry, reused places, host suspension and optional capacity requests. | Test simultaneous last-place requests, duplicate grants and approval retries. Keep checkout disabled while terms are undecided. |
 | G3 | Extend verified permissions to selected projects, trackers, events, goals, trips, albums and selected shared expenses. Add comments and change history. | Preview exact access. Private siblings, balances, health, diary, backup and payment details remain inaccessible. Revoked users lose access on every device. |
 
