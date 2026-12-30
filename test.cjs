@@ -1239,5 +1239,36 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  document.hidden=false;document.dispatch('visibilitychange');assert.equal(document.body.dataset.paused,'no')
  console.log('Passed D3 old profiles, backup and layout retention, safe fonts and colours, all palette variants, monthly overrides, seasons, weather fallback and visibility')
 }
+{
+ user='e1-owner';identity={user:{id:user}};access='approved';D=structuredClone(fresh);day=now()
+ const r=makeRow('Memories','Lake',day),src='data:image/jpeg;base64,AAAA'
+ r._photo=src
+ r._album=[true,false].map(cover=>({cover,id:crypto.randomUUID(),src,alt:'<sample>'}))
+ D.rows=[r];checkJournal(D)
+ assert.match(albumE1(r),/Attached photo/);assert.doesNotMatch(albumE1(r),/<sample>/)
+ assert.equal(validAlbumE1([]),false);assert.equal(validAlbumE1(Array(11).fill(r._album[0])),false)
+ assert.equal(validAlbumE1([{...r._album[0],src:'https://example.org/photo'}]),false)
+ assert.equal(validAlbumE1(r._album.map(p=>({...p,cover:true}))),false)
+ const data=new Map();let attempt=0
+ client={rpc:async(name,args)=>{
+ assert.equal(name,'journal_media_e1')
+ assert.equal(args.expected_owner,user)
+ if(++attempt===2)return {error:{message:'network'}}
+ if(args.op==='put'){data.set(args.media_id,args.payload);return {data:'ok'}}
+ return {data:data.get(args.media_id)}
+ }}
+ await assert.rejects(cloudE1(D,user));assert.equal(data.size,1)
+ const saved=await cloudE1(D,user);assert.equal(attempt,3)
+ assert(!saved.rows[0]._album.some(p=>'src' in p));assert.equal(saved.rows[0]._photo,src)
+ assert.deepEqual(await hydrateE1(saved,user),D)
+ const portable=await unpackJournal(js(await packJournal(D)))
+ assert.deepEqual(portable,D)
+ const excess=structuredClone(D)
+ excess.rows[0]._album=range(201).map(()=>({...r._album[0],id:crypto.randomUUID()}))
+ assert(!capacityE1(excess))
+ assert(!capacityE1({rows:[{_album:[{id:'1',src:'a'},{id:'1',src:'b'}]}]}))
+ access='revoked';await assert.rejects(cloudE1(D,user))
+ console.log('Passed E1 legacy pictures, private photo references, interrupted upload retry, capacity, cover rules, backup and rehydration')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
