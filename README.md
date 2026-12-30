@@ -4,6 +4,349 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## Developer preview through G1
+
+[Open the current preview](https://madhurimadeb.github.io/my-journal-2027-web/index.html?release=d023a95) · [Application changes](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/d023a952e002e6a3ffb89546cc8b77465d931abe) · [Previous main](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/64a5eb28fef59caeb66516368adfcf1792bae181)
+
+- Signed out, choose **Try a fictional day**. Sign in with your approved account to review the current journal. Personal changes save to your real account. For owner controls, open **Admin · Payment reviews**. No automatic account or data migration runs.
+- **Shared lists · Preview** uses fictional tasks. Try editor, commenter and viewer roles. The sample resets on exit, tab hiding or role changes. Nothing is sent. The G1 hosting and invitation instructions below cover isolated tests only.
+- **Photos** use the existing single-photo journal format. Separate private album storage and multi-photo restore are disabled. The E1 and G1 SQL files are review drafts. Neither has been applied to production.
+- For rollback, revert the merge after evaluating compatibility with newly saved journal fields. Preserve a verified backup before switching builds. Do not revert user data as part of a code rollback.
+
+## G1 · Shared task lists
+
+**23 of 28 steps have review implementations.** [G2 is next](IMPLEMENTATION.md) for shared capacity and invitation limits. Live invitations remain disabled.
+
+- **Shared with me** is separate from personal tasks. Monthly and lifetime hosts have equal permissions. The platform owner can host but needs an invitation to see anyone else’s list.
+- Create an empty list, add tasks and preview access before inviting someone. Choose Viewer, Commenter or Editor. Invitees sign in with the intended verified address and accept within seven days. Joining is free and never starts a trial or unlocks a personal journal.
+- Editors can add, assign, edit, complete and reopen tasks. Commenters can add comments. Hosts control invitations, roles and revocation. Stale edits cannot overwrite a newer task version.
+- The review build reserves up to five places on one list, including pending invitations. No add-on payments or outbound invitation emails are enabled.
+
+[Client](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/e72a624209d40aed2f495c9a0987fbbe0f9f98c4) · [SQL draft](shared-g1.sql) · [PostgreSQL tests](shared-g1.test.mjs) · [Sharing and release checks](COLLABORATION.md)
+
+All 49 app regression groups and three isolated PostgreSQL groups passed. Chrome checks with simulated service responses passed at 320, 390, 820, 1080 and 1440 pixels. Both Supabase connections denied schema inspection. The draft denies access until the live membership mapping is verified. It has not been applied. Live account and cross-device checks remain open.
+
+## F4 · Getting started, privacy and membership
+
+- **Try a fictional day** on the welcome screen. Check off Mira’s walk, log water, choose a mood and see the sample review. Exit at any point. Members can replay it under **Guide & privacy** on desktop or **Account** on a phone.
+- **Privacy & devices** offers an optional tab lock. Choose a unique passphrase of at least eight characters. The screen locks immediately, on leaving the tab and on reload. Unlock requires the passphrase and an online access check. To remove the lock, open the same settings and enter your passphrase. If forgotten, choose **Forgot passphrase · Sign out**, then sign back in. Unsynced edits and drafts may be lost.
+- The lock uses a salted passphrase verifier in tab session storage. It hides the interface and does not encrypt entries or secure a compromised browser. Sign out on shared devices. **Sign out other sessions** keeps this session active. Previously issued access tokens can remain valid until expiry. [Supabase sign-out scopes](https://supabase.com/docs/guides/auth/signout)
+- **Review reminders** lets you select tasks, rituals, care and account reviews alongside the daily, weekly and monthly prompts. Pick a time and quiet hours, or choose **Turn all off** and save. Reminders run in the open app without notification permission. **Accounts** filters active, inactive, due and change-required records.
+- **My membership · Inbox** shows the current plan, expiry, history and filters for unread and sent messages. A trial is optional. The seven-day trial, ₹199 monthly plan and ₹3,999 lifetime plan all require approval. UPI checkout stays closed until the owner configures an ID and QR. No automatic debit.
+- **Admin · Payment reviews** highlights pending requests, recent member messages and filters for plan, expiry and status. Verify receipt independently before approving a paid request. Sending email remains a separate action.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/688006f83d8d2fda4a237c11e0f285db332174a9) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/d43177c55452957b4335a062c85596ff2cac7d5d)
+
+All 48 regression groups passed. Chrome checks at 320, 390, 820, 1080 and 1440 pixels used fictional accounts, simulated service responses and a temporary screen lock. Tests covered a wrong passphrase, unlocking and removal. Other-session sign-out was tested with a mock client. Live expiry, session revocation, account changes, physical phone behavior and cross-device sync still need release verification.
+
+## F3 · Evening review and Companion
+
+- Open **Today → Evening review** or **Look back → Review a day**. Choose a date, correct a log, write a reflection or finish the review. Direct logging taps save immediately. Finishing leaves incomplete tasks and missed routines unchanged. Reopen the review whenever needed. Meals count as logged when checked. Undoing a meal check keeps the plan.
+- **Review reminders** starts with all reminders off. Pick a journal time and any combination of daily, Sunday and month-end prompts. These appear on Today in the open app. Quiet mode suppresses them. Dismiss a prompt for that date or restore dismissed prompts in settings.
+- Today flags nearby deadlines and pantry shortfalls. **Plan task** opens a dated draft for confirmation. A linked open task suppresses the suggestion. Pantry dismissal lasts for the selected week. Funding milestones retain their own acknowledgement.
+- In **Companion**, type or tap **Speak** for a short English command. Try “Log lunch yesterday”, “Set my mood to Calm”, “Studied 25 minutes on Colour theory”, “Practiced 15 minutes on Watercolours” or “Correct last reading of Sea to page 75”. Use your own existing titles. Choose a match if prompted and save only the selected changes. “How long did I study this week?” shows the date range and links to matching topics.
+- Speech remains foreground-only and tap-initiated. Browser speech services may process audio. No push service or external AI account is required.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/1ebd8503299ce4ed525193b8816a6e317f6de257) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/60cd9abb4576e2ca779055e6cd07ba12a876ce57)
+
+All 46 regression groups passed. Isolated Chrome tests covered 320, 390, 820, 1080 and 1440 pixels with fictional records, typed commands and simulated saves. Actual dictation, speech playback, live sync and physical phone checks remain open for this build.
+
+## F2 · Books, study and creative projects
+
+- In **Reading**, filter the bookshelf by status and tap a cover to open the book. **Record purchase** asks for the purchase date and total pages. Enter your opening page once and use **Log reading** for each session.
+- In **History → Correct**, change the date, note or page reached, or remove the session. Later page numbers stay fixed. For example, correcting page 40 to 35 when the following session ends at 60 changes the following session from 20 to 25 pages. Correcting a final page below the total reopens the book.
+- In **Learning**, open a topic to log dated study minutes, save HTTPS resources or capture an achievement with a dated note. Hours entered on the topic are the opening balance. Course totals include new sessions, while dated reviews count only minutes logged in the selected period.
+- **Hobbies** shows planned practice, logged minutes and finished projects. **Creator studio** shows recording and publication dates. Tap a single-event date or a project name below the calendar to open its page. Add inspiration notes and optional links there. Dates never publish content externally.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/1c575b2b59470725f166a72ccdb4f142cb2b76b0) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/02b75a6388e1e7a359919dad3aba9acdc176275a)
+
+All 44 regression groups passed. Chrome checks used fictional data and simulated saves at 320, 390, 820, 1080 and 1440 pixels. Live storage, device sync and physical phone checks remain open for this build.
+
+## F1 · Daily routines and home
+
+- **Movement** accepts a dated JSON array or a weekday plan. For example, try `{"Monday":{"mode":"Yoga","minutes":15,"exercise":"Morning routine"}}`. Preview the week before saving. Missing days become rest days. Existing dates stay unchanged. Equipment, time, limitations, an alternative and an HTTPS reference are optional.
+- **Garden** lets you set seasonal intervals, link care to Tasks and date growth photos. Completing a linked reminder records care and schedules the next interval. Artificial plants have no care schedule. **Personal care** keeps usage and replenishment dates separately. Set a restock date to link it to Tasks.
+- **Kitchen** lets you choose several cooking days from a recipe, prepare a storyboard draft and set a weekly reset task. Only Home meals contribute ingredient demand. Use matching pantry names and units, then choose **Add missing items to Tasks**. Marking a linked purchase complete adds the shortage to stock. Existing manual tasks remain independent.
+- **Home** turns purchases into a checklist, one item per line. **Wardrobe** records wears by date. Select a past day to log a missed wear. Reviews count dated wears and replenishments within the selected period.
+- **Calendar → Birthday or anniversary** creates a yearly task. February 29 falls on February 28 in shorter years. Reminders are in-app.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/d7741374079e63c3c5575d43c9853c554a178445) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/024e1ef88794732aab89d5ec05ac38e7da3c7325)
+
+All 42 regression groups passed with fictional data. Isolated Chrome checks covered 320, 390, 820, 1080 and 1440 pixels with simulated saves. Live photo storage depends on E1. Physical-device and cross-device checks remain open for this build.
+
+## E4 · Custom trackers
+
+Open **Explore → Custom trackers → Reading template**. Give each book a consistent title and save a dated entry for each check-in. Pick a measure, line or bar chart and title. The chart shows up to 24 recent entries. **History** lists all matching dated entries. Latest and average reflect the selected series. To keep previous results, use **Log again** for a new entry. Editing an existing check-in corrects it in place.
+
+Choose **Create tracker** for a blank definition. Write one field per line. Here is an example with an extra calculated field.
+
+```text
+Pages read: number
+Total pages: number
+Progress: progress: [Pages read] / [Total pages] * 100
+Remaining: formula: [Total pages] - [Pages read]
+Format: choice: Paperback, Digital, Audio
+Check in: repeat
+Related entry: link
+```
+
+- Formulas allow numeric references in brackets, numbers, parentheses and the four arithmetic operators. A missing input or division by zero gives **No value**. Recorded zero counts. Unknown fields, cycles and executable expressions are rejected. Progress uses percentage values. Trackers with progress fields omit cumulative number totals.
+- Add choices or reorder them while retaining values already in use. Editing a formula recalculates earlier results. Tracker descriptions travel with exports.
+- Set one repeat field to Once, Daily, Weekdays, Weekly, Monthly or Yearly. Today and Calendar offer a check-in when due. Monthly and yearly dates use the last available day in shorter months. Recording a matching title on that date clears the prompt. Future reminders alone contribute no chart values.
+- Link visible entries by ID. Hidden or deleted targets appear as unavailable. Standalone imports remap links within that tracker. External links resolve only when the target exists in the destination journal.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/c799d8933de2e4545d7290298fd75a8bbd0481d7) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/89fb299d2c4dafc127109f3d10e3ba3472b8777f)
+
+All 39 regression groups passed. Isolated Chrome tests with fictional entries and simulated saves passed at 320, 390, 820, 1080 and 1440 px. Physical-device verification, live cross-device sync and E1 private photo integration remain open.
+
+## E3 · Travel planner
+
+Open **Explore → Travel**. Add a trip with departure and return dates, a comma-separated traveller list and one packing item per line. Open its postcard to see the timeline, personal budget, group bills, packing list and linked memories. Booking and document reminders create editable tasks using the preparation date or departure date. Keep passport numbers, passwords and access codes out of notes.
+
+**Import itinerary** accepts pasted JSON or a JSON file up to 200 KB and 100 stops. The planning prompt is optional and stays on your device unless you share it. A sample for an April 2027 trip follows.
+
+```json
+[
+  {"date":"2027-04-16","time":"10:00","title":"Mountain railway","notes":"Meet at the entrance."},
+  {"date":"2027-04-17","title":"Tea garden walk"}
+]
+```
+
+Use dates within the trip. Times are optional and follow the journal time zone. Preview shows new and skipped stops before any changes. The same title, date and time on one trip count as a duplicate even if the notes differ. Edit the existing task to correct it. Blocked hours need explicit confirmation.
+
+Under **Split bill**, untick travellers who did not participate. The roster and earlier bills stay unchanged. The payer still receives credit for what they paid. Re-enter percentage or amount shares after changing the participant list. Personal spending and shared bills are separate.
+
+New journals start with stable record IDs. Older journals retain title matching until you review and confirm the record-link upgrade. Hidden linked sections stay out of the trip view. A roster records names for planning and expenses and grants no access.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/9feae60c935f7946b92ec9e7fd764603788c9d97) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/b0a993d31b0134a71ce446ed65a37427dcbd793d)
+
+All 38 regression groups passed. Isolated Chrome checks at 320, 390, 820, 1080 and 1440 px used a fictional JSON file and simulated saves. Reimport created no additional stops. A bill shared by two travellers preserved the third traveller’s balance. Physical-device and live sync verification remain open, including E1 private photo storage.
+
+## E2 · Scrapbooks and boards
+
+Open **Memories → Yearly scrapbook**, **Vision board → Vision canvas** or **Creator studio → Project board**. Choose the year, collection and page. Each piece uses its source entry’s date. Create a collection by naming it and saving its first piece.
+
+- Drag a piece or focus it and use the arrow keys. Hold Shift to move five percentage points at a time. Use **Selected piece** to reach overlapping items. The position sliders are an alternative to dragging.
+- Choose the album cover or another photo. Adjust crop, scale, rotation, sticker and page caption. Full-page photos need no caption. Blank titles for these photos receive the entry name “Board photograph”.
+- Layout changes save automatically. Reshuffle changes the arrangement on request. Tidy layout restores regular positions. Page edits leave the original image intact. The layout belongs to its entry and deleting the entry removes its piece.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/e5d2ae4b6fd7ddc2ee930b6b78872d55649736fb) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/7f81d3e4a9862fb50bcbdc6d87ae1ca575a25283)
+
+All 37 regression groups passed, including backup round trips and year and collection boundaries. Chrome checks at 320, 390, 820, 1080 and 1440 px used fictional images, simulated drag events, keyboard movement and simulated saves. Physical touch and live cross-device checks remain open. E1 private photo storage still requires Supabase integration.
+
+## E1 · Private entry albums (isolated testing only)
+
+**Capacity estimate.** One compressed JPEG uses up to 700,000 bytes as a data URL. Twenty can occupy 14 MB. Repeating that payload across 64 recovery points plus the current journal could require 910 MB of logical data per member. The review design stores a photo once per owner and ID in a separate private Postgres table. At the proposed limit of 16 MB or 200 uploads per owner, 100 owners could need 1.6 GB of image data before database overhead, backups and traffic. These are proposed technical limits. Actual project capacity and pricing need checking before rollout.
+
+- Add up to ten JPEG, PNG or WebP files per entry, up to 5 MB each before compression. Add descriptions, move images earlier or later and choose a cover. The entry title and notes apply to the album. Keep originals separately.
+- Save uploads images one at a time. Retry skips confirmed uploads in the same session. A failed journal save can leave private uploads pending cleanup. Current photos download on journal open, so a full account can require up to 200 requests. Old embedded photos and profile covers retain their existing format.
+- Portable JSON exports carry the images. Keep these files private. Account export and recovery rehydrate photo references. The album editor checks a 30 MB portable journal budget. Recovery copies keep referenced photos. **Backup → Clean unused photos** permanently removes unreferenced uploads older than 24 hours after confirmation. Account deletion cascades from the auth user.
+
+**Verification.** All 36 regression groups passed. Chrome tests at 320, 390, 820, 1080 and 1440 px used fictional images, interrupted uploads, retries, reordering, cover changes, backup decoding and removal. The [isolated PostgreSQL test](media-e1.test.mjs) uses @electric-sql/pglite 0.6.4 with simulated membership and history. Run `node media-e1.test.mjs` with that dependency installed. It checks denied direct and cross-owner reads, mismatched owners, revoked access, item and byte limits, history retention and deletion.
+
+**Album release hold.** [SQL draft](media-e1.sql) has not been applied. Both Supabase connections denied schema inspection and security advisors were unavailable. Verify the actual journal and history types, grants, owner and membership policies, deletion job, recovery points and live multi-account round trip in staging before deploying the client. Check upload latency, device memory and physical iPhone behaviour. Keep separate album storage disabled until those checks pass.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/dc9f01e1f7c05ba38c2e9fd4cfe4cd4fd39748c5) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/ae448a1a77c4bfd7a6b5fdd030c9a2bd3312510f)
+
+## D3 · Appearance
+
+Open **Today → Appearance** or **Personalise → Appearance**. Preview a month, then choose **Save preferences**. Reset appearance restores the style defaults in the editor. To remove your own photo, choose **Use illustrated landscape**.
+
+- Choose Everyday or Creative, a light, dark or device setting, a seasonal rotation or one of 12 palettes. Use a six-digit hex accent for the base or any month. The app adjusts colours for contrast. A monthly palette takes precedence over the base colour, and a monthly accent takes precedence over both.
+- Choose Classic, Book, Rounded, Modern or a custom installed font. Only its name is saved. Device fonts vary and unavailable fonts fall back to system text.
+- Auto shows winter in December–February, the lake in June–September and the meadow otherwise. Select an individual scene or persistent night instead. Lighting follows the journal clock. A cover photo takes priority. Compact planner hides the landscape.
+- Choose gentle, lively or still effects. Reduced motion takes precedence. Weather is off by default. To show weather, opt in and request a forecast from **Weather** on Today. The app uses the requested city or rounded coordinates for the existing MET Norway forecast. The cache lasts up to an hour and stays out of journal backups. Without a forecast, the landscape follows local time.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/f6127adec209ec6e6f2c1cfedc256d0c9c4a4a9a) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/cd4af3b8b52ff08162d2fb44160e1077498314eb)
+
+All 35 regression groups passed. Isolated Chrome checks at 320, 390, 820, 1080 and 1440 px used fictional accounts, simulated saves and reloads, keyboard focus, reduced motion and a blocked forecast request. Live cross-device preferences, physical device checks and B4 speech tests remain open.
+
+## D2 · Progress garden
+
+Open **My year → Progress garden** for the first active savings goal and wish, plus walking and focus minutes for the selected week. Open each section for the full list and edits. **Text only** hides the still illustrations for this session and keeps the figures visible.
+
+- **Savings** fills each jar with opening principal and deposits through today. Returns are separate. Open **Money → Financial history → Goals** to view principal at an earlier date. Only unfinished positive targets get jars. Reached goals appear in **Achievement history** with the date principal first reached the target.
+- **Bucket list** places the marker on each mountain using completed counts against the target. Achieved wishes appear in history. Retired wishes stay in the underlying list.
+- **Movement** shows completed walks logged as Walk or Walking. **Focus** uses saved minutes. Choose any date to see its Monday–Sunday week. Stone size and flower height use that week’s highest daily total as the scale. A dash means no minutes were recorded.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/205c55591068e6b26d7e26f87632aaaa3701df8e) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/f9829917408410e0df0f690ee8ef5b6109a68e96)
+
+All 34 regression groups passed. Isolated Chrome checks with fictional records passed at 320, 390, 820, 1080 and 1440 px. Physical device, live sync and B4 speech checks remain open.
+
+## D1 · My year
+
+Open **My year** and choose an activity. **Daily Mosaic** places each month in a Monday-first calendar. **Year in Pixels** gives each month one row. Scroll sideways on phones. Choose a date to open Today, then return to My year to keep that date.
+
+- The full year includes future dated entries. Tasks and rituals count completions. Monthly totals and active days include logged zeroes. A dash means no entry. The rings show the distribution of all visible activity and the selected activity’s share of calendar days.
+- **Compare** uses the first equal number of elapsed days in each week, month or year. For instance, March and a non-leap February compare through the 28th at most. Check the dates beside the bars.
+- **Build a report** starts with nothing selected. Check individual summaries and review the text before copying. Custom counter names can appear in selected summaries. Entry titles and notes stay out.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/7f2057525a545a6a6be1cb5259368f1977f0b105) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/636d1ecb51591563c3dece5c81327ca7ca2d2574)
+
+All 33 regression groups passed. Isolated Chrome checks passed at 320, 390, 820, 1080 and 1440 px with fictional data and a simulated clipboard. Physical device, live sync and B4 desktop and iPhone speech checks remain open.
+
+## C3 · Financial history
+
+Open **Money → Financial history**. Choose **As of** to see the figures recorded through that date. Add dated changes for new terms. Use **Correct** only to fix an entry on its original date. Changing an opening record can alter earlier totals.
+
+- **Overview** shows bank and cash balances plus recorded holdings less outstanding card and loan balances. Count each asset once. Savings targets are excluded to avoid counting money already in an account or holding. The allocation chart covers recorded holdings. Values carry forward from the latest known entry. An incomplete journal will give an incomplete picture.
+- **Six-cycle review** separates fixed, variable and unclassified purchases. Savings rate uses logged income less purchases, divided by logged income. Blank rates indicate missing activity or no positive income. Closing balance changes alone cannot establish spending categories.
+- **Salaries** uses the amount effective on each scheduled payday, subject to a cycle override. Actual income stays separate. Match the income category to the plan title.
+- **Loans** shows principal, interest in recorded payments, extra payments and the projected final instalment. The estimate uses fixed monthly instalments and effective annual rates divided by twelve, assuming on-time future payments without fees or arrears. Enter zero for an interest-free loan. Leave unknown rates blank. Logged interest is payment less principal, so record fees separately. **Prepay principal** reduces debt without satisfying the scheduled instalment.
+- **Holdings** records units, unit cost and price as dated valuations. **Link goal** associates a holding with a goal without adding its value to recorded deposits.
+- **Goals** counts opening principal and deposits only. When a loan is paid off or a goal reaches its target, Today and Money show the monthly amount available for review. **Acknowledge** dismisses the reminder across saved sessions. The journal never reallocates that money automatically.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/72c5769591d5eefbc61142bd7911c27092b7ba35) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/1f46e164f46569642d34e54b59e4354be8f97515)
+
+All 32 automated groups passed, including month-end schedules across leap February, dated salary and valuation changes, prepayments, principal-only completion, duplicate acknowledgement prevention and backup reload. Isolated Chrome at 320, 390, 820, 1080 and 1440 CSS pixels exercised all five tabs with fictional data and simulated saves. Live sync and physical devices remain unverified for C3.
+
+## C2 · Cash flow and card payments
+
+Open **Money → Cash flow** to compare available cash with the next cycle’s projected closing balance. Today also links to the cash-flow page from the balance check-in.
+
+- **Available now** subtracts outstanding current obligations from bank and cash balances. The cushion is a comparison target. A negative result shows a shortfall. The default ₹30,000 threshold is met at exactly ₹30,000.
+- **Next cycle** starts with the projected closing balance for this cycle, adds planned income for the next cycle and deducts its remaining plans and card payments. Undated card spending and overdue expected income are flagged and excluded. Use a one-off income plan for an irregular receipt. Future ledger entries enter the calculation on their posting dates.
+- **Income** uses the configured cycle boundary. A cycle starting on the 26th places a 31 December salary in January. Match the transaction category to the income plan title or use Record receipt. This reduces the expected amount as income arrives. Use distinct plan titles for different income sources.
+- **Cards** accept a statement issue date, a payment due date and a separate estimated payment date for unbilled spending. Each remaining amount is reserved once. Card repayments reduce the sending account and the remaining bill. A transfer between household accounts moves cash without creating income.
+- **Closing balances** normally include that date’s activity. For a new transaction posted after check-in, choose the same-day closing balance option only if those balances exclude it. Review the adjusted amounts before confirming. Subsequent edits to the transaction require reviewing those closing balances separately.
+- **Review flags** identify unreconciled changes, unmatched transactions and possible duplicates. A difference does not create an expense category. Possible duplicates remain counted until reviewed.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/adbb0ee271f47eddfd5ef6b0ad0988ba2b195824) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/ba171036f3f83c9fb56427f3e397773739fd674e)
+
+All 31 automated groups passed, including two payment cycles, partial and full repayments, a December salary, transfers, goal deposits, a missing payment date and the cushion boundaries. The example with ₹1,00,000 projected funds, ₹50,000 in plans and ₹20,000 in card payments produced ₹30,000 remaining. Chrome checks at 320, 390, 820, 1080 and 1440 CSS pixels used fictional data and simulated saves. Physical devices and live sync remain unverified for C2.
+
+## C1 · Household setup and evening balances
+
+Open **Money → Household setup**. The nine steps cover people, bank and cash accounts, salary dates, cards, bills, loans, investments, savings and the financial cycle with its cushion. Skip steps you do not use. Names are private suggestions for the Owner field. They confer no access. Use a distinct nickname for each account. Never enter credentials or account numbers.
+
+- Set salary dates from the first expected payday. Scheduled investment contributions reserve cash separately from the valuation of a holding. Avoid scheduling the same contribution again as a bill or savings goal.
+- Use **Today → Check balances** or **Money → Evening check-in**. Choose the closing date. The form shows previous records, estimates based on logged transactions and card statement details. Edit the accounts you want to update. Select an unchanged balance to confirm it.
+- Review the selected totals for banks and cards, then use **Save selected balances**. A validation error stops the entire update. Same-day corrections update the existing snapshot. Unchanged confirmations stay distinct from missed check-ins. Balance changes do not create purchases or assign spending categories. Wait for Saved before switching devices.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/48faf1bf1948c5d279728f0937d681c7e72e41bd) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/17ec29206ecc54ca64df79080cc1a202340a7a15)
+
+All 30 automated groups passed. The two-person test covered an invalid card blocking the batch, unchanged and missing updates, zero balances, corrections, privacy and a backup round trip. Isolated Chrome at 320, 390, 820, 1080 and 1440 CSS pixels passed setup, draft protection and a single batch save using fictional records and simulated saves. Live sync and physical devices remain unverified for C1.
+
+## B4 · Speak to update your day
+
+Open **Today → Speak** or **Companion**. Speak once in English or type a message and choose **Ask or preview**. Your browser may send speech to its recognition provider. The journal starts listening only after a tap. Leaving the app cancels listening and clears the pending review. The transcript can be edited and previewed again.
+
+- “Log two glasses of water” shows the old and new totals. Today is the default. Yesterday and past YYYY-MM-DD dates also work.
+- “Mark grocery shopping complete” checks off an open dated task. For recurring tasks, only today’s due occurrence is eligible.
+- “Move my meeting to tomorrow at 4 pm” moves an open one-time task. Omit the time to preserve the original time. Use the task editor to change the time of an event in another time zone. Work and travel conflicts require an explicit selection.
+- Try “Log one glass of water, finish packing and move my call to tomorrow” with matching tasks. Choose a specific task or explicitly skip each ambiguous request. Uncheck any unwanted updates. **Save selected updates** applies the selection together. **Cancel review** leaves records untouched.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/ceff317050168101bedc05a368c9922d233c4d69) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/547f009aa4f8806e6351dae4a45b86982a4d9cbb)
+
+All 29 automated groups passed. Isolated Chrome at 320, 390, 820, 1080 and 1440 CSS pixels passed simulated English recognition, choice enforcement, cancellation, page exit, selective saving and a water update. These checks used fictional records and simulated saves. Live desktop and physical iPhone speech recognition remain unverified. For each device, try a short spoken command, check the transcript and preview, cancel once, then confirm once with a test account and verify exactly one saved change after reopening.
+
+## B3 · Work day and Focus
+
+- Open **Work day** in the sidebar or **Explore → Work day** on a phone. Select a weekday to set its repeating shift. **Edit this date** overrides the weekly pattern for a shift, holiday, leave or day off. Default returns to the weekly pattern or weekday profile.
+- **Edit buffers** sets preparation and travel time. Travel uses the commute setting in Personalise and applies both ways except for home working. These blocks appear in schedule conflict checks.
+- **Start work** and **End work** record actual timestamps separately from focus sessions. The finish reminder uses the current overnight shift or today's upcoming finish. With neither available, it defaults to eight hours after starting. Use **Change reminder** to adjust it. The reminder appears inside the open journal only.
+- **Quiet mode** hides upcoming items, care prompts, weather and schedule notes on Today until switched off. Work and timer status remain available.
+- **Focus** offers 25 minutes of work, 50 minutes of study or a five-minute break, with Garden, Candle or Plain visuals. Running and paused timers are saved with the journal. Wait for Saved before reloading. **Log elapsed minutes** records whole minutes on the start date and clears the timer in the same save. Breaks add no focus minutes.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/6514bfd8db752a2c6405a014b78fe41d7e5a049e) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/4e2cececc40c25525f6f70c319eb4a487ba5a2ac)
+
+All 28 automated groups passed, including overnight shifts across daylight-saving changes, date overrides, saved timers, reminder recovery and duplicate logging checks. Chrome at 320, 390, 820, 1080 and 1440 CSS pixels passed page navigation, work controls, quiet mode, timer controls and a page reload during a break. Tests used fictional journals and simulated saves. Live sync and physical-device checks remain open for B3.
+
+## B2 · Daily log and wellness pages
+
+- Open **Today → Daily log → Customize** to choose shortcuts, set a water goal or switch ritual flowers off. Tap a tracker name for its own page, seven-day history and date controls.
+- Track water, sleep, mood, meals, movement, personal care, medicines and custom counters. A dash indicates no entry. Zero is a recorded value.
+- **Sleep** saves bedtime until you wake up. Elapsed hours use actual timestamps. The wake date follows the journal time zone. Edit either time after waking.
+- **Medicines → Add medicine times** accepts separate times such as 08:00, 20:00 with daily, alternate-day or selected weekday repeats. Each time has its own completion history.
+- **Undo** reverses the latest quick log until another edit. A saved journal carries that action when reopened. Wait for Saved before switching devices. Reload an already open second session to pick up changes.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/5113000062d3e914ff68762ca8ae5904bee16cbd) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/2ba9532d8a5e06573f1b53a878182bacb73dde87)
+
+All 27 automated groups passed, including backup reload, saved undo, daylight-saving transitions and independent schedules. Chrome checks at 320, 390, 820, 1080 and 1440 CSS pixels used fictional data and simulated saves. They covered full-page navigation, water and undo, goals, counters, medicine times and sleep correction. Live two-device sync and physical iPhone checks remain open for B2.
+
+## B1 · Signed-in Today and My year
+
+- Sign-in opens **Today** below 700 CSS pixels and **My year** on wider screens. Use **Layout** on either page to change this browser’s start page, meadow or lake, compact view and overdue visibility. Only display preferences are stored locally per account. Existing custom covers take priority.
+- The desktop sidebar keeps its scroll position. On smaller screens, use the bottom navigation and Account menu. The year grid counts visible dated entries and completed plan occurrences. Select a date to open it. Additional activity filters and annual metrics are planned for 11D.
+- **Still open today** reads Tasks and Rituals directly, with separate progress, quick add, rescheduling, editing, skip and undo. Undated tasks stay in the task list. Skipped occurrences are separate. Missed repetitions stay on their original dates. Overdue one-time tasks completed from Today remain in Done during that session. After reload, their completion is available in Tasks or on the original date.
+- Water and Mood now open tracker pages. Rituals and Focus open their sections. The fictional Garden prototype remains a separate design reference.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/8e350306f17c2fa9d1cb4fa48ca292118eb32756) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/490673c826e5cb6888bc5de98de06cb338c3a7b0)
+
+All 26 automated groups passed. Local Chrome checks at 320, 390, 820, 1080 and 1440 CSS pixels used fictional records and simulated saves. Completion, undo, editing, adding and device preferences passed. Live cross-device persistence and physical iPhone testing remain open.
+
+## A4 · Approved visual direction
+
+[Interactive Garden preview](preview11/Garden.html) · [Implementation order](IMPLEMENTATION.md) · [Reproducible browser checks](preview11/check-garden.py)
+
+Open the HTML file in a browser to explore Mira’s fictional Saturday, 21 August 2027. GitHub’s file view displays source. This review has no sign-in, storage or microphone. Changes clear on reload. The signed-in web app and hosted version are unchanged.
+
+- At widths of 700 pixels and above the preview opens on **My year**. Select Mood, Water or Rituals, choose a day in the 365-day grid and open its summary. Arrow keys move between dates. Narrower screens open on **Today**.
+- Compare **Everyday** with **Creative**. Toggle the moon or sun and tap the landscape name to switch between the meadow and lake. Creative adds flowers for completed items and scrapbook styling. Use Motion in the sidebar or mobile menu to pause effects. Device reduced motion takes priority.
+- Try Water → +, change the mood, complete a ritual and reopen Done to reverse it. Add a task, write a sample note or explore the travel packing list, reading progress, focus flowers and savings jar. These are visual interactions with sample data. Focus minutes and deposits are simulated.
+- For direct comparisons append `?year`, `?today&creative`, `?today&creative&night&lake` or `?year&still` to the preview URL.
+
+**Checks.** Fictional interactions and horizontal overflow passed in isolated Chrome frames at 320, 375, 390, 680, 700, 820, 1024, 1080, 1280 and 1440 CSS pixels. All 25 signed-in app regression groups passed. This was a browser rehearsal. Physical devices, full accessibility review and real data integration remain open. Run `python3 preview11/check-garden.py` and open the generated HTML to repeat the layout checks.
+
+The design direction was accepted for B1. Approval to publish remains separate.
+
+## A3 · Recovery safeguards completed in review
+
+- **Before replacing a journal**, download the current web backup and select that file under Verify current backup. The app checks the account ID, revision, checksum, full journal contents and embedded pictures. Type RESTORE, RESET or UPGRADE for the intended action. Each check applies to one preview and one replacement. A concurrent server revision blocks a stale update.
+- **Older copies** can still be inspected under Check a backup. A different web account ID blocks restoration. Earlier files without a matching web ID, including separate legacy profiles, require an exact journal match against the current journal or a saved recovery point. Keep the original if no match exists. Account tags and checksums help catch mix-ups. They do not authenticate an edited file. Keep unencrypted exports private.
+- **Start fresh** offers Keep my layout or Repeat setup. Both remove entries, photos, trackers, financial settings, shift overrides and embedded archives. Membership and recovery points stay separate. Keeping the layout preserves selected appearance, work and language preferences. Review the reset screen before continuing.
+- **Drafts and undo** protect changed journal forms when closing, pressing Escape or leaving the page where the browser supports a warning. Undo up to ten consecutive entry or custom tracker deletions in reverse order. A different edit, dismissal, reload or account change clears the stack. Use a verified backup for rollback after replacement.
+
+[Safeguards](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/fe15199286263c41aec06101391d4a0711d7d630) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/bdcdd486000b6891de4438796c415f193a55037e)
+
+All 25 automated groups passed with fictional records, including wrong account, stale revision, altered contents, target changes, reset options, multi-step undo, failed write and simulated rollback. Isolated Chrome checks at 390 and 1280 CSS pixels exercised form discard, a simulated Escape cancellation, file selection, confirmation gating and a matching earlier recovery point. Real device downloads, hosted restores and cross-device rollback remain open for release rehearsal.
+
+## A2 · Expanded conversion completed in review
+
+Use **Explore → Backup → Check a backup** with an original V2 / V3 JSON export. The same conversion summary appears before replacement in Restore. Check the field notes, dates, currency, amounts and schedules. A restore replaces the journal. Existing web copies keep their current rows and do not automatically reimport their embedded original.
+
+| Source | What becomes editable | What to review |
+|---|---|---|
+| Tasks and events | Planned dates, undated inbox, times, checked state and notes | Events become tasks. Original completion dates appear in Notes. Separate occurrences remain separate. |
+| Books and photos | Page totals, cumulative checkpoints converted to page increases, one supported photo per mapped record | Non-increasing or inconsistent page histories stay in Notes without inferred reading sessions. |
+| Daily records | Named meals, recipes, supported measurements, workouts, routine logs and medication entries | Daily and alternate-day medicine schedules create one row per slot. Selected weekdays and archived schedules use a separate tracker without active reminders. Dose history stays archived. |
+| Finances | Supported ledger entries, savings targets and qualifying loan balances | Opening balances and daily checks use separate trackers. Review salary allocation. Unsupported currency amounts are excluded from live totals. Statements and historical rules stay archived. |
+| Travel and custom trackers | Travellers, itinerary text, tracker records and photos | Group budgets go to Notes. Splits stay archived. Imported columns use text. Review renamed labels. |
+
+The original archive is retained. Unmapped sections and fields, including historical relationships and preferences, remain available there. No member data or public deployment changed.
+
+[Conversion code](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/71b585149300462c33ab8022febc7d4e2aa710a4) · [Tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/98a278d09fe8d088c3d69a90e8624308915b2cd1)
+
+All 24 automated groups passed with fictional records, including repeat conversion, backup round trip, link upgrade, original preservation and cancellation with zero database calls. Local Chrome checks at 390 and 1280 CSS pixels opened the report, cancelled the replacement preview and opened an editor for each converted section in the fixture. Physical devices and production restores were outside this test.
+
+## A1 · Read-only backup check completed in review
+
+Open **Explore → Backup → Check a backup**. Choose an original JSON export to see counts by section for editable, partial, archive-only and invalid records. Close the report to leave without changing anything. Restore is a separate action. No backup is uploaded by this report.
+
+V2 and integrated V3 use the same archive envelope. Counts cover recognised collections, dated logs and finance entries. Nested details stay with their parent. Settings and internal IDs are excluded. Web backups count entries once, with embedded originals listed separately. Structurally incompatible files, unreadable images or failed checksums stop the check. This report does not establish ownership or convert additional fields.
+
+[Report implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/cf96c49648f672d506b7353584a2f6e3864dd40c) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/ecb95c8bb1137fd2b62d72f1fb741a9684a1493e)
+
+All 23 automated groups passed. The original A1 fixture counted 3 editable, 3 partial and 5 archive-only records. A2 now converts 4 fully, 3 partially and leaves 4 archive-only in that fixture. Tests covered invalid dates, damaged files, both web versions, cancellation, unchanged journal and revision, and zero database client calls. A local Chrome harness opened and closed a fictional report with a decoded photo at 390 and 1280 CSS pixels without horizontal dialog overflow. Physical iPhone verification remains separate.
+
+## Speak · English commands in review
+
+In this branch, signed-in members can tap **Speak** on Today, Calendar, Tasks or Companion. Try “Schedule a call tomorrow at 6 p.m. and add a task to buy milk tomorrow.” Companion fills the message and previews the updates. Edit the message and tap **Ask or preview** to correct it, then **Save selected updates**. Scheduled items are tasks. Device notifications are separate.
+
+Each tap requests one short English utterance (en-IN). Switching away or cancelling ends listening. Returning never restarts it. The browser may send speech to its provider. The journal does not store audio. Keyboard dictation and typing remain available. Commands use built-in rules. Open-ended conversation and background listening are out of scope.
+
+22 automated groups passed, including simulated recognition, cancellation, hidden pages, account changes, permission denial and keyboard fallback. Real microphone checks on iPhone and desktop remain open. This review build is separate from the public site.
+
+## Phase 11A · Earlier design comparison
+
+[Today prototype](preview11/Today.html) · [Before and after screenshots](preview11/Comparison.svg) · [Review notes and rollback](#phase-11a--rehearsal)
+
+The prototype is isolated from the account system. Open the HTML preview in a browser and switch between Before and Preview. Try Everyday, Creative and the light and dark palettes. The sample is a fictional Saturday. Taps, notes and Quick add reset when reloaded. Navigation outside Today is illustrative. The prototype does not replace the signed-in dashboard.
+
+## Collaboration · G1 in isolated review
+
+[Sharing permissions and implementation plan](COLLABORATION.md) covers shared spaces, individual trackers and projects. Monthly and lifetime hosts can invite people for free to selected content. Proposed defaults include five collaborators per host and optional packs of five for ₹200 each. Only the host pays. Billing frequency and pack duration remain open. Test isolation with a shared task list before extending access to money or photos. Include subscription and revocation checks in 11G. No live sharing is enabled.
+
 ## Membership and payment
 
 | Plan | Terms |
@@ -30,6 +373,8 @@ There is no automatic debit. Checkout starts closed. Only pay when the owner has
 
 ## Release roadmap
 
+**Phase 11 is open.** The [pre-release audit and implementation plan](PRE-RELEASE-PLAN.md) maps all 50 original sections to the current app, remaining work and release checks. The developer preview includes the client through G1 with the service limits described above.
+
 Each phase ends with a README update recording the shipped changes, checks, limitations and next step. A working form alone does not count as a complete feature.
 
 | Phase | Status | Completion criteria |
@@ -45,7 +390,14 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 8 · Travel and memories | Core released | Linked trip budgets, packing, itinerary, bucket list, private photos, vision board and timeline |
 | 9 · Reviews and insights | Core released | Weekly through lifetime reviews, trends, search, reminders and account metadata without passwords |
 | 10 · Companion | Core released | Confirmable natural-language actions, voice, journal questions and optional AI with clear privacy controls |
-| 11 · Release checks | Planned | Physical phone and desktop tests, accessibility, storage limits, recovery rehearsal, security review and release notes |
+| 11A · Preserve data and preview Today | Complete in review | Restore fixtures, undo, stable links and visual approval |
+| 11B · Daily log and work mode | B1–B3 complete in review · B4 implemented, live speech checks open | Quick taps, open items, sleep, shifts and focus |
+| 11C · Household money | C1–C3 complete in review | One-time setup, quick balance updates, future bills and financial history |
+| 11D · Dashboard and appearance | D1–D3 in review | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
+| 11E · Media and flexible trackers | E1–E4 in review · E1 live checks open | Private albums, scrapbook, travel import and calculated fields |
+| 11F · Connected workflows | F1–F4 in review | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
+| 11G · Collaboration | G1 in review, G2 next | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
+| 11H · Release checks | Pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
 
 The online edition is the priority. Existing journal versions remain separate. Desktop and commercial editions are outside this release.
 
@@ -79,7 +431,7 @@ Keep OAuth secrets in Supabase’s provider settings. Never paste them into an i
 
 ## Phase 2 · Completed and verified
 
-Open **Explore → Backup** while signed in with journal access. Download a private, unencrypted JSON copy and store it separately. Version 1 uses a SHA-256 checksum to detect accidental changes. Earlier unversioned exports from this web app receive structural checks only. Imports up to 32 MiB replace the journal after preview and typed confirmation. They cannot change membership. Reset clears journal settings and entries.
+Open **Explore → Backup** while signed in with journal access. Download a private, unencrypted JSON copy and store it separately. Version 1 uses a SHA-256 checksum to detect accidental changes. Earlier unversioned exports from this web app receive structural checks only. The input size limit is 32 MiB. On the review branch, see the A3 checks above before restoring or resetting. Membership stays unchanged.
 
 The database keeps the previous 10 changed versions per user, including changes from restore and reset. Replacing a journal checks the current revision. If a response is interrupted, reload to verify the latest saved version. Run `node test.cjs` for simulated restore, reset, corruption and concurrent-write checks. A rolled-back database test checked retention and isolation with two fictional members.
 
@@ -95,7 +447,7 @@ Members can type DELETE to schedule account removal and cancel in My data for se
 
 ### Photos and migration
 
-Entries accept one JPEG, PNG or WebP up to 5 MB. The app saves a compressed JPEG inside the journal, including in snapshots and exports. Keep original photos separately. Embedded pictures increase storage and sync traffic. File imports are limited to 32 MiB and converted journals to 30 MiB.
+The earlier single-photo version accepts one JPEG, PNG or WebP up to 5 MB. The app saves a compressed JPEG inside the journal, including in snapshots and exports. Keep original photos separately. Embedded pictures increase storage and sync traffic. File imports are limited to 32 MiB and converted journals to 30 MiB.
 
 Use **Explore → Backup → Choose backup** for web exports or the V2 repository’s version 1 my-journal-backup format. Only import your own files. The importer checks structure and checksum, but IDs differ between projects so it cannot verify ownership. It converts journal pages, tasks, events as tasks, memories, vision boards and books. The V2 archive remains downloadable with all unmapped details, including finance and custom trackers. Replacing the journal does not merge entries. Download a current copy first.
 
@@ -220,7 +572,21 @@ Open **Explore → Companion**. Type a message and choose **Ask or preview**. Su
 - Supported English patterns cover income and expenses in journal currency, walking, running, cycling, sleep, reading, one-time tasks, journal notes, memories and bucket list wishes. Use one update per line for complex phrases. Money entries have no account selected. Review account and category details in Money. Reading needs a book with a page total and a unique title or one book in progress.
 - Try “Create a subscription tracker with provider, monthly cost, renewal date and status.” Check the proposed fields and types in the tracker editor before saving.
 - Questions use visible records and built-in rules. Try questions about savings, routines, recent trips, groceries, plant watering, overdue tasks or completed books. Period summaries use calendar dates. Loan estimates count monthly payments at the recorded rate. Search entries is available for other queries.
-- **Voice options** explains browser dictation before microphone use. The browser may process audio through its speech provider. Dictation only fills the message. Read aloud requires a local English voice. Keyboard dictation is an alternative.
+- In the Phase 10 release, **Voice options** explains browser dictation before microphone use. The browser may process audio through its speech provider. Dictation only fills the message. Read aloud requires a local English voice. Keyboard dictation is an alternative.
 - **Optional AI and privacy** provides a manual prompt and accepts a JSON array of supported command strings through Message. The app does not automatically send typed messages or journal records to an external model. Open-ended language interpretation and direct model integration remain outside this release.
 
 All 20 automated test groups passed. Tests covered the five-update example, partial selection, duplicate handling, reading ambiguity, currency, relative dates, hidden sections, question routing, tracker drafts and backup compatibility. [GitHub Pages deployment succeeded](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52503144419). At 390 px the live preview returned four proposed updates and asked for a book title. A suggested question, deselection, editing, tracker draft, voice disclosure and privacy controls were checked. No live updates were saved and the microphone stayed off. Audio recognition, playback, live batch persistence and physical iPhone checks remain open.
+
+
+## Phase 11A · Rehearsal
+
+**Record links.** No accounts or cloud records were migrated. The link upgrade is opt-in in Backup → Review record links. It preserves existing task source IDs, assigns IDs to other records, resolves unique trip, wish and project titles, and asks which matching record to use when there are duplicates. It leaves unmatched labels as text. Finance account and category names still use the existing ledger rules.
+
+1. For a controlled rehearsal, start with a fictional account, close older clients, download a private copy and verify the original backup. Never commit an export to GitHub.
+2. Resolve duplicate titles, compare entry and photo counts, verify your current backup and type UPGRADE only in the intended test environment. The upgrade uses the existing revision check. New exports from upgraded journals use web backup version 2. Previous versions remain readable.
+3. To roll back, use the new reader to restore the verified pre-upgrade backup before reverting the client. Preserve a separate export of any later edits first. A restore replaces the journal. If a response is lost, reload and verify the revision before retrying.
+4. See A3 above for the ten-step undo history, including custom tracker removal. Use the restore workflow for journal replacement or reset.
+
+**Results.** All 21 groups in `node test.cjs` passed, including legacy fixtures, V2 conversion, custom fields, photos, repeated migration, duplicate IDs, invalid references, task links, undo, access changes, failed writes and rollback. An isolated browser fixture used in-memory save and backup adapters. A three-entry upgrade resolved two same-named projects. Deleting and undoing the memory restored exactly one project link. Browser layouts were reviewed at 360, 390, 820 and 1280 CSS pixels.
+
+**Open checks.** The original download attempt timed out. File download and restore on the new branch, real-device and multi-device validation, hosted test-account persistence, and a deployed rollback remain unverified. The approved direction is being applied section by section. No production merge.
