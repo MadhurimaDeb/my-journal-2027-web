@@ -1270,5 +1270,42 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  access='revoked';await assert.rejects(cloudE1(D,user))
  console.log('Passed E1 legacy pictures, private photo references, interrupted upload retry, capacity, cover rules, backup and rehydration')
 }
+{
+ user='demo';identity={user:{id:user}};access='approved';day='2027-03-12';D=structuredClone(fresh);page='Memories';subB2='bookE2';dirty=busy=false
+ const r=makeRow('Memories','Mira',day),other=makeRow('Memories','Other','2026-05-04'),alt=makeRow('Memories','Another',day)
+ const img='data:image/jpeg;base64,AAAA'
+ r._album=[{id:crypto.randomUUID(),src:img,cover:true,alt:'Tulips'}]
+ alt._artE2={...blankE2(),group:'Trips'}
+ D.rows=[r,other,alt]
+ bookE2={owner:user,source:D,type:page,group:'My memories',year:'2027',sheet:1,selected:r}
+ assert.equal(cardsE2().length,1)
+ const a={...blankE2(),x:84,y:26,size:29,turn:-15,zoom:150,left:33,top:71,stamp:'🌷',caption:'<Mira>',image:r._album[0].id}
+ r._artE2=a
+ const html=bookPageE2()
+ assert.match(html,/&lt;Mira&gt;/);assert.doesNotMatch(html,/Another|Other|<Mira>/)
+ assert.equal(bookPageE2(),html)
+ assert.equal(nextSheetE2(Array(6).fill({a}),1,false),2)
+ assert.equal(nextSheetE2([{a:{...a,whole:true}}],1,true),2)
+ assert.equal(nextSheetE2([{a}],1,true),1)
+ for(const bad of [{x:-1},{turn:190},{size:0},{zoom:360},{stamp:'<img>'},{image:'not-an-id'},{caption:5},{extra:0},{sheet:0}]){
+ assert(!validE2({...r,_artE2:{...a,...bad}}))
+ }
+ const full=makeRow('Vision board','Board photograph',day)
+ full._photo=img;full._artE2={...blankE2(),whole:true,caption:''}
+ const project=makeRow('Creator studio','Garden',day)
+ project._artE2={...blankE2(),group:'Spring'}
+ D.rows.push(full,project)
+ checkJournal(D)
+ const saved=await unpackJournal(js(await packJournal(D)))
+ assert.deepEqual(saved,D);assert.equal(saved.rows[3]._artE2.caption,'')
+ assert.equal(groupE2(saved.rows[4]),'Spring')
+ assert.equal(sourceE2(saved.rows[0],a).src,img)
+ const edited=structuredClone(r);delete edited._album
+ assert(setupE2(edited,r,{}));assert.equal(edited._artE2.image,'')
+ bookE2.group='My memories';bookE2.year='2026';assert.equal(cardsE2()[0].r,other)
+ D.hidden=['Memories'];assert.deepEqual(cardsE2(),[])
+ D.hidden=[];user='another';assert.deepEqual(cardsE2(),[])
+ console.log('Passed E2 year and collection boundaries, stable layouts, backup restore, non-destructive crops, captionless photographs and visibility')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
