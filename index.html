@@ -363,6 +363,30 @@ body[data-tone=Dark] .airD3+.creditD3{color:white}
 body[data-tone=Dark] #look .skyB1:not(.moonB1){color:#203936}
 @media(max-width:440px){#studio>.row:last-child button{font-size:13px;padding:7px}#studio>.row:last-child{gap:2px}}
 .albumE1:has(details[open])>figure{display:none}.albumE1 figure{margin:14px 0}.albumE1 figcaption{overflow-wrap:anywhere}.albumE1 summary{cursor:pointer;color:var(--a)}#photoView section{padding:10px;border-radius:14px;border:1px solid var(--b);margin-top:12px}#photoView section img{max-height:165px}#photoView button:disabled{opacity:.55}
+.bookE2{overflow-wrap:anywhere}.barE2{margin-bottom:16px}.barE2 label{max-width:100%;margin:0;min-width:0}.barE2 select{max-width:210px}.barE2 input{width:105px}
+.spreadE2{display:grid;grid-template-columns:minmax(0,1fr) 275px;align-items:start;gap:18px}
+.headingE2{background:#e4ead7;color:#34504a;border-radius:20px 20px 0 0;padding:13px 5%;border:1px solid #d6dac8}
+body .bookE2 .headingE2 small{font:12px system-ui;letter-spacing:2px;color:#54654e}
+#canvasE2{isolation:isolate;container-type:inline-size;position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:0 0 18px 18px;margin-bottom:16px;border:1px solid #d0bda3;background:radial-gradient(#94644428 1px,transparent 1px) 0 0/15px 15px,linear-gradient(95deg,#eddfc5,#fff8e8 8%,#f5e9d4 82%,#fff6e8);box-shadow:0 8px 12px #80503714}
+#canvasE2:before{content:'❧';position:absolute;color:#6a8767aa;right:1%;bottom:0;font:12cqw/1 Georgia;transform:rotate(-26deg)}
+#canvasE2 .paperE2{display:flex;flex-direction:column;position:absolute;align-items:center;touch-action:none;user-select:none;cursor:grab;padding:1.15cqw;background:#fffdf7;color:#453c3c;border-radius:.4cqw;box-shadow:0 .6cqw 1.2cqw #583c3030;transition:none;min-height:0;min-width:0;line-height:1.1}
+#canvasE2 .paperE2:nth-child(3n+2){background:#fbe1df}#canvasE2 .paperE2:nth-child(3n){background:#e6ecd7}
+#canvasE2 .paperE2:not(.wholeE2):before{content:'';position:absolute;top:-1.2cqw;width:36%;height:2.8cqw;background:repeating-linear-gradient(50deg,#bda26380 0 3px,#ffe5ab9c 3px 7px);transform:rotate(-4deg);z-index:1}
+#canvasE2 .wholeE2{inset:0;z-index:-1;width:100%;height:100%;padding:0;cursor:pointer;touch-action:auto}
+#canvasE2 .paperE2[aria-pressed=true]:not(.wholeE2){z-index:2;outline:2px dashed #8f535f;outline-offset:3px}
+#canvasE2 .paperE2:focus-visible{outline:3px solid #137290;outline-offset:-3px}
+.frameE2{display:block;overflow:hidden;width:100%;aspect-ratio:1.36}
+.wholeE2 .frameE2{height:100%}
+.frameE2 img{display:block;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0}
+.captionE2,.wordsE2{font:2.4cqw/1.13 Georgia;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.captionE2{padding-top:1cqw;font-size:2.1cqw}
+.wordsE2{padding:3cqw 1cqw;color:#794559;-webkit-line-clamp:5}
+.wholeE2 .captionE2{position:absolute;bottom:3%;background:#fff8ebed;padding:1cqw}
+.stampE2{position:absolute;right:-1.4cqw;bottom:-1cqw;font-size:5cqw}.wholeE2 .stampE2{right:4%;bottom:4%}
+.emptyE2{text-align:center;color:#715952;font:4cqw Georgia;margin:26% auto}
+.toolsE2{padding:14px}.toolsE2 label{margin:5px 0 9px;min-width:0}.toolsE2 input,.toolsE2 select{min-width:0;max-width:100%}
+.slidersE2{display:grid;gap:0 10px;grid-template-columns:1fr 1fr}.slidersE2 input{padding:0;margin:5px 0;accent-color:var(--a)}.slidersE2 output{font-size:12px;color:var(--a)}
+@media(max-width:920px){.spreadE2{grid-template-columns:minmax(0,1fr)}.barE2 select{max-width:145px}.toolsE2{margin:0}.bookE2 .barE2 button{padding:7px}.barE2 label{font-size:13px}}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -624,6 +648,198 @@ function shiftPin(i,step){
  list.splice(n,1);list.splice(n+step,0,r)
  list.forEach((x,k)=>{x.Position=String(k+1)})
  save()
+}
+
+// Layout coordinates are percentages of a 4:3 sheet. The image remains unchanged.
+const booksE2={'Memories':'Yearly scrapbook','Vision board':'Vision canvas','Creator studio':'Project board'}
+const stampsE2=['','🌷','✨','🌙','🍓','🦋','📌','🌿','♡','☀️']
+const boundsE2={x:[0,100],y:[0,100],size:[14,95],turn:[-180,180],zoom:[100,350],left:[0,100],top:[0,100],sheet:[1,9999]}
+let bookE2
+function blankE2(i=0){
+ return {x:[19,51,81,20,51,82][i%6],y:[27,24,29,74,72,73][i%6],size:28,turn:[-5,3,-3,4,-4,5][i%6],zoom:100,left:50,top:50,sheet:1+Math.floor(i/6),stamp:'',caption:null,group:'',image:'',whole:false}
+}
+function validE2(r){
+ const a=r._artE2
+ return Object.hasOwn(booksE2,r.type)&&a&&Object.keys(a).length===Object.keys(blankE2()).length&&Object.entries(boundsE2).every(([k,[l,h]])=>Number.isInteger(a[k])&&a[k]>=l&&a[k]<=h)&&stampsE2.includes(a.stamp)&&(a.caption===null||typeof a.caption==='string'&&a.caption.length<=240)&&typeof a.group==='string'&&a.group.length<=100&&typeof a.whole==='boolean'&&(!a.whole||!!(r._photo||r._album?.length))&&(a.image===''||a.image==='original'&&!!r._photo||stable11(a.image)&&r._album?.some(p=>p.id===a.image))
+}
+function groupE2(r){return r.type==='Vision board'?r.Board||'My intentions':r._artE2?.group||(r.type==='Memories'?'My memories':'My projects')}
+function picturesE2(r){
+ const all=[...(r._album||[])]
+ if(r._photo)all.push({src:r._photo,id:'original',alt:'Original photo'})
+ return all
+}
+function sourceE2(r,a){
+ const pics=picturesE2(r)
+ return pics.find(p=>p.id===a.image)||pics.find(p=>p.cover)||pics[0]
+}
+function optionsE2(list,v){return list.map(x=>'<option value="'+esc(x)+'" '+(v===x?'selected':'')+'>'+esc(x)+'</option>').join('')}
+function openE2(){
+ if(!admitted()||!visible(page)||!Object.hasOwn(booksE2,page))return
+ const years=rows(page).map(r=>r.Date.slice(0,4)).sort()
+ bookE2={owner:user,source:D,type:page,year:years.includes(day.slice(0,4))?day.slice(0,4):years.at(-1)||day.slice(0,4),group:'',sheet:1,selected:null}
+ subB2='bookE2';render();scrollTo(0,0)
+}
+function activeE2(){return admitted()&&subB2==='bookE2'&&!!bookE2&&bookE2.owner===user&&bookE2.source===D&&page===bookE2.type&&visible(page)}
+function changeE2(key,val){
+ if(!activeE2())return
+ const b=bookE2
+ if(key==='year'){if(!/^[1-9][0-9]{3}$/.test(val))return;b.year=val;b.group=''}
+ if(key==='group')b.group=val
+ b.sheet=key==='sheet'?+val:1;b.selected=null;render()
+}
+function cardsE2(){
+ if(!activeE2())return []
+ const b=bookE2,rs=rows(page).filter(r=>r.Date.startsWith(b.year+'-')&&groupE2(r)===b.group).reverse()
+ if(page==='Vision board')rs.sort(boardOrder)
+ return rs.map((r,i)=>({r,a:r._artE2||blankE2(i),i:D.rows.indexOf(r)}))
+}
+function selectE2(i){
+ if(!activeE2())return
+ bookE2.selected=D.rows[i];render()
+}
+function placeE2(changes){
+ if(!activeE2())return false
+ const cards=cardsE2()
+ if(!changes.length||!changes.every(([r,a])=>cards.some(c=>c.r===r)&&validE2({...r,_artE2:a})))return false
+ const map=new Map(changes)
+ const next=D.rows.map(r=>map.has(r)?{...r,_artE2:map.get(r)}:r)
+ if(new Blob([js({...D,rows:next})]).size>30000000){alert('Free some journal space before saving this layout.');render();return false}
+ for(const [r,a] of changes)r._artE2=a
+ save();return true
+}
+function adjustE2(key,value){
+ const c=cardsE2().find(c=>c.r===bookE2.selected)
+ if(!c)return
+ const a={...c.a,[key]:Object.hasOwn(boundsE2,key)?+value:value}
+ if(key==='whole'&&value){a.turn=0;if(a.caption===null)a.caption=''}
+ if(a.whole&&cardsE2().some(o=>o.r!==c.r&&o.a.whole&&o.a.sheet===a.sheet)){
+ alert('This page already has a full-page photo. Move the piece to another page first.');render();return
+ }
+ if(key==='sheet'&&Number.isInteger(a.sheet)&&a.sheet>=1&&a.sheet<=9999)bookE2.sheet=a.sheet
+ placeE2([[c.r,a]])
+}
+function arrangeE2(random){
+ const cards=cardsE2().filter(c=>c.a.sheet===bookE2.sheet&&!c.a.whole)
+ if(!cards.length)return
+ const order=cards.map((_,i)=>i)
+ if(random)for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ placeE2(cards.map(({r,a},i)=>{
+ const {x,y,turn,size}=blankE2(order[i]),jitter=()=>random?Math.round(Math.random()*6)-3:0
+ return [r,{...a,x:x+jitter(),y:y+jitter(),turn:turn+jitter(),size}]
+ }))
+}
+function nextSheetE2(cards,sheet,whole){
+ const list=cards.filter(c=>c.a.sheet===sheet)
+ if(whole?!list.some(c=>c.a.whole):list.filter(c=>!c.a.whole).length<6)return sheet
+ const used=new Set(cards.map(c=>c.a.sheet))
+ let n=1
+ while(used.has(n)&&n<9999)n++
+ return n
+}
+function addE2(whole=false){
+ if(!activeE2())return
+ const b=bookE2
+ const cards=cardsE2()
+ const sheet=nextSheetE2(cards,b.sheet,whole)
+ edit(page,-1,{Date:b.year===day.slice(0,4)?day:b.year+'-01-01',...(page==='Vision board'?{Board:b.group}:{}),_boardSeed:{group:b.group,sheet,whole}})
+}
+function setupE2(r,old,seed){
+ if(!Object.hasOwn(booksE2,r.type))return true
+ const b=seed._boardSeed
+ if(!old?._artE2&&!b)return true
+ const a=old?._artE2?{...old._artE2}:blankE2(cardsE2().filter(c=>c.a.sheet===b.sheet&&!c.a.whole).length)
+ if(b){
+ a.group=r.type==='Vision board'?'':b.group;a.sheet=b.sheet;a.whole=b.whole
+ if(b.whole){
+ if(!r._album?.length)return alert('Choose a board photograph first.'),false
+ a.turn=0;a.caption='';r.Title=r.Title.trim()||'Board photograph'
+ }
+ }
+ if(!picturesE2(r).some(p=>p.id===a.image))a.image=''
+ if(!picturesE2(r).length)a.whole=false
+ r._artE2=a
+ if((b||old===bookE2?.selected)&&activeE2())Object.assign(bookE2,{year:r.Date.slice(0,4),group:groupE2(r),sheet:a.sheet,selected:r})
+ return validE2(r)
+}
+function posE2(a){
+ return 'left:'+a.x+'%;top:'+a.y+'%;width:'+a.size+'%;transform:translate(-50%,-50%) rotate('+a.turn+'deg)'
+}
+function paperE2({r,a,i},chosen){
+ const p=sourceE2(r,a),caption=a.caption??(r.Caption||r.Title)
+ return '<button type=button id="pinE2'+i+'" class="paperE2 '+(a.whole?'wholeE2':'')+'" style="'+(a.whole?'':posE2(a))+'" aria-label="'+esc(r.Title)+'" aria-pressed="'+chosen+'" onpointerdown="dragE2(event,'+i+')" onclick="selectE2('+i+')" onkeydown="keyE2(event,'+i+')">'+
+ (p?'<span class=frameE2><img alt="'+esc(p.alt)+'" draggable=false src="'+esc(p.src)+'" style="object-position:'+a.left+'% '+a.top+'%;transform-origin:'+a.left+'% '+a.top+'%;transform:scale('+a.zoom/100+') rotate('+(a.whole?a.turn:0)+'deg)"></span>':'<span class=wordsE2>'+esc(r.Affirmation||r.Intention||r.Stage||r.Place||r.Notes||'✧')+'</span>')+
+ (caption?'<span class=captionE2>'+esc(caption)+'</span>':'')+'<span class=stampE2>'+a.stamp+'</span></button>'
+}
+function keyE2(e,i){
+ const shift=e.shiftKey?5:1,dir={ArrowLeft:[-shift,0],ArrowRight:[shift,0],ArrowUp:[0,-shift],ArrowDown:[0,shift]}[e.key]
+ if(!dir)return
+ const c=cardsE2().find(c=>c.i===i)
+ if(!c||c.a.whole)return
+ e.preventDefault();bookE2.selected=c.r
+ const clamp=n=>Math.max(0,Math.min(100,n))
+ placeE2([[c.r,{...c.a,x:clamp(c.a.x+dir[0]),y:clamp(c.a.y+dir[1])}]])
+}
+function dragE2(e,i){
+ const c=cardsE2().find(c=>c.i===i)
+ if(!c||c.a.whole||e.button!==0||!e.isPrimary)return
+ const button=e.currentTarget,rect=button.parentNode.getBoundingClientRect()
+ const move=n=>Math.min(100,Math.max(0,Math.round(n)))
+ let a
+ button.setPointerCapture(e.pointerId)
+ button.onpointermove=t=>{
+ if(t.pointerId!==e.pointerId)return
+ a={...c.a,x:move(c.a.x+100*(t.clientX-e.clientX)/rect.width),y:move(c.a.y+100*(t.clientY-e.clientY)/rect.height)}
+ button.style.cssText=posE2(a)
+ }
+ button.onpointerup=button.onpointercancel=t=>{
+ button.onpointermove=button.onpointerup=button.onpointercancel=null
+ if(t.type==='pointerup'&&a&&activeE2()){bookE2.selected=c.r;placeE2([[c.r,a]])}
+ else button.style.cssText=posE2(c.a)
+ }
+}
+function moveGroupE2(){
+ if(!activeE2())return
+ const c=cardsE2().find(x=>x.r===bookE2.selected)
+ if(!c)return
+ const name=prompt('Move to collection',bookE2.group)?.trim()
+ if(!name||name===bookE2.group)return
+ if(name.length>100)return alert('Use up to 100 characters.')
+ const b=bookE2,old=b.group
+ b.group=name
+ const a={...c.a,group:name,sheet:nextSheetE2(cardsE2(),1,c.a.whole)}
+ b.group=old
+ if(page==='Vision board')return
+ if(placeE2([[c.r,a]])){b.group=name;b.sheet=a.sheet;b.selected=c.r;render()}
+}
+function toolsE2({r,a,i},cards){
+ const p=sourceE2(r,a),pics=picturesE2(r)
+ const slider=(k,label)=>'<label>'+label+' <output>'+a[k]+'</output><input id="rangeE2'+k+'" type=range min="'+boundsE2[k][0]+'" max="'+boundsE2[k][1]+'" value="'+a[k]+'" oninput="this.previousElementSibling.value=this.value" onchange="adjustE2(\''+k+'\',this.value)"></label>'
+ return '<article class=toolsE2><label>Selected piece<select id=chooseE2 onchange="selectE2(+this.value)">'+cards.map(c=>'<option value="'+c.i+'" '+(r===c.r?'selected':'')+'>'+esc(c.r.Title)+'</option>').join('')+'</select></label>'+
+ '<label>Page caption<input id=captionE2 maxlength=240 value="'+esc(a.caption??(r.Caption||r.Title))+'" onchange="adjustE2(\'caption\',this.value)"></label>'+
+ (pics.length>1?'<label>Photo<select id=photoE2 onchange="adjustE2(\'image\',this.value)"><option value="">Cover</option>'+pics.map((p,n)=>'<option value="'+p.id+'" '+(a.image===p.id?'selected':'')+'>'+esc(p.alt||'Photo '+(n+1))+'</option>').join('')+'</select></label>':'')+
+ '<div class=slidersE2>'+(!a.whole?slider('x','Across')+slider('y','Down')+slider('size','Scale'):'')+slider('turn','Rotation')+(p?slider('zoom','Crop zoom')+slider('left','Crop across')+slider('top','Crop down'):'')+'</div>'+
+ '<label>Sticker<select id=stickerE2 onchange="adjustE2(\'stamp\',this.value)"><option value="">None</option>'+optionsE2(stampsE2.slice(1),a.stamp)+'</select></label>'+
+ (p?'<label><input type=checkbox id=wholeE2 '+(a.whole?'checked':'')+' onchange="adjustE2(\'whole\',this.checked)"> Full-page photograph</label>':'')+
+ '<label>Move to page<input type=number id=sheetE2 min=1 max=9999 value="'+a.sheet+'" onchange="if(this.validity.valid&&this.value)adjustE2(\'sheet\',this.value)"></label>'+(page==='Vision board'?'':btn('Move to collection','moveGroupE2()'))+btn('Edit entry','edit(page,'+i+')','on')+'</article>'
+}
+function bookPageE2(){
+ const b=bookE2,list=rows(page).filter(r=>r.Date.startsWith(b.year+'-'))
+ const groups=[...new Set(list.map(groupE2))]
+ if(!groups.includes(b.group))b.group=groups[0]||groupE2({type:page})
+ const all=cardsE2(),sheets=[...new Set(all.map(c=>c.a.sheet))].sort((a,b)=>a-b)
+ if(!sheets.includes(b.sheet))b.sheet=sheets[0]||1
+ const cards=all.filter(c=>c.a.sheet===b.sheet),selected=cards.find(c=>c.r===b.selected)||cards[0]
+ b.selected=selected?.r
+ return '<div class=bookE2><div class=row>'+btn('‹ '+esc(page),'go(page)')+'<small>Changes save automatically</small></div><h1>'+booksE2[page]+'</h1><div class="row barE2"><label>Year<input type=number min=1000 max=9999 value="'+b.year+'" onchange="changeE2(\'year\',this.value)"></label><label>Collection<select onchange="changeE2(\'group\',this.value)">'+optionsE2(groups.length?groups:[b.group],b.group)+'</select></label><label>Page<select onchange="changeE2(\'sheet\',this.value)">'+optionsE2(sheets.length?sheets:[1],b.sheet)+'</select></label>'+btn('New collection','newE2()','on')+btn('Add piece','addE2()','primary')+btn('Full-page photo','addE2(true)','on')+'</div>'+
+ '<div class=spreadE2><div><div class=headingE2><small>'+b.year+'　 /　 '+String(b.sheet).padStart(2,'0')+'</small><h2>'+esc(b.group)+'</h2></div><div id=canvasE2>'+cards.map(c=>paperE2(c,c.r===b.selected)).join('')+(cards.length?'':'<div class=emptyE2>✿<br>Start with a photo or a note.</div>')+'</div>'+
+ (cards.length?'<div class=row>'+btn('Reshuffle','arrangeE2(true)','on')+btn('Tidy layout','arrangeE2(false)')+'</div><small>Drag pieces or use arrow keys. Hold Shift for larger moves. Crop controls change only this page.</small>':'')+'</div>'+(selected?toolsE2(selected,cards):'')+'</div></div>'
+}
+function newE2(){
+ const name=prompt('Collection name')
+ if(!name?.trim()||!activeE2())return
+ if(name.trim().length>100)return alert('Use up to 100 characters.')
+ const b=bookE2
+ edit(page,-1,{Date:b.year===day.slice(0,4)?day:b.year+'-01-01',...(page==='Vision board'?{Board:name.trim()}:{}),_boardSeed:{group:name.trim(),sheet:1,whole:false}})
 }
 
 function journeyFilter(){
@@ -2114,7 +2330,7 @@ async function permission(){
  if(error||!['owner','approved','locked','pending','declined','revoked'].includes(data))throw Error('Cannot verify access. Reconnect and try again.')
  return data
 }
-function limited(){knownE1.clear();draftC1=null;
+function limited(){bookE2=null;knownE1.clear();draftC1=null;
  applyD3(defaultsD3(),'Rose',null,0)
  if(document.body.dataset)for(const k of ['size','mode','motion','font','tone'])delete document.body.dataset[k]
  pauseD3?.disconnect();subB2='';
@@ -2704,7 +2920,7 @@ function edit(t,i=-1,seed={}){
  fields+=field('Expense pattern',r._c3?.expense||'Unclassified',['Unclassified','Fixed','Variable'])+'<label><input name=extraC3 type=checkbox '+(r.extraC3||r._c3?.extra?'checked':'')+'> Extra loan principal payment</label><small>For prepayments choose Loan payment. Enter the entire extra amount as principal. This leaves the scheduled instalment due.</small>'
  }
  if(old&&seriesKindC3(old))fields+='<p>These are opening values. Use Financial history for later changes. Correcting an opening value affects earlier reports.</p>'
- form(r._investC1?'Scheduled investment':t,(Object.hasOwn(travelHelp,t)?'<p>'+esc(travelHelp[t])+'</p>':'')+(Object.hasOwn(growHelp,t)?'<p>'+esc(growHelp[t])+'</p>':'')+(Object.hasOwn(lifeHelp,t)?'<p>'+esc(lifeHelp[t])+'</p>':'')+(Object.hasOwn(financeHelp,t)?'<p>'+esc(financeHelp[t])+'</p>':'')+(t==='Accounts'?'<p>Use Date for creation, Updated for the last change and Review for the next reminder. Never enter passwords, secret keys or recovery codes.</p>':'')+field('Title',r.Title,'text',true)+field('Date',r.Date,'date',true)+fields+eventOptions(t,r)+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Entry photos · up to 10, 5 MB each<input id=entryPhoto multiple type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div>'+(old?btn('Delete','removeRow('+i+')'):''),
+ form(r._investC1?'Scheduled investment':t,(Object.hasOwn(travelHelp,t)?'<p>'+esc(travelHelp[t])+'</p>':'')+(Object.hasOwn(growHelp,t)?'<p>'+esc(growHelp[t])+'</p>':'')+(Object.hasOwn(lifeHelp,t)?'<p>'+esc(lifeHelp[t])+'</p>':'')+(Object.hasOwn(financeHelp,t)?'<p>'+esc(financeHelp[t])+'</p>':'')+(t==='Accounts'?'<p>Use Date for creation, Updated for the last change and Review for the next reminder. Never enter passwords, secret keys or recovery codes.</p>':'')+(seed._boardSeed?.whole?field('Title',r.Title).replace('>Title<','>Title (optional)<'):field('Title',r.Title,'text',true))+field('Date',r.Date,'date',true)+fields+eventOptions(t,r)+planFields(t,r)+'<label>Notes<textarea name=Notes>'+esc(r.Notes)+'</textarea></label><label>Entry photos · up to 10, 5 MB each<input id=entryPhoto multiple type=file accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div>'+(old?btn('Delete','removeRow('+i+')'):''),
  (x,f)=>{if(scheduled({type:t})&&!prepareEvent(x,old,{...seed,selectedDays:f.getAll("weekday").map(Number)}))return false
  if(scheduled({type:t})&&!readPlan(x,f,old))return alert('Check end date and finish time.'),false
  if(t==='Reading'&&+x['Total pages']&&+x['Current page']>+x['Total pages'])return alert('Check the page count.'),false
@@ -2731,6 +2947,7 @@ function edit(t,i=-1,seed={}){
  cardDatesC2(record,record['Issue date'],record['Unbilled payment date'])
  delete record['Issue date'];delete record['Unbilled payment date']
  }
+ if(seed._boardSeed?.whole&&!record.Title.trim())record.Title='Board photograph'
  const problem=prepareTrip(record,old)||prepareGrow(record,old)||lifeError(record)||financeError(record,old)
  if(problem)return alert(problem),false
  if(['Money','Settlements','Shared'].includes(t)&&rows(t).some(v=>v!==old&&v.Date===record.Date&&moneyKey(v.Title)===moneyKey(record.Title)&&cents(v.Amount)===cents(record.Amount)&&v.Kind===record.Kind)&&!confirm('A similar entry exists. Save another copy?'))return false
@@ -2746,6 +2963,7 @@ function edit(t,i=-1,seed={}){
  record._album=photo.items
  if(!capacityE1({...D,rows:[...D.rows.filter(x=>x!==old),record]}))return alert('Photo or backup limit reached. Remove an image and retry.'),false
  }
+ if(!setupE2(record,old,seed))return false
  let closings=[]
  if(adjustClosing){
  try{closings=afterCloseC2(record)}catch(e){alert(e.message);return false}
@@ -3346,7 +3564,7 @@ function toggle(i,d){let r=D.rows[i];if(r.type==='Learning'){studyToggle(r);save
 const cash=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:D.currency}).format(n),sum=(rs,k)=>rs.reduce((n,r)=>n+(+r[k]||0),0),expenses=rs=>sum(rs.filter(r=>r.Kind==='Expense'),'Amount')
 function item(r,full=false,occurrence){
  let i=D.rows.indexOf(r),d=occurrence||(due(r,day)?day:startDay(r)),done=r.type==='Learning'?studyComplete(r):r.done.includes(d),check=!skipped(r,d)&&(!scheduled(r)||noDate(r)||due(r,d))&&['Tasks','Rituals','Learning'].includes(r.type)
- let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_album','_plan','_event','_uid','_refs','_sessions','_ticks','_sleepB2','_daysB2','_investC1','_cycleC2','_c3'].includes(k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
+ let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_album','_artE2','_plan','_event','_uid','_refs','_sessions','_ticks','_sleepB2','_daysB2','_investC1','_cycleC2','_c3'].includes(k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
  let out='<div class="row item">'+(check?btn(done?'✓':'','toggle('+i+','+js(d)+')','check').replace('<button ','<button aria-label="'+(done?'Undo completion':'Mark complete')+'" '):'')+btn('<strong>'+esc(r.Title)+'</strong><br><small>'+info+'</small>','edit('+js(r.type)+','+i+')','grow '+(done?'done':''))+'</div>'
  if(!full)return out
  let extra=careHistory(r)+financeDetail(r,i)+lifeDetail(r,i),pair={Reading:['Current page','Total pages'],'Bucket list':['Completed','Target']}[r.type]
@@ -3377,7 +3595,7 @@ const month=()=>day.slice(0,7),monthRows=()=>D.rows.filter(r=>r.Date.startsWith(
 // Device choices only. Never write journal records to local storage.
 let homeB1='today',prefsB1={},doneOpenB1=false,skipOpenB1=false
 const lateB1=new WeakMap()
-function startB1(){textD2=false;lensD1='all';pixelsD1=false;periodD1='Month';draftC1=null;;subB2='';
+function startB1(){bookE2=null;textD2=false;lensD1='all';pixelsD1=false;periodD1='Month';draftC1=null;;subB2='';
  prefsB1={}
  try{const p=JSON.parse(window.localStorage.getItem('journal.home.'+user))
  if(p&&typeof p==='object')prefsB1={start:['today','year'].includes(p.start)?p.start:'auto',...(['meadow','lake'].includes(p.scene)?{scene:p.scene}:{}),compact:p.compact===true,late:p.late!==false}
@@ -4633,6 +4851,7 @@ function checkJournal(j){
  let specs=schemas.get(r.type).split('|')
  const original=r.type==='Accounts'?4:r.type==='Money'?5:originalFinance[r.type]||oldLife[r.type]||growBase[r.type]||travelBase[r.type]
  if(original&&specs.slice(original).every(s=>!Object.hasOwn(r,s.split(/[@=#]/)[0])))specs=specs.slice(0,original)
+ check(!Object.hasOwn(r,'_artE2')||validE2(r))
  check(!Object.hasOwn(r,'_album')||validAlbumE1(r._album))
  check(!Object.hasOwn(r,'_photo')||validPhoto(r._photo))
  if(Object.hasOwn(r,'_plan')){
@@ -4661,7 +4880,7 @@ function checkJournal(j){
  check(['Reading','Hobbies'].includes(r.type)&&Array.isArray(r._sessions)&&r._sessions.every(v=>v&&Object.keys(v).length===3&&date(v.date)&&Number.isSafeInteger(v.amount)&&v.amount>0&&str(v.note)))
  if(r.type==='Reading')check(sessionTotal(r)<=+r['Current page']&&r._sessions.every((v,i)=>!i||v.date>=r._sessions[i-1].date))
  }
- check(Object.keys(r).length===5+specs.length+(r._c3?1:0)+(r._cycleC2?1:0)+(r._investC1?1:0)+(r._sleepB2?1:0)+(r._daysB2?1:0)+(r._ticks?1:0)+(r._sessions?1:0)+(j.linkVersion===1&&r._refs?1:0)+(r._uid?1:0)+(r._event?1:0)+(r._album?1:0)+(r._photo?1:0)+(r._plan?1:0))
+ check(Object.keys(r).length===5+specs.length+(r._c3?1:0)+(r._cycleC2?1:0)+(r._investC1?1:0)+(r._sleepB2?1:0)+(r._daysB2?1:0)+(r._ticks?1:0)+(r._sessions?1:0)+(j.linkVersion===1&&r._refs?1:0)+(r._uid?1:0)+(r._event?1:0)+(r._artE2?1:0)+(r._album?1:0)+(r._photo?1:0)+(r._plan?1:0))
  for(const s of specs){
  const [k,opts]=s.split(/[@=#]/),v=r[k]
  check(str(v))
@@ -5511,6 +5730,7 @@ function listen10(){
 
 function view(){
  if(!admitted())return ""
+ if(activeE2())return bookPageE2()
  if(page==='Money'&&allowC1()){
  if(subB2==='historyC3')return historyPageC3()
  if(subB2==='flowC2')return flowPageC2()
@@ -5522,6 +5742,7 @@ function view(){
  subB2='' 
  if(page==='Today')return dashboard()
  let rs=rows(page).sort((a,b)=>b.Date.localeCompare(a.Date)),out='<div class=row><h1>'+esc(page)+'</h1><span class=push></span>'+(schema(page)?add(page):'')+'</div>'
+ if(Object.hasOwn(booksE2,page))out+='<div class=row>'+btn(booksE2[page],'openE2()','primary')+'<small>Arrange photos and notes by year</small></div>'
  if(['Calendar','Money'].includes(page))out+='<div class=row>'+btn('‹','nextMonth(-1)')+'<h2>'+fmt(day,{month:'long',year:'numeric'})+'</h2>'+btn('›','nextMonth(1)')+'</div><br>'
  if(page==='Calendar')return out+calendar()+workStrip()+agenda()+upcoming()
  if(Object.hasOwn(travelBase,page))return out+(page==='Bucket list'?progressD2(page):'')+journeyPanel(page,rs)
@@ -5554,11 +5775,13 @@ function render(){
  document.body.dataset.size=D.profile?.size||''
  }
 
+ const focusE2=activeE2()&&document.activeElement?.id
  const rail=$('head'),top=rail.scrollTop
  rail.innerHTML=headerB1();rail.scrollTop=top
 
  app.innerHTML=(dirty&&!busy?'<div class=row>'+btn('Export','backup()')+btn('Retry','sync()')+'</div>':'')+(subB2!=='workB3'&&['Calendar','Tasks'].includes(page)?voiceButton11():'')+undoBar11()+undoBarB2()+dataNotice()+promptsB3()+view()
  drawB1();tick()
+ if(focusE2&&/E2/.test(focusE2))$(focusE2)?.focus({preventScroll:true})
 }
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{
  if(admitted()&&lookD3().tone==='Device')applyD3(lookD3(),D.theme,D.profile,dt(day).getMonth())
