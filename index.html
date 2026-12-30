@@ -407,6 +407,18 @@ body .postE3 span small{color:#fff3d8;letter-spacing:.08em}
 .travelE3 input[type=checkbox],.billE3 input{accent-color:var(--a);height:18px;width:18px;vertical-align:middle}
 .travelE3 summary{color:var(--a);cursor:pointer}
 @media(max-width:780px){.heroE3,.columnsE3{grid-template-columns:minmax(0,1fr)}.heroE3{gap:20px}.travelE3 button{padding:9px}.travelE3 .postE3{padding:0}.postE3 strong{font-size:26px}}
+dialog:has(#builder){width:min(780px,98%);background:var(--paper);color:inherit}#builder pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--b);padding:14px;border-radius:14px;font-size:13px}#builder textarea[name=description]{min-height:60px;height:72px}#builder textarea[name=spec]{font:15px/1.6 monospace}#builder summary,.trendsE4 summary{cursor:pointer;color:var(--a);padding:10px 0}
+.calcE4,.logE4{background:var(--paper);border:1px solid var(--b);border-radius:16px;margin:12px 0;padding:14px;overflow-wrap:anywhere}.calcE4 output{float:right;color:var(--a);font-weight:bold}.calcE4 small{display:block;clear:both}.logE4 .row{padding:4px 0}.logE4 button{margin:6px 5px 0 0}
+.trendsE4{margin:15px 0;padding:clamp(14px,3vw,30px);background:linear-gradient(130deg,var(--paper),var(--b));border:1px solid var(--b)}
+.trendsE4 label{flex:1 1 145px;min-width:0;margin:6px 0}.trendsE4 select{max-width:100%}.trendsE4 .statsE4{justify-content:space-around;align-items:flex-start;margin:16px 0;gap:10px}
+.statsE4>div{flex:1;min-width:70px}.statsE4 h2{color:var(--a);font-size:clamp(19px,3vw,32px)}
+.plotE4{display:block;width:100%;max-height:260px;background:var(--paper);border-radius:16px}
+.trendsE4 details .row{border-top:1px solid var(--b)}.trendsE4 button{overflow-wrap:anywhere;max-width:100%}
+.headE4{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0;padding:8px 4%;background:linear-gradient(120deg,var(--b),var(--paper));border-radius:23px;overflow-wrap:anywhere}
+.headE4 svg{width:clamp(98px,24%,215px);flex-shrink:0}.headE4 p{max-width:58ch;margin:8px 0}
+.chartE4{display:grid;grid-template-columns:minmax(40px,auto) 1fr;grid-template-rows:1fr 1fr;align-items:start;gap:0 9px}
+.chartE4 .plotE4{grid-column:2;grid-row:1/3;align-self:center}.chartE4 small{grid-column:1;padding-top:8px;max-width:92px}.chartE4 small+small{align-self:end;padding:0 0 8px}
+@media(max-width:540px){.headE4{display:block;position:relative;padding:14px}.headE4 svg{width:90px;position:absolute;top:8px;right:10px}.headE4 .row{padding-right:96px}.headE4 p{font-size:14px}.trendsE4 label{flex-basis:115px}}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -1178,50 +1190,149 @@ function ideaPrompt(i){
  const r=D.rows[i]
  modal('Draft a prompt','<p>Review and copy this template if you want to use it elsewhere. Nothing is sent automatically.</p><textarea readonly onclick="this.select()">'+esc('Suggest five distinct content ideas for '+(r?.Platform||'my audience')+' about '+(r?.Title||'[topic]')+'. Return a JSON array only. Each object needs a title, platform, format, script, caption and shotList. Use plain strings.')+'</textarea>')
 }
-const fieldCodes={text:'',number:'#',date:'@date',status:'=Planned,Active,Completed,Paused',checkbox:'=No,Yes'}
+const fieldCodes={text:'',number:'#',date:'@date',status:'=Planned,Active,Completed,Paused',checkbox:'=No,Yes',choice:'@choice:',formula:'@formula:',progress:'@progress:',link:'@link',repeat:'@repeat'}
+const cyclesE4=['Once','Daily','Weekdays','Weekly','Monthly','Yearly']
+const computedE4=x=>['formula','progress'].includes(x.type)
+const numericE4=x=>x.type==='number'||computedE4(x)
 function parseSpec(s){
  const label=s.split(/[@=#]/)[0],suffix=s.slice(label.length)
- const type=Object.keys(fieldCodes).find(k=>fieldCodes[k]===suffix)
+ const type=Object.keys(fieldCodes).find(k=>fieldCodes[k].endsWith(':')?suffix.startsWith(fieldCodes[k]):fieldCodes[k]===suffix)
  if(!type||!/^[A-Za-z][A-Za-z0-9 ]*$/.test(label)||['Title','Date','Notes','type','done','Repeat','Kind','Amount','constructor'].includes(label))throw Error('Use distinct field names beginning with a letter. Title, Date and Notes are already included.')
- return {label,type}
+ const x={label,type},arg=suffix.slice(fieldCodes[type].length)
+ if(type==='choice'){
+ const options=arg.split(',').map(v=>v.trim())
+ if(options.length<2||options.length>30||options.some(v=>!v||v.length>60||/[|@=#:\r\n]/.test(v))||new Set(options.map(moneyKey)).size!==options.length)throw Error('Give '+label+' 2–30 distinct choices, separated by commas.')
+ x.options=options
+ }
+ if(computedE4(x))x.expression=arg
+ return x
 }
-function validateFields(fields){
- const specs=fields.split('|').map(parseSpec)
- if(new Set(specs.map(s=>s.label)).size!==specs.length)throw Error('Field names must be unique.')
- return specs
+// Parse a bounded arithmetic grammar into operations. No property access or calls.
+function expressionE4(raw){
+ if(typeof raw!=='string'||!raw.trim()||raw.length>240)throw Error('Use a formula of 1–240 characters.')
+ const tokens=[],lex=/\s+|\[[A-Za-z][A-Za-z0-9 ]*\]|\d+(?:\.\d+)?|[()+*/-]/y
+ for(let i=0;i<raw.length;){
+ lex.lastIndex=i
+ const m=lex.exec(raw)
+ if(!m)throw Error('Use [Field name], numbers, parentheses and + − * / only.')
+ if(m[0].trim())tokens.push(m[0])
+ i=lex.lastIndex
+ }
+ let pos=0
+ const refs=new Set()
+ const fail=()=>{throw Error('Check the formula operators and parentheses.')}
+ function atom(){
+ const tok=tokens[pos++]
+ if(!tok)fail()
+ if(tok==='-'){const a=atom();return read=>{const n=a(read);return n===null?null:-n}}
+ if(tok==='('){const inner=add();if(tokens[pos++]!==')')fail();return inner}
+ if(tok[0]==='['){const k=tok.slice(1,-1);refs.add(k);return read=>read(k)}
+ if(!Number.isFinite(Number(tok)))fail()
+ return ()=>Number(tok)
+ }
+ function chain(next,ops){
+ let node=next()
+ while(ops.includes(tokens[pos])){
+ const op=tokens[pos++],left=node,right=next()
+ node=read=>{
+ const a=left(read),b=right(read)
+ if(a===null||b===null||op==='/'&&b===0)return null
+ const n=op==='+'?a+b:op==='-'?a-b:op==='*'?a*b:a/b
+ return Number.isFinite(n)?n:null
+ }
+ }
+ return node
+ }
+ function product(){return chain(atom,['*','/'])}
+ function add(){return chain(product,['+','-'])}
+ const run=add()
+ if(pos!==tokens.length)fail()
+ return {refs,run}
+}
+function compileE4(fields){
+ const specs=fields.split('|').map(parseSpec),map=new Map(specs.map(x=>[x.label,x]))
+ if(map.size!==specs.length)throw Error('Field names must be unique.')
+ if(specs.filter(x=>x.type==='repeat').length>1)throw Error('Use one repeat field per tracker.')
+ const formulas=new Map(),visiting=new Set()
+ function visit(key){
+ const spec=map.get(key)
+ if(!spec||!numericE4(spec))throw Error('Unknown or non-numeric field ['+key+'].')
+ if(!computedE4(spec)||formulas.has(key))return
+ if(visiting.has(key))throw Error('Circular formula involving '+key+'.')
+ if(visiting.size>=60)throw Error('Too many formula dependencies.')
+ visiting.add(key)
+ const node=expressionE4(spec.expression)
+ node.refs.forEach(visit)
+ visiting.delete(key);formulas.set(key,node)
+ }
+ specs.filter(computedE4).forEach(x=>visit(x.label))
+ function values(r){
+ const result=new Map()
+ for(const s of specs)if(s.type==='number'){
+ const raw=r[s.label]
+ result.set(s.label,typeof raw==='string'&&raw.trim()&&Number.isFinite(+raw)?+raw:null)
+ }
+ for(const [k,node] of formulas)result.set(k,node.run(key=>result.get(key)))
+ return result
+ }
+ return {specs,values}
+}
+function validateFields(fields){return compileE4(fields).specs}
+function encodeE4(x){
+ if(!x||typeof x.label!=='string'||typeof x.type!=='string'||!Object.hasOwn(fieldCodes,x.type)||/[|@=#]/.test(x.label))throw Error('Each field needs a label and supported type.')
+ let arg=''
+ if(computedE4(x)){
+ expressionE4(x.expression);arg=x.expression
+ }else if(x.type==='choice'){
+ if(!Array.isArray(x.options)||x.options.some(v=>typeof v!=='string'||v.includes(',')))throw Error('Supply a list of choices.')
+ arg=x.options.map(v=>v.trim()).join(',')
+ }
+ if(Object.keys(x).length!==(computedE4(x)||x.type==='choice'?3:2)||/[|@=#\r\n]/.test(arg))throw Error('Check extra field settings.')
+ return x.label.trim()+fieldCodes[x.type]+arg
 }
 function trackerSpec(data,existing){
- if(!data||typeof data.title!=='string'||!Array.isArray(data.fields)||!data.fields.length||data.fields.length>60||Object.keys(data).some(k=>!['title','fields','description'].includes(k))||data.description!==undefined&&typeof data.description!=='string')throw Error('Provide a title and 1–60 fields.')
+ if(!data||typeof data.title!=='string'||!Array.isArray(data.fields)||!data.fields.length||data.fields.length>60||Object.keys(data).some(k=>!['title','fields','description'].includes(k))||data.description!==undefined&&(typeof data.description!=='string'||data.description.length>2000))throw Error('Provide a title and 1–60 fields. Descriptions can be up to 2,000 characters.')
  const name=data.title.trim()
  if(!name||name.length>100||name in types||all().some(t=>t!==existing&&moneyKey(t)===moneyKey(name)))throw Error('Choose a unique tracker name.')
- const fields=data.fields.map(x=>{
- if(!x||typeof x.label!=='string'||typeof x.type!=='string'||!Object.hasOwn(fieldCodes,x.type)||Object.keys(x).length!==2||/[|@=#]/.test(x.label))throw Error('Each field needs a label and supported type.')
- return x.label.trim()+fieldCodes[x.type]
- }).join('|')
+ const fields=data.fields.map(encodeE4).join('|')
  validateFields(fields)
- return {name,fields}
+ return {name,fields,...(data.description?{description:data.description}:{})}
 }
-function trackerDefinition(c){return {title:c.name,fields:validateFields(c.fields)}}
+function trackerDefinition(c){return {title:c.name,fields:validateFields(c.fields),...(c.description?{description:c.description}:{})}}
+function fieldLineE4(line){
+ const [label,kind='text',arg,...extra]=line.split(':').map(v=>v.trim())
+ const x={label,type:kind.toLowerCase()}
+ if(extra.length)throw Error('Use Name: type: settings.')
+ if(x.type==='choice')x.options=(arg||'').split(',').map(v=>v.trim())
+ else if(computedE4(x))x.expression=arg||''
+ else if(arg!==undefined)throw Error('Unexpected settings for '+label+'.')
+ return x
+}
+function formatE4(x){return x.label+': '+x.type+(x.options?': '+x.options.join(', '):x.expression?': '+x.expression:'')}
+const readingE4={title:'Reading journey',description:'Log a new check-in for each reading day. Keep the same book title to follow its progress.',fields:['Pages read: number','Total pages: number','Progress: progress: [Pages read] / [Total pages] * 100','Format: choice: Paperback, Digital, Audio','Check in: repeat','Related entry: link'].map(fieldLineE4)}
+function evolveE4(old,c,entries){
+ const next=validateFields(c.fields)
+ if(entries.length)for(const prior of validateFields(old.fields)){
+ const x=next.find(s=>s.label===prior.label)
+ if(!x||x.type!==prior.type)throw Error('Keep the names and types of fields with history.')
+ if(x.type==='choice'&&entries.some(r=>r[x.label]&&!x.options.includes(r[x.label])))throw Error('A saved entry still uses a choice you removed.')
+ }
+ for(const r of entries){
+ r.type=c.name
+ for(const x of next)if(!Object.hasOwn(r,x.label))r[x.label]=({status:'Planned',checkbox:'No',repeat:'Once'})[x.type]||''
+ }
+}
 function trackerBuilder(i=-1,duplicate=false,draft=null){
  const old=D.custom[i],spec=old?trackerDefinition(old):draft||{title:'',fields:[]}
- modal(duplicate?'Duplicate structure':old?'Edit tracker':'Create tracker','<form id=builder>'+field('Name',spec.title+(duplicate?' copy':''),'text',true)+'<p>Every entry includes Title, Date, Notes and an optional photo. Add one field per line as Name: type. Supported types are text, number, date, status and checkbox.</p><label>Fields<textarea required name=spec placeholder="Distance: number&#10;Renewal: date&#10;Stage: status">'+esc(spec.fields.map(x=>x.label+': '+x.type).join('\n'))+'</textarea></label><small>Move lines to reorder fields. With saved entries, keep existing names and types.</small><p role=status id=builderError></p><button class=primary>Save tracker</button></form>')
+ modal(duplicate?'Duplicate structure':old?'Edit tracker':'Create tracker','<form id=builder>'+field('Name',spec.title+(duplicate?' copy':''),'text',true)+'<label>Description<textarea name=description maxlength=2000>'+esc(spec.description||'')+'</textarea></label><p>Title, date, notes and photos are included. Write one field per line.</p><details open><summary>Field examples</summary><p>Use text, number, date, status, checkbox, choice, link, repeat, formula or progress. Progress uses percentages.</p><pre>'+esc(readingE4.fields.map(formatE4).join('\n'))+'\nRemaining: formula: [Total pages] - [Pages read]</pre></details><label>Fields<textarea required name=spec rows=8 placeholder="Distance: number&#10;Renewal: date&#10;Stage: status">'+esc(spec.fields.map(formatE4).join('\n'))+'</textarea></label><small>Reorder lines or add fields. Changed formulas recalculate the entire history. Keep any choices already in use.</small><p role=status id=builderError></p><button class=primary>Save tracker</button></form>')
  $('builder').onsubmit=e=>{
  e.preventDefault()
  try{
  const f=new FormData(e.target)
- const fields=f.get('spec').split('\n').filter(x=>x.trim()).map(line=>{
- const [label,type='text',...rest]=line.split(':')
- if(rest.length)throw Error('Use one colon per line.')
- return {label:label.trim(),type:type.trim().toLowerCase()}
- })
- const c=trackerSpec({title:f.get('Name'),fields},duplicate?null:old?.name)
+ const fields=f.get('spec').split('\n').filter(x=>x.trim()).map(fieldLineE4)
+ const c=trackerSpec({title:f.get('Name'),description:f.get('description').trim(),fields},duplicate?null:old?.name)
  if(old&&!duplicate){
- const entries=rows(old.name)
- if(entries.length&&old.fields.split('|').some(k=>!c.fields.split('|').includes(k)))throw Error('Keep all fields containing historical entries.')
- for(const r of entries){
- r.type=c.name
- for(const x of fields)if(!Object.hasOwn(r,x.label))r[x.label]=fieldCodes[x.type].startsWith('=')?fieldCodes[x.type].slice(1).split(',')[0]:''
- }
+ evolveE4(old,c,rows(old.name))
  D.hidden=D.hidden.map(t=>t===old.name?c.name:t)
  D.custom[i]=c
  }else D.custom.push(c)
@@ -1229,11 +1340,131 @@ function trackerBuilder(i=-1,duplicate=false,draft=null){
  }catch(err){$('builderError').textContent=err.message}
  }
 }
+function customE4(r){return D.custom.find(c=>c.name===r.type)}
+function linkedE4(id){return id&&D.rows.find(x=>x._uid===id&&visible(x.type))}
+function controlE4(x,r,old,targets){
+ const k=x.label,v=r[k]||''
+ if(computedE4(x))return '<div class=calcE4><b>'+esc(k)+'</b><output data-field="'+esc(k)+'">No value</output><small>'+esc(x.expression)+'</small></div>'
+ if(x.type==='choice')return field(k,v,['',...x.options])
+ if(x.type==='repeat')return field(k,v||'Once',cyclesE4)
+ if(x.type==='link'){
+ return '<label>'+esc(k)+'<select name="'+esc(k)+'"><option value="">No link</option>'+(v&&!linkedE4(v)?'<option selected value="'+esc(v)+'">Unavailable entry</option>':'')+Array.from(targets,([id,t])=>'<option value="'+id+'" '+(id===v?'selected':'')+'>'+esc(t.type+' · '+t.Title+' · '+t.Date)+'</option>').join('')+'</select></label>'
+ }
+ return ''
+}
+function liveE4(t){
+ const f=$('details'),engine=compileE4(schema(t))
+ if(!f?.addEventListener)return
+ const update=()=>{
+ const values=engine.values(Object.fromEntries(new FormData(f)))
+ f.querySelectorAll('[data-field]').forEach(o=>{const k=o.dataset.field;o.textContent=showE4(values.get(k),engine.specs.find(x=>x.label===k))})
+ }
+ f.addEventListener('input',update);update()
+}
+function showE4(n,x){
+ if(!Number.isFinite(n))return 'No value'
+ return Number(n.toFixed(2))+(x.type==='progress'?'%':'')
+}
+function validValueE4(x,v){
+ if(computedE4(x))return v===''
+ if(x.type==='choice')return v===''||x.options.includes(v)
+ if(x.type==='repeat')return cyclesE4.includes(v)
+ if(x.type==='link')return !v||stable11(v)
+ return true
+}
+function repeatE4(r,d){
+ const c=customE4(r)
+ if(!c||!c.fields.includes('@repeat')||d<=r.Date)return false
+ const key=c.fields.split('|').find(s=>s.endsWith('@repeat'))?.split('@')[0],mode=r[key]
+ if(!mode||mode==='Once')return false
+ const a=dt(r.Date),b=dt(d),last=new Date(b.getFullYear(),b.getMonth()+1,0).getDate()
+ const hit=mode==='Daily'||mode==='Weekdays'&&![0,6].includes(b.getDay())||mode==='Weekly'&&a.getDay()===b.getDay()||(['Monthly','Yearly'].includes(mode)&&(mode==='Monthly'||a.getMonth()===b.getMonth())&&Math.min(a.getDate(),last)===b.getDate())
+ return hit&&!D.rows.some(x=>x.type===r.type&&x.Date===d&&moneyKey(x.Title)===moneyKey(r.Title))
+}
+function againE4(i,d){
+ const r=D.rows[i],c=r&&customE4(r)
+ if(!c||!visible(r.type)||!admitted())return
+ const seed={Title:r.Title,Date:d}
+ for(const x of validateFields(c.fields)){
+ if(['choice','link','status'].includes(x.type))seed[x.label]=r[x.label]
+ if(x.type==='repeat')seed[x.label]='Once'
+ }
+ edit(r.type,-1,seed)
+}
+function customCardE4(r,i,c){
+ const engine=compileE4(c.fields),data=engine.values(r)
+ return '<div class=logE4>'+engine.specs.map(x=>{
+ const k=x.label,v=r[k],n=data.get(k)
+ if(x.type==='link'){
+ const parent=linkedE4(v)
+ return !v?'':parent?btn(esc(k+' · '+parent.Title),'edit('+js(parent.type)+','+D.rows.indexOf(parent)+')','on'):'<small>Linked entry unavailable</small>'
+ }
+ if(!v&&!computedE4(x)||x.type==='repeat'&&v==='Once')return ''
+ return '<div class=row><span>'+esc(k)+'</span><b class=push>'+esc(numericE4(x)?showE4(n,x):v)+'</b></div>'+(x.type==='progress'&&Number.isFinite(n)?'<progress aria-label="'+esc(k)+'" value="'+Math.min(100,Math.max(0,n))+'" max="100"></progress>':'')
+ }).join('')+btn('Log again','againE4('+i+',now())','on')+'</div>'
+}
+function plotE4(series,style,x){
+ const points=series.slice(-24),numbers=points.map(p=>p.value).filter(Number.isFinite)
+ if(!numbers.length)return '<p>Add numeric values to see a chart. Blank values and divisions by zero stay empty.</p>'
+ const lo=Math.min(0,...numbers),hi=Math.max(0,...numbers,x.type==='progress'?100:0),step=600/points.length
+ const scale=Math.max(Math.abs(lo),Math.abs(hi))||1,y=v=>150-130*((v/scale-lo/scale)/((hi/scale-lo/scale)||1)),pos=i=>20+(i+.5)*step
+ return '<div class=chartE4><small>'+showE4(hi,x)+'</small><small>'+showE4(lo,x)+'</small><svg class=plotE4 aria-hidden=true viewBox="0 0 640 176">'+[0,.25,.5,.75,1].map(f=>'<path d="M20 '+(20+130*f)+'h600" stroke="currentColor" opacity=".13"/>').join('')+'<path d="M20 '+y(0)+'h600" stroke="currentColor" opacity=".35"/>'+points.map(({value:v},i)=>{
+ if(!Number.isFinite(v))return ''
+ const px=pos(i),py=y(v),prev=points[i-1]?.value,w=Math.min(48,step*.64)
+ if(style==='Bars'&&v!==0)return '<rect x="'+(px-w/2)+'" y="'+Math.min(py,y(0))+'" width="'+w+'" height="'+Math.abs(py-y(0))+'" rx="5" fill="var(--a)"/>'
+ return (style==='Line'&&Number.isFinite(prev)?'<path d="M'+pos(i-1)+' '+y(prev)+' L'+px+' '+py+'" fill="none" stroke="var(--a)" stroke-width="3"/>':'')+'<circle cx="'+px+'" cy="'+py+'" r="5" fill="var(--a)"/>'
+ }).join('')+'</svg></div><div class=row><small>'+points[0].r.Date+'</small><small class=push>'+points.at(-1).r.Date+'</small></div>'
+}
+function seriesE4(t,list,key,style,title){
+ const engine=compileE4(schema(t)),x=engine.specs.find(s=>s.label===key&&numericE4(s))
+ if(!x)return ''
+ const series=list.filter(r=>!title||r.Title===title).map(r=>({r,value:engine.values(r).get(key)})).reverse()
+ const valid=series.filter(s=>Number.isFinite(s.value)),avg=valid.length?valid.reduce((a,b)=>a+b.value/valid.length,0):null
+ return '<div class="row statsE4"><div><small>Latest</small><h2>'+showE4(series.at(-1)?.value,x)+'</h2></div><div><small>Average</small><h2>'+showE4(avg,x)+'</h2></div><div><small>Recorded</small><h2>'+valid.length+' / '+series.length+'</h2></div></div>'+plotE4(series,style,x)+
+ '<details><summary>History · '+series.length+' entries</summary><p>The chart shows up to 24 recent entries. Missing values break the line.</p>'+series.reverse().map(({r,value})=>'<div class=row>'+btn(esc(r.Date+' · '+r.Title),'edit('+js(t)+','+D.rows.indexOf(r)+')')+'<strong class=push>'+showE4(value,x)+'</strong></div>').join('')+'</details>'
+}
+function redrawE4(){
+ if(!visible(page)||!D.custom.some(c=>c.name===page))return
+ $('seriesE4').innerHTML=seriesE4(page,rows(page).sort((a,b)=>b.Date.localeCompare(a.Date)),$('metricE4').value,$('styleE4').value,$('titleE4').value)
+}
+function summaryE4(t,list){
+ const c=D.custom.find(c=>c.name===t),specs=validateFields(c.fields),nums=specs.filter(numericE4),labels=nums.map(x=>x.label),key=nums.find(x=>x.type==='progress')?.label||labels[0]
+ const options=specs.filter(x=>x.type==='choice').map(x=>'<article><h3>'+esc(x.label)+'</h3>'+x.options.map(v=>{const n=list.filter(r=>r[x.label]===v).length;return '<div class=row>'+esc(v)+'<b class=push>'+n+'</b></div><progress aria-label="'+esc(v)+'" max="'+Math.max(1,list.length)+'" value="'+n+'"></progress>'}).join('')+'</article>').join('')
+ return '<div class=headE4><div><div class=row>'+btn('Edit tracker','trackerBuilder('+D.custom.indexOf(c)+')','on')+'<small>'+list.length+' dated entries</small></div>'+(c.description?'<p class=note>'+esc(c.description)+'</p>':'')+'</div>'+illustrationE4()+'</div>'+
+ (key?'<article class=trendsE4><h2>Progress over time</h2><div class=row><label>Measure<select id=metricE4 onchange="redrawE4()">'+optionsE2(labels,key)+'</select></label><label>Chart<select id=styleE4 onchange="redrawE4()"><option>Line</option><option>Bars</option></select></label><label>Entry title<select id=titleE4 onchange="redrawE4()"><option value="">All titles</option>'+optionsE2([...new Set(list.map(r=>r.Title))],'')+'</select></label></div><div id=seriesE4>'+seriesE4(t,list,key,'Line','')+'</div></article>':'')+(options?'<div class=grid>'+options+'</div>':'')
+}
+function portableE4(c){
+ const entries=rows(c.name),links=validateFields(c.fields).filter(x=>x.type==='link')
+ const positions=new Map(entries.map((r,i)=>[r._uid,i])),relations=[]
+ const copies=entries.map((r,i)=>{
+ const copy={...r};delete copy._uid
+ for(const {label} of links)if(copy[label]&&positions.has(copy[label])){
+ relations.push([i,label,positions.get(copy[label])]);copy[label]=''
+ }
+ return copy
+ })
+ return {format:'journal-tracker-1',definition:trackerDefinition(c),entries:copies,...(relations.length?{relations}:{})}
+}
+function remapE4(data,c,entries){
+ if(!data.relations)return entries
+ const specs=validateFields(c.fields),copy=structuredClone(entries),ok=i=>Number.isInteger(i)&&i>=0&&i<copy.length
+ if(!Array.isArray(data.relations)||data.relations.length>entries.length*specs.length)throw Error('Invalid tracker links.')
+ for(const ref of data.relations){
+ if(!Array.isArray(ref)||ref.length!==3)throw Error('Invalid link.')
+ const [i,label,j]=ref
+ if(!ok(i)||!ok(j)||i===j||!specs.some(x=>x.label===label&&x.type==='link')||copy[i][label]!=='')throw Error('Invalid linked record.')
+ copy[j]._uid??=crypto.randomUUID()
+ copy[i][label]=copy[j]._uid
+ }
+ return copy
+}
+function illustrationE4(){
+ return svg('<ellipse cx="95" cy="111" rx="84" ry="7" fill="#85495b16"/><circle cx="108" cy="57" r="50" fill="#f6dfb4"/><path d="M112 102Q134 60 151 21M123 80L105 36M134 59L169 48" fill="none" stroke="#46705c" stroke-width="2"/><path d="M128 70Q101 25 87 32Q92 57 128 70M134 58Q152 30 175 37Q167 57 134 58M119 92Q153 88 167 66Q138 63 119 92" fill="#83a17b"/>'+flower(151,20,14,'#ef928d')+flower(105,35,11,'#fffafa')+flower(170,50,12,'#ffbf6f')+'<g transform="rotate(-5 72 77)"><rect x="11" y="86" width="109" height="24" rx="6" fill="#456858"/><rect x="19" y="90" width="101" height="15" rx="4" fill="#fff7dc"/><rect x="25" y="65" width="110" height="22" rx="6" fill="#b56776"/><rect x="25" y="69" width="103" height="14" rx="4" fill="#fff8ee"/><rect x="18" y="42" width="98" height="24" rx="6" fill="#967493"/><rect x="26" y="46" width="90" height="16" rx="4" fill="#fff6df"/><path d="M84 54h11v25l-6-6-5 6z" fill="#db9158"/></g>','0 0 193 123')
+}
 function manageTracker(i,action){
  const c=D.custom[i]
  if(action==='export'){
- const entries=rows(c.name).map(r=>{const copy={...r};delete copy._uid;return copy})
- downloadCopy({format:'journal-tracker-1',definition:trackerDefinition(c),entries},'Tracker-')
+ downloadCopy(portableE4(c),'Tracker-')
  return
  }
  if(action==='delete'){
@@ -1245,14 +1476,15 @@ function manageTracker(i,action){
  save()
 }
 function trackerHub(){
- return btn('Create tracker','trackerBuilder()','primary')+btn('Import tracker','importPanel("tracker")','on')+'<div class=grid>'+D.custom.map((c,i)=>{
+ return btn('Create tracker','trackerBuilder()','primary')+btn('Reading template','trackerBuilder(-1,false,readingE4)','on')+btn('Import tracker','importPanel("tracker")','on')+'<div class=grid>'+D.custom.map((c,i)=>{
  const act=(label,k)=>btn(label,'manageTracker('+i+','+js(k)+')')
- return '<article><h3>'+esc(c.name)+'</h3><p>'+rows(c.name).length+' entries</p>'+(visible(c.name)?btn('Open','go('+js(c.name)+')','primary'):'Archived')+btn('Edit','trackerBuilder('+i+')')+btn('Duplicate','trackerBuilder('+i+',true)')+(i?act('↑ Up',-1):'')+(i<D.custom.length-1?act('↓ Down',1):'')+act('Export', 'export')+act(visible(c.name)?'Archive':'Restore','archive')+act('Delete','delete')+'</article>'
+ return '<article><h3>'+esc(c.name)+'</h3>'+(c.description?'<p>'+esc(c.description)+'</p>':'')+'<p>'+rows(c.name).length+' entries</p>'+(visible(c.name)?btn('Open','go('+js(c.name)+')','primary'):'Archived')+btn('Edit','trackerBuilder('+i+')')+btn('Duplicate','trackerBuilder('+i+',true)')+(i?act('↑ Up',-1):'')+(i<D.custom.length-1?act('↓ Down',1):'')+act('Export', 'export')+act(visible(c.name)?'Archive':'Restore','archive')+act('Delete','delete')+'</article>'
  }).join('')+'</div>'
 }
 function trackerStats(t,list){
- return '<div class="grid amounts">'+validateFields(schema(t)).map(({label,type})=>{
- if(type==='number')return '<article><small>'+esc(label)+' · total</small><h3>'+sum(list,label)+'</h3></article>'
+ return summaryE4(t,list)+'<div class="grid amounts">'+validateFields(schema(t)).map(({label,type})=>{
+ if(type==='number'&&schema(t).includes('@progress:'))return ''
+ if(type==='number')return '<article><small>'+esc(label)+' · total</small><h3>'+(list.some(r=>r[label]!=='')?showE4(sum(list,label),{type}):'No value')+'</h3></article>'
  if(!['status','checkbox'].includes(type))return ''
  const n=list.filter(r=>['Yes','Completed'].includes(r[label])).length
  return '<article>'+esc(label)+' · '+n+' / '+list.length+'<progress max="'+Math.max(1,list.length)+'" value="'+n+'"></progress></article>'
@@ -1277,8 +1509,9 @@ function parseTracker(data){
  const file=data?.format==='journal-tracker-1'
  const c=trackerSpec(file?data.definition:data),entries=file?data.entries:[]
  if(!Array.isArray(entries)||entries.length>5000||entries.some(r=>r?.type!==c.name||Object.hasOwn(r,'_uid')))throw Error('Entries must match the tracker.')
- checkJournal({...fresh,custom:[c],rows:entries})
- return {c,entries}
+ const mapped=remapE4(data,c,entries)
+ checkJournal({...fresh,custom:[c],rows:mapped})
+ return {c,entries:mapped}
 }
 function importPanel(mode){
  const tracker=mode==='tracker',example=tracker?{title:'Plant log',fields:[{label:'Height',type:'number'},{label:'Watered',type:'checkbox'}]}:[{title:'A quiet morning',platform:'Video',caption:'First light'}]
@@ -3090,7 +3323,13 @@ function edit(t,i=-1,seed={}){
  const defaultDate=page==='Money'&&month()===cycleName(now())?now():day
  let getPhoto,old=D.rows[i],r=old||{Date:defaultDate,...seed}
  const userTracker=D.custom.some(c=>c.name===t)
+ const targetsE4=new Map()
+ if(userTracker&&schema(t).includes('@link'))for(const target of D.rows)if(target!==old&&visible(target.type))targetsE4.set(target._uid||crypto.randomUUID(),target)
  let fields=schema(t).split('|').map(s=>{let [k,x]=s.split(/[@=#]/)
+ if(userTracker){
+ const ctrl=controlE4(parseSpec(s),r,old,targetsE4)
+ if(ctrl)return ctrl
+ }
  const journeyInput=travelField(t,k,r[k]);if(journeyInput)return journeyInput
  if(userTracker&&x==='No,Yes')return '<label><input type=checkbox name="'+esc(k)+'" value=Yes '+(r[k]==='Yes'?'checked':'')+'> '+esc(k)+'</label>'
  if(['Subtasks','Script','Storyboard','Shot list','Caption','Materials'].includes(k)&&Object.hasOwn(growBase,t))return '<label>'+esc(k)+'<textarea name="'+esc(k)+'">'+esc(r[k])+'</textarea></label>'
@@ -3105,7 +3344,11 @@ function edit(t,i=-1,seed={}){
  (x,f)=>{if(scheduled({type:t})&&!prepareEvent(x,old,{...seed,selectedDays:f.getAll("weekday").map(Number)}))return false
  if(scheduled({type:t})&&!readPlan(x,f,old))return alert('Check end date and finish time.'),false
  if(t==='Reading'&&+x['Total pages']&&+x['Current page']>+x['Total pages'])return alert('Check the page count.'),false
- if(userTracker)for(const spec of validateFields(schema(t)))if(spec.type==='checkbox')x[spec.label]=f.has(spec.label)?'Yes':'No'
+ if(userTracker)for(const spec of validateFields(schema(t))){
+ if(spec.type==='checkbox')x[spec.label]=f.has(spec.label)?'Yes':'No'
+ if(computedE4(spec))x[spec.label]=''
+ if(!validValueE4(spec,x[spec.label]))return alert('Check '+spec.label),false
+ }
  let record={...x,type:t,done:old?.done||[]};const photo=getPhoto();if(photo===false)return false
  for(const rule of linkRules11)if(rule.kinds.includes(t)&&hiddenLinkE3(t,rule.key))record[rule.key]=old?.[rule.key]||''
  if(old?._c3)record._c3=old._c3
@@ -3155,9 +3398,14 @@ function edit(t,i=-1,seed={}){
  if(!revise(old,record,i,day>now()?day:now()))return alert('Choose a start and end on or after the effective date.'),false
  for(const [before,after] of closings)D.rows[D.rows.indexOf(before)]=after
  for(const {x,key} of rename)x[key]=record.Title
+ if(userTracker)for(const spec of validateFields(schema(t)))if(spec.type==='link'){
+ const id=record[spec.label],target=targetsE4.get(id)
+ if(target&&!target._uid)target._uid=id
+ }
  if(old&&workspaceE3?.r===old)workspaceE3.r=record
  if(seed.parent)seed.parent._uid=seed.source})
  getPhoto=editorE1(r)
+ if(userTracker)liveE4(t)
  if(t==='Shared')billE3(old)
  financeInputs(t);lifeForm(t)
  if(noDate(r))undate($('details').elements.namedItem('undated'))
@@ -3511,7 +3759,7 @@ function weatherStrip(){
 function sourceDue(r,d){
  if(r.Date>d)return false
  if(recurringCare(r))return careOn(r,d)
- if(!scheduled(r))return r.Date===d||r.type==='Travel'&&r.End>=d
+ if(!scheduled(r))return r.Date===d||r.type==='Travel'&&r.End>=d||repeatE4(r,d)
  const p=r._plan||blankPlan()
  if(p.until&&d>p.until)return false
  if(r.Repeat==='Once')return r.Date===d
@@ -3748,7 +3996,9 @@ function toggle(i,d){let r=D.rows[i];if(r.type==='Learning'){studyToggle(r);save
 const cash=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:D.currency}).format(n),sum=(rs,k)=>rs.reduce((n,r)=>n+(+r[k]||0),0),expenses=rs=>sum(rs.filter(r=>r.Kind==='Expense'),'Amount')
 function item(r,full=false,occurrence){
  let i=D.rows.indexOf(r),d=occurrence||(due(r,day)?day:startDay(r)),done=r.type==='Learning'?studyComplete(r):r.done.includes(d),check=!skipped(r,d)&&(!scheduled(r)||noDate(r)||due(r,d))&&['Tasks','Rituals','Learning'].includes(r.type)
- let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_album','_artE2','_plan','_event','_uid','_refs','_sessions','_ticks','_sleepB2','_daysB2','_investC1','_cycleC2','_c3'].includes(k)&&!hiddenLinkE3(r.type,k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
+ const custom=customE4(r)
+ if(custom&&!full&&repeatE4(r,day))return '<div class="row item"><b>'+esc(r.Title)+'</b>'+btn('Log check-in','againE4('+i+',day)','on')+'</div>'
+ let info=custom?'':full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_album','_artE2','_plan','_event','_uid','_refs','_sessions','_ticks','_sleepB2','_daysB2','_investC1','_cycleC2','_c3'].includes(k)&&!hiddenLinkE3(r.type,k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
  let out='<div class="row item">'+(check?btn(done?'✓':'','toggle('+i+','+js(d)+')','check').replace('<button ','<button aria-label="'+(done?'Undo completion':'Mark complete')+'" '):'')+btn('<strong>'+esc(r.Title)+'</strong><br><small>'+info+'</small>','edit('+js(r.type)+','+i+')','grow '+(done?'done':''))+'</div>'
  if(!full)return out
  let extra=careHistory(r)+financeDetail(r,i)+lifeDetail(r,i),pair={Reading:['Current page','Total pages'],'Bucket list':['Completed','Target']}[r.type]
@@ -3759,6 +4009,7 @@ function item(r,full=false,occurrence){
  }
  if(r._c3?.extra)extra+='<p>Extra principal payment</p>'
  if(r._c3?.expense)extra+='<p>'+esc(r._c3.expense)+' expense</p>'
+ if(custom)extra+=customCardE4(r,i,custom)
  extra+=journeyDetail(r,i)
  return '<article class=keepsake>'+(D.profile?.mode==='Creative'&&r.Sticker&&r.Sticker!=='None'?'<span class=sticker>'+esc(r.Sticker)+'</span>':'')+(r.type==='Travel'?postcardE3(r,i):'')+'<small>'+esc(r.type)+' · '+(noDate(r)?'Undated':esc(r.Date))+(r._event?.zone?' · '+esc(r._event.zone):'')+'</small>'+out+linkedButtons(r,i)+extra+growDetail(r,i)+albumE1(r)+'<div class=note>'+esc(r.Notes)+'</div></article>'
 }
@@ -5025,7 +5276,7 @@ function checkJournal(j){
  if(Object.hasOwn(j,'linkVersion'))validateLinks11(j)
  const sections=Object.values(groups).flat(),schemas=new Map(Object.entries(types))
  for(const c of j.custom){
- check(c&&Object.keys(c).length===2&&str(c.name)&&c.name.trim()&&!(c.name in types)&&!sections.includes(c.name)&&str(c.fields))
+ check(c&&(Object.keys(c).length===2||Object.keys(c).length===3&&Object.hasOwn(c,'description')&&str(c.description)&&c.description.length<=2000)&&str(c.name)&&c.name.trim()&&!(c.name in types)&&!sections.includes(c.name)&&str(c.fields))
  validateFields(c.fields)
  sections.push(c.name);schemas.set(c.name,c.fields)
  }
@@ -5068,6 +5319,7 @@ function checkJournal(j){
  for(const s of specs){
  const [k,opts]=s.split(/[@=#]/),v=r[k]
  check(str(v))
+ if(!Object.hasOwn(types,r.type))check(validValueE4(parseSpec(s),v))
  if(s.includes('='))check(opts.split(',').includes(v))
  if(s.endsWith('#')&&v)check(Number.isFinite(+v)&&+v>=0)
  if(s.endsWith('@date')&&v)check(date(v))
