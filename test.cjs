@@ -1621,5 +1621,39 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  await openJournal({user:{id:'next-demo'}});assert.equal(identity.user.id,'next-demo');assert(!D.rows.length&&!screenF4)
  console.log('Passed F4 optional trial, closed checkout, direct plans, expiry, owner demotion, other-session sign-out scope and account changes')
 }
+{
+ D=structuredClone(fresh);D.rows=[makeRow('Journal','Personal note',now())]
+ user=null;access='locked';identity={user:{id:'sample-free'}};page='Today';subB2=''
+ const original=js(D)
+ const sample={id:'board',title:'Picnic <test>',role:'editor',name:'Guest',version:1,people:[],history:[],
+ tasks:[{id:'task',title:'Pack plates',author:'Guest',version:1,comments:[{body:'<b>Test</b>',author:'Guest'}]}]}
+ const home={email:'sample@example.invalid',host:false,lists:[],pending:[{id:'invite',owner:'host@example.invalid',role:'editor',name:'Guest',title:'Sample',board:'board'}]}
+ let revoked=false
+ client={rpc:async (name,{op,expected_user,p})=>{
+ assert.equal(name,'shared_tasks_g1');assert.equal(expected_user,'sample-free')
+ if(revoked)return {error:{message:'Access unavailable'}}
+ return {data:structuredClone(op==='home'?home:op==='watch'?{version:sample.version,role:sample.role}:sample)}
+ }}
+ await openG1()
+ assert(panelF4.innerHTML.includes('Accept invitation')&&!panelF4.innerHTML.includes('Create shared list'))
+ assert(!panelF4.innerHTML.includes('Personal note')&&!admitted())
+ await writeG1('accept',{board:'board',grant:'invite'})
+ assert(panelF4.innerHTML.includes('Add task')&&!panelF4.innerHTML.includes('Invite someone'))
+ assert(panelF4.innerHTML.includes('&lt;b&gt;Test&lt;/b&gt;')&&!panelF4.innerHTML.includes('<test>'))
+ sample.version++;sample.role='commenter';await verifyG1()
+ assert(panelF4.innerHTML.includes('Comment')&&!panelF4.innerHTML.includes('Add task'))
+ sample.version++;sample.role='viewer';await verifyG1()
+ assert(!panelF4.innerHTML.includes('commentG1(')&&!panelF4.innerHTML.includes('taskG1('))
+ revoked=true;await verifyG1()
+ assert(!boardG1&&!panelF4.innerHTML.includes('Pack plates'))
+ assert.equal(js(D),original);assert(!user&&!admitted())
+ assert.deepEqual(await unpackJournal(js(await packJournal(D))),D)
+ let release
+ client.rpc=()=>new Promise(resolve=>release=resolve)
+ const pending=openG1('board')
+ leaveF4();identity={user:{id:'different'}};release({data:sample});await pending
+ assert(!screenF4&&!boardG1&&!panelF4.innerHTML)
+ console.log('Passed G1 free invitation, role changes, revocation, stale responses, escaped text and private backup isolation')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
