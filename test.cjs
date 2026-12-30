@@ -63,12 +63,12 @@ assert.match(feedbackDraft('trial','user@example.com'),/mailto:/)
 let fakeHome={email:'test@example.invalid',trial:true,orders:[],messages:[]}
 client.rpc=async (name,p)=>({data:name==='journal_offer'?{}:p.op==='home'?fakeHome:{members:[],orders:[],messages:[]}})
 await membership()
-assert(box.innerHTML.includes('Request free trial'))
-assert(!box.innerHTML.includes('Renew monthly'))
+assert(panelF4.innerHTML.includes('Request free trial'))
+assert(!panelF4.innerHTML.includes('Renew monthly'))
 fakeHome.orders=[{state:'pending',plan:'trial',submitted:new Date().toISOString()}]
-await membership();assert(box.innerHTML.includes('Awaiting review'))
+await membership();assert(panelF4.innerHTML.includes('Awaiting review'))
 access='owner';await reviews()
-assert(box.innerHTML.includes('Checkout closed'));assert(box.innerHTML.includes('Community'))
+assert(panelF4.innerHTML.includes('Checkout closed'));assert(panelF4.innerHTML.includes('Community'));leaveF4()
 console.log('Passed checkout, plan, trial, proof, inbox and admin tests')
 console.log('Passed disconnect, retry and lost acknowledgment tests')
 console.log('Passed view, provider visibility, reset, OAuth routing, signup, account load and stale-save checks')
@@ -1572,6 +1572,54 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  assert(!suggestionsF3(day).includes('Plan task'));D.hidden=['Kitchen'];assert(!suggestionsF3(day).includes('Rice'))
  checkJournal(D)
  console.log('Passed F3 evening closure, reminder timing, month and week overlap, zero vs missing logs, dismissals, linked tasks and backup restore')
+}
+{
+ D=structuredClone(fresh);user=null;identity=null;access='guest';limited()
+ assert(app.innerHTML.includes('Try a fictional day'))
+ const original=js(D)
+ guideF4();guideF4(1,'walk');guideF4(2,'water');guideF4(2,'Calm');guideF4(3)
+ assert(panelF4.innerHTML.includes('Water · 3')&&panelF4.innerHTML.includes('Calm'))
+ assert.equal(js(D),original);assert.equal(view(),'');leaveF4()
+ access='approved';user='demo';identity={user:{id:user}}
+ D.rows.push(makeRow('Journal','Private example',now()))
+ const saved=js(D);guideF4();guideF4(3)
+ assert(!panelF4.innerHTML.includes('Private example')&&panelF4.innerHTML.includes('Not logged'))
+ assert.equal(js(D),saved);leaveF4()
+ const account1=rec('Accounts','Active name',now(),{Review:now(),'Change required':'Yes'})
+ const account2=rec('Accounts','Old name',now(),{Review:now(),Status:'Inactive'})
+ D.rows.push(account1,account2)
+ assert(accountsF4('Inactive').includes('Old name')&&!accountsF4('Active').includes('Old name'))
+ assert(accountsF4('Due').includes('Active name')&&!accountsF4('Change required').includes('Old name'))
+ D.alertsF4={categories:['Accounts','Tasks'],from:'22:00',until:'06:30'}
+ assert(quietF4('23:00')&&quietF4('06:29')&&!quietF4('06:30')&&!quietF4('13:00'))
+ assert(!validAlertsF4({...D.alertsF4,categories:['Unknown']}))
+ assert(!validAlertsF4({...D.alertsF4,from:'24:05'}))
+ day=now();const task=makeRow('Tasks','Finish sample',day);D.rows.push(task)
+ assert(openAlertsF4(day).includes(task.Title));task.done=[day];assert(!openAlertsF4(day).includes(task.Title))
+ D.hidden=['Accounts'];assert(!openAlertsF4(day).includes(account1.Title))
+ assert.deepEqual(await unpackJournal(js(await packJournal(D))),D)
+ console.log('Passed F4 isolated guest and member tours, account filters, category reminders, quiet boundaries, hidden sections and backup')
+ const sample={uid:'x',email:'fictional@example.invalid',history:[{state:'pending',ref:'ABCD'}],plan:'monthly',active:true,ends:new Date(Date.now()+86400000).toISOString()}
+ assert(matchesF4(sample,'abcd','Pending'));assert(matchesF4(sample,'','Paid'));assert(matchesF4(sample,'','Ending soon'))
+ assert(!matchesF4(sample,'','Expired'))
+ assert.equal(memberStateF4(sample,true),'Active · ending soon')
+ assert.equal(memberStateF4({...sample,ends:'2000-01-01'},true),'Expired')
+ assert.equal(memberStateF4({plan:'lifetime'},true),'Active')
+ const checkout={upi:'fictional',qr:'data:image/png;base64,AAAA'}
+ let homeData={email:sample.email,trial:false,messages:[],orders:[]},role='locked',otherSignouts=0
+ client={rpc:async (op,p)=>({data:op==='journal_offer'?checkout:op==='journal_access'?role:op==='club'?homeData:null}),auth:{signOut:async x=>{assert.equal(x.scope,'others');otherSignouts++;return {}}}}
+ access='locked';user=null;await membership()
+ assert(panelF4.innerHTML.includes('Monthly · ₹199')&&panelF4.innerHTML.includes('Lifetime · ₹3,999')&&!panelF4.innerHTML.includes('Request free trial'))
+ assert.equal(view(),'')
+ checkout.qr=null;await membership();assert(panelF4.innerHTML.includes('Checkout is closed'))
+ leaveF4();showF4('owner','Owner panel','Private content');assert.equal(panelF4.innerHTML,'')
+ access='owner';user='demo';role='approved';directory={members:[sample]};mailToken='fake';showF4('owner','Admin','Review')
+ await refreshGate();assert.equal(access,'approved');assert(!mailToken&&!directory.members&&!screenF4)
+ const confirmBefore=globalThis.confirm;globalThis.confirm=()=>true
+ try{await othersF4();assert.equal(otherSignouts,1)}finally{globalThis.confirm=confirmBefore}
+ role='revoked';await refreshGate();assert(!user&&!admitted()&&!D.rows.length)
+ await openJournal({user:{id:'next-demo'}});assert.equal(identity.user.id,'next-demo');assert(!D.rows.length&&!screenF4)
+ console.log('Passed F4 optional trial, closed checkout, direct plans, expiry, owner demotion, other-session sign-out scope and account changes')
 }
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
