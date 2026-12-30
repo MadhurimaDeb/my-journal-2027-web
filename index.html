@@ -387,6 +387,26 @@ body .bookE2 .headingE2 small{font:12px system-ui;letter-spacing:2px;color:#5465
 .toolsE2{padding:14px}.toolsE2 label{margin:5px 0 9px;min-width:0}.toolsE2 input,.toolsE2 select{min-width:0;max-width:100%}
 .slidersE2{display:grid;gap:0 10px;grid-template-columns:1fr 1fr}.slidersE2 input{padding:0;margin:5px 0;accent-color:var(--a)}.slidersE2 output{font-size:12px;color:var(--a)}
 @media(max-width:920px){.spreadE2{grid-template-columns:minmax(0,1fr)}.barE2 select{max-width:145px}.toolsE2{margin:0}.bookE2 .barE2 button{padding:7px}.barE2 label{font-size:13px}}
+.travelE3{overflow-wrap:anywhere;max-width:1120px;margin:auto}
+.postE3{position:relative;isolation:isolate;overflow:hidden;display:block;width:100%;padding:0;min-height:164px;border:7px solid #fffaf0;border-radius:5px;background:#d0e5e2;box-shadow:0 3px 14px #64442924;margin:10px 0 18px;text-align:left}
+.postE3 img,.postE3 svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;border-radius:0;max-height:none}
+.postE3:after{content:'✈';position:absolute;right:4%;top:10%;display:grid;place-items:center;width:42px;height:51px;border:3px dotted #fff9e8;background:#9c5259;color:white;font:24px Georgia;transform:rotate(8deg)}
+.postE3 span{display:block;background:linear-gradient(90deg,#183e3aec,transparent);color:white;padding:26px 22% 23px 6%;min-height:164px}
+body .postE3 span small{color:#fff3d8;letter-spacing:.08em}
+.postE3 strong{display:block;font:31px/1.15 Georgia;margin:13px 0;overflow-wrap:anywhere}
+.heroE3,.columnsE3{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+.heroE3{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;padding:24px 4%;margin:16px 0;border-radius:20px;background:linear-gradient(120deg,var(--b),var(--paper));border:1px solid var(--b)}
+.heroE3 .postE3{transform:rotate(-2deg);margin:0}
+.heroE3 h1{font-size:clamp(30px,4vw,48px)}
+.tagE3{border-radius:18px;padding:5px 12px;background:var(--paper);color:var(--a)}
+.columnsE3 article{margin:0 0 16px}
+.stopE3{position:relative;padding:4px 0 20px 21px;border-left:2px dashed var(--b);margin-left:6px}
+.stopE3:before{content:'';background:var(--a);border:3px solid var(--paper);width:10px;height:10px;position:absolute;left:-9px;top:7px;border-radius:50%}
+.stopE3 button{margin:5px 0;text-align:left;overflow-wrap:anywhere;max-width:100%}
+.billE3{border:1px solid var(--b);border-radius:13px;min-width:0}
+.travelE3 input[type=checkbox],.billE3 input{accent-color:var(--a);height:18px;width:18px;vertical-align:middle}
+.travelE3 summary{color:var(--a);cursor:pointer}
+@media(max-width:780px){.heroE3,.columnsE3{grid-template-columns:minmax(0,1fr)}.heroE3{gap:20px}.travelE3 button{padding:9px}.travelE3 .postE3{padding:0}.postE3 strong{font-size:26px}}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -413,13 +433,14 @@ types['Bucket list']+='|Target year#|Estimated cost#|Achieved on@date'
 types['Vision board']+='|Board|Affirmation|Wish|Position#'
 types.Memories+='|Category|Wish|Hobby project|Home project'
 const travelHelp={
- Travel:'Give each trip a unique title. Date is departure. Budget is your personal spending limit in journal currency. List one packing item per line. Keep document numbers and access codes out of notes.',
+ Travel:'Give each trip a unique title. Date is departure. Budget is your personal spending limit in journal currency. Separate travellers with commas and list one packing item per line. Keep document numbers and access codes out of notes.',
  'Bucket list':'Use Date for the day you added this wish. Leave Target blank for a one-time wish. Retire a wish to keep its history.',
  Memories:'Use the date of the moment. Add up to ten photos and link it to a trip, wish or project.',
  'Vision board':'Choose a date in the board year. Give related cards the same Board name. Lower position numbers appear first.'
 }
 const journeyLinks={Travel:{Trip:['Money','Tasks','Shared','Settlements','Memories']},'Bucket list':{Wish:['Travel','Memories','Vision board']},Home:{'Home project':['Memories']},Hobbies:{'Hobby project':['Memories']}}
 function travelField(t,k,v){
+ if(hiddenLinkE3(t,k))return '<small>Hidden link preserved</small>'
  if(t==='Travel'&&['Packing','Itinerary','Documents'].includes(k))return '<label>'+esc(k)+'<textarea name="'+k+'">'+esc(v)+'</textarea></label>'
  for(const [type,links] of Object.entries(journeyLinks)){
  if(!Object.hasOwn(links,k)||!links[k].includes(t)||!visible(type))continue
@@ -579,6 +600,7 @@ function prepareTrip(r,old){
  if(!r.Title)return 'Enter a title.'
  if(['Travel','Bucket list'].includes(r.type)&&rows(r.type).some(x=>x!==old&&moneyKey(x.Title)===moneyKey(r.Title)))return 'Choose a unique title to keep the links separate.'
  if(r.type==='Travel'){
+ if(namesE3(r.Travellers).length!==uniqueE3(namesE3(r.Travellers)).length&&r.Travellers!==old?.Travellers)return 'Use a different name for each traveller.'
  if(r.End&&r.End<r.Date)return 'The return date must be on or after departure.'
  if(r['Prepare by']&&r['Prepare by']>r.Date)return 'Choose a preparation date by departure.'
  }
@@ -610,6 +632,164 @@ function packItem(i,n){
  lines[n]=packedLine(lines[n])?lines[n].replace(/^\s*\[x\]\s*/i,''):'[x] '+lines[n]
  r.Packing=lines.join('\n');save()
 }
+// Trip workspaces are private views over ordinary journal entries.
+let workspaceE3=null
+const membersE3='Participants (comma separated)'
+const namesE3=s=>String(s||'').split(',').map(v=>v.trim()).filter(Boolean)
+const uniqueE3=list=>[...new Map(list.map(v=>[moneyKey(v),v])).values()]
+function hiddenLinkE3(t,k){return linkRules11.some(rule=>rule.key===k&&rule.kinds.includes(t)&&!visible(rule.type))}
+function tripE3(){
+ const w=workspaceE3
+ return w&&w.user===user&&w.root===D&&admitted()&&visible('Travel')&&page==='Travel'&&subB2==='tripE3'&&D.rows.includes(w.r)?w.r:null
+}
+function openE3(i){
+ const r=D.rows[i]
+ if(!admitted()||!user||!visible('Travel')||r?.type!=='Travel'||!discardA3())return
+ workspaceE3={user,root:D,r,text:'',preview:null,error:'',importing:false}
+ page='Travel';subB2='tripE3';box.close();render();scrollTo(0,0)
+}
+function postcardE3(r,i,inside=false){
+ const pic=sourceE2(r,{image:''})
+ return '<button type=button class=postE3 onclick="'+(inside?'edit(&quot;Travel&quot;,'+i+')':'openE3('+i+')')+'">'+(pic?'<img alt="" src="'+esc(pic.src)+'">':sceneD2('walk','<path d="M18 143 Q77 36 192 54 T312 36" fill="none" stroke="#fff8eb" stroke-width="2" stroke-dasharray="5 5"/><path d="M283 41l37-21-13 32-6-13-10 2 20-15-16 11Z" fill="#994b51"/>'))+'<span><small>'+esc(r.Stage)+'　 /　 '+esc(r.Date)+'</small><strong>'+esc(r.Destination||r.Title)+'</strong>'+(inside?'Edit trip':'Open trip →')+'</span></button>'
+}
+function itineraryE3(r,raw){
+ if(!r||!visible('Tasks')||!visible('Travel'))throw Error('Open Travel and Tasks first.')
+ if(typeof raw!=='string'||raw.length>200000)throw Error('Choose a smaller itinerary, up to 200,000 characters.')
+ let data
+ try{data=JSON.parse(raw)}catch{throw Error('Paste a valid JSON array or choose a JSON file.')}
+ if(!Array.isArray(data)||!data.length||data.length>100)throw Error('Include 1 to 100 stops in a JSON array.')
+ const key=t=>js([t.Date,t.Time||'',moneyKey(t.Title).replace(/\s+/g,' ')])
+ const seen=new Set(rows('Tasks').filter(x=>sameLink11(x,'Trip',r)&&!noDate(x)).map(key))
+ return data.map((s,i)=>{
+ const bad=msg=>{throw Error('Stop '+(i+1)+' · '+msg)}
+ if(!s||Array.isArray(s)||typeof s!=='object'||Object.keys(s).some(k=>!['title','date','time','notes'].includes(k)))bad('Use only date, time, title and notes.')
+ if(!dayA2(s.date)||s.date<r.Date||r.End&&s.date>r.End)bad('Choose a valid date within this trip.')
+ if(typeof s.title!=='string'||!s.title.trim()||s.title.length>160)bad('Enter a title of up to 160 characters.')
+ if('notes' in s&&(typeof s.notes!=='string'||s.notes.length>2000))bad('Notes can contain up to 2,000 characters.')
+ if('time' in s&&s.time!==''&&!timeA2(s.time))bad('Use 24-hour HH:MM time or omit it.')
+ const task=Object.assign(makeRow('Tasks',s.title.trim(),s.date,s.notes||''),{Project:'Itinerary',Trip:r.Title,Time:s.time||''})
+ const duplicate=seen.has(key(task));seen.add(key(task))
+ const blocked=!!task.Time&&workBlocks(task.Date).some(b=>task.Time>=b.start&&task.Time<b.end)
+ if(!duplicate&&task.Time&&!convertTime(task.Date,task.Time,journalZone(),journalZone()))bad('This time does not exist in the journal time zone.')
+ return {task,duplicate,blocked}
+ }).sort((a,b)=>orderE3(a.task,b.task))
+}
+function orderE3(a,b){return (a.Date+(a.Time||'')).localeCompare(b.Date+(b.Time||''))}
+function promptE3(r){
+ return 'Plan an itinerary for '+(r.Destination||'[destination]')+' from '+r.Date+(r.End?' through '+r.End:'')+'. Return only a JSON array of up to 100 stops. Each object has date (YYYY-MM-DD), title, optional time (HH:MM in my journal time zone) and optional notes. Example '+js([{date:r.Date,title:'Arrival',time:'10:00',notes:'Check in'}])+'. Leave out names, credentials and booking references.'
+}
+function showImportE3(on){
+ if(!tripE3()||!visible('Tasks'))return
+ workspaceE3.importing=on;render();scrollTo(0,0)
+}
+function updateE3(value){
+ if(!tripE3())return
+ Object.assign(workspaceE3,{text:value,preview:null,error:''})
+ $('resultE3').innerHTML=''
+}
+async function fileE3(file){
+ if(!file||!tripE3())return
+ const w=workspaceE3,input=$('rawE3'),previous=w.text
+ updateE3('')
+ try{
+ if(file.size>200000)throw Error()
+ const text=await file.text()
+ if(!input.isConnected||w!==workspaceE3||w.text||!tripE3())return
+ input.value=text;updateE3(text);previewE3()
+ }catch{if(input.isConnected&&w===workspaceE3&&!w.text){updateE3(previous);$('resultE3').textContent='Choose a readable JSON file of up to 200 KB.'}}
+}
+function previewE3(){
+ const w=workspaceE3,r=tripE3()
+ if(!r)return
+ try{w.preview=itineraryE3(r,w.text);w.error=''}catch(e){w.error=e.message;w.preview=null}
+ $('resultE3').innerHTML=resultE3(w)
+}
+function resultE3(w){
+ if(!w.preview)return esc(w.error)
+ const list=w.preview.filter(x=>!x.duplicate),n=list.length
+ return '<h3>'+n+' new · '+(w.preview.length-n)+' skipped</h3>'+w.preview.map(({task:t,duplicate,blocked})=>'<p><b>'+esc([t.Date,t.Time,t.Title].filter(Boolean).join(' · '))+'</b> '+(duplicate?'Already listed':blocked?'During blocked hours':'New')+'<br>'+esc(t.Notes)+'</p>').join('')+(list.some(x=>x.blocked)?'<label><input type=checkbox id=allowE3> Allow these stops during blocked hours</label>':'')+(n?btn('Add '+n+(n===1?' stop':' stops'),'commitE3()','primary'):'')
+}
+function commitE3(){
+ const r=tripE3(),w=workspaceE3
+ if(!r||!w.importing||!w.preview||!visible('Tasks'))return
+ try{
+ const plan=itineraryE3(r,w.text)
+ if(js(plan)!==js(w.preview)){previewE3();return alert('The itinerary changed. Check the new preview.')}
+ const list=plan.filter(t=>!t.duplicate)
+ if(!list.length)return
+ if(list.some(x=>x.blocked)&&!$('allowE3')?.checked)return alert('Move the blocked stops or explicitly allow them.')
+ const entries=list.map(({task})=>task)
+ if(D.linkVersion===1)for(const t of entries){t._uid=crypto.randomUUID();t._refs={Trip:r._uid}}
+ const next={...D,rows:[...entries,...D.rows]}
+ checkJournal(next)
+ if(new Blob([js(next)]).size>30000000)throw Error('Not enough room. No stops were added.')
+ D.rows=next.rows
+ Object.assign(w,{preview:null,error:'',text:'',importing:false})
+ save();scrollTo(0,0)
+ }catch(e){alert(e.message)}
+}
+function importPageE3(r,w){
+ return '<div class=travelE3>'+btn('‹ Back to trip','showImportE3(false)')+'<h1>Import itinerary</h1><article><h2>'+esc(r.Title)+'</h2><p>Each new stop becomes a dated task in your journal time zone. Matching titles on the same trip, date and time are skipped. Preview before saving.</p><details><summary>Trip planning prompt</summary><p>Select and copy if you wish. Nothing is sent automatically.</p><textarea readonly onclick="this.select()">'+esc(promptE3(r))+'</textarea></details><label>JSON file<input type=file accept=".json,application/json" onchange="fileE3(this.files[0]);this.value=\'\'"></label><label>Or paste up to 100 stops<textarea id=rawE3 oninput="updateE3(this.value)" placeholder="'+esc(js([{date:r.Date,title:'Arrival',time:'10:00',notes:'Check in'}]))+'">'+esc(w.text)+'</textarea></label>'+btn('Preview stops','previewE3()','primary')+'<div id=resultE3 role=status>'+resultE3(w)+'</div></article></div>'
+}
+function billE3(old){
+ if(!visible('Travel'))return
+ const f=$('details'),trip=f.elements?.namedItem('Trip'),participants=f.elements?.namedItem(membersE3)
+ if(!trip||!participants)return
+ const area=document.createElement('div')
+ participants.parentNode.after(area)
+ const draw=()=>{
+ area.innerHTML=''
+ const matches=rows('Travel').filter(r=>moneyKey(r.Title)===moneyKey(trip.value)&&(!old||moneyKey(old.Trip)!==moneyKey(trip.value)||sameLink11(old,'Trip',r)))
+ if(matches.length!==1)return
+ const roster=uniqueE3(namesE3(matches[0].Travellers))
+ if(!roster.length)return
+ if(!participants.value.trim()&&!old)participants.value=roster.join(', ')
+ const current=namesE3(participants.value).map(moneyKey)
+ area.innerHTML='<fieldset class=billE3><legend>Include on this bill</legend>'+uniqueE3([...roster,...namesE3(participants.value)]).map(n=>'<label><input type=checkbox value="'+esc(n)+'" '+(current.includes(moneyKey(n))?'checked':'')+'> '+esc(n)+'</label>').join('')+'<small>Unticked travellers owe nothing on this bill. The payer still receives credit for paying. Check custom shares in the displayed participant order.</small></fieldset>'
+ }
+ area.onchange=()=>{
+ participants.value=Array.from(area.querySelectorAll('input:checked'),el=>el.value).join(', ')
+ f.elements.namedItem('Shares in participant order').value=''
+ markDraftA3()
+ }
+ participants.addEventListener('change',draw)
+ trip.addEventListener('change',()=>{
+ if(rows('Travel').some(x=>moneyKey(x.Title)===moneyKey(trip.value)&&namesE3(x.Travellers).length)){
+ participants.value='';f.elements.namedItem('Shares in participant order').value=''
+ }
+ draw()
+ })
+ draw()
+}
+function travelPageE3(r){
+ const w=workspaceE3
+ if(w.importing&&visible('Tasks'))return importPageE3(r,w)
+ const i=D.rows.indexOf(r),names=uniqueE3(namesE3(r.Travellers))
+ const linked=t=>visible(t)?rows(t).filter(x=>sameLink11(x,'Trip',r)).sort(orderE3):[]
+ const tasks=linked('Tasks'),mem=linked('Memories')
+ const editLine=(t,label)=>btn(esc(label),'edit('+js(t.type)+','+D.rows.indexOf(t)+')','on')
+ const add=(label,t,extra={})=>visible(t)?btn(label,'edit('+js(t)+',-1,'+js({Trip:r.Title,Date:r.Date,...extra})+')','on'):''
+ const wishes=visible('Bucket list')?rows('Bucket list').filter(x=>sameLink11(r,'Wish',x)):[]
+ const details=[['Transport',r.Transport],['Stay',r.Stay],['Booking',r['Booking reference']],['Documents',r.Documents],['Prepare by',r['Prepare by']]].map(([k,v])=>v?'<p><strong>'+k+'</strong>　'+esc(v)+'</p>':'').join('')
+ const lines=(r.Packing||'').split('\n')
+ const pack=lines.map((s,n)=>s.trim()?'<label><input type=checkbox '+(packedLine(s)?'checked ':'')+'onchange="packItem('+i+','+n+')"> '+esc(s.replace(/^\s*\[x\]\s*/i,''))+'</label>':'').join('')
+ const remind=(label,Title)=>add(label,'Tasks',{Project:'Travel reminder',Title,Date:r['Prepare by']||r.Date})
+ const {spent,left,group}=tripNumbers(r)
+ return '<div class=travelE3><div class=row>'+btn('‹ Travel','go("Travel")')+editLine(r,'Edit trip')+'<span class=push></span>'+(visible('Tasks')?btn('Import itinerary','showImportE3(true)','primary'):'')+'</div>'+
+ '<div class=heroE3>'+postcardE3(r,i,true)+'<div><small>'+esc(r.Date+(r.End?' – '+r.End:''))+'</small><h1>'+esc(r.Title)+'</h1><div class=row>'+names.map(n=>'<span class=tagE3>'+esc(n)+'</span>').join('')+'</div><p class=note>'+esc(r.Notes)+'</p>'+wishes.map(x=>editLine(x,'♡ '+x.Title)).join('')+'</div></div>'+
+ (D.linkVersion===1?'':'<p>This journal uses names for links. '+btn('Review stable record links','upgrade11()','on')+'</p>')+
+ '<div class=columnsE3><div><article><div class=row><h2>Trip timeline</h2>'+add('Add stop','Tasks',{Project:'Itinerary'})+'</div><p class=note>'+esc(r.Itinerary)+'</p>'+
+ tasks.map(x=>'<div class=stopE3><small>'+esc(noDate(x)?'Undated':[x.Date,x.Time,x._event?.zone].filter(Boolean).join(' · '))+'</small><br>'+editLine(x,(x.done.length?'✓ ':'')+x.Title)+'<div class=note>'+esc(x.Notes)+'</div></div>').join('')+
+ (!tasks.length&&!r.Itinerary?'<p>No stops yet.</p>':'')+'</article>'+
+ (visible('Memories')?'<article><div class=row><h2>Trip album</h2>'+add('Add memory','Memories',{Place:r.Destination||'',Wish:visible('Bucket list')?r.Wish||'':''})+'</div>'+mem.map(x=>'<section>'+editLine(x,x.Title)+albumE1(x)+'</section>').join('')+'</article>':'')+'</div>'+
+ '<div><article><h2>Before departure</h2>'+details+'<div class=row>'+remind('Booking reminder','Check bookings')+remind('Document reminder','Check travel documents')+'</div></article>'+
+ '<article><h2>Packing · '+lines.filter(packedLine).length+' / '+lines.filter(x=>x.trim()).length+'</h2>'+pack+editLine(r,'Edit list')+'</article>'+
+ (visible('Money')||visible('Shared')?'<article><h2>Trip costs</h2>'+(visible('Money')?moneyLine('Personal spending',spent)+(r.Budget?moneyLine(left<0?'Over budget':'Remaining',Math.abs(left)):''):'')+
+ (group&&visible('Shared')&&visible('Settlements')?moneyLine('Shared bills · separate',group.spent)+Array.from(group.net,([name,n])=>n?moneyLine(name+(n>0?' receives':' owes'),Math.abs(n)):'').join('')+(group.invalid?'<p>Incomplete splits excluded.</p>':''):'')+
+ '<div class=row>'+add('Log expense','Money')+add('Split bill','Shared',{[membersE3]:names.join(', ')})+(visible('Shared')?add('Settle up','Settlements'):'')+'</div>'+
+ [...linked('Money'),...linked('Shared'),...linked('Settlements')].map(x=>editLine(x,x.Title)).join(' ')+'</article>':'')+'</div></div></div>'
+}
+
 function tripNumbers(r){
  const costs=rows('Money').filter(x=>sameLink11(x,'Trip',r)&&x.Kind==='Expense')
  const spent=costs.reduce((a,x)=>a+cents(x.Amount),0)
@@ -622,10 +802,10 @@ function journeyDetail(r,i){
  if(r.type==='Travel'){
  const {spent,left,group}=tripNumbers(r),seed={Trip:r.Title}
  if(visible('Money'))h+=moneyLine('Personal spending',spent)+(r.Budget?moneyLine(left<0?'Over budget':'Remaining',Math.abs(left)):'')
- if(group&&visible('Shared'))h+=moneyLine('Shared bills · separate',group.spent)+(group.invalid?'<p>Incomplete splits excluded.</p>':'')+Array.from(group.net,([name,n])=>n?moneyLine(name+(n>0?' receives':' owes'),Math.abs(n)):'').join('')
- const lines=r.Packing.split('\n'),total=lines.filter(x=>x.trim()).length
+ if(group&&visible('Shared')&&visible('Settlements'))h+=moneyLine('Shared bills · separate',group.spent)+(group.invalid?'<p>Incomplete splits excluded.</p>':'')+Array.from(group.net,([name,n])=>n?moneyLine(name+(n>0?' receives':' owes'),Math.abs(n)):'').join('')
+ const lines=(r.Packing||'').split('\n'),total=lines.filter(x=>x.trim()).length
  if(total)h+='<details><summary>Packed · '+lines.filter(packedLine).length+' / '+total+'</summary>'+lines.map((s,n)=>s.trim()?'<label><input type=checkbox '+(packedLine(s)?'checked ':'')+'onchange="packItem('+i+','+n+')"> '+esc(s.replace(/^\s*\[x\]\s*/i,''))+'</label>':'').join('')+'</details>'
- h+='<div class=row>'+action('Add stop','Tasks',{...seed,Date:r.Date,Project:'Itinerary'})+action('Log expense','Money',seed)+action('Split bill','Shared',seed)+action('Settle up','Settlements',seed)+action('Add memory','Memories',{...seed,Wish:r.Wish||'',Place:r.Destination||''})+'</div>'
+ h+='<div class=row>'+action('Add stop','Tasks',{...seed,Date:r.Date,Project:'Itinerary'})+action('Log expense','Money',seed)+action('Split bill','Shared',seed)+action('Settle up','Settlements',seed)+action('Add memory','Memories',{...seed,Wish:visible('Bucket list')?r.Wish||'':'',Place:r.Destination||''})+'</div>'
  }
  if(r.type==='Vision board')h+='<div class=row>'+btn('← Earlier','shiftPin('+i+',-1)')+btn('Later →','shiftPin('+i+',1)')+'</div>'
  if(r.type==='Bucket list'){
@@ -1932,7 +2112,7 @@ function splitExpense(r){
 function groupBalances(trip){
  const groups=new Map()
  for(const r of [...rows('Shared'),...rows('Settlements')]){
- if(trip&&!sameLink11(r,'Trip',trip))continue
+ if(!visible(r.type)||!visible('Travel')&&r.Trip||trip&&!sameLink11(r,'Trip',trip))continue
  const name=moneyKey(r.Trip)||'household'
  if(!groups.has(name))groups.set(name,{net:new Map(),spent:0,invalid:0})
  const g=groups.get(name),change=(k,n)=>g.net.set(k,(g.net.get(k)||0)+n)
@@ -1946,7 +2126,8 @@ function groupBalances(trip){
  return groups
 }
 function sharedView(){
- return btn('Record settlement','edit("Settlements")','primary')+link(page==='Shared'?'Settlements':'Shared')+'<div class=grid>'+Array.from(groupBalances(),([name,g])=>{
+ if(!visible('Shared')||!visible('Settlements'))return '<p>Show Shared and Settlements to calculate balances together.</p>'
+ return (!visible('Travel')?'<p>Trip balances are hidden with Travel.</p>':'')+btn('Record settlement','edit("Settlements")','primary')+link(page==='Shared'?'Settlements':'Shared')+'<div class=grid>'+Array.from(groupBalances(),([name,g])=>{
  const net=[...g.net],positive=net.filter(x=>x[1]>0),negative=net.filter(x=>x[1]<0)
  let html=''
  for(const debtor of negative)for(const creditor of positive){
@@ -2330,7 +2511,7 @@ async function permission(){
  if(error||!['owner','approved','locked','pending','declined','revoked'].includes(data))throw Error('Cannot verify access. Reconnect and try again.')
  return data
 }
-function limited(){bookE2=null;knownE1.clear();draftC1=null;
+function limited(){workspaceE3=null;bookE2=null;knownE1.clear();draftC1=null;
  applyD3(defaultsD3(),'Rose',null,0)
  if(document.body.dataset)for(const k of ['size','mode','motion','font','tone'])delete document.body.dataset[k]
  pauseD3?.disconnect();subB2='';
@@ -2546,7 +2727,7 @@ async function openJournal(session){draftC1=null;subB2='';
  const {data,error}=await client.from('journals').select('revision,journal').eq('owner',u).maybeSingle()
  if(error)throw error
  if(data?.journal&&photosE1(data.journal).length){await hydrateE1(data.journal,u);if(identity?.user?.id!==u)return}
- access=next;user=u;rev=data?.revision||0;D=data?.journal||structuredClone(fresh);status='Connected';box.close();startB1();day=now();page='Today';render();scrollTo(0,0);if(!data)settings();loadNotice()
+ access=next;user=u;rev=data?.revision||0;D=data?.journal||{...structuredClone(fresh),linkVersion:1};status='Connected';box.close();startB1();day=now();page='Today';render();scrollTo(0,0);if(!data)settings();loadNotice()
 }
 function mailCallback(hash,requested){
  return requested==='yes'&&!!hash.get('access_token')&&!!hash.get('provider_token')&&!hash.has('error')&&!hash.has('error_description')
@@ -2926,6 +3107,7 @@ function edit(t,i=-1,seed={}){
  if(t==='Reading'&&+x['Total pages']&&+x['Current page']>+x['Total pages'])return alert('Check the page count.'),false
  if(userTracker)for(const spec of validateFields(schema(t)))if(spec.type==='checkbox')x[spec.label]=f.has(spec.label)?'Yes':'No'
  let record={...x,type:t,done:old?.done||[]};const photo=getPhoto();if(photo===false)return false
+ for(const rule of linkRules11)if(rule.kinds.includes(t)&&hiddenLinkE3(t,rule.key))record[rule.key]=old?.[rule.key]||''
  if(old?._c3)record._c3=old._c3
  if(t==='Money'){
  const meta={}
@@ -2973,8 +3155,10 @@ function edit(t,i=-1,seed={}){
  if(!revise(old,record,i,day>now()?day:now()))return alert('Choose a start and end on or after the effective date.'),false
  for(const [before,after] of closings)D.rows[D.rows.indexOf(before)]=after
  for(const {x,key} of rename)x[key]=record.Title
+ if(old&&workspaceE3?.r===old)workspaceE3.r=record
  if(seed.parent)seed.parent._uid=seed.source})
  getPhoto=editorE1(r)
+ if(t==='Shared')billE3(old)
  financeInputs(t);lifeForm(t)
  if(noDate(r))undate($('details').elements.namedItem('undated'))
 }
@@ -3564,7 +3748,7 @@ function toggle(i,d){let r=D.rows[i];if(r.type==='Learning'){studyToggle(r);save
 const cash=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:D.currency}).format(n),sum=(rs,k)=>rs.reduce((n,r)=>n+(+r[k]||0),0),expenses=rs=>sum(rs.filter(r=>r.Kind==='Expense'),'Amount')
 function item(r,full=false,occurrence){
  let i=D.rows.indexOf(r),d=occurrence||(due(r,day)?day:startDay(r)),done=r.type==='Learning'?studyComplete(r):r.done.includes(d),check=!skipped(r,d)&&(!scheduled(r)||noDate(r)||due(r,d))&&['Tasks','Rituals','Learning'].includes(r.type)
- let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_album','_artE2','_plan','_event','_uid','_refs','_sessions','_ticks','_sleepB2','_daysB2','_investC1','_cycleC2','_c3'].includes(k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
+ let info=full?Object.entries(r).filter(([k,v])=>v&&!['type','Title','Notes','done','Date','_photo','_album','_artE2','_plan','_event','_uid','_refs','_sessions','_ticks','_sleepB2','_daysB2','_investC1','_cycleC2','_c3'].includes(k)&&!hiddenLinkE3(r.type,k)&&!(r.type==='Travel'&&k==='Packing')&&!(k==='Subtasks'&&r.type==='Learning')).map(([k,v])=>esc(k)+' · '+esc(v)).join('　'):esc([zoned(r)?r.Time+' '+r._event.zone:r.Time,r.Mood,r.Period,r.Amount&&cash(r.Amount)].filter(Boolean).join(' · '))
  let out='<div class="row item">'+(check?btn(done?'✓':'','toggle('+i+','+js(d)+')','check').replace('<button ','<button aria-label="'+(done?'Undo completion':'Mark complete')+'" '):'')+btn('<strong>'+esc(r.Title)+'</strong><br><small>'+info+'</small>','edit('+js(r.type)+','+i+')','grow '+(done?'done':''))+'</div>'
  if(!full)return out
  let extra=careHistory(r)+financeDetail(r,i)+lifeDetail(r,i),pair={Reading:['Current page','Total pages'],'Bucket list':['Completed','Target']}[r.type]
@@ -3576,7 +3760,7 @@ function item(r,full=false,occurrence){
  if(r._c3?.extra)extra+='<p>Extra principal payment</p>'
  if(r._c3?.expense)extra+='<p>'+esc(r._c3.expense)+' expense</p>'
  extra+=journeyDetail(r,i)
- return '<article class=keepsake>'+(D.profile?.mode==='Creative'&&r.Sticker&&r.Sticker!=='None'?'<span class=sticker>'+esc(r.Sticker)+'</span>':'')+'<small>'+esc(r.type)+' · '+(noDate(r)?'Undated':esc(r.Date))+(r._event?.zone?' · '+esc(r._event.zone):'')+'</small>'+out+linkedButtons(r,i)+extra+growDetail(r,i)+albumE1(r)+'<div class=note>'+esc(r.Notes)+'</div></article>'
+ return '<article class=keepsake>'+(D.profile?.mode==='Creative'&&r.Sticker&&r.Sticker!=='None'?'<span class=sticker>'+esc(r.Sticker)+'</span>':'')+(r.type==='Travel'?postcardE3(r,i):'')+'<small>'+esc(r.type)+' · '+(noDate(r)?'Undated':esc(r.Date))+(r._event?.zone?' · '+esc(r._event.zone):'')+'</small>'+out+linkedButtons(r,i)+extra+growDetail(r,i)+albumE1(r)+'<div class=note>'+esc(r.Notes)+'</div></article>'
 }
 let lastClock
 setInterval(()=>{
@@ -3595,7 +3779,7 @@ const month=()=>day.slice(0,7),monthRows=()=>D.rows.filter(r=>r.Date.startsWith(
 // Device choices only. Never write journal records to local storage.
 let homeB1='today',prefsB1={},doneOpenB1=false,skipOpenB1=false
 const lateB1=new WeakMap()
-function startB1(){bookE2=null;textD2=false;lensD1='all';pixelsD1=false;periodD1='Month';draftC1=null;;subB2='';
+function startB1(){workspaceE3=null;bookE2=null;textD2=false;lensD1='all';pixelsD1=false;periodD1='Month';draftC1=null;;subB2='';
  prefsB1={}
  try{const p=JSON.parse(window.localStorage.getItem('journal.home.'+user))
  if(p&&typeof p==='object')prefsB1={start:['today','year'].includes(p.start)?p.start:'auto',...(['meadow','lake'].includes(p.scene)?{scene:p.scene}:{}),compact:p.compact===true,late:p.late!==false}
@@ -5730,6 +5914,7 @@ function listen10(){
 
 function view(){
  if(!admitted())return ""
+ if(tripE3())return travelPageE3(tripE3())
  if(activeE2())return bookPageE2()
  if(page==='Money'&&allowC1()){
  if(subB2==='historyC3')return historyPageC3()
