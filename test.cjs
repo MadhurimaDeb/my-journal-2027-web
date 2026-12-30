@@ -1307,5 +1307,60 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  D.hidden=[];user='another';assert.deepEqual(cardsE2(),[])
  console.log('Passed E2 year and collection boundaries, stable layouts, backup restore, non-destructive crops, captionless photographs and visibility')
 }
+{
+ D=structuredClone(fresh);day='2028-02-28';user='demo';access='approved';page='Travel';subB2='tripE3';busy=dirty=false
+ const add=(t,name,fields={})=>{const r=Object.assign(makeRow(t,name,day),fields);D.rows.push(r);return r}
+ const parent=add('Travel','Lake',{End:'2028-03-01',Wish:'Secret wish',Travellers:'Mira, Tara, Noor',Documents:'Check ID','Booking reference':'PRIVATE-123'})
+ add('Bucket list','Secret wish')
+ add('Memories','Secret memory',{Trip:'Lake'})
+ add('Tasks','Secret task',{Trip:'Lake'})
+ add('Money','Secret receipt',{Kind:'Expense',Amount:'40',Trip:'Lake'})
+ add('Shared','First bill',{Trip:'Lake',Amount:'90','Paid by':'Mira',[membersE3]:parent.Travellers})
+ D=migrate11(D).draft
+ const r=rows('Travel')[0]
+ workspaceE3={user,root:D,r,importing:false,text:'',preview:null}
+ const stop={date:'2028-02-29',time:'08:00',title:'Walk',notes:'<Tea>'}
+ const raw=js([stop,{...stop,title:'  WALK  '},{date:day,title:'Arrival'}])
+ const before=canonical(D),plan=itineraryE3(r,raw)
+ assert.equal(plan.filter(x=>x.duplicate).length,1)
+ assert.equal(plan[0].task.Title,'Arrival')
+ assert.equal(before,canonical(D))
+ assert.match(resultE3({preview:plan}),/&lt;Tea&gt;/)
+ assert.doesNotMatch(promptE3(r),/PRIVATE|Noor|Secret|Check ID/)
+ for(const data of [[],[null],[{...stop,date:'2028-02-30'}],[{...stop,date:'2028-03-02'}],[{...stop,time:'24:00'}],[{...stop,title:' '}],[{...stop,type:'Money'}],Array(101).fill(stop)])assert.throws(()=>itineraryE3(r,js(data)))
+ assert.throws(()=>itineraryE3(r,'broken'))
+ assert.equal(before,canonical(D))
+ const original=save;let writes=0;save=()=>{writes++}
+ D.shifts={[stop.date]:{kind:'Office',start:'07:00',end:'09:00'}}
+ const overlap=itineraryE3(r,raw)
+ assert(overlap.some(s=>s.blocked));assert.match(resultE3({preview:overlap}),/During blocked hours/)
+ Object.assign(workspaceE3,{text:raw,preview:overlap,importing:true})
+ commitE3();assert.equal(writes,0);assert.equal(rows('Tasks').length,1)
+ delete D.shifts
+ Object.assign(workspaceE3,{text:raw,preview:plan,importing:true})
+ commitE3()
+ assert.equal(writes,1);assert.equal(rows('Tasks').length,3)
+ assert(rows('Tasks').every(t=>t._refs.Trip===r._uid))
+ Object.assign(workspaceE3,{text:raw,preview:itineraryE3(r,raw),importing:true})
+ commitE3();assert.equal(writes,1);save=original;workspaceE3.importing=false
+ const old=tripNumbers(r).group.net.get('noor')
+ const bill=add('Shared','Dinner',{Trip:r.Title,Amount:'100','Paid by':'Mira',[membersE3]:'Mira, Tara'})
+ assignNew11(D)
+ assert.equal(bill._refs.Trip,r._uid)
+ assert.equal(tripNumbers(r).group.net.get('noor'),old)
+ assert.equal(tripNumbers(r).group.net.get('tara'),-8000)
+ assert.equal([...tripNumbers(r).group.net.values()].reduce((a,b)=>a+b,0),0)
+ assert.equal(r.Travellers,'Mira, Tara, Noor')
+ const copy=await unpackJournal(js(await packJournal(D)))
+ assert.deepEqual(copy,D)
+ assert.match(travelPageE3(r),/Secret task/)
+ D.hidden=['Tasks','Memories','Bucket list','Money','Shared','Settlements']
+ assert.doesNotMatch(travelPageE3(r),/Secret|Import itinerary|Split bill/)
+ assert.doesNotMatch(item(r,true),/Secret wish|Secret task|Secret memory|Secret receipt/)
+ assert.throws(()=>itineraryE3(r,raw))
+ D.hidden=['Travel'];assert.equal(tripE3(),null);assert.doesNotMatch(item(bill,true),/Lake/)
+ D.hidden=[];user='somebody-else';assert.equal(tripE3(),null)
+ console.log('Passed E3 itinerary preview, leap dates, duplicate import, private links, portable IDs and bill exclusions')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
