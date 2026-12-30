@@ -4,9 +4,22 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## F3 · Evening review and Companion
+## F4 · Getting started, privacy and membership
 
-**21 of 28 steps implemented on the review branch.** [F4 is next](IMPLEMENTATION.md) for the walkthrough, privacy controls, reminder preferences and member access. The public app above still runs the earlier release.
+**22 of 28 steps implemented on the review branch.** [G1 is next](IMPLEMENTATION.md) for shared task lists and invitation roles. The public app above still runs the earlier release.
+
+- **Try a fictional day** on the welcome screen. Check off Mira’s walk, log water, choose a mood and see the sample review. Exit at any point. Members can replay it under **Guide & privacy** on desktop or **Account** on a phone.
+- **Privacy & devices** offers an optional tab lock. Choose a unique passphrase of at least eight characters. The screen locks immediately, on leaving the tab and on reload. Unlock requires the passphrase and an online access check. To remove the lock, open the same settings and enter your passphrase. If forgotten, choose **Forgot passphrase · Sign out**, then sign back in. Unsynced edits and drafts may be lost.
+- The lock uses a salted passphrase verifier in tab session storage. It hides the interface and does not encrypt entries or secure a compromised browser. Sign out on shared devices. **Sign out other sessions** keeps this session active. Previously issued access tokens can remain valid until expiry. [Supabase sign-out scopes](https://supabase.com/docs/guides/auth/signout)
+- **Review reminders** lets you select tasks, rituals, care and account reviews alongside the daily, weekly and monthly prompts. Pick a time and quiet hours, or choose **Turn all off** and save. Reminders run in the open app without notification permission. **Accounts** filters active, inactive, due and change-required records.
+- **My membership · Inbox** shows the current plan, expiry, history and filters for unread and sent messages. A trial is optional. The seven-day trial, ₹199 monthly plan and ₹3,999 lifetime plan all require approval. UPI checkout stays closed until the owner configures an ID and QR. No automatic debit.
+- **Admin · Payment reviews** highlights pending requests, recent member messages and filters for plan, expiry and status. Verify receipt independently before approving a paid request. Sending email remains a separate action.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/688006f83d8d2fda4a237c11e0f285db332174a9) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/d43177c55452957b4335a062c85596ff2cac7d5d)
+
+All 48 regression groups passed. Chrome checks at 320, 390, 820, 1080 and 1440 pixels used fictional accounts, simulated service responses and a temporary screen lock. Tests covered a wrong passphrase, unlocking and removal. Other-session sign-out was tested with a mock client. Live expiry, session revocation, account changes, physical phone behavior and cross-device sync still need release verification.
+
+## F3 · Evening review and Companion
 
 - Open **Today → Evening review** or **Look back → Review a day**. Choose a date, correct a log, write a reflection or finish the review. Direct logging taps save immediately. Finishing leaves incomplete tasks and missed routines unchanged. Reopen the review whenever needed. Meals count as logged when checked. Undoing a meal check keeps the plan.
 - **Review reminders** starts with all reminders off. Pick a journal time and any combination of daily, Sunday and month-end prompts. These appear on Today in the open app. Quiet mode suppresses them. Dismiss a prompt for that date or restore dismissed prompts in settings.
@@ -362,7 +375,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11C · Household money | C1–C3 complete in review | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | D1–D3 in review | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | E1–E4 in review · E1 live checks open | Private albums, scrapbook, travel import and calculated fields |
-| 11F · Connected workflows | F1–F3 in review, F4 next | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
+| 11F · Connected workflows | F1–F4 in review | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
 | 11G · Collaboration | Proposed | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
 | 11H · Release checks | Pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
 
