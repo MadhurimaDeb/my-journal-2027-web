@@ -4,9 +4,21 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## F2 · Books, study and creative projects
+## F3 · Evening review and Companion
 
-**20 of 28 steps implemented on the review branch.** [F3 is next](IMPLEMENTATION.md) for evening reviews, missed logs, reminders, suggestions and English voice commands. The public app above still runs the earlier release.
+**21 of 28 steps implemented on the review branch.** [F4 is next](IMPLEMENTATION.md) for the walkthrough, privacy controls, reminder preferences and member access. The public app above still runs the earlier release.
+
+- Open **Today → Evening review** or **Look back → Review a day**. Choose a date, correct a log, write a reflection or finish the review. Direct logging taps save immediately. Finishing leaves incomplete tasks and missed routines unchanged. Reopen the review whenever needed. Meals count as logged when checked. Undoing a meal check keeps the plan.
+- **Review reminders** starts with all reminders off. Pick a journal time and any combination of daily, Sunday and month-end prompts. These appear on Today in the open app. Quiet mode suppresses them. Dismiss a prompt for that date or restore dismissed prompts in settings.
+- Today flags nearby deadlines and pantry shortfalls. **Plan task** opens a dated draft for confirmation. A linked open task suppresses the suggestion. Pantry dismissal lasts for the selected week. Funding milestones retain their own acknowledgement.
+- In **Companion**, type or tap **Speak** for a short English command. Try “Log lunch yesterday”, “Set my mood to Calm”, “Studied 25 minutes on Colour theory”, “Practiced 15 minutes on Watercolours” or “Correct last reading of Sea to page 75”. Use your own existing titles. Choose a match if prompted and save only the selected changes. “How long did I study this week?” shows the date range and links to matching topics.
+- Speech remains foreground-only and tap-initiated. Browser speech services may process audio. No push service or external AI account is required.
+
+[Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/1ebd8503299ce4ed525193b8816a6e317f6de257) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/60cd9abb4576e2ca779055e6cd07ba12a876ce57)
+
+All 46 regression groups passed. Isolated Chrome tests covered 320, 390, 820, 1080 and 1440 pixels with fictional records, typed commands and simulated saves. Actual dictation, speech playback, live sync and physical phone checks remain open for this build.
+
+## F2 · Books, study and creative projects
 
 - In **Reading**, filter the bookshelf by status and tap a cover to open the book. **Record purchase** asks for the purchase date and total pages. Enter your opening page once and use **Log reading** for each session.
 - In **History → Correct**, change the date, note or page reached, or remove the session. Later page numbers stay fixed. For example, correcting page 40 to 35 when the following session ends at 60 changes the following session from 20 to 25 pages. Correcting a final page below the total reopens the book.
@@ -350,7 +362,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11C · Household money | C1–C3 complete in review | One-time setup, quick balance updates, future bills and financial history |
 | 11D · Dashboard and appearance | D1–D3 in review | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | E1–E4 in review · E1 live checks open | Private albums, scrapbook, travel import and calculated fields |
-| 11F · Connected workflows | F1–F2 in review, F3 next | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
+| 11F · Connected workflows | F1–F3 in review, F4 next | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
 | 11G · Collaboration | Proposed | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
 | 11H · Release checks | Pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
 
