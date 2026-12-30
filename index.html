@@ -429,6 +429,7 @@ dialog:has(#builder){width:min(780px,98%);background:var(--paper);color:inherit}
 .headingF2{display:flex;align-items:center;justify-content:space-between}.headingF2 small{letter-spacing:2px;color:var(--a)}.headingF2 svg{width:80px;height:80px}.headingF2 h2{font-size:clamp(25px,3vw,38px);margin:0}
 .libraryF2 .row{gap:4px}.libraryF2 .row button{padding:8px 10px}.libraryF2 .shelfF2{grid-template-columns:repeat(auto-fill,minmax(min(158px,45%),1fr));column-gap:10px}.shelfF2>div{position:relative;box-shadow:none}.shelfF2>div:after{content:'';position:absolute;top:100%;left:-5px;right:-5px;height:8px;background:linear-gradient(#cfaa84,#b28662);border-bottom:3px solid #926445;box-shadow:0 6px 6px #46261b22}
 .coverF2:hover{color:#fff5df;filter:brightness(1.09);transform:translateY(-4px)}.todayF2{background:var(--b);border-radius:12px;padding:7px}.daysF2 button{min-height:40px}
+ body main .eveningF3 article.duskF3{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(115deg,#352f52,#51436a 75%);color:#fff6ed;padding:clamp(16px,4vw,40px);margin:16px 0}.eveningF3 .duskF3 :is(small,h1){color:inherit}.duskF3 svg{width:24%;max-width:130px;flex-shrink:0}.eveningF3 h1{font-size:clamp(27px,4vw,48px);margin:5px 0}.eveningF3 input[type=date]{width:auto;max-width:100%}.eveningF3 button,.lineF3 button,#answers10 button{max-width:100%;white-space:normal;overflow-wrap:anywhere}.lineF3{padding:9px 0}.lineF3+.lineF3{border-top:1px solid var(--b)}.lineF3 .grow{min-width:min(150px,100%)}.eveningF3 article{min-width:0}
 </style>
 <header id="head"></header><main id="app"></main><dialog id="box"></dialog>
 <script>
@@ -4122,9 +4123,10 @@ function linkedButtons(r,i){
  const linked=r._uid&&D.rows.find(x=>x.type==='Tasks'&&!x._f1&&x._event?.source===r._uid&&!x.done.length)
  return linked?btn('Open linked task','edit("Tasks",'+D.rows.indexOf(linked)+')','on'):btn(['Garden','Personal care'].includes(r.type)?'Other task':'Create linked task','linkedTask('+i+')','on')
 }
-function linkedTask(i){
+function linkedTask(i,date=day){
  const r=D.rows[i]
- edit('Tasks',-1,{Title:r.Title,Project:r.type,Trip:r.type==='Travel'?r.Title:'',source:r._uid||crypto.randomUUID(),parent:r})
+ if(!admitted()||!r||!visible(r.type)||!visible('Tasks'))return
+ edit('Tasks',-1,{Date:date,Title:r.Title,Project:r.type,Trip:r.type==='Travel'?r.Title:'',source:r._uid||crypto.randomUUID(),parent:r})
 }
 const cities={'Kolkata':[22.57,88.36],'Mumbai':[19.08,72.88],'Delhi':[28.61,77.21],'Bengaluru':[12.97,77.59],'Hyderabad':[17.39,78.49],'Chennai':[13.08,80.27],'Pune':[18.52,73.86],'Dhaka':[23.81,90.41],'London':[51.51,-0.13],'New York':[40.71,-74.01]}
 let forecast=null
@@ -4307,7 +4309,7 @@ function cardB4(a,i){
  const mark=a.options||a.slot?watch():a.key?.startsWith('water:')?glass(Math.min(8,8*Number(a.r['Water glasses'])/prefsB2().goal)):a.r?.type==='Tasks'?vase(3):''
  const art=mark?'<span class=artB4 aria-hidden=true>'+mark+'</span>':''
  if(a.error)return '<article><strong>'+esc(a.raw)+'</strong><p>'+esc(a.error)+'</p></article>'
- if(a.options)return '<article><fieldset><legend>Choose the task</legend><div class=row>'+art+'<strong>'+esc(a.raw)+'</strong></div>'+a.options.map((v,k)=>'<label><input type=radio name="choice'+i+'" value="'+i+'" data-choice="'+k+'" '+(v.error?'disabled':'')+'> '+'<span>'+(k+1)+'. '+label(v)+'</span></label>').join('')+'<label><input type=radio name="choice'+i+'" value="-1"> Skip this command</label></fieldset></article>'
+ if(a.options)return '<article><fieldset><legend>Choose a match</legend><div class=row>'+art+'<strong>'+esc(a.raw)+'</strong></div>'+a.options.map((v,k)=>'<label><input type=radio name="choice'+i+'" value="'+i+'" data-choice="'+k+'" '+(v.error?'disabled':'')+'> '+'<span>'+(k+1)+'. '+label(v)+'</span></label>').join('')+'<label><input type=radio name="choice'+i+'" value="-1"> Skip this command</label></fieldset></article>'
  return '<article><label><input type=checkbox value="'+i+'" '+(a.duplicate||a.blocked?'':'checked')+'>'+art+'<span>'+label(a)+'</span></label>'+(a.duplicate?'<small>Possible duplicate. Select only to record it again.</small>':a.blocked?'<small>Select to allow this move during blocked hours.</small>':'')+'</article>'
 }
 const applicable=d=>D.rows.filter(r=>visible(r.type)&&scheduled(r)&&due(r,d)&&!skipped(r,d))
@@ -4375,7 +4377,152 @@ function prioritySort(a,b){
 }
 function dailyPanel(){
  const totals=tally(day,1),late=overdue(day),minutes=sum(rows('Focus').filter(r=>r.Date===day),'Minutes')
- return '<article class=pulse><div class=row><div><small>DAILY PROGRESS</small><h2>'+(totals.count?totals.percent+'% · '+totals.done+' of '+totals.count:'A clear schedule')+'</h2></div><span class=push></span>'+(visible('Focus')?btn(minutes+' min · Focus','go("Focus")','on'):'')+btn('Day review','dayReview()','primary')+'</div><progress aria-label="Daily progress" max=100 value="'+totals.percent+'"></progress><div id=scheduleNotes>'+scheduleNotes()+'</div>'+(late.length?'<details open><summary>Still open · '+late.length+'</summary>'+late.map(r=>'<small>'+daysBetween(startDay(r),day)+' days since '+esc(startDay(r))+'</small>'+planRow(r,startDay(r))).join('')+'</details>':'')+upcoming()+'</article>'
+ return '<article class=pulse><div class=row><div><small>DAILY PROGRESS</small><h2>'+(totals.count?totals.percent+'% · '+totals.done+' of '+totals.count:'A clear schedule')+'</h2></div><span class=push></span>'+(visible('Focus')?btn(minutes+' min · Focus','go("Focus")','on'):'')+btn('Day review',day<=now()?'closeF3(day)':'dayReview()','primary')+'</div><progress aria-label="Daily progress" max=100 value="'+totals.percent+'"></progress><div id=scheduleNotes>'+scheduleNotes()+'</div>'+(late.length?'<details open><summary>Still open · '+late.length+'</summary>'+late.map(r=>'<small>'+daysBetween(startDay(r),day)+' days since '+esc(startDay(r))+'</small>'+planRow(r,startDay(r))).join('')+'</details>':'')+upcoming()+'</article>'
+}
+// Review state contains only preferences, dated closures and dismissal keys.
+const defaultsF3=()=>({time:'20:00',daily:false,weekly:false,monthly:false,closed:[],hidden:[]})
+const prefsF3=()=>D.reviewF3||defaultsF3()
+function validF3(p){
+ return !!p&&Object.keys(p).length===6&&timeA2(p.time)&&['daily','weekly','monthly'].every(k=>typeof p[k]==='boolean')&&Array.isArray(p.closed)&&p.closed.every(dayA2)&&new Set(p.closed).size===p.closed.length&&Array.isArray(p.hidden)&&p.hidden.every(k=>typeof k==='string'&&k.length<=120)&&new Set(p.hidden).size===p.hidden.length
+}
+function setupF3(){
+ const p=prefsF3()
+ form('Review reminders','<p>Show reminders on Today while the journal is open. Times follow your journal clock. Untick all to turn off.</p>'+field('Time',p.time,'time',true)+[['daily','Every evening'],['weekly','Sunday reset'],['monthly','Last day of the month']].map(([k,label])=>'<label><input type=checkbox name="'+k+'" '+(p[k]?'checked':'')+'> '+label+'</label>').join('')+(p.hidden.length?'<label><input type=checkbox name=reset> Restore dismissed suggestions and prompts</label>':''),x=>{
+ if(!timeA2(x.Time))return false
+ D.reviewF3={...p,time:x.Time,daily:!!x.daily,weekly:!!x.weekly,monthly:!!x.monthly,hidden:x.reset?[]:p.hidden}
+ })
+}
+function dismissF3(key){
+ const p=prefsF3()
+ if(!admitted()||p.hidden.includes(key))return
+ D.reviewF3={...p,hidden:[...p.hidden.slice(-499),key]};save()
+}
+function noticeF3(key,title,label,action){
+ if(prefsF3().hidden.includes(key))return ''
+ return '<div class="row lineF3"><span class=grow>'+esc(title)+'</span>'+btn(esc(label),action,'on')+btn('Dismiss','dismissF3('+js(key)+')')+'</div>'
+}
+function promptsF3(clock=wall(Date.now(),journalZone())){
+ const p=prefsF3(),d=clock.date
+ if(clock.time<p.time||quietB3()||day!==d)return ''
+ let s=p.daily&&!p.closed.includes(d)?noticeF3('Day:'+d,'Time to review your day','Day review','closeF3(day)'):''
+ if(visible('Look back'))for(const [mode,on] of [['Week',p.weekly],['Month',p.monthly]]){
+ if(on&&reviewRange(mode,d).b===d)s+=noticeF3(mode+':'+d,mode==='Week'?'Sunday reset':'Month in review','Open '+mode.toLowerCase(),'periodF3('+js(mode)+')')
+ }
+ return s?'<article aria-label="Review reminders">'+s+'</article>':''
+}
+function periodF3(mode){
+ if(!visible('Look back'))return
+ reviewMode=mode;go('Look back')
+}
+function suggestionsF3(d){
+ if(quietB3()||d!==now())return ''
+ const lines=[]
+ if(visible('Kitchen')){
+ const list=shoppingList(d).filter(x=>!rows('Tasks').some(t=>visible('Tasks')&&t._f1?.job==='Buy'&&!t.done.length&&weekOf(t._f1.anchor)===weekOf(d)&&sameFoodF1(x,t._f1)))
+ if(list.length)lines.push(noticeF3('Kitchen:'+weekOf(d),'Pantry shortfalls · '+list.map(x=>x.name).slice(0,3).join(', ')+(list.length>3?' +'+(list.length-3):''),'Check list','go("Kitchen")'))
+ }
+ for(const r of D.rows){
+ if(!visible(r.type))continue
+ const date=r.type==='Learning'&&!studyComplete(r)?r.Deadline:r.type==='Home'&&r.Status!=='Done'?r['Target date']:r.type==='Travel'&&r.Stage!=='Completed'?r['Prepare by']:r.type==='Creator studio'&&r.Stage!=='Published'?r['Publish on']:''
+ if(!date||date<d||date>shift(d,3))continue
+ const i=D.rows.indexOf(r)
+ if(r._uid&&visible('Tasks')&&rows('Tasks').some(t=>t._event?.source===r._uid&&(!t.done.length||t.Date===date)))continue
+ const key='Due:'+date+':'+(r._uid||i)
+ if(r._uid&&prefsF3().hidden.includes(key))continue
+ lines.push('<div class="row lineF3"><span class=grow>'+esc(r.Title)+' · '+esc(date)+'</span>'+btn('Review','edit('+js(r.type)+','+i+')','on')+(visible('Tasks')?btn('Plan task','linkedTask('+i+','+js(date)+')'):'')+btn('Dismiss','hideDueF3('+i+','+js(date)+')')+'</div>')
+ }
+ const items=lines.filter(Boolean)
+ return items.length?'<article><h3>Worth a look · '+items.length+'</h3>'+items.join('')+'</article>':''
+}
+function hideDueF3(i,d){
+ const r=D.rows[i]
+ if(!admitted()||!r||!visible(r.type))return
+ r._uid??=crypto.randomUUID()
+ dismissF3('Due:'+d+':'+r._uid)
+}
+function closeF3(d){
+ if(!admitted()||!dayA2(d)||d>now()||!discardA3())return
+ box.close();day=d;page='Today';subB2='closeF3';lastClock=localClock();render();scrollTo(0,0)
+}
+function finishF3(){
+ if(!admitted()||day>now()||subB2!=='closeF3')return
+ const p=prefsF3(),closed=p.closed.includes(day)
+ D.reviewF3={...p,closed:closed?p.closed.filter(d=>d!==day):[...p.closed,day]}
+ save()
+}
+function reflectionF3(){
+ if(!visible('Journal'))return
+ const existing=rows('Journal').find(r=>r.Date===day&&r.Title==='Day review')
+ const plan=planB1(day)
+ edit('Journal',existing?D.rows.indexOf(existing):-1,{Title:'Day review',Date:day,Notes:plan.completed.length+' completed · '+plan.open.length+' still open.\n\nWhat went well?\n\nWhat can wait until tomorrow?\n'})
+}
+function undoMealF3(i){
+ const r=D.rows[i]
+ if(!admitted()||!visible('Kitchen')||r?.type!=='Kitchen'||!foodsB2.includes(r.Type)||r.Date!==day||!r.done.includes(day))return
+ r.done=r.done.filter(d=>d!==day);save()
+}
+function eveningF3(){
+ const p=planB1(day),closed=prefsF3().closed.includes(day)
+ const logs=Object.keys(spacesB2).filter(showB2).map(k=>{
+ const [title,type]=spacesB2[k],records=k==='counts'?[]:recordsB2(k,day),v=valueB2(k,day)
+ const controls=k==='sleep'?(!records.length?btn('Log hours','edit("Wellness",-1,{Title:"Sleep",Date:day})','on'):''):controlsB2(k)
+ const editLinks=records.map(r=>btn('Edit · '+esc(r.Title),'edit('+js(type)+','+D.rows.indexOf(r)+')')+(k==='food'&&r.done.includes(day)?btn('Undo · '+esc(r.Title),'undoMealF3('+D.rows.indexOf(r)+')','on'):'')).join('')
+ return '<article><div class=row><h3 class=grow>'+esc(title)+'</h3><b>'+esc(v==='–'?'Not logged':v)+'</b></div>'+controls+'<div class=row>'+editLinks+'</div></article>'
+ }).join('')
+ return '<div class=eveningF3><div class=row>'+btn('‹ Back to day','pick(day)')+btn('Review reminders','setupF3()','push on')+'</div><article class=duskF3><div><small>'+esc(fmt(day))+'</small><h1>'+(closed?'Day reviewed':'Evening review')+'</h1><p>'+p.completed.length+' complete · '+p.open.length+' open · '+p.excluded.length+' skipped</p></div>'+svg('<circle cx="62" cy="58" r="42" fill="#ffe8b4"/><circle cx="79" cy="43" r="38" fill="#51436a"/><path fill="#ffedbf" d="M34 4l3 9 9 3-9 3-3 9-3-9-9-3 9-3zm61 68 4 11 11 4-11 4-4 11-4-11-11-4 11-4zM85 22l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>')+'</article>'+
+ '<div class=row>'+btn('‹ Previous day','closeF3(shift(day,-1))')+'<input type=date aria-label="Review date" value="'+day+'" max="'+now()+'" onchange="closeF3(this.value)">'+(day<now()?btn('Next day ›','closeF3(shift(day,1))')+btn('Today','closeF3(now())','on'):'')+'</div>'+
+ '<div class=grid>'+openListB1(p)+'<article><h2>Day at a glance</h2>'+dailyFacts(day,true)+btn('Completion history','reportPlan()')+(visible('Look back')?btn('Full report','periodF3("Day")','on'):'')+'</article></div>'+
+ '<h2>Check your logs</h2><p>Each tap updates the selected day. Missing values stay blank until you log them.</p><div class=grid>'+logs+'</div>'+
+ '<article><h2>One last thought</h2><p>Finishing the review leaves open tasks and missed routines unchanged. You can still correct this day.</p>'+(visible('Journal')?btn('Write or edit reflection','reflectionF3()','on'):'')+btn(closed?'Reopen review':'Finish review','finishF3()','primary')+'</article></div>'
+}
+function commandF3(raw,today){
+ const s=raw.trim().replace(/^(?:please\s+)?(?:i\s+)?/i,'').replace(/[.!]$/,'').trim()
+ const match=s.match(/\s+(today|yesterday|tomorrow|\d{4}-\d\d-\d\d)$/i)
+ const base=match?s.slice(0,match.index):s
+ const log=base.match(/^(?:log |record )?(study|studied|practice|practiced|practised) (?:for )?(\d+) (?:minutes?|mins?) (?:on|for|of) (.+)$/i)
+ const meal=base.match(/^(?:log|ate|record|had) (breakfast|lunch|dinner|snack)$/i)
+ const mood=base.match(/^(?:log (?:my )?mood|set (?:my )?mood to|mood) (joyful|calm|okay|low|anxious)$/i)
+ const correction=base.match(/^correct (?:my )?last reading (?:of|for) (.+) to page (\d+)$/i)
+ if(!log&&!meal&&!mood&&!correction)return null
+ const d=date10(match?.[1],today)
+ if(d>today)throw Error('Choose today or a past date.')
+ const type=log?(/^stud/i.test(log[1])?'Learning':'Hobbies'):meal?'Kitchen':mood?'Journal':'Reading'
+ if(!visible(type))throw Error('Enable '+type+' first.')
+ if(correction&&match)throw Error('Use History to correct a specific date.')
+ const title=log?.[3]||correction?.[1],kind=meal&&foodsB2.find(x=>moneyKey(x)===moneyKey(meal[1]))
+ const list=rows(type).filter(r=>meal?r.Type===kind&&r.Date===d:mood?r.Date===d&&r.Mood&&r.Mood!=='Unspecified':moneyKey(r.Title)===moneyKey(title))
+ if(!list.length&&(log||correction))throw Error('Use an existing title from '+type+'.')
+ if(log&&(+log[2]<1||+log[2]>1440))throw Error('Use 1–1440 whole minutes.')
+ const options=(list.length?list:[null]).map((old,n)=>{
+ const r=old?structuredClone(old):makeRow(type,kind||'Mood check-in',d)
+ const context=[type,r.Title,r.Course||r.Hobby||r.Author,list.length>1&&old?.Date,list.length>1&&old?.Notes?.slice(0,50)].filter(Boolean).join(' · ')
+ let detail='',duplicate=false
+ if(log){
+ const minutes=+log[2]
+ duplicate=historyOf(r).some(x=>x.date===d&&x.amount===minutes)
+ const error=logProgress(r,d,minutes)
+ if(error)return {error,label:context+' · '+error}
+ detail=d+' · '+minutes+' minutes'
+ }else if(meal){
+ if(r.done.includes(d))return {error:'Meal already logged.',label:context+' · already logged'}
+ r.Type=kind;r.done.push(d);detail=d+' · logged'
+ }else if(mood){
+ const value=moodsB2.find(x=>moneyKey(x)===moneyKey(mood[1]))
+ if(r.Mood===value)return {error:'Mood already logged.',label:context+' · already logged'}
+ detail=d+' · '+r.Mood+' → '+value;r.Mood=value
+ }else{
+ const logs=historyOf(r),last=logs.at(-1),target=+correction[2]
+ if(!last||target===+r['Current page']||!correctF2(r,logs.length-1,last.date,target,last.note))return {error:'Check the last logged page in Reading.',label:context+' · check page number'}
+ detail=last.date+' · page '+old['Current page']+' → '+target
+ }
+ return {r,old,duplicate,key:'log:'+type+':'+(old?D.rows.indexOf(old):kind||'mood')+':'+d,label:context+' · '+detail}
+ })
+ if(options.length===1){if(options[0].error)throw Error(options[0].error);return options[0]}
+ for(const option of options)if(option.duplicate)option.label+=' · possible duplicate'
+ return {options,raw}
+}
+function linksF3(types,records){
+ return '<div class=row>'+[...types].filter(visible).map(link).join('')+'</div>'+records.slice(0,12).filter(r=>visible(r.type)&&D.rows.includes(r)).map(r=>Object.hasOwn(growBase,r.type)?jumpF2(r):moneyJump(r)).join('')
 }
 function dayReview(){
  const plan=planB1(day),t={done:plan.completed.length,count:plan.completed.length+plan.open.length},left=plan.open.map(x=>x.r)
@@ -4430,6 +4577,9 @@ setInterval(()=>{
  if(!admitted()||box.open)return
  if($('scheduleNotes'))$('scheduleNotes').innerHTML=scheduleNotes()
  if(page!=='Today'||!lastClock)return
+ if(subB2==='closeF3')return
+ const target=$('remindersF3')
+ if(target){const markup=promptsF3();if(target.dataset.last!==markup){target.innerHTML=markup;target.dataset.last=markup}}
  const c=localClock()
  const expired=forecast&&forecast.expires<=Date.now();if(expired)forecast=null;
  if(expired||c.date!==lastClock.date||c.hour!==lastClock.hour){
@@ -4508,7 +4658,7 @@ function openListB1(p){
  (p.open.map(entryB1).join('')||'<p>'+(p.completed.length?'All caught up.':'No open items for this day.')+'</p>')+
  (p.completed.length?'<details '+(doneOpenB1?'open':'')+' ontoggle="if(this.isConnected)doneOpenB1=this.open"><summary>Done · '+p.completed.length+'</summary>'+p.completed.map(entryB1).join('')+'</details>':'')+
  (p.excluded.length?'<details '+(skipOpenB1?'open':'')+' ontoggle="if(this.isConnected)skipOpenB1=this.open"><summary>Skipped · '+p.excluded.length+'</summary>'+p.excluded.map(entryB1).join('')+'</details>':'')+
- '<div class=row>'+(visible('Tasks')?btn('Priorities · Tasks','go("Tasks")'):'')+(visible('Rituals')?link('Rituals'):'')+btn('Day review','dayReview()','push')+'</div></article>'
+ '<div class=row>'+(visible('Tasks')?btn('Priorities · Tasks','go("Tasks")'):'')+(visible('Rituals')?link('Rituals'):'')+(subB2==='closeF3'?'':btn('Day review',day<=now()?'closeF3(day)':'dayReview()','push'))+'</div></article>'
 }
 let lensD1='all',pixelsD1=false,periodD1='Month'
 function compareD1(mode,d,today=now()){
@@ -4747,8 +4897,8 @@ function dashboard(){
  const details=custom?'':order.filter(t=>!['Tasks','Rituals'].includes(t)&&(year||t!=='Journal')).map(section).join('')
  return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Appearance','settings(3)')+btn('Layout','preferencesB1()')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
  (visible('Companion')?'<small class=voiceB1>Speak in English. Your browser may send audio to its speech provider.</small>':'')+
- heroB1(h,p)+(year?'':week)+cardsB1(p,today)+
- (year?'':(day===now()?milestonesC3():'')+dailyMoneyC1(day)+shortcutsB2())+layout+
+ heroB1(h,p)+(year?'':week)+(day<=now()?'<div class=row>'+btn('Evening review','closeF3(day)','on')+btn('Review reminders','setupF3()')+'</div><div id=remindersF3>'+promptsF3()+'</div>':'')+cardsB1(p,today)+
+ (year?'':(day===now()?milestonesC3():'')+dailyMoneyC1(day)+shortcutsB2())+layout+suggestionsF3(day)+
  (intro?'<p>'+esc(intro)+'</p>':'')+(quietB3()?stripB3():'<div id=scheduleNotes>'+scheduleNotes()+'</div>'+workStrip()+weatherStrip()+upcoming()+careSchedule())+
  '<div class=grid>'+details+'</div>'+
  today.filter(r=>!cards.includes(r.type)).map(r=>item(r)).join('')+'</div>'
@@ -5668,7 +5818,8 @@ async function verifyPictures(j){
 
 function checkJournal(j){
  const check=x=>{if(!x)throw Error('Incomplete or incompatible journal. Choose a full web journal backup.')},str=x=>typeof x==='string',date=x=>str(x)&&/^\d{4}-\d\d-\d\d$/.test(x)&&iso(dt(x))===x
- check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion'&&k!=='dailyB2'&&k!=='tapUndoB2'&&k!=='workB3'&&k!=='householdC1').sort())===canonical(Object.keys(fresh).sort()))
+ check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion'&&k!=='dailyB2'&&k!=='tapUndoB2'&&k!=='workB3'&&k!=='householdC1'&&k!=='reviewF3').sort())===canonical(Object.keys(fresh).sort()))
+ if(Object.hasOwn(j,'reviewF3'))check(validF3(j.reviewF3))
  if(Object.hasOwn(j,'householdC1'))check(validateHomeC1(j.householdC1))
  if(Object.hasOwn(j,'workB3'))check(validWorkB3(j.workB3))
  if(Object.hasOwn(j,'dailyB2'))check(validateDailyB2(j.dailyB2))
@@ -6167,7 +6318,7 @@ function reviewFacts(a,b,today=now()){
  minutes:sum(exercise,'Minutes'),sessions:exercise.length,sleep:sleep.length?(sum(sleep,'Sleep hours')/sleep.length).toFixed(1)+' h':'—',
  wears:list.filter(r=>r.type==='Wardrobe').reduce((n,r)=>n+(r._f1?.worn||(r['Last worn']?[r['Last worn']]:[])).filter(inside).length,0),
  refills:list.filter(r=>r.type==='Personal care').reduce((n,r)=>n+(r._f1?.refills||[]).filter(inside).length,0),
- meals:by('Kitchen').filter(r=>['Breakfast','Lunch','Dinner','Snack'].includes(r.Type)).length,focus:sum(by('Focus'),'Minutes'),reflections:by('Journal').length,
+ meals:by('Kitchen').filter(r=>foodsB2.includes(r.Type)&&r.done.includes(r.Date)).length,focus:sum(by('Focus'),'Minutes'),reflections:by('Journal').length,
  purchases:tx.filter(r=>r.Kind==='Expense').sort((x,y)=>+y.Amount-+x.Amount).slice(0,3)}
 }
 function reviewMetrics(s){
@@ -6215,6 +6366,7 @@ function reviewPanel(){
  const title=life?'Lifetime':reviewMode==='Day'?fmt(a):fmt(a,{day:'numeric',month:'short',year:'numeric'})+' – '+fmt(b,{day:'numeric',month:'short',year:'numeric'})
  let h='<article class=pulse><div class=row>'+reviewModes.map(m=>btn(m,'selectReview('+js(m)+')',m===reviewMode?'primary':'')).join('')+'</div><h2>'+title+'</h2>'
  if(!life)h+='<div class=row>'+btn('‹ Previous','selectReview(reviewMode,-1)')+'<label>Jump to date<input type=date min="1000-01-01" max="9999-12-31" value="'+day+'" onchange="if(this.value&&this.validity.valid){day=this.value;render()}"></label>'+btn('Next ›','selectReview(reviewMode,1)')+btn('Today’s period','day=now();render()','on')+'</div>'
+ if(!life&&a<=today)h+=btn('Review a day','closeF3(day>now()?now():day)','on')+btn('Review reminders','setupF3()')
  if(a>today)return h+'<p>This period has not started yet.</p></article>'
  const end=b<today?b:today,s=reviewFacts(a,end,today),metrics=reviewMetrics(s)
  const prior=life?null:reviewRange(reviewMode,day,-1)
@@ -6269,15 +6421,15 @@ function accountPanel(rs){
  const active=rs.filter(r=>r.Status!=='Inactive'),today=now()
  return '<article class=pulse><h2>Account reviews</h2><p>Use Date for account creation and Review for your next check. Store passwords, recovery codes and keys only in a password manager.</p><p>'+active.length+' active · '+active.filter(r=>r.Review&&r.Review<=today).length+' due · '+active.filter(r=>r['Change required']==='Yes').length+' changes required</p></article>'+searchPanel('','Accounts')+'<div class=grid>'+rs.map(r=>item(r,true)).join('')+'</div>'
 }
-function dailyFacts(d){
+function dailyFacts(d,compact=false){
  const stats=reviewFacts(d,d),notNeeded=stats.skip
- return '<p>Routines · '+stats.done+' completed · '+stats.missed+' missed · '+notNeeded+' skipped</p>'+reviewMetrics(stats).filter(([,k,v])=>k!=='Routine consistency'&&v!=='—'&&v!==0).map(([,k,v])=>'<div class="row mline">'+k+'<b class=push>'+esc(String(v))+'</b></div>').join('')
+ return (visible('Rituals')?'<p>Routines · '+stats.done+' completed · '+stats.missed+' missed · '+notNeeded+' skipped</p>':'')+reviewMetrics(stats).filter(([type,k,v])=>k!=='Routine consistency'&&v!=='—'&&v!==0&&(!compact||(type==='Money'?stats.dated.some(r=>r.type==='Money'):!String(v).startsWith('0 min')))).map(([,k,v])=>'<div class="row mline">'+k+'<b class=push>'+esc(String(v))+'</b></div>').join('')
 }
 
-const companionSamples=['How much did we save this year?','Which plants need watering today?','Which tasks are overdue?','What groceries do I need to buy?','Which books are unread?','How consistent were my routines this month?','What did we spend on our last trip?','What were my achievements this year?']
+const companionSamples=['How long did I study this week?','How much did we save this year?','Which plants need watering today?','Which tasks are overdue?','What groceries do I need to buy?','Which books are unread?','How consistent were my routines this month?','What did we spend on our last trip?','What were my achievements this year?']
 function companionView(){
  return '<article class=pulse><small>MY JOURNAL COMPANION</small><h2>What’s on your mind?</h2><p>Ask about your entries or describe a few updates. I use built-in English rules. Check each suggestion before saving.</p><label>Message<textarea id=words10 rows=4 maxlength=4000 placeholder="I spent 850 on groceries today, walked for 20 minutes and need to water the plants tomorrow." oninput="clear10()"></textarea></label><div class=row>'+btn('Ask or preview','respond10()','primary') +voiceButton11()+btn('Clear','example10(\'\')')+'</div><div role=status id=mic10></div><div id=answers10 aria-live=polite></div></article>'+
- '<article class=dailySpeakB4><h3>Daily commands</h3><p>Tap Speak, then say a short command in English. Review the date and task before you save. Move one-time tasks only.</p><div class=row>'+['Log two glasses of water','Mark grocery shopping complete','Move my meeting to tomorrow at 4 pm','Log one glass of water, finish packing and move my call to tomorrow'].map(q=>btn(esc(q),'example10('+js(q)+')','on')).join('')+'</div></article>'+
+ '<article class=dailySpeakB4><h3>Daily commands</h3><p>Tap Speak, then say a short command in English. Check the date and entry before saving. Use existing topic, hobby or book titles. Only one-time tasks can move.</p><div class=row>'+['Log lunch yesterday','Set my mood to Calm','Studied 25 minutes on Colour theory','Practiced 15 minutes on Watercolours','Correct last reading of The Paper Garden to page 70','Log two glasses of water','Mark grocery shopping complete','Move my meeting to tomorrow at 4 pm','Log one glass of water, finish packing and move my call to tomorrow'].map(q=>btn(esc(q),'example10('+js(q)+')','on')).join('')+'</div></article>'+
  '<article><h3>Try a question</h3><div class=row>'+companionSamples.map(q=>btn(esc(q),'example10('+js(q)+');respond10()','on')).join('')+'</div></article>'+
  '<details><summary>Examples and supported updates</summary><p>Use a line per update, or join short requests. Dates default to today in your journal time zone. Use yesterday, tomorrow, next Friday or YYYY-MM-DD. Type amounts in '+esc(D.currency)+'.</p>'+['I spent 850 on groceries today, walked for 20 minutes, read 15 pages of my book and need to water the plants tomorrow. Also, add a trip to Japan to my bucket list.','Earned 5000 from design','Task: Call the vet tomorrow at 16:30','Read 10 pages of The Psychology of Money','Slept 8 hours','Journal: First flowers of spring','Memory: A day by the sea','Add a trip to Kyoto to my bucket list','Create a subscription tracker with provider, monthly cost, renewal date and status'].map(q=>btn(esc(q),'example10('+js(q)+')')).join('')+'<p>Also ask about card bills next month, loan payments remaining, progress on a savings goal, or completed topics. Use Search below for exact keywords.</p></details>'+
  '<details><summary>Optional AI and privacy</summary><p>Typed messages are processed in this tab. Only confirmed entries are saved online. For more complex wording, manually copy the template below into an AI service you choose. Add only details you want to share. Paste its JSON response into Message for review. No journal entries are included in the template.</p><label>Prompt template<textarea readonly rows=5>Return only a JSON array of up to 15 English command strings. Use one action per string. Preserve names and dates. Supported examples are ["Spent 20 on lunch","Walked 15 minutes","Task: Call Sam tomorrow","Read 5 pages of Book Title","Journal: A good day","Wish: Visit Kyoto"]. Use YYYY-MM-DD for explicit dates. Never invent missing facts. Ask if unclear.</textarea></label>'+(visible('Custom trackers')?'<p>For a dashboard, ask your chosen service for a JSON object with title and fields. Each field needs a label and a type of text, number, date, status or checkbox.</p>'+btn('Preview tracker JSON','importPanel("tracker")','on'):'')+'</details>'+searchPanel()
@@ -6305,7 +6457,7 @@ function commands10(text){
  let lines
  if(/^\s*[[{]/.test(text)){
  try{lines=JSON.parse(text)}catch{throw Error('Paste only the JSON array of commands.')}
- }else lines=text.split(/[;\n]+/).flatMap(s=>/^\s*(journal|memory|note|task|wish)\s*:/i.test(s)?[s]:s.split(/(?:,\s*(?:and\s+)?|\s+and\s+|[.!]\s+)(?:(?:also|then),?\s*)?(?=(?:please\s+)?(?:i\s+)?(?:log|drank|drink|record|mark|finish|finished|complete|completed|check off|move|reschedule|postpone|spent|earned|received|walked|ran|cycled|read|slept|need to|add|schedule|remind me|task:|journal:|memory:|wish:)\b)/i)).filter(s=>s.trim())
+ }else lines=text.split(/[;\n]+/).flatMap(s=>/^\s*(journal|memory|note|task|wish)\s*:/i.test(s)?[s]:s.split(/(?:,\s*(?:and\s+)?|\s+and\s+|[.!]\s+)(?:(?:also|then),?\s*)?(?=(?:please\s+)?(?:i\s+)?(?:log|drank|drink|record|studied|practiced|practised|correct|set|ate|had|mark|finish|finished|complete|completed|check off|move|reschedule|postpone|spent|earned|received|walked|ran|cycled|read|slept|need to|add|schedule|remind me|task:|journal:|memory:|wish:)\b)/i)).filter(s=>s.trim())
  if(!Array.isArray(lines)||!lines.length||lines.length>15||lines.some(x=>typeof x!=='string'||!x.trim()||x.length>1000))throw Error('Use 1–15 short commands, one per line.')
  return lines
 }
@@ -6359,9 +6511,9 @@ function batch10(text,today=now()){
  const lines=commands10(text),seen=new Set()
  return lines.map(raw=>{
  try{
- const daily=dailyB4(raw,today)
+ const daily=commandF3(raw,today)||dailyB4(raw,today)
  if(daily){
- if(daily.key&&seen.has(daily.key))throw Error('Combine water for the same date in one command.')
+ if(daily.key&&seen.has(daily.key))throw Error('Combine updates for the same log in one command.')
  if(daily.key)seen.add(daily.key)
  return daily
  }
@@ -6379,16 +6531,16 @@ function batch10(text,today=now()){
  }catch(e){return {error:e.message,raw}}
  })
 }
-function ask10(input,today=now()){
+function ask10(input,today=now(),sources=new Set(),records=[]){
  const q=moneyKey(input).replace(/[?.!]+$/,'')
- const need=(...types)=>{if(!types.every(visible))throw Error('A section needed for this answer is hidden. You can enable it in Personalise.')}
+ const need=(...types)=>{types.forEach(t=>sources.add(t));if(!types.every(visible))throw Error('A section needed for this answer is hidden. You can enable it in Personalise.')}
  const list=(label,items)=>label+(items.length?'\n'+items.slice(0,40).join('\n')+(items.length>40?'\n… and '+(items.length-40)+' more':''):' No matching records.')
- const titles=rs=>rs.map(r=>r.Title)
+ const titles=rs=>{records.push(...rs);return rs.map(r=>r.Title)}
  const tx=()=>rows('Money').filter(x=>x.Date<=today)
  const match=t=>{
  const choices=rows(t).filter(x=>q.includes(moneyKey(x.Title))&&x.Title.trim())
  if(choices.length!==1)throw Error('Include the exact title of one entry from '+t+'.')
- return choices[0]
+ records.push(choices[0]);return choices[0]
  }
  const period=q.match(/\b(this|last|previous|next) (month|year|week)\b/)
  const mode=period?period[2][0].toUpperCase()+period[2].slice(1):'Month'
@@ -6407,20 +6559,22 @@ function ask10(input,today=now()){
  }
  if(/grocer|shopping list/.test(q)&&!/spen|cost|expense/.test(q)){
  need('Kitchen')
- return list('This week’s meals and pantry shortfalls',shoppingList(today).map(x=>x.name+' · '+x.count+' '+x.unit))
+ return list('This week’s meals and pantry shortfalls · '+weekOf(today)+' to '+shift(weekOf(today),6),shoppingList(today).map(x=>x.name+' · '+x.count+' '+x.unit))
  }
  if(/books?/.test(q)&&/unread|not started|yet to read/.test(q)){
- need('Reading');return list('Yet to read',titles(rows('Reading').filter(x=>x.Status==='Yet to read')))
+ need('Reading');return list('Yet to read · all recorded books',titles(rows('Reading').filter(x=>x.Status==='Yet to read')))
  }
  if(/tasks?/.test(q)&&/pending|overdue|late/.test(q)){
  need('Tasks')
  const cutoff=/month|30 days/.test(q)?shift(today,-30):today
- return list('Open one-time tasks due before '+cutoff,overdue(cutoff).map(x=>x.Title+' · '+startDay(x)))
+ const pending=overdue(cutoff);records.push(...pending)
+ return list('Open one-time tasks due before '+cutoff,pending.map(x=>x.Title+' · '+startDay(x)))
  }
  if(/\btrip\b/.test(q)&&/spen|cost/.test(q)){
  need('Travel','Money')
  const trip=/last trip/.test(q)?rows('Travel').filter(x=>x.Stage==='Completed'&&(x.End||x.Date)<=today).sort((x,y)=>(y.End||y.Date).localeCompare(x.End||x.Date))[0]:match('Travel')
  if(!trip)return 'No completed trip found.'
+ if(!records.includes(trip))records.push(trip)
  return trip.Title+' · personal expenses through '+today+' · '+valueOfMoney(totalMoney(tx().filter(x=>x.Kind==='Expense'&&sameLink11(x,'Trip',trip))))+'. Shared bills are tracked separately.'
  }
  if(/\bloan\b/.test(q)&&/end|left|remaining|payoff|finish/.test(q)){
@@ -6436,21 +6590,30 @@ function ask10(input,today=now()){
  const courses=Array.from(new Set(rows('Learning').map(x=>moneyKey(x.Course)).filter(x=>x&&q.includes(x))))
  if(courses.length>1||!courses.length&&/\bin\b/.test(q))throw Error('Include one exact course name or ask “How many topics have I completed?”')
  const rs=rows('Learning').filter(x=>(!courses.length||moneyKey(x.Course)===courses[0]))
- return rs.filter(x=>studyComplete(x)&&(!period&&!year||between9(x['Completed on']||x.done[0],a,b))).length+' completed topics out of '+rs.length+' recorded'+(courses.length?' in '+rs[0].Course:'')+'.'
+ const ranged=period||year||/\b(today|yesterday)\b/.test(q)
+ const completed=rs.filter(x=>studyComplete(x)&&(!ranged||between9(x['Completed on']||x.done[0],a,b)))
+ records.push(...completed)
+ return (ranged?a+' to '+b:'All dates')+' · '+completed.length+' completed topics out of '+rs.length+' recorded'+(courses.length?' in '+rs[0].Course:'')+'.'
  }
  if(a>today)throw Error('Choose a past or current period.')
  const stats=reviewFacts(a,b,today),prefix=a+' to '+(b>today?today:b)+'\n'
+ if(/\b(study|studied|practice|practiced)\b/.test(q)&&!/spent|spending|income|expense/.test(q)){
+ const study=/study|studied/.test(q),type=study?'Learning':'Hobbies'
+ need(type)
+ records.push(...rows(type).filter(r=>historyOf(r).some(s=>between9(s.date,a,b>today?today:b))))
+ return prefix+(study?stats.study+' study':stats.practice+' practice')+' minutes logged.'
+ }
  if(/routine|ritual/.test(q)){
  need('Rituals');return prefix+stats.done+' of '+stats.count+' routines completed · '+stats.percent+' · '+stats.skip+' skipped.'
  }
- if(/achievements?|highlights?|milestones?/.test(q))return list(prefix+'Recorded highlights',stats.marks.map(({date,r})=>date+' · '+r.type+' · '+r.Title))
+ if(/achievements?|highlights?|milestones?/.test(q)){records.push(...stats.marks.map(x=>x.r));return list(prefix+'Recorded highlights',stats.marks.map(({date,r})=>date+' · '+r.type+' · '+r.Title))}
  if(/\b(save|saved|savings|spend|spent|income|expenses|spending)\b/.test(q)){
  need('Money')
  const category=q.match(/(?:spend|spent|spending) on (.+?)(?: (?:this|last|previous) (?:year|month|week)| today| yesterday|$)/)
  if(category)return prefix+category[1]+' · '+valueOfMoney(totalMoney(stats.dated.filter(r=>r.type==='Money'&&r.Kind==='Expense'&&moneyKey(r.Category)===category[1])))
  return prefix+'Income '+valueOfMoney(stats.income)+' · spending '+valueOfMoney(stats.spent)+' · income less spending '+valueOfMoney(stats.net)+' · goal deposits '+valueOfMoney(stats.deposits)+'.'
  }
- if(/\b(pages|books)\b/.test(q)){need('Reading');return prefix+stats.pages+' pages logged · '+stats.read+' books finished.'}
+ if(/\b(pages|books)\b/.test(q)){need('Reading');records.push(...rows('Reading').filter(r=>historyOf(r).some(s=>between9(s.date,a,b>today?today:b))||between9(r.Finished,a,b>today?today:b)));return prefix+stats.pages+' pages logged · '+stats.read+' books finished.'}
  if(/movement|exercise/.test(q)){need('Movement');return prefix+stats.minutes+' minutes across '+stats.sessions+' completed sessions.'}
  throw Error('Try a suggested question or use Search entries below.')
 }
@@ -6460,7 +6623,7 @@ function proposed10(actions){
  delete next.tapUndoB2
  const keys=new Set()
  for(const {r,old,key,options} of actions){
- if(!r||options)throw Error('Select one matching task or skip that command.')
+ if(!r||options)throw Error('Select one matching entry or skip that command.')
  if(key&&keys.has(key))throw Error('Combine updates for the same day first.')
  if(key)keys.add(key)
  if(!visible(r.type))throw Error('Review the visible sections again.')
@@ -6496,17 +6659,17 @@ function respond10(){
  const spec=tracker10(text)
  if(spec)return trackerBuilder(-1,false,spec)
  if(/^(how|when|what|which|where|show|list|who|did|have|is|are|do|tell)\b/i.test(text)||text.endsWith('?')&&!/^(journal|memory|note|task|wish)\s*:/i.test(text)){
- const answer=ask10(text,today)
- out.innerHTML='<article><small>FROM YOUR VISIBLE ENTRIES</small><p class=note style="white-space:pre-line">'+esc(answer)+'</p>'+btn('Read aloud','speak10()','on')+btn('Stop reading','window.speechSynthesis?.cancel()')+'</article>'
+ const sources=new Set(),records=[],answer=ask10(text,today,sources,records)
+ out.innerHTML='<article><small>FROM YOUR VISIBLE ENTRIES</small><p class=note style="white-space:pre-line">'+esc(answer)+'</p>'+linksF3(sources,records)+btn('Read aloud','speak10()','on')+btn('Stop reading','window.speechSynthesis?.cancel()')+'</article>'
  return
  }
  const batch=batch10(text,today)
- out.innerHTML='<div class=headB4>'+scene(localClock().hour,dt(today).getMonth())+'<small>COMPANION · '+batch.length+' '+(batch.length===1?'COMMAND':'COMMANDS')+'</small><h3>Review updates</h3></div><p>Choose one match for each unclear task. Only selected changes will be saved.</p>'+batch.map(cardB4).join('')+'<p role=status id=notice10></p>'+(batch.some(x=>!x.error)?'<button class=primary id=apply10>Save selected updates</button> <button type=button id=cancelB4>Cancel review</button>':'')
+ out.innerHTML='<div class=headB4>'+scene(localClock().hour,dt(today).getMonth())+'<small>COMPANION · '+batch.length+' '+(batch.length===1?'COMMAND':'COMMANDS')+'</small><h3>Review updates</h3></div><p>Choose one match for each unclear request. Only selected changes will be saved.</p>'+batch.map(cardB4).join('')+'<p role=status id=notice10></p>'+(batch.some(x=>!x.error)?'<button class=primary id=apply10>Save selected updates</button> <button type=button id=cancelB4>Cancel review</button>':'')
  if($('cancelB4'))$('cancelB4').onclick=clear10
  if($('apply10'))$('apply10').onclick=()=>{
  try{
  if(document.hidden||!visible('Companion')||!admitted()||!user||user!==owner||page!=='Companion'||rev!==version||snapshot!==D||today!==now()||text!==field.value.trim()||busy||dirty||!out.isConnected)throw Error('Wait for sync and preview again before saving.')
- if(batch.some((a,i)=>a.options&&!out.querySelector('input[name=choice'+i+']:checked')))throw Error('Choose a matching task or select Skip this command for each unclear request.')
+ if(batch.some((a,i)=>a.options&&!out.querySelector('input[name=choice'+i+']:checked')))throw Error('Choose a matching entry or select Skip this command for each unclear request.')
  const selected=Array.from(out.querySelectorAll('input:checked'),x=>{
  if(x.value==='-1')return null
  const a=batch[+x.value]
@@ -6583,6 +6746,7 @@ function listen10(){
 
 function view(){
  if(!admitted())return ""
+ if(page==='Today'&&subB2==='closeF3'&&day<=now())return eveningF3()
  if(subB2==='projectF2'&&projectF2?.type===page&&visible(page)&&D.rows.includes(projectF2))return pageF2(projectF2)
  if(tripE3())return travelPageE3(tripE3())
  if(activeE2())return bookPageE2()
