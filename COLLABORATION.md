@@ -1,6 +1,6 @@
 # Collaboration · shared access on every paid plan
 
-**G1 and G2 are implemented for isolated review.** The agreed model gives every active paid host an included allowance of free collaborators. Only the host pays for additional capacity. Sharing and add-on checkout are not live. Existing personal journal prices and manual approval remain unchanged.
+**G1 through G3 are implemented for isolated review.** The agreed model gives every active paid host an included allowance of free collaborators. Only the host pays for additional capacity. Sharing and add-on checkout are not live. Existing personal journal prices and manual approval remain unchanged.
 
 ## G1 review and release hold
 
@@ -11,6 +11,24 @@ In the developer preview, **Shared lists · Preview** is a fictional sample for 
 - Every operation checks the signed-in account and current host eligibility. Writes serialize per list. Task version mismatches reject stale edits. An open list checks its version every 20 seconds while visible. Closing or hiding the tab clears the sharing view. Previously seen material cannot be recalled.
 - G2 serializes invitations and acceptances on the host allowance row. A pending address counts once across lists and resolves to a verified account when available. Accepted memberships use the account ID. Host counts appear on refresh. The private allowance defaults to five. A trusted operator can set a different included count. A normalized unique reference identifies one pack, and only approved rows add places. No client may edit either table. This is a fresh database draft. Do not reapply it over existing data.
 - With PostgreSQL 17 binaries on PATH and postgres@3.4.7 installed in a disposable workspace, run `node shared-g2-race.test.mjs`. The test starts a temporary socket-only cluster and verifies that a second session waits before losing the final place. Rehearse downgrade handling and operator approval with staging data before enabling requests.
+
+## G3 · One shared copy
+
+A host with personal access selects a visible row, reviews the fields and creates a separate copy. The client builds the request from an allowlist and checks that the source still matches at confirmation. The service accepts a new item without a journal identifier. It never reads the journal. A new permission scope holds exactly one progress record. Standard list additions and edits cannot expand that scope.
+
+| Example | Eligible source | Shared fields |
+| --- | --- | --- |
+| Project | Hobby entry | Title and date |
+| Tracker | Ritual | Title and date |
+| Event | Task | Title and date |
+| Goal | Bucket list entry | Title and date |
+| Trip | Travel entry | Title and departure date |
+| Album | Memory | Title and date only, no images |
+| Expense | Shared split | Title, date, converted amount and journal currency |
+
+The pending recipient sees the category, host email, role, nickname and expiry. The title and amount stay hidden until acceptance. The invitation requires the version the host reviewed. All accepted participants see the copy, names, roles, comments and recent changes. Commenters may post. Editors may also set Open, In progress or Done. Those states have no effect on the original or on payments. Only a host may invite or change access. Copies count toward the same host allowance as lists.
+
+The next server request after removal denies access. An already open tab uses the existing 20-second access check. Verify this on real devices. Private attachments, custom tracker fields, health records, notes, account balances, and parent or sibling items are excluded. A title or comment can still contain personal details, so review what you type. Do not enable photo sharing until storage authorization and revocation are verified.
 
 ### Required before release
 
