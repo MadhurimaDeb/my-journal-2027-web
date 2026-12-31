@@ -3193,6 +3193,73 @@ function resetG1(){
 function currentG1(token,session){
  return token===epochG1&&identity===session&&screenF4==='shared'&&!lockedF4
 }
+// Item scopes copy a small, reviewable projection. Never store source row IDs.
+const kindsG3={
+ project:['Hobbies','Project','Design the garden signs'],
+ tracker:['Rituals','Tracker','Water balcony plants'],
+ event:['Tasks','Event','Meet at the greenhouse'],
+ goal:['Bucket list','Goal','Grow twelve herbs'],
+ trip:['Travel','Trip','Weekend in the hills'],
+ album:['Memories','Album','Spring garden memories'],
+ expense:['Shared','Expense','Picnic groceries']
+}
+const rolesG3={viewer:'Read the copy, comments and recent activity',commenter:'Read and post comments',editor:'Read, comment and update shared progress',host:'Manage access, comments and progress'}
+const isItemG3=b=>!!b&&Object.hasOwn(kindsG3,b.kind)
+function copyG3(kind,r){
+ if(!Object.hasOwn(kindsG3,kind)||!r||r.type!==kindsG3[kind][0]||!visible(r.type)||!admitted())return null
+ const title=String(r.Title||'').trim()
+ if(!title||title.length>90)return null
+ const copy={kind,title,date:r.Date||''}
+ if(kind==='expense'){
+ const value=cents(+r.Amount*(+r['Conversion rate']||1))
+ if(!Number.isSafeInteger(value)||value<=0||value/minor()>=1e12)return null
+ copy.amount=String(value/minor());copy.currency=D.currency
+ }
+ return copy
+}
+function scopeG3(x){
+ return '<article class=pulse><small>'+kindsG3[x.kind][1]+' · SHARED COPY</small><h2>'+esc(x.title)+'</h2><p>'+esc(x.date||'No date')+'</p>'+(x.kind==='expense'?'<h3>'+esc(x.currency)+' '+esc(x.amount)+'</h3><p>No account, payer, split or settlement details. Progress never records a payment.</p>':'')+(x.kind==='album'?'<p>Album label only. No photos or captions.</p>':'')+'<p>Only this title and date'+(x.kind==='expense'?' and the converted amount above':'')+' are copied. Original notes, related entries and future private changes stay private.</p></article>'
+}
+function chooseG3(){
+ if(!services11.sharing||!identity||!admitted()||lockedF4||screenF4!=='shared')return
+ const choices=[]
+ for(const [kind,[type,name]] of Object.entries(kindsG3)){
+ if(!visible(type))continue
+ for(const row of rows(type)){
+ const copy=copyG3(kind,row)
+ if(copy)choices.push({row,copy,name})
+ }
+ }
+ if(!choices.length)return modal('Select one item','<p>No eligible items. Choose a visible record with a title of up to 90 characters.</p>')
+ formG1('Select one item','<p>Choose a hobby project, ritual, dated task, bucket list goal, trip, memory or shared expense. Titles over 90 characters are excluded.</p><label>Private source<select name=source required><option value="">Choose an item</option>'+choices.map(({copy,name},i)=>'<option value="'+i+'">'+name+' · '+esc(copy.title)+' · '+esc(copy.date)+'</option>').join('')+'</select></label>',x=>{
+ const selected=choices[Number(x.source)]
+ if(!selected)return
+ const {row,copy}=selected
+ formG1('Review shared copy',scopeG3(copy)+'<p>Check the title for private details. Only you can see this copy until you invite someone. Progress starts at Open.</p>',()=>{
+ if(!D.rows.includes(row)||js(copyG3(copy.kind,row))!==js(copy))return $('errorG1').textContent='Source changed. Close and select it again.'
+ writeG1('create',copy)
+ },'Create separate copy')
+ },'Review fields')
+}
+function sampleItemsG3(){
+ return '<article><small>SHARING STUDIO</small><h2>Share a single item</h2><p>Choose a fictional entry to see what a guest could read or change.</p><div class=row>'+Object.entries(kindsG3).map(([kind,[,name]])=>btn(name,'sampleItemG3('+js(kind)+')','on')).join('')+'</div></article>'
+}
+function sampleItemG3(kind,role='viewer'){
+ if(!identity||lockedF4||services11.sharing||screenF4!=='shared'||!Object.hasOwn(kindsG3,kind)||!['viewer','commenter','editor'].includes(role))return
+ resetG1()
+ boardG1={id:'example',kind,role,title:kindsG3[kind][2],name:'Mira',version:1,people:[],history:[],
+ ...(kind==='expense'?{currency:'INR',amount:'480'}:{}),
+ tasks:[{id:'one',title:'Open',due:'2027-04-11',version:1,comments:[]}]}
+ drawShared11()
+}
+function itemG3(b,people){
+ const t=b.tasks[0],sample=b.id==='example',host=b.role==='host'
+ const change=status=>btn(status,'writeG1("progress",'+js({board:b.id,task:t.id,version:t.version,status})+')',status===t.title?'primary':'on')
+ return '<div class=sharedG1>'+(sample?'<article><small>FICTIONAL PREVIEW · NO INVITATION SENT</small><p>Switching roles resets the example.</p><div class=row>'+btn('All examples','previewShared11()')+['viewer','commenter','editor'].map(role=>btn(role,'sampleItemG3('+js(b.kind)+','+js(role)+')',role===b.role?'primary':'on')).join('')+'</div></article>':'<div class=row>'+btn('‹ Shared with me','openG1()')+btn('Refresh','openG1('+js(b.id)+')','push')+'</div>')+
+ scopeG3({...b,date:t.due})+'<div class=grid><article><small>'+esc(b.role.toUpperCase())+'</small><p>'+rolesG3[b.role]+'</p><h3>Progress · '+esc(t.title)+'</h3>'+(host||b.role==='editor'?'<div class=row>'+['Open','In progress','Done'].map(change).join('')+'</div>':'')+'</article><article><h3>Comments · '+t.comments.length+'</h3>'+t.comments.map(c=>'<p class=note><b>'+esc(c.author)+'</b> · '+esc(stamp(c.created))+'<br>'+esc(c.body)+'</p>').join('')+(b.role==='viewer'?'':btn('Comment','commentG1(0)','on'))+'</article></div>'+
+ '<article><h3>Recent changes</h3>'+(b.history.map(x=>'<p>'+esc(stamp(x.created))+' · '+esc(x.author)+' · '+esc(x.action)+'</p>').join('')||'<p>No changes yet.</p>')+'</article>'+
+ (sample?'':(host?placesG2(b.capacity):'')+'<article><h3>People</h3><p>Host · Full control</p>'+people+(host?btn('Invite someone','inviteG1()','on'):btn('Leave item','confirmG1("leave",'+js({board:b.id})+',"Leave this shared copy? Comments remain visible.")'))+'</article>')+'</div>'
+}
 function previewShared11(role='editor'){
  if(!identity||lockedF4||services11.sharing||!['editor','commenter','viewer'].includes(role))return
  resetG1()
@@ -3203,7 +3270,8 @@ function previewShared11(role='editor'){
 }
 function drawShared11(){
  const b=boardG1
- showF4('shared',b.title,'<article class=pulse><h2>Fictional collaboration preview</h2><p>Real invitations are off. Use sample details only. Closing, switching roles or leaving this tab resets the example.</p><div class=row>'+['editor','commenter','viewer'].map(k=>btn(k,'previewShared11('+js(k)+')',b.role===k?'primary':'on')).join('')+'</div></article><details><summary>Try the host allowance</summary><p>Four fictional members share two lists. Tara belongs to both. One more person can join.</p>'+placesG2({used:b.reserved?5:4,total:5})+btn(b.reserved?'Cancel sample invitation':'Reserve sample place','samplePlacesG2()','on')+'</details>'+listG1(b))
+ if(isItemG3(b))return showF4('shared','Selected item',itemG3(b,''))
+ showF4('shared',b.title,'<article class=pulse><h2>Fictional collaboration preview</h2><p>Real invitations are off. Use sample details only. Closing, switching roles or leaving this tab resets the example.</p><div class=row>'+['editor','commenter','viewer'].map(k=>btn(k,'previewShared11('+js(k)+')',b.role===k?'primary':'on')).join('')+'</div></article><details><summary>Try the host allowance</summary><p>Four fictional members share two lists. Tara belongs to both. One more person can join.</p>'+placesG2({used:b.reserved?5:4,total:5})+btn(b.reserved?'Cancel sample invitation':'Reserve sample place','samplePlacesG2()','on')+'</details>'+sampleItemsG3()+listG1(b))
 }
 function sampleChange11(op,p){
  const b=boardG1
@@ -3211,11 +3279,14 @@ function sampleChange11(op,p){
  const t=b.tasks.find(x=>x.id===p.task)
  if(op==='comment'&&t)t.comments.push({body:p.body,created:new Date().toISOString(),author:b.name})
  else if(b.role!=='editor')return
- else if(op==='add')b.tasks.push({id:p.task,title:p.title,assigned:p.assigned,due:p.due,done:false,version:1,author:b.name,comments:[]})
+ else if(isItemG3(b)){
+ if(!t||op!=='progress'||p.version!==t.version||!['Open','In progress','Done'].includes(p.status))return
+ t.title=p.status;t.version++
+ }else if(op==='add')b.tasks.push({id:p.task,title:p.title,assigned:p.assigned,due:p.due,done:false,version:1,author:b.name,comments:[]})
  else if(t&&op==='edit')Object.assign(t,{title:p.title,assigned:p.assigned,due:p.due})
  else if(t&&['complete','reopen'].includes(op))t.done=op==='complete'
  else return
- b.history.unshift({author:b.name,task:p.task,action:op,created:new Date().toISOString()})
+ b.history.unshift({author:b.name,task:p.task,action:op==='progress'?p.status:op,created:new Date().toISOString()})
  draftChangedA3=false;drawShared11()
 }
 async function callG1(op,p,session){
@@ -3274,7 +3345,7 @@ async function writeG1(op,p){
  const data=await callG1(op,p,session)
  if(!currentG1(token,session))return
  sendingG1=false;draftChangedA3=false
- await openG1(['leave','decline'].includes(op)?'':data.id,op==='invite'?'Invitation ready in Shared with me. No email was sent.':'Saved to shared lists.')
+ await openG1(['leave','decline'].includes(op)?'':data.id,op==='invite'?'Invitation ready in Shared with me. No email was sent.':'Saved in Shared with me.')
  }catch(e){
  if(!currentG1(token,session))return
  sendingG1=false
@@ -3296,14 +3367,14 @@ function samplePlacesG2(){
  panelF4.querySelector('details').open=true
 }
 function homeG1(data){
- const card=x=>'<article><small>'+esc(x.role.toUpperCase())+'</small><h2>'+esc(x.title)+'</h2><p>'+esc(x.owner)+'</p>'+btn('Open list','openG1('+js(x.id)+')','on')+'</article>'
+ const card=x=>'<article><small>'+(isItemG3(x)?kindsG3[x.kind][1]+' · ':'')+esc(x.role.toUpperCase())+'</small><h2>'+esc(x.title)+'</h2><p>'+esc(x.owner)+'</p>'+btn(isItemG3(x)?'Open item':'Open list','openG1('+js(x.id)+')','on')+'</article>'
  const own=data.lists.filter(x=>x.role==='host'),others=data.lists.filter(x=>x.role!=='host')
  return '<div class=sharedG1><div class=summaryF4>'+letterF4()+'<div><small>SHARED TASKS</small><h2>'+esc(data.email)+'</h2><p>Accept an invitation for free. Your personal journal and plan stay separate.</p>'+btn('Refresh invitations','openG1()','on')+'</div></div>'+
  '<h2>Invitations · '+data.pending.length+'</h2><div class=grid>'+data.pending.map(x=>{
  const p=js({board:x.board,grant:x.id})
  return '<article><small>FROM '+esc(x.owner)+'</small><h2>'+esc(x.title)+'</h2><p>'+esc(x.role)+' · '+esc(rolesG1[x.role])+'</p><p>Everyone on this list sees your name as '+esc(x.name)+'. Only the host sees your email. Comments and past activity stay after you leave.</p><p>Expires '+deadline(x.expires)+'</p>'+btn('Accept invitation','writeG1("accept",'+p+')','primary')+btn('Decline','confirmG1("decline",'+p+',"Decline this invitation?")')+'</article>'
- }).join('')+'</div><h2>Joined lists</h2><div class=grid>'+(others.map(card).join('')||'<article>No joined lists yet. Check that the host invited your verified sign-in address.</article>')+'</div>'+
- (data.host?'<h2>My shared lists</h2>'+placesG2(data.capacity)+btn('Create shared list','createG1()','primary')+'<div class=grid>'+own.map(card).join('')+'</div>':'')+'</div>'
+ }).join('')+'</div><h2>Joined lists and items</h2><div class=grid>'+(others.map(card).join('')||'<article>No joined lists or items yet. Check that the host invited your verified sign-in address.</article>')+'</div>'+
+ (data.host?'<h2>My shared lists and items</h2>'+placesG2(data.capacity)+btn('Create shared list','createG1()','primary')+(admitted()?btn('Share one item','chooseG3()','on'):'')+'<div class=grid>'+own.map(card).join('')+'</div>':'')+'</div>'
 }
 function formG1(title,html,submit,action='Save'){
  modal(title,'<form id=formG1>'+(services11.sharing?'':'<p>Fictional preview · No changes are saved or sent.</p>')+html+'<p id=errorG1 role=status></p><button class=primary>'+esc(action)+'</button></form>')
@@ -3321,13 +3392,13 @@ function createG1(){
  formG1('Create shared list','<p>Everyone you invite will see the list title and your verified email address.</p><label>List title<input required name=title maxlength=90></label>',x=>writeG1('create',x),'Create list')
 }
 function roleFieldsG1(role){
- return field('role',role,['viewer','commenter','editor'])+['viewer','commenter','editor'].map(k=>'<p><b>'+k+'</b> · '+rolesG1[k]+'</p>').join('')
+ return field('role',role,['viewer','commenter','editor'])+['viewer','commenter','editor'].map(k=>'<p><b>'+k+'</b> · '+(isItemG3(boardG1)?rolesG3:rolesG1)[k]+'</p>').join('')
 }
 function inviteG1(){
  const b=boardG1
  formG1('Invite to '+b.title,'<label>Verified sign-in email<input type=email name=email maxlength=254 required></label><label>Display name on this list<input name=name required maxlength=40></label>'+roleFieldsG1('viewer'),x=>{
- const p={board:b.id,...x}
- modal('Review invitation','<p>'+esc(x.email)+' · '+esc(x.name)+'</p><h3>'+esc(b.title)+'</h3><p>'+esc(x.role)+' · '+rolesG1[x.role]+'</p><p>Includes all '+b.tasks.length+' tasks, comments, activity, participant names and future tasks on this list. Your email appears on the invitation. Private journal entries stay private.</p><p>Valid for seven days. The recipient signs in and opens Shared with me. No email or public link.</p>'+btn('Create invitation','writeG1("invite",'+js(p)+')','primary'))
+ const p={board:b.id,...x,...(isItemG3(b)?{version:b.version}:{})}
+ modal('Review invitation','<p>'+esc(x.email)+' · '+esc(x.name)+'</p><h3>'+esc(b.title)+'</h3><p>'+esc(x.role)+' · '+esc((isItemG3(b)?rolesG3:rolesG1)[x.role])+'</p>'+(isItemG3(b)?scopeG3({...b,date:b.tasks[0].due})+'<p>After acceptance this includes progress, all existing and future comments, participant names, roles and recent activity.':'<p>Includes all '+b.tasks.length+' tasks, comments, activity, participant names and future tasks on this list.')+' Your email appears on the invitation. Private journal entries stay private.</p><p>Valid for seven days. The recipient signs in and opens Shared with me. No email or public link.</p>'+btn('Create invitation','writeG1("invite",'+js(p)+')','primary'))
  },'Preview access')
 }
 function roleG1(i){
@@ -3340,7 +3411,7 @@ function taskG1(i=-1){
 }
 function commentG1(i){
  const b=boardG1,t=b.tasks[i],id=crypto.randomUUID()
- formG1('Comment on task','<p>'+esc(t.title)+'</p><label>Visible to everyone on the list<textarea name=body maxlength=1200 required></textarea></label>',x=>writeG1('comment',{board:b.id,task:t.id,id,...x}),'Post comment')
+ formG1(isItemG3(b)?'Comment on item':'Comment on task','<p>'+esc(isItemG3(b)?b.title:t.title)+'</p><label>Visible to everyone with access<textarea name=body maxlength=1200 required></textarea></label>',x=>writeG1('comment',{board:b.id,task:t.id,id,...x}),'Post comment')
 }
 function listG1(b){
  const host=b.role==='host',write=host||b.role==='editor',done=b.tasks.filter(t=>t.done).length
@@ -3354,6 +3425,7 @@ function listG1(b){
  const pending=x.state==='pending',p=js({board:b.id,grant:x.id})
  return '<div class="row mline"><div class=grow><strong>'+esc(x.name)+'</strong> · '+esc(x.role)+(host?'<br>'+esc(x.email):'')+(pending?'<p>Pending · '+deadline(x.expires)+'</p>':'')+'</div>'+(host?(!pending?btn('Change role','roleG1('+i+')','on'):'')+btn(pending?'Cancel invitation':'Remove','confirmG1("'+(pending?'cancel':'remove')+'",'+p+',"End this person’s access to the list?")'):'')+'</div>'
  }).join('')
+ if(isItemG3(b))return itemG3(b,people)
  return '<div class=sharedG1><div class=row>'+(services11.sharing?btn('‹ Shared with me','openG1()')+btn('Refresh','openG1('+js(b.id)+')','push'):btn('Reset sample','previewShared11('+js(b.role)+')','push'))+'</div><div class=summaryF4>'+vase(5)+'<div class=grow><small>'+(host?'YOUR SHARED LIST':esc(b.name)+' · '+esc(b.role.toUpperCase()))+'</small><h2>'+done+' of '+b.tasks.length+' complete</h2><progress max="'+Math.max(b.tasks.length,1)+'" value="'+done+'"></progress><p>'+rolesG1[b.role]+'</p>'+(write?btn('Add task','taskG1()','primary'):'')+'</div></div><div class=grid>'+(tasks||'<article>Nothing on this list yet.</article>')+'</div>'+(host?placesG2(b.capacity):'')+'<article><h2>People</h2><p>Host · Full control</p>'+people+(host?btn('Invite someone','inviteG1()','on'):services11.sharing?btn('Leave list','confirmG1("leave",'+js({board:b.id})+',"Leave this list? Your contributions will remain.")'):btn('Exit preview','leaveF4()'))+'</article><details><summary>Recent task activity</summary>'+b.history.map(x=>'<p>'+esc(stamp(x.created))+' · '+esc(x.author)+' · '+esc(x.action)+' · '+esc(b.tasks.find(t=>t.id===x.task)?.title)+'</p>').join('')+'</details></div>'
 }
 function leaveF4(){
