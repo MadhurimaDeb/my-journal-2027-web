@@ -1,6 +1,8 @@
 # My Journal 2027 · Before release
 
-**Phase 11 is open.** Follow the [implementation order and acceptance checks](IMPLEMENTATION.md). Phases 0–10 delivered the foundations and core trackers. A member still has to open several forms to finish a day. The desktop opens the same Today page as the phone. The first milestone is one complete day that works across both devices, including an evening financial check-in.
+**Original planning baseline.** See [H3 release results](RELEASE.md) for current behavior and open checks.
+
+ Follow the [implementation order and acceptance checks](IMPLEMENTATION.md). Phases 0–10 delivered the foundations and core trackers. A member still has to open several forms to finish a day. The desktop opens the same Today page as the phone. The first milestone is one complete day that works across both devices, including an evening financial check-in.
 
 [Audited application](https://github.com/MadhurimaDeb/my-journal-2027-web/blob/8db4a570556c75d99a0229a49a22cb1a4b4b94a1/index.html) · [Regression suite](https://github.com/MadhurimaDeb/my-journal-2027-web/blob/8db4a570556c75d99a0229a49a22cb1a4b4b94a1/test.cjs) · [README](README.md)
 
