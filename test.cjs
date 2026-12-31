@@ -1628,6 +1628,8 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  assert(!services11.sharing&&!services11.albums)
  await openG1()
  assert(panelF4.innerHTML.includes('Fictional collaboration preview'))
+ samplePlacesG2();assert(panelF4.innerHTML.includes('5 of 5 places used'))
+ samplePlacesG2();assert(panelF4.innerHTML.includes('4 of 5 places used'))
  await writeG1('complete',{board:'example',task:'0'})
  assert(boardG1.tasks[0].done)
  previewShared11('viewer');assert(!boardG1.tasks[0].done)
@@ -1636,6 +1638,10 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  const sample={id:'board',title:'Picnic <test>',role:'editor',name:'Guest',version:1,people:[],history:[],
  tasks:[{id:'task',title:'Pack plates',author:'Guest',version:1,comments:[{body:'<b>Test</b>',author:'Guest'}]}]}
  const home={email:'sample@example.invalid',host:false,lists:[],pending:[{id:'invite',owner:'host@example.invalid',role:'editor',name:'Guest',title:'Sample',board:'board'}]}
+ const hostView=homeG1({...home,host:true,capacity:{used:6,total:10},lists:[{role:'host',title:'One',owner:home.email,id:'one'}]})
+ assert(hostView.includes('6 of 10 places used')&&hostView.includes('Create shared list'))
+ assert(!homeG1(home).includes('places used'))
+ console.log('Passed G2 sample reservations, host capacity visibility and additional list creation control')
  let revoked=false
  client={rpc:async (name,{op,expected_user,p})=>{
  assert.equal(name,'shared_tasks_g1');assert.equal(expected_user,'sample-free')
