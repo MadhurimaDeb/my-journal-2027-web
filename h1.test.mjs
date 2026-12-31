@@ -144,6 +144,46 @@ async function journey(){
  click('Cancel deletion');await settle()
  check(!scheduled&&box.innerText.includes('Deletion cancelled'),'cancelled')
  box.close();leaveF4()
+ const original=now()
+ go('Today');click('Year setup');layout('year setup')
+ const writePlan=async values=>{
+ const form=$('periodForm12')
+ for(const [k,v] of Object.entries(values)){
+ const e=form.elements.namedItem(k);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))
+ }
+ form.requestSubmit();await settle();check(!desk12.changed&&!dirty&&!busy,'plan saved')
+ }
+ await writePlan({focus:'Travel slowly',water:'9',pages:'240',income:'10000'})
+ check(D.periods12[original.slice(0,4)].focus==='Travel slowly','annual intention')
+ go('Today');click('Month setup');layout('month setup')
+ check($('periodForm12').elements.water.value==='9','inherited daily goal')
+ await writePlan({focus:'Try one new dish',water:'10',grocery:'900',study:'100',accent:'#376859'})
+ check(waterGoal12(original)===10,'monthly water')
+ click('Next ›');check($('periodForm12').elements.water.value==='10','rollover')
+ click('Start blank');check(!$('periodForm12').elements.water.value,'blank draft')
+ await writePlan({focus:'Quiet month'})
+ check(waterGoal12(original)===10,'past unchanged')
+ go('Today');click('Meal planner');layout('meal calendar')
+ click('＋ Plan')
+ const mealForm=$('details')
+ mealForm.elements.Dish.value='Lemon poha';mealForm.elements.Ingredients.value='Poha: 1 cup';mealForm.elements.Prep.value='Rinse'
+ mealForm.requestSubmit();await settle()
+ const dish=meals12().find(r=>r.Title==='Lemon poha')
+ check(dish&&shoppingList().some(x=>x.name==='Poha'),'meal to shopping')
+ click('Week');layout('week menu')
+ click('Move');$('details').elements.Meal.value='Dinner';$('details').requestSubmit();await settle()
+ check(dish.Type==='Dinner','move meal')
+ click('Prep reminder')
+ check($('details').elements.namedItem('Date').value===shift(original,-1),'prep day')
+ box.close();click('Mark eaten');await settle();check(dish.done.includes(original),'eaten')
+ go('Journal');click('Diary');layout('diary')
+ click('Book view');layout('book')
+ const query=app.querySelector('.finder12')
+ query.elements.q.value='Evening sketch';query.requestSubmit()
+ check(app.querySelector('.leaf12')?.innerText.includes('Evening sketch'),'diary search')
+ D=await unpackJournal(JSON.stringify(await packJournal(saved.journal)))
+ check(waterGoal12(original)===10&&meals12().some(r=>r.Title==='Lemon poha'),'plan and meal restore')
+ go('Today')
  results.writes=writes
  }catch(e){results.error=e.message+' '+String(e.stack).slice(0,180)}
  window.resultH1=results

@@ -1,5 +1,19 @@
 # My Journal 2027 · Implementation order
 
+## Phase 12 · Developer preview
+
+| Step | Implementation | Verification |
+|---|---|---|
+| 12A | Optional period plans in the existing online journal, validated on import | Year boundaries, leap days, project continuity and archive round trip |
+| 12B | Year setup and progress against dated logs | Save and open individual months |
+| 12C | Monthly defaults, explicit copy, blank plans, pause controls and goals | Inheritance, independence, completed rituals and resumed schedules |
+| 12D | Meal calendar, source, recipes, shopping, prep and menu copies | Dated ingredient demand, move, reminder date and completion |
+| 12E | Diary and book reading views over journal entries | Search, rendering, page layout and editing shared records |
+
+See [the user guide](README.md) and [verification notes](RELEASE.md). The proposed additions from 12F onward are separate work.
+
+## Phase 11 · Earlier review
+
 **[H3 release review](RELEASE.md) prepared.** All 28 steps have review material. Hardware and staging verification remain open. G1 through G3 passed isolated PostgreSQL and browser checks. Live collaboration is blocked pending a verified entitlement mapping and staging tests. Live session revocation, expiry and device verification remain open. E1 is pending Supabase integration. Before release verify live schema, security advisors, capacity, recovery retention and cross-account denial. Live cross-device appearance verification remains open. B4 remains in review for spoken English commands on desktop and a physical iPhone. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
 
 The developer preview on main includes the Daily log client and H3 evidence. Keep both flags in `services11` off while E1 and G1 await staging verification. Single-photo entry saves remain available. See the [preview notes](README.md) for developer access, constraints and rollback.

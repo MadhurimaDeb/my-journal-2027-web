@@ -4,6 +4,35 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## 12A–12E · Planning, meals and diary
+
+Open **Today**, **My year** or **Explore** for the four shortcuts. Nothing is reset automatically. Existing journals work without setup. Refresh your other signed-in tabs before using the new plans.
+
+### 12A · How periods work
+
+A saved year and each saved month have separate plans. Use **Previous**, **Next** or **Jump to date**. The app reads progress from dated logs in the calendar period. Financial cycles and commitments keep their own dates. Changing a target creates no transaction. Neither a month nor a year boundary restarts trips, courses, loans, investments, reading progress, home projects or medication schedules.
+
+### 12B · Year setup
+
+Choose intentions, a word for the year, income, spending and deposit targets, daily health goals, study and reading targets, family preferences and an optional colour. Save the year and use **Twelve chapters** to enter a month. Use the shortcuts beside each group to create an actual event, renewal, vision card, commitment, habit or medication schedule. These entries save separately. Writing a date or a bill in a notes field creates no reminder.
+
+### 12C · Month setup
+
+- Unplanned months use the latest earlier saved month's recurring goals and routine notes. A new year's water, sleep and family preferences take precedence until the first monthly plan of that year. Yearly financial targets stay annual.
+- Edit the suggestions directly, choose **Continue from last month** for a fuller copy, **Start blank** to clear the draft or **Set up later** to leave it unsaved. Choose **Save month plan** to keep this month's choices independent. Replacing the plan leaves daily logs untouched.
+- Pause a ritual for a single month. Completed dates stay recorded. Water targets update Daily log. Monthly accent takes priority over annual accent, then Appearance. With no planned water target, the default under Daily log applies.
+- Savings progress uses Goal deposit transactions. Investment progress uses expenses categorised Investment or Investments. Grocery spending uses Grocery or Groceries. Study minutes and pages come from dated sessions.
+
+### 12D · Meal planner
+
+Choose **Kitchen → Meal planner**. Select a day, then **＋ Plan** beside breakfast, lunch, dinner or snack. Pick a recipe or type a dish. Only Home dishes contribute to pantry demand. Enter ingredients with matching names and units, for example Rice: 2 kg. Weekly shopping compares those ingredients with stock. Add missing items to Tasks when ready. Log grocery costs separately to avoid double counting.
+
+Use **Move** on a phone or drag an uneaten dish to another date. **Prep reminder** opens a task for the day before. Save it to confirm. Separate tasks keep their own dates if a meal moves. Mark meals eaten or undo from the planner. The weekly and monthly repeat controls copy dishes into empty meal slots by weekday or day number. They skip unavailable dates and leave photos, costs, completion marks and separate reminders behind.
+
+### 12E · Journal reading
+
+Choose **Journal → Diary** for a single page or **Book view** for a two-page spread on wide screens. Phones show one page at a time. Search the selected month, jump to an entry, turn pages, edit the original or open the corresponding day. Photos, moods, stickers, gratitude and tomorrow's notes come from the same journal records. **Scrapbook** opens the existing Memories collection.
+
 ## Delete your journal account
 
 Open **My membership · Inbox** and scroll to **Account and data**, or open **Privacy & devices**. Choose **Delete my account** to review the consequences. If your plan has ended you can also open **My data** from the signed-in welcome screen.
