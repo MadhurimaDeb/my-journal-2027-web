@@ -3587,7 +3587,7 @@ function securityF4(){
  if(!user||!admitted()||lockedF4)return
  const active=lockDataF4()
  modal('Privacy & devices','<p>Optional screen lock for this tab. Locks when you leave the tab or reload. It hides the screen without encrypting your entries. Use a unique passphrase. Never use a bank PIN or your sign-in password.</p>'+
- (active?btn('Lock now','lockF4()','primary'):'')+'<form id=privacyFormF4><label>'+(active?'Current passphrase':'New passphrase · 8 or more characters')+'<input name=phrase required minlength=8 maxlength=128 type=password autocomplete=off></label>'+(active?'':'<label>Repeat passphrase<input required name=repeat type=password autocomplete=off></label>')+'<button class=on>'+(active?'Remove screen lock':'Enable screen lock')+'</button><p role=status id=resultF4></p></form><p>Forgot it? Sign out and sign back in. Unsaved changes may be lost. Signing out clears this tab’s lock.</p>'+btn('Sign out other sessions','othersF4()')+'<p>Use this for a lost device. Existing access may continue until the current token expires.</p>')
+ (active?btn('Lock now','lockF4()','primary'):'')+'<form id=privacyFormF4><label>'+(active?'Current passphrase':'New passphrase · 8 or more characters')+'<input name=phrase required minlength=8 maxlength=128 type=password autocomplete=off></label>'+(active?'':'<label>Repeat passphrase<input required name=repeat type=password autocomplete=off></label>')+'<button class=on>'+(active?'Remove screen lock':'Enable screen lock')+'</button><p role=status id=resultF4></p></form><p>Forgot it? Sign out and sign back in. Unsaved changes may be lost. Signing out clears this tab’s lock.</p>'+btn('Sign out other sessions','othersF4()')+'<p>Use this for a lost device. Existing access may continue until the current token expires.</p>'+accountControls())
  const form=$('privacyFormF4'),owner=user
  form.onsubmit=async e=>{
  e.preventDefault()
@@ -3738,7 +3738,7 @@ async function membership(){
  (active&&!m.cancelled?btn(m.plan==='trial'?'End trial':'Cancel plan','cancelMember()'):'')+'</article>'+
  '<h3>Inbox · '+messages.filter(x=>!x.from_member&&(!m.seen||x.created>m.seen)).length+' new</h3><div class=row><label>Show messages<select onchange="inboxF4(this.value)"><option>All</option><option>Unread</option><option>Sent</option></select></label>'+btn('Message admin','compose("message")','on')+btn('Mark all read','memberUpdate("seen",{})')+'</div><div id=messagesF4>'+ (messages.map(x=>notice(x,false)).join('')||'<p>No messages yet.</p>')+'</div>'+
  '<h3>Request and payment history</h3>'+orders.map(x=>orderCard(x,false)).join('')+
- '<p>Optional product news, offers and referral emails can continue after membership ends. Service notices are separate.</p>'+jump(m.news?'Unsubscribe from offers':'Subscribe to offers','memberUpdate','news',{yes:!m.news})+' '+feedback+'</div>')
+ '<p>Optional product news, offers and referral emails can continue after membership ends. Service notices are separate.</p>'+jump(m.news?'Unsubscribe from offers':'Subscribe to offers','memberUpdate','news',{yes:!m.news})+' '+feedback+'<div data-account-controls>'+accountControls()+'</div>'+'</div>')
  })
 }
 async function checkNow(){box.close();await refreshGate();if(identity&&access!=='owner')await membership()}
@@ -6674,9 +6674,9 @@ function dataNotice(){
 }
 async function myData(action,choice=''){
  const id=identity?.user.id
- if(!id)throw Error('Please sign in again.')
+ if(!id||lockedF4)throw Error('Please sign in again.')
  const {data,error}=await client.rpc('my_data',{action,choice})
- if(error||!data||identity?.user.id!==id)throw Error('Could not verify this action. Reopen My data to check your account.')
+ if(error||!data||lockedF4||identity?.user.id!==id)throw Error('Could not verify this action. Reopen My data to check your account.')
  return data
 }
 async function loadNotice(){
@@ -6698,25 +6698,50 @@ async function exportAccount(){
  showData(backupPrefs,'Check your downloads. Keep the file private and confirm below once saved.')
  })
 }
+function accountControls(){
+ if(!identity||lockedF4)return ''
+ if(access==='owner'||backupPrefs?.protected)return '<article><h3>My data</h3>'+btn('Export and storage','dataPanel()','on')+'<p>The owner account is protected from deletion.</p></article>'
+ return '<article><h3>Account and data</h3><p>Deleting your journal account removes your entries and membership after seven days. Your Google account stays intact. You can cancel before the deadline.</p>'+
+ btn('Export my data','dataPanel()','on')+btn(backupPrefs?.erase_after?'Review scheduled deletion':'Delete my account','reviewDeletion()')+'</article>'
+}
+function reviewDeletion(){
+ if(!identity||lockedF4)return
+ return workOn(async()=>{
+ const p=await myData('status')
+ if(lockedF4)return
+ backupPrefs=p
+ if(access==='owner'||p.protected||p.erase_after||busy||dirty)return showData(p,dirty||busy?'Wait for changes to finish saving before scheduling deletion.':'')
+ dataChallenge('erase')
+ })
+}
 function dataPanel(action='status',choice=''){
  return workOn(async()=>{
  const p=await myData(action,choice)
  backupPrefs=p;render()
- showData(p,action==='status'?'':'Account updated.')
+ if(screenF4==='member'&&['cancel','erase'].includes(action)){
+ const controls=panelF4.querySelector('[data-account-controls]')
+ if(controls)controls.innerHTML=accountControls()
+ }
+ showData(p,action==='status'?'':action==='cancel'&&!p.erase_after?'Deletion cancelled. Your account stays active.':action==='erase'&&p.erase_after?'Deletion scheduled. You can cancel below.':'Account updated.')
  })
 }
 function dataChallenge(action){
  const erase=action==='erase',word=erase?'DELETE':'CLEAR'
- if(erase&&(backupPrefs?.protected||dirty||busy))return alert('Account protected or changes still saving.')
- modal(erase?'Delete my account':'Clear recent versions','<p>'+(erase?'After seven days your journal, snapshots, messages, payment records and login will be permanently removed from this app. Export first. Trial eligibility stays recorded. Emails already sent are unaffected. Sign in and open My data to cancel before the deadline.':'Permanently remove all recent revisions, including any saved on other devices before confirmation. Your current journal and daily and monthly snapshots will stay.')+'</p><label>Type '+word+' to confirm<input id=dataWord autocomplete=off></label><button id=dataAccept disabled class=primary>'+(erase?'Schedule deletion':'Remove recent versions')+'</button>')
+ const session=identity
+ if(erase&&(!session||lockedF4||access==='owner'||!backupPrefs||backupPrefs.protected||backupPrefs.erase_after||dirty||busy))return alert('Account protected or changes still saving.')
+ modal(erase?'Delete my account':'Clear recent versions','<p>'+(erase?'After seven days your journal, snapshots, messages, payment records and login will be permanently removed from this app. Export first. Trial eligibility stays recorded. Emails already sent are unaffected. Your Google account stays intact. Open My data to cancel before the deadline.':'Permanently remove all recent revisions, including any saved on other devices before confirmation. Your current journal and daily and monthly snapshots will stay.')+'</p>'+(erase?btn('Download account data','exportAccount()','on')+btn('Keep my account','box.close()'):'')+'<label>Type '+word+' to confirm<input id=dataWord autocomplete=off></label><button id=dataAccept disabled class=primary>'+(erase?'Schedule deletion':'Remove recent versions')+'</button>')
  const input=$('dataWord'),submit=$('dataAccept')
  input.oninput=()=>submit.disabled=input.value!==word
- submit.onclick=()=>{if(input.value===word)dataPanel(action,word)}
+ submit.onclick=()=>{
+ if(input.value!==word||reviewing||session!==identity||lockedF4)return
+ if(erase&&(access==='owner'||!backupPrefs||backupPrefs.protected||backupPrefs.erase_after||dirty||busy))return alert('Reopen My data and check the account status.')
+ return dataPanel(action,word)
+ }
 }
 function showData(p,msg=''){
  const bytes=n=>Number(n||0).toLocaleString()+' bytes',c=p.copies||{}
  const usage=[['Current journal',p.journalBytes],['Recent versions',c.recent],['Daily snapshots',c.daily],['Monthly snapshots',c.monthly],['Payment images',p.proofBytes]]
- const erase=p.protected?'<p>Owner account protected from deletion.</p>':p.erase_after?'<p>Deletion scheduled after '+esc(stamp(p.erase_after))+'.</p>'+btn('Cancel deletion','dataPanel("cancel")','on'):btn('Delete my account','dataChallenge("erase")')
+ const erase=access==='owner'||p.protected?'<p>Owner account protected from deletion.</p>':p.erase_after?'<p>Deletion scheduled after '+esc(stamp(p.erase_after))+'.</p>'+btn('Cancel deletion','dataPanel("cancel")','on'):btn('Delete my account','dataChallenge("erase")')
  modal('My data','<p role=status>'+esc(msg)+'</p>'+erase+
  '<article><h3>Private downloads</h3><p>Account export includes your last synced journal, membership, messages, requests and payment details. Historical copies are separate. Restoring this file imports only the journal. Files are unencrypted.</p>'+
  (user?btn('Download journal','backup()'):'')+btn('Download account data','exportAccount()','primary')+'</article>'+
