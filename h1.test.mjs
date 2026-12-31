@@ -1,0 +1,157 @@
+// Node 22+. Run beside index.html. Only the fictional test page is served on loopback.
+// With --safari, open the printed URL in simulator Safari. Stop with Ctrl+C.
+import {readFileSync,mkdtempSync,rmSync} from 'node:fs'
+import {spawn} from 'node:child_process'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {createServer} from 'node:http'
+import assert from 'node:assert/strict'
+const page=readFileSync(new URL('index.html',import.meta.url),'utf8').split("if(typeof location!=='undefined'){\n start()")
+assert.equal(page.length,2)
+assert(!page[0].includes('</script>'))
+async function journey(){
+ const send=window.fetch.bind(window)
+ const results={width:innerWidth,height:innerHeight,engine:navigator.userAgent.includes('Chrome')?'Chrome':'Safari',checks:[],ms:{}}
+ const check=(ok,name)=>{if(!ok)throw Error(name);results.checks.push(name)}
+ const layout=name=>check(document.documentElement.scrollWidth<=innerWidth+1&&(!box.open||box.scrollWidth<=box.clientWidth+1),name+' width')
+ const click=name=>{
+ const b=[...(box.open?box:app).querySelectorAll('button')].find(b=>b.textContent.trim()===name)
+ if(!b)throw Error('Missing '+name)
+ b.click()
+ }
+ const settle=async()=>{for(let n=0;n<30;n++)await Promise.resolve()}
+ const measure=(k,fn)=>{const t=performance.now();fn();results.ms[k]=Math.round(performance.now()-t)}
+ try{
+ window.fetch=()=>{throw Error('Unexpected network')}
+ window.alert=x=>{throw Error(x)}
+ let saved,writes=0
+ client={from(){return {update(r){saved=r;writes++;return this},eq(){return this},select(){return this},single(){return {data:{revision:saved.revision}}}}}}
+ user='h1-fiction';identity={user:{id:user}};access='approved';rev=7;status='Saved';D=structuredClone(fresh);D.name='Mira';day=now()
+ for(let i=1;i<=365;i++)D.rows.push(makeRow('Journal','Sketch '+i,shift(day,-i)))
+ D.rows.push(Object.assign(makeRow('Tasks','Collect prints',day),{Time:'16:00'}))
+ D=migrate11(D).draft
+ startB1()
+ measure('today',()=>go('Today'));layout('Today')
+ if(location.search==='?keyboard'){window.readyH1=true;return}
+ click('Work hours & holidays');check(!!document.querySelector('.deskB3'),'work page');layout('work')
+ go('Tasks');edit('Tasks')
+ const fields=$('details').elements
+ fields.namedItem('undated').click()
+ check(fields.namedItem('Event time zone').disabled,'undated')
+ fields.namedItem('undated').click()
+ check(!fields.namedItem('Event time zone').disabled,'dated');layout('task form');box.close()
+ go('Today');const mark=app.querySelector('[aria-label="Mark complete · Collect prints"]')
+ mark.click();await settle()
+ check(saved.journal.rows.some(x=>x.Title==='Collect prints'&&x.done.includes(day)),'task saved')
+ spaceB2('water');click('+1');await settle();check(waterB2(day)===1,'water saved')
+ go('Companion')
+ window.SpeechRecognition=class{start(){this.onerror({error:'not-allowed'})}abort(){}}
+ click('Speak');check($('mic10').textContent.includes('denied')&&!listening10,'denial')
+ const before=writes
+ $('words10').value='Log two glasses of water';click('Ask or preview')
+ check(before===writes,'preview only');layout('typed review')
+ click('Save selected updates');await settle();check(waterB2(day)===3,'typed save')
+ measure('journal',()=>go('Journal'));layout('journal')
+ edit('Journal');$('details').elements.namedItem('Title').value='Evening sketch'
+ $('details').requestSubmit();await settle()
+ check(!box.open&&saved.journal.rows.some(x=>x.Title==='Evening sketch'),'journal save')
+ go('Today');measure('evening',()=>click('Evening review'));layout('evening')
+ click('Finish review');await settle();check(prefsF3().closed.includes(day),'review saved')
+ checkJournal(saved.journal);check(!dirty&&!busy&&writes>=5,'settled')
+ D=structuredClone(saved.journal);go('Today')
+ check(waterB2(day)===3&&prefsF3().closed.includes(day),'snapshot readback')
+ check(!matchMedia('(prefers-reduced-motion: reduce)').matches||!document.getAnimations().some(a=>a.playState==='running'),'motion')
+ results.writes=writes
+ }catch(e){results.error=e.message+' '+String(e.stack).slice(0,180)}
+ window.resultH1=results
+ await send('/result',{method:'POST',body:JSON.stringify(results)})
+}
+const html=page[0]+'\n;('+journey.toString()+')()</script></html>'
+const server=createServer((req,res)=>{
+ res.setHeader('Cache-Control','no-store')
+ if(req.method==='POST'&&req.url==='/result'){
+ let body='';req.on('data',d=>{if(body.length<4000)body+=d});req.on('end',()=>{console.log(JSON.stringify(body));res.end()});return
+ }
+ if(!['/','/?keyboard'].includes(req.url)){res.writeHead(404);res.end();return}
+ res.setHeader('Content-Type','text/html; charset=utf-8');res.end(html)
+})
+await new Promise(r=>server.listen(0,'127.0.0.1',r))
+const url='http://127.0.0.1:'+server.address().port+'/'
+console.log(url)
+if(!process.argv.includes('--safari')){
+ try{await chrome()}finally{server.close()}
+}
+async function chrome(){
+ const dir=mkdtempSync(join(tmpdir(),'journal-h1-'))
+ const proc=spawn(process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless','--remote-debugging-pipe','--no-first-run','--disable-background-networking','--user-data-dir='+dir],{stdio:['ignore','ignore','ignore','pipe','pipe']})
+ const wait=new Map()
+ let n=0,buffer='',sessionId
+ proc.stdio[4].setEncoding('utf8')
+ proc.stdio[4].on('data',chunk=>{
+ buffer+=chunk
+ while(buffer.includes('\0')){
+ const i=buffer.indexOf('\0'),msg=JSON.parse(buffer.slice(0,i));buffer=buffer.slice(i+1)
+ if(msg.id){wait.get(msg.id)?.(msg);wait.delete(msg.id)}
+ }
+ })
+ const send=(method,params={})=>new Promise((resolve,reject)=>{
+ const id=++n,timer=setTimeout(()=>reject(Error(method+' timed out')),20000)
+ wait.set(id,m=>{clearTimeout(timer);m.error?reject(Error(m.error.message)):resolve(m.result)})
+ proc.stdio[3].write(JSON.stringify({id,method,params,sessionId})+'\0')
+ })
+ const js=async expression=>{
+ const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})
+ if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text)
+ return r.result.value
+ }
+ const load=async suffix=>{
+ await send('Page.navigate',{url:url+suffix})
+ await send('Runtime.evaluate',{expression:'void 0'})
+ for(let i=0;i<200;i++){
+ await new Promise(r=>setTimeout(r,60))
+ if(await js('window.readyH1||window.resultH1'))return
+ }
+ throw Error('Test page did not finish')
+ }
+ const key=async(key,code)=>{for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{key,type,windowsVirtualKeyCode:code})}
+ try{
+ const {targetId}=await send('Target.createTarget',{url:'about:blank'})
+ sessionId=(await send('Target.attachToTarget',{targetId,flatten:true})).sessionId
+ await send('Page.enable')
+ await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
+ for(const [width,height] of [[320,720],[390,844],[820,1180],[1440,950]]){
+ await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<1000})
+ await load('')
+ const result=await js('window.resultH1')
+ assert.equal(result.width,width);assert(!result.error,result.error)
+ if(width===390){
+ await load('?keyboard')
+ await send('Emulation.setTouchEmulationEnabled',{enabled:true})
+ await js("(()=>{const b=app.querySelector('[aria-label*=Collect]');b.scrollIntoView({block:'center',behavior:'instant'});return true})()")
+ await new Promise(r=>setTimeout(r,300))
+ const point=await js("(()=>{const b=app.querySelector('[aria-label*=Collect]'),r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()")
+ assert(point.y>0&&point.y<height,JSON.stringify(point))
+ await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]})
+ await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+ await new Promise(r=>setTimeout(r,300))
+ assert(await js("rows('Tasks')[0].done.includes(day)"),'touch completion')
+ console.log('Passed emulated touch completion')
+ await send('Emulation.setTouchEmulationEnabled',{enabled:false})
+ }
+ }
+ await load('?keyboard')
+ await key('Tab',9);assert(await js("document.activeElement.classList.contains('skipH1')"),'skip link')
+ await key('Enter',13);assert.equal(await js('document.activeElement.id'),'app')
+ await js("edit('Tasks');void 0")
+ const tree=(await send('Accessibility.getFullAXTree')).nodes
+ const dialog=tree.find(x=>x.role?.value==='dialog')
+ assert(dialog?.name?.value,'dialog name')
+ assert(!tree.some(x=>['button','combobox','textbox'].includes(x.role?.value)&&!x.name?.value),'unnamed control')
+ console.log('Passed skip link and dialog accessibility tree',dialog.name.value)
+ await key('Escape',27)
+ assert(!await js('box.open'))
+ }finally{
+ const exit=new Promise(r=>proc.once('exit',r))
+ proc.kill('SIGTERM');await exit;rmSync(dir,{recursive:true,force:true,maxRetries:3})
+ }
+}

@@ -1,8 +1,8 @@
 # My Journal 2027 · Implementation order
 
-**H1 is next.** Twenty-five of 28 steps have review implementations. G1 through G3 passed isolated PostgreSQL and browser checks. Live collaboration is blocked pending a verified entitlement mapping and staging tests. Live session revocation, expiry and device verification remain open. E1 is pending Supabase integration. Before release verify live schema, security advisors, capacity, recovery retention and cross-account denial. Live cross-device appearance verification remains open. B4 remains in review for spoken English commands on desktop and a physical iPhone. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
+**H1 is in review.** Twenty-six of 28 steps have review implementations. G1 through G3 passed isolated PostgreSQL and browser checks. Live collaboration is blocked pending a verified entitlement mapping and staging tests. Live session revocation, expiry and device verification remain open. E1 is pending Supabase integration. Before release verify live schema, security advisors, capacity, recovery retention and cross-account denial. Live cross-device appearance verification remains open. B4 remains in review for spoken English commands on desktop and a physical iPhone. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
 
-The developer preview on main includes the client through G3. Keep both flags in `services11` off while E1 and G1 await staging verification. Single-photo entry saves remain available. See the [preview notes](README.md) for developer access, constraints and rollback.
+The developer preview on main includes the client through H1. Keep both flags in `services11` off while E1 and G1 await staging verification. Single-photo entry saves remain available. See the [preview notes](README.md) for developer access, constraints and rollback.
 
 ## Navigation for every section
 
@@ -81,7 +81,7 @@ Five included collaborators and ₹200 per additional five are illustrative sett
 
 | Order | Change | Ready when |
 |---|---|---|
-| H1 | Run a full day on iPhone, tablet and desktop. Verify real speech, touch, keyboard, screen reader, reduced motion, performance and denied permissions. | Document device results, unresolved issues and fixes. Confirm a complete day remains possible without speaking. |
+| H1 · [Simulator and desktop results](README.md#h1--device-and-accessibility-rehearsal), hardware checks pending | Run a full day on iPhone, tablet and desktop. Verify real speech, touch, keyboard, screen reader, reduced motion, performance and denied permissions. | Document device results, unresolved issues and fixes. Confirm a complete day remains possible without speaking. |
 | H2 | Rehearse conflicting saves, network interruptions, recovery, private media, quota limits, permission changes, subscription expiry and rollback. | Verify data and access after each scenario. Document cost limits, fixes and remaining dependencies. |
 | H3 | Prepare release notes, final README, tested revision and rollback instructions. | Obtain explicit release approval before merge or publication. After approval, verify the public link, sign-in, save, restore and access boundaries. |
 
