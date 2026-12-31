@@ -4,6 +4,12 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## H3 · Developer preview
+
+[Release notes, results and rollback](RELEASE.md) · [Compare the mobile Daily log](https://madhurimadeb.github.io/my-journal-2027-web/review-daily.html)
+
+All 28 steps have review material. General release remains on hold for physical device and hosted checks, then owner approval. The public offer returned UPI and QR details during H3. Payment and approval still need an end-to-end test. Live collaboration and multi-photo albums remain off.
+
 ## Log directly on Today
 
 Open **Today → Daily log**. Tap **+1 glass**, pick a mood face, mark a meal or choose a walk duration. Start or stop sleep, check off a scheduled medicine or routine, or change a counter without leaving Today. Set up a schedule or counter once before using its quick buttons.
@@ -26,7 +32,7 @@ Both checkout states passed simulated browser checks at five widths. No live pay
 
 ## H2 · Save conflicts and recovery
 
-**27 of 28 steps have review implementations.** H3 covers release preparation. H1 hardware checks and H2 staging checks are still open.
+H1 hardware checks and H2 staging checks are still open.
 
 If you see **Unsaved changes**, keep that tab open. For a connection problem, reconnect and choose **Retry**. If another session has saved, choose **Export** before reloading, store the unencrypted copy privately and compare it with the latest journal. Merge wanted edits manually. Restoring a whole file replaces the journal. If a replacement remains unconfirmed, reload and check the saved revision before making another edit.
 
@@ -44,7 +50,7 @@ Run `node test.cjs` and `node h1.test.mjs`. With PostgreSQL 17 on PATH and postg
 
 **Staging and cost checks remain open.** These tests use fictional data. Neither connected Supabase account listed the live project. Recheck actual session expiry, access policies, recovery retention, payment approvals and two-device synchronization in staging. Confirm provider storage, transfer limits and spend controls before enabling media. The draft caps each owner at 200 images or 16 MB, whichever comes first. This is an application limit. Actual plan headroom and cost are unverified. Live albums and sharing remain off.
 
-**Code rollback** — Export unsaved edits first. Revert the H2 merge to [the H1 code](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/dbb2bc31c121ad4c094612e09f30af607fb18765) if necessary. H2 changes no database schema or journal format. Verify login, save and reload with a test account. A code rollback should leave user data untouched.
+**Historical H2 rollback** — Export unsaved edits first. Revert the H2 merge to [the H1 code](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/dbb2bc31c121ad4c094612e09f30af607fb18765) if necessary. H2 changes no database schema or journal format. Verify login, save and reload with a test account. A code rollback should leave user data untouched.
 
 ## H1 · Device and accessibility rehearsal
 
@@ -66,7 +72,7 @@ Run `node h1.test.mjs` with Node 22+ and Chrome (set CHROME outside macOS). For 
 
 **Still open** — Test physical iPhone and tablet touch targets, actual VoiceOver reading and focus order, real English speech on desktop and iPhone, and OS microphone permission prompts. Recheck the same day with a staging account during H2. Live permissions and private media remain gated.
 
-## Developer preview through H2
+## Developer preview through H3
 
 [Open the current preview](https://madhurimadeb.github.io/my-journal-2027-web/index.html?release=ee8819597269) · [Application changes](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/ee8819597269d079657168ad42ab32ec405fcc26) · [Previous main](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/f186b9f8ae3f752832dcf4b1c89413296ea5dfd4)
 
@@ -453,7 +459,7 @@ There is no automatic debit. Checkout starts closed. Only pay when the owner has
 
 ## Release roadmap
 
-**Phase 11 is open.** The [pre-release audit and implementation plan](PRE-RELEASE-PLAN.md) maps all 50 original sections to the current app, remaining work and release checks. The developer preview includes the client through G3 with the service limits described above.
+**Phase 11 is awaiting release verification.** The [pre-release audit and implementation plan](PRE-RELEASE-PLAN.md) maps all 50 original sections to the current app, remaining work and release checks. The developer preview includes the client through G3 with the service limits described above.
 
 Each phase ends with a README update recording the shipped changes, checks, limitations and next step. A working form alone does not count as a complete feature.
 
@@ -477,11 +483,13 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11E · Media and flexible trackers | E1–E4 in review · E1 live checks open | Private albums, scrapbook, travel import and calculated fields |
 | 11F · Connected workflows | F1–F4 in review | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
 | 11G · Collaboration | G1 through G3 in review | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
-| 11H · Release checks | H1 and H2 in review | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
+| 11H · Release checks | [H3 prepared](RELEASE.md), H1 hardware and H2 staging pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
 
 The online edition is the priority. Existing journal versions remain separate. Desktop and commercial editions are outside this release.
 
 ## Verification log
+
+These historical results describe each build at the time of its review. See [H3](RELEASE.md) for the current decision.
 
 - **Phase 0** — [Pages deployment](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52291437860) succeeded. A guest reflection appeared on Today and cleared on refresh. Database checks confirmed row security, an owner policy and no anonymous table reads. The Phase 1 isolation test used two temporary identities and rolled back the transaction.
 - **Phase 1** — [Account update](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/8ae6fa9e6fae0c2be94c31be75baee9b9d11adab) deployed. The live dialog shows password recovery and same-tab session information. Google sign-in is enabled through a dedicated Google Cloud project. The public sign-in button reached Google’s account chooser. Supabase recorded a successful Google sign-in. The email confirmation callback opened onboarding and the test account saved a reflection.
