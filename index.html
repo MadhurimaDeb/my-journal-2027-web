@@ -487,6 +487,24 @@ body[data-portal=yes] .skipH1,body[data-shield=yes] .skipH1{display:none}
 .logCard:has(.undoDaily) .logHistory{padding-inline:2px}
 .logCard .logHeading>svg{pointer-events:none}
 @media(max-width:350px){.logCard:has(.undoDaily) .logHeading>svg{display:none}}
+.paintD3{padding:clamp(10px,2vw,22px);background:color-mix(in srgb,var(--b) 30%,var(--paper));border-radius:20px}
+#studio .paintD3 h3{margin:0}
+.linenGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:8px}
+.linenGrid:not(:empty){margin:12px 0}
+#studio .linenGrid button{padding:12px 8px;background:var(--paper);border:1px solid #8885;color:inherit;overflow-wrap:anywhere}
+#studio .linenGrid [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--a)}
+.linenGrid span{display:flex;justify-content:center;padding:0 0 6px}
+.linenGrid i{width:32px;height:32px;border-radius:50%;border:1px solid #8885;margin:0 -3px}
+.paintInputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:10px}
+.paintInputs>*{min-width:0}
+#studio .paintInputs input{width:100%;min-height:46px;padding:4px;text-align:center}
+#mixSample{display:flex;align-items:center;justify-content:space-between;gap:6px;overflow-wrap:anywhere;padding:16px;border-radius:14px;margin-top:12px}
+#mixSample strong{font:24px Georgia;min-width:0}
+#mixSample span{border-radius:24px;padding:6px 12px}
+#mixNotice:not(:empty){padding:10px 0}
+body[data-paint=yes] .homeB1 article.dailyB2,body[data-paint=yes] .dockB1,body[data-paint=yes] header{background:linear-gradient(120deg,var(--detailD3),var(--paper))}
+body[data-paint=yes] .homeB1 .dailyB2 .logCard{background:linear-gradient(135deg,color-mix(in srgb,var(--tint) 14%,var(--paper)),var(--paper))}
+body[data-paint=yes] .week button:not(.on){background:var(--detailD3)}
 </style>
 <a class="skipH1" href="#app" onclick="event.preventDefault();document.getElementById('app').focus();window.scrollTo(0,0)">Skip to journal content</a><header id="head"></header><main id="app" tabindex="-1"></main><section hidden id="portalF4"></section><dialog id="box" aria-labelledby="titleH1"></dialog><dialog id="shieldF4" aria-labelledby="lockTitleH1"></dialog>
 <script>
@@ -4061,7 +4079,7 @@ function profileDefaults(){
 }
 function validProfile(p){
  if(!p||typeof p!=='object'||canonical(Object.keys(p).filter(k=>k!=='lookD3').sort())!==canonical(Object.keys(profileDefaults()).sort())||Object.hasOwn(p,'lookD3')&&!validD3(p.lookD3))return false
- return Object.keys(prompts).every(k=>typeof p[k]==='string'&&p[k].length<501&&(!options[k]||options[k].includes(p[k])))&&Array.isArray(p.order)&&p.order.length===6&&cards.every(k=>p.order.includes(k))&&Array.isArray(p.months)&&p.months.length===12&&p.months.every(t=>t===''||Object.hasOwn(themes,t))&&(p.cover===''||validPhoto(p.cover))
+ return Object.keys(prompts).every(k=>typeof p[k]==='string'&&p[k].length<501&&(!options[k]||options[k].includes(p[k])))&&Array.isArray(p.order)&&p.order.length===6&&cards.every(k=>p.order.includes(k))&&Array.isArray(p.months)&&p.months.length===12&&p.months.every(t=>t===''||paintKeyD3(t,p.lookD3))&&(p.cover===''||validPhoto(p.cover))
 }
 function localClock(p=D.profile,date=new Date()){
  if(!p||p.zone==='Device')return {date:iso(date),hour:date.getHours()}
@@ -4090,8 +4108,52 @@ const familyD3=v=>typeof v==='string'&&/^[a-zA-Z0-9 -]{0,60}$/.test(v)
 function defaultsD3(){
  return {...Object.fromEntries(Object.entries(choicesD3).map(([k,v])=>[k,v[0]])),accent:'',family:'',months:Array(12).fill('')}
 }
+const linenD3=[
+ ['Garden linen','#68846f','#f5f4ef','#f0e7db'],
+ ['Dusty rose','#aa7b8b','#f9f3f4','#f6e8db'],
+ ['Warm neutral','#947e61','#f7f4ee','#f3e8e1'],
+ ['Soft lavender','#927caf','#f5f3f9','#f2e5e4'],
+ ['Cloud blue','#6d93aa','#f2f6f8','#ece7dc'],
+ ['Berry season','#9b6075','#f7f2f2','#f5eadc']
+].map(([name,accent,paper,detail],i)=>({id:'linen'+i,name,accent,paper,detail}))
+function validPaintsD3(list){
+ if(!Array.isArray(list)||list.length>48)return false
+ const ids=new Set(),names=new Set([...Object.keys(themes),'Seasonal','Default',...linenD3.map(p=>p.name)].map(n=>n.toLowerCase()))
+ for(const p of list){
+ if(!p||Object.keys(p).length!==5||typeof p.id!=='string'||!/^mix[a-f0-9]{32}$/.test(p.id)||ids.has(p.id)||
+ typeof p.name!=='string'||!p.name.trim()||p.name!==p.name.trim()||p.name.length>32||names.has(p.name.toLowerCase())||
+ ![p.accent,p.paper,p.detail].every(x=>x&&hexD3(x)))return false
+ ids.add(p.id);names.add(p.name.toLowerCase())
+ }
+ return true
+}
+function paintKeyD3(key,v){
+ return Object.hasOwn(themes,key)||linenD3.some(p=>p.id===key)||
+ (Array.isArray(v?.palettes)&&v.palettes.some(p=>p?.id===key))
+}
+function luminanceD3(x){
+ return [1,3,5].reduce((n,i,j)=>{
+ const c=parseInt(x.slice(i,i+2),16)/255
+ return n+[.2126,.7152,.0722][j]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)
+ },0)
+}
+function readableD3(c,backgrounds,dark){
+ for(let i=0;i<=40;i++){
+ const ink=blendD3(c,dark?'#ffffff':'#000000',i/40),l=luminanceD3(ink)
+ if(backgrounds.every(x=>{const b=luminanceD3(x);return (Math.max(l,b)+.05)/(Math.min(l,b)+.05)>=4.55}))return ink
+ }
+ return dark?'#ffffff':'#000000'
+}
+function composeD3(p,dark,accent){
+ const a=accent||p.accent
+ const paper=dark?blendD3(p.paper,'#10121b',.95):luminanceD3(p.paper)<.76?blendD3(p.paper,'#ffffff',.9):p.paper
+ const b=blendD3(paper,a,dark?.19:.15),detail=blendD3(paper,p.detail,dark?.2:.42)
+ const ink=readableD3(dark?contrastD3(a,true):a,[paper,b,detail,dark?'#1d1922':'#ffffff'],dark)
+ return {dark,colors:[ink,b,paper],detail}
+}
+
 function validD3(v){
- return !!v&&Object.keys(v).length===Object.keys(defaultsD3()).length&&Object.entries(choicesD3).every(([k,a])=>a.includes(v[k]))&&familyD3(v.family)&&(v.font!=='Custom'||!!v.family.trim())&&hexD3(v.accent)&&Array.isArray(v.months)&&v.months.length===12&&v.months.every(hexD3)
+ return !!v&&(!Object.hasOwn(v,'palettes')||validPaintsD3(v.palettes))&&Object.keys(v).filter(k=>k!=='palettes').length===Object.keys(defaultsD3()).length&&Object.entries(choicesD3).every(([k,a])=>a.includes(v[k]))&&familyD3(v.family)&&(v.font!=='Custom'||!!v.family.trim())&&hexD3(v.accent)&&Array.isArray(v.months)&&v.months.length===12&&v.months.every(hexD3)
 }
 function lookD3(){
  if(validD3(D.profile?.lookD3))return D.profile.lookD3
@@ -4118,6 +4180,8 @@ function contrastD3(a,dark){
 function paletteD3(theme,p,m,v,device=false){
  const base=paletteFor(theme,p,m),dark=v.tone==='Dark'||v.tone==='Device'&&device
  const custom=v.months[m]||(p?.months[m]?'':v.accent)
+ const paint=[...linenD3,...(v.palettes||[])].find(x=>x.id===(p?.months[m]||theme))
+ if(paint)return composeD3(paint,dark,custom&&hexD3(custom)?custom:'')
  const color=custom&&hexD3(custom)?custom:base[0]
  const light=custom?[contrastD3(color,false),blendD3(color,'#ffffff',.84),blendD3(color,'#ffffff',.96)]:base
  return {dark,colors:dark?[contrastD3(color,true),blendD3(color,'#252531',.68),blendD3(color,'#14151c',.91)]:light}
@@ -4145,9 +4209,11 @@ function skyD3(v,date,h){
  return '<div aria-hidden=true class="airD3 '+kind+' '+v.strength+'">'+particles+'</div>'+(effect?'<small class=creditD3>'+effect+' · MET Norway</small>':'')
 }
 function applyD3(v,theme,p,m){
- const {colors,dark}=paletteD3(theme,p,m,v,window.matchMedia?.('(prefers-color-scheme: dark)').matches)
+ const {colors,dark,detail}=paletteD3(theme,p,m,v,window.matchMedia?.('(prefers-color-scheme: dark)').matches)
  const body=document.body
  if(body.dataset){
+ body.dataset.paint=detail?'yes':'no'
+ body.style.setProperty('--detailD3',detail||colors[1])
  body.dataset.tone=dark?'Dark':'Light'
  body.dataset.font=v.font
  body.dataset.paused=document.hidden?'yes':'no'
@@ -4155,29 +4221,110 @@ function applyD3(v,theme,p,m){
  body.style.setProperty('--fontD3',fontD3(v)||'system-ui')
  colors.forEach((c,i)=>body.style.setProperty(['--a','--b','--paper'][i],c))
 }
+function paintEditorD3(){
+ return '<section class=paintD3><h3>Palette studio</h3><p>Choose a favourite or mix your own. Monthly overrides stay in place.</p><div id=linenGrid class=linenGrid></div><div id=mixesGrid class=linenGrid></div>'+
+ '<div class=row><button type=button class=on id=newMix>+ Create palette</button><button type=button id=editMix>Edit selected</button><button type=button id=deleteMix>Delete selected</button></div>'+
+ '<div id=mixForm hidden><label>Palette name<input name=mixName maxlength=32 placeholder="e.g. Monsoon mist"></label><div class=paintInputs>'+
+ ['Accent','Paper','Secondary'].map((n,i)=>'<div><label>'+n+'<input type=color name=pick'+i+'></label><input aria-label="'+n+' hex" name=hex'+i+' maxlength=7 spellcheck=false></div>').join('')+
+ '</div><div id=mixSample></div><small>Very dark paper is lightened in Light mode. Text adjusts for contrast.</small><div class=row><button type=button class=primary id=keepMix>Use palette</button><button type=button id=cancelMix>Cancel</button></div></div>'+
+ '<div id=mixNotice role=status></div></section>'
+}
+function wirePaintD3(f,el,preview,list){
+ let editing=''
+ const inputs=[0,1,2],selectors=['theme',...seasons.map((_,i)=>'m'+i)]
+ const selected=()=>list.find(p=>p.id===el('theme').value)
+ const colors=()=>inputs.map(i=>el('hex'+i).value.trim())
+ const message=t=>$('mixNotice').textContent=t
+ function draw(){
+ const all=[...linenD3,...list]
+ for(const key of selectors){
+ const select=el(key),id=select.value
+ select.querySelectorAll('[data-mix]').forEach(x=>x.remove())
+ for(const p of all){
+ const opt=new Option(p.name,p.id);opt.dataset.mix='yes';select.add(opt)
+ }
+ select.value=all.some(p=>p.id===id)||[...select.options].some(o=>o.value===id)?id:select.options[0].value
+ }
+ for(const [target,items] of [['linenGrid',linenD3],['mixesGrid',list]]){
+ $(target).innerHTML=items.map(p=>'<button type=button data-swatch="'+p.id+'"><span aria-hidden=true>'+[p.accent,p.paper,p.detail].map(x=>'<i style="background:'+x+'"></i>').join('')+'</span>'+esc(p.name)+'</button>').join('')
+ $(target).onclick=e=>{const b=e.target.closest('button');if(b)window.chooseD3(b.dataset.swatch)}
+ }
+ }
+ function refresh(){
+ $('editMix').hidden=$('deleteMix').hidden=!selected()
+ if($('mixForm').hidden)return
+ const [accent,paper,detail]=colors()
+ if(!colors().every(x=>x&&hexD3(x))){$('mixSample').textContent='Enter three colours in #RRGGBB format.';return}
+ const dark=el('style_tone').value==='Dark'||el('style_tone').value==='Device'&&matchMedia('(prefers-color-scheme: dark)').matches
+ const c=composeD3({accent,paper,detail},dark)
+ $('mixSample').style.cssText='color:'+c.colors[0]+';background:'+c.colors[2]+';border-left:12px solid '+c.detail
+ $('mixSample').innerHTML='<strong>'+esc(el('mixName').value||'My palette')+'</strong><span style="background:'+c.colors[1]+'">Today</span>'
+ }
+ function open(p,edit){
+ editing=edit?p.id:''
+ el('mixName').value=edit?p.name:''
+ inputs.forEach(i=>el('pick'+i).value=el('hex'+i).value=[p.accent,p.paper,p.detail][i])
+ $('mixForm').hidden=false;message('');refresh();el('mixName').focus()
+ }
+ function close(){editing='';$('mixForm').hidden=true;message('')}
+ $('newMix').onclick=()=>{
+ const id=el('theme').value,[accent,,paper]=paletteFor(id,null,el('previewMonth').selectedIndex)
+ open([...linenD3,...list].find(p=>p.id===id)||{accent,paper,detail:'#e9bcab'},false)
+ }
+ $('editMix').onclick=()=>open(selected(),true)
+ $('cancelMix').onclick=()=>{close();$('newMix').focus()}
+ $('deleteMix').onclick=()=>{
+ const p=selected()
+ if(!p||!confirm('Remove '+p.name+'? Its base and monthly selections will return to defaults when you save preferences.'))return
+ list.splice(list.indexOf(p),1);close();draw();markDraftA3();preview()
+ }
+ inputs.forEach(i=>{
+ const pick=el('pick'+i),hex=el('hex'+i)
+ pick.oninput=()=>{hex.value=pick.value}
+ hex.oninput=()=>{if(hex.value&&hexD3(hex.value))pick.value=hex.value}
+ })
+ $('keepMix').onclick=()=>{
+ const [accent,paper,detail]=colors()
+ const item={id:editing||'mix'+crypto.randomUUID().replaceAll('-',''),name:el('mixName').value.trim(),accent,paper,detail}
+ const next=list.filter(x=>x.id!==editing).concat(item)
+ if(!validPaintsD3(next))return message(next.length>48?'Your library holds 48 palettes.':'Choose a unique name and three six-digit hex colours.')
+ list.splice(0,list.length,...next);close();draw();window.chooseD3(item.id)
+ message('Selected '+item.name+'. Save preferences to keep your changes.')
+ }
+ draw()
+ el('theme').value=D.theme
+ seasons.forEach((_,i)=>el('m'+i).value=D.profile?.months[i]||'Default')
+ el('theme').addEventListener('input',()=>{el('style_accent').value=''})
+ return {refresh,close}
+}
+
 function editorD3(){
  const v=lookD3(),ask=k=>field('style_'+k,v[k],choicesD3[k]||'text').replace('>style_'+k+'<','>'+labelsD3[k]+'<')
- return swatchesD3()+'<div class=pair>'+['tone','accent','font','family','scene','header','strength','weather'].map(ask).join('')+'</div><small>Custom uses a font installed on this device, with a system fallback. Colours adjust for readability. A named monthly palette replaces the base accent. A monthly colour takes priority over both.</small><p>Auto uses winter in December–February, lake in June–September and meadow otherwise. A cover photo replaces the illustration. Weather uses only an unexpired forecast you request through Weather on Today.</p>'+btn('Reset appearance','resetD3()','on')
+ return paintEditorD3()+swatchesD3()+'<div class=pair>'+['tone','accent','font','family','scene','header','strength','weather'].map(ask).join('')+'</div><small>Custom uses a font installed on this device, with a system fallback. Colours adjust for readability. A named monthly palette replaces the base accent. A monthly colour takes priority over both.</small><p>Auto uses winter in December–February, lake in June–September and meadow otherwise. A cover photo replaces the illustration. Weather uses only an unexpired forecast you request through Weather on Today.</p>'+btn('Reset appearance','resetD3()','on')
 }
 function wireD3(f,el,getCover){
+ const list=structuredClone(lookD3().palettes||[])
  const val=k=>el(k).value
- const read=()=>({...Object.fromEntries(Object.keys(labelsD3).map(k=>[k,val('style_'+k).trim()])),months:seasons.map((_,i)=>val('color'+i).trim())})
+ const read=()=>({...(list.length?{palettes:list}:{}),...Object.fromEntries(Object.keys(labelsD3).map(k=>[k,val('style_'+k).trim()])),months:seasons.map((_,i)=>val('color'+i).trim())})
  const preview=()=>{
  if(f.querySelector('[data-step="3"]').hidden)return
  const m=el('previewMonth').selectedIndex,h=localClock({zone:val('zone')}).hour,v=read()
  const p={months:seasons.map((_,i)=>val('m'+i)==='Default'?'':val('m'+i))}
  const {dark,colors:[a,b,paper]}=paletteD3(val('theme'),p,m,v,window.matchMedia?.('(prefers-color-scheme: dark)').matches)
  f.querySelectorAll('[data-swatch]').forEach(b=>b.setAttribute('aria-pressed',String(!v.accent&&b.dataset.swatch===val('theme'))))
+ paints.refresh()
  const cover=getCover(),sky=sceneryD3(v,m,h),font=fontD3(v)
  $('look').style.cssText='--a:'+a+';--b:'+b+';background:'+paper+';color:'+(dark?'#fffaf4':'#352f35')+';font-family:'+(font||'system-ui')
  $('look').innerHTML=(v.header==='Hide'?'':'<section class="skyB1 '+(sky.night?'moonB1':'')+'">'+(cover?'<img alt="" src="'+esc(cover)+'">':'<canvas id=sampleD3 aria-hidden=true></canvas>')+'<div class=helloB1><h2 style="font-family:'+(font?'inherit':'Georgia')+'">'+greeting(h,{language:val('language')})+'</h2></div></section>')+
  '<div class=row><b>'+esc(val('mode'))+' · '+esc(val('style_font')||'')+'</b><span class=push style="background:'+b+';color:'+a+';padding:7px 14px;border-radius:16px">'+a+'</span></div>'
  if($('sampleD3'))paintB1($('sampleD3'),sky,h)
  }
+ const paints=wirePaintD3(f,el,preview,list)
  window.chooseD3=k=>{
  markDraftA3();el('theme').value=k;el('style_accent').value='';preview()
  }
  window.resetD3=()=>{
+ paints.close()
  markDraftA3()
  const v=defaultsD3()
  for(const k of Object.keys(labelsD3))el('style_'+k).value=v[k]
@@ -4215,7 +4362,7 @@ function settings(initial=0){
  section(4,'<h3>Arrange Today</h3><p>Apply your lifestyle template or move cards individually.</p>'+btn('Use lifestyle order','applyOrder()','on')+btn('Reset order','applyOrder(true)')+'<div id=orderList></div><h3>Visible sections</h3><p>Hiding a section keeps its entries.</p><div class=pair>'+modules.map(t=>'<label><input type=checkbox name=show value="'+esc(t)+'" '+(visible(t)?'checked':'')+'> '+esc(t)+'</label>').join('')+'</div>')+
  '<div class=row>'+btn('Back','studioStep(-1)')+btn('Next','studioStep(-2)','on')+'<button type=submit class="primary push">Save preferences</button></div></form>')
  const f=$('studio'),el=k=>f.elements.namedItem(k)
- f.querySelectorAll('input[type=text]').forEach(x=>x.maxLength=500)
+ f.querySelectorAll('input[type=text]:not([maxlength])').forEach(x=>x.maxLength=500)
  f.querySelector('input[name=commute]').max=1440
  f.noValidate=true
  let step=0
@@ -4240,6 +4387,7 @@ function settings(initial=0){
  if(!el('title').value.trim()){window.studioStep(0);el('title').focus();return}
  if(!el('commute').validity.valid){window.studioStep(1);el('commute').reportValidity();return}
  const cover=getCover();if(cover===false)return
+ if(!$('mixForm').hidden){window.studioStep(3);$('keepMix').focus();return alert('Choose Use palette or Cancel before saving preferences.')}
  p.lookD3=read()
  if(!validD3(p.lookD3)){
  window.studioStep(3)
@@ -6434,7 +6582,7 @@ function checkJournal(j){
  for(const [d,a] of Object.entries(j.shifts))check(date(d)&&a&&Object.keys(a).length===3&&shiftKinds.slice(1).includes(a.kind)&&(shiftKinds.indexOf(a.kind)>3?validTime(a.start)&&validTime(a.end)&&a.start!==a.end:a.start===''&&a.end===''))
  }
  check(!Object.hasOwn(j,'profile')||validProfile(j.profile))
- check(str(j.name)&&str(j.title)&&j.title&&['Seasonal',...Object.keys(themes)].includes(j.theme)&&'INR USD GBP EUR AUD CAD JPY SGD BDT AED'.split(' ').includes(j.currency))
+ check(str(j.name)&&str(j.title)&&j.title&&(j.theme==='Seasonal'||paintKeyD3(j.theme,j.profile?.lookD3))&&'INR USD GBP EUR AUD CAD JPY SGD BDT AED'.split(' ').includes(j.currency))
  check([j.custom,j.hidden,j.rows].every(Array.isArray))
  if(Object.hasOwn(j,'tapUndoB2'))check(validUndoB2(j))
  if(Object.hasOwn(j,'linkVersion'))validateLinks11(j)
