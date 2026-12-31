@@ -122,6 +122,28 @@ async function journey(){
  $('studio').requestSubmit();await settle()
  check(!box.open&&!saved.journal.profile.lookD3.palettes,'delete palette')
  checkJournal(saved.journal)
+ let scheduled=false
+ client.rpc=async(name,p)=>{
+ if(name==='journal_offer')return {data:{}}
+ if(name==='club'&&p.op==='home')return {data:{email:'member@example.invalid'}}
+ if(name!=='my_data')throw Error('Unexpected request')
+ if(p.action==='erase'&&p.choice==='DELETE')scheduled=true
+ if(p.action==='cancel')scheduled=false
+ return {data:{protected:false,erase_after:scheduled?'2027-01-08T00:00:00Z':null}}
+ }
+ securityF4();click('Delete my account');await settle();layout('privacy deletion')
+ click('Keep my account');check(!scheduled,'kept account')
+ await membership()
+ const removal=panelF4.querySelector('[data-account-controls]')
+ const trigger=()=>[...removal.querySelectorAll('button')].at(-1).click()
+ trigger();await settle();layout('delete review')
+ $('dataWord').value='DELETE';$('dataWord').dispatchEvent(new Event('input'))
+ click('Schedule deletion');await settle()
+ check(scheduled&&box.innerText.includes('Cancel deletion'),'scheduled')
+ box.close();trigger();await settle()
+ click('Cancel deletion');await settle()
+ check(!scheduled&&box.innerText.includes('Deletion cancelled'),'cancelled')
+ box.close();leaveF4()
  results.writes=writes
  }catch(e){results.error=e.message+' '+String(e.stack).slice(0,180)}
  window.resultH1=results
