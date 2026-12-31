@@ -4,6 +4,17 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## Delete your journal account
+
+Open **My membership · Inbox** and scroll to **Account and data**, or open **Privacy & devices**. Choose **Delete my account** to review the consequences. If your plan has ended you can also open **My data** from the signed-in welcome screen.
+
+- Download your account data first if you want a copy. Keep the unencrypted file private.
+- Type **DELETE** and select **Schedule deletion**. You have seven days to change your mind. Reopen **My data → Cancel deletion** before the displayed deadline.
+- The hourly cleanup removes due journal logins, membership, entries, recovery copies, inbox and payment records. Your Google account, prior downloads, delivered email and the trial eligibility fingerprint remain. The owner login is protected.
+- To stop a plan while keeping your journal, choose **Cancel plan** or **End trial** instead.
+
+Fictional browser tests at six screen sizes covered review, keeping the account, scheduling, reopening and cancelling. Automated checks also cover changed sessions and owner protection. The live cleanup schedule was checked without triggering a purge.
+
 ## Palette studio
 
 Open **Today → Appearance → Palette studio**. Choose Garden linen, Dusty rose, Warm neutral, Soft lavender, Cloud blue or Berry season from the [V2 collection](https://github.com/MadhurimaDeb/my-journal-2027-v2). Your existing look remains selected until you save a change.
