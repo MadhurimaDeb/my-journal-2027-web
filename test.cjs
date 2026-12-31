@@ -73,6 +73,16 @@ assert(planChoices({plan:'monthly'},true,true).includes('Renew monthly'))
 console.log('Passed optional trial, both paid enquiries, direct paid options, renewals and lifetime suppression')
 fakeHome.orders=[{state:'pending',plan:'trial',submitted:new Date().toISOString()}]
 await membership();assert(panelF4.innerHTML.includes('Awaiting review')&&!panelF4.innerHTML.includes('Ask about monthly'))
+for(const open of [true,false]){
+ const pendingTrial=planChoices({},false,open,fakeHome.orders[0])
+ for(const k of ['monthly','lifetime'])assert(pendingTrial.includes(prices[k])&&pendingTrial.includes('Request switch to '+k))
+ assert(pendingTrial.includes(prices.trial)&&!pendingTrial.includes('applyForm')&&!pendingTrial.includes('Request trial by email'))
+ for(const k of ['monthly','lifetime']){
+ const pendingPaid=planChoices({},false,open,{plan:k})
+ assert(!pendingPaid.includes('Request switch to '+k)&&!pendingPaid.includes('applyForm'))
+ }
+}
+console.log('Passed pending trial and paid plan comparisons without duplicate checkout')
 access='owner';await reviews()
 assert(panelF4.innerHTML.includes('Checkout closed'));assert(panelF4.innerHTML.includes('Community'));leaveF4()
 console.log('Passed checkout, plan, trial, proof, inbox and admin tests')

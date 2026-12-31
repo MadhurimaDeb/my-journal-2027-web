@@ -3643,18 +3643,30 @@ function feedbackDraft(k,email){
 }
 function askPlan(plan){
  if(!identity||lockedF4||screenF4!=='member'||!['monthly','lifetime'].includes(plan))return
+ const pending=profile.orders?.find(o=>o.state==='pending')
+ if(pending?.plan===plan)return
  compose('message')
  const f=$('noteform')
+ if(pending){
+ f.elements.namedItem('subject').value='Plan switch request · '+prices[plan]
+ f.elements.namedItem('body').value='Hello, my '+prices[pending.plan]+' request is awaiting review. I’d like to switch to '+prices[plan]+'. Please review my current request and let me know how to proceed. Thank you.'
+ return
+ }
  f.elements.namedItem('subject').value='Plan enquiry · '+prices[plan]
  f.elements.namedItem('body').value='Hello, I’m interested in the '+prices[plan]+' plan. Please let me know when checkout opens and how to apply. Thank you.'
 }
-function planChoices(m,active,paid){
+function planChoices(m,active,paid,pending=null){
  if(active&&m.plan==='lifetime')return ''
  const cards=['monthly','lifetime'].map(k=>{
  const monthly=k==='monthly',renew=monthly&&active&&m.plan==='monthly'
- const action=paid?jump(renew?'Renew monthly':monthly?'Choose monthly':'Choose lifetime','applyForm',k):jump(monthly?'Ask about monthly':'Ask about lifetime','askPlan',k)
+ const action=pending?(pending.plan===k?'<strong>Awaiting review</strong>':jump('Request switch to '+k,'askPlan',k)):
+ paid?jump(renew?'Renew monthly':monthly?'Choose monthly':'Choose lifetime','applyForm',k):jump(monthly?'Ask about monthly':'Ask about lifetime','askPlan',k)
  return '<section><h3>'+prices[k]+'</h3><p>'+(monthly?'One month of access. Renew manually.':'One payment for lifetime access.')+'</p>'+action+'</section>'
  })
+ if(pending){
+ const status='<p><strong>Awaiting review · '+esc(prices[pending.plan])+'</strong> '+btn('Check approval','checkNow()','on')+'</p>'
+ return status+'<p>Want a different plan? Choose one below to draft a message to the admin. Your current request stays pending until reviewed. Wait for a reply before paying.</p><div class=planChoices>'+cards.join('')+'</div>'
+ }
  if(profile.trial&&!active)cards.push('<section><h3>'+prices.trial+'</h3><p>Optional. Starts on approval.</p>'+jump('Request free trial','applyForm','trial')+'</section>')
  return (paid?'<p>Choose a paid plan to see payment details and submit your reference for review.</p>':'<p><strong>Checkout is closed.</strong> Please wait before paying. Ask the admin about either plan below. Your message won’t start a trial or submit a payment request.</p>')+'<div class=planChoices>'+cards.join('')+'</div>'
 }
@@ -3668,8 +3680,7 @@ async function membership(){
  let m=profile.member||{},orders=profile.orders||[],messages=profile.messages||[],pending=orders.find(o=>o.state==='pending'),paid=!!(offer.upi&&validPicture(offer.qr))
  const active=access==='approved'&&!m.paused&&(!m.ends||Date.parse(m.ends)>Date.now())
  showF4('member','My membership','<div class=club><div class=summaryF4>'+letterF4()+'<div><h2>'+esc(memberStateF4(m,active))+'</h2>'+esc(profile.email)+(active?'<p>No automatic renewal. Your entries stay with your account.</p>':'<p>The trial is optional. Paid access needs payment verification and approval.</p>')+btn('Refresh status','checkNow()','on')+'</div></div><article><h3>'+esc(prices[m.plan]||'Choose a plan')+'</h3><p>'+(m.plan?esc(memberStateF4(m,active))+' · '+deadline(m.ends):'No automatic debit. Approval required.')+'</p>'+
- (pending?'<p>Awaiting review · '+prices[pending.plan]+'</p><p>One request can be reviewed at a time. To change plans, use Message admin below.</p>'+feedbackDraft(pending.plan,profile.email)+btn('Check approval','checkNow()'):
- planChoices(m,active,paid))+
+ planChoices(m,active,paid,pending)+
  (active&&!m.cancelled?btn(m.plan==='trial'?'End trial':'Cancel plan','cancelMember()'):'')+'</article>'+
  '<h3>Inbox · '+messages.filter(x=>!x.from_member&&(!m.seen||x.created>m.seen)).length+' new</h3><div class=row><label>Show messages<select onchange="inboxF4(this.value)"><option>All</option><option>Unread</option><option>Sent</option></select></label>'+btn('Message admin','compose("message")','on')+btn('Mark all read','memberUpdate("seen",{})')+'</div><div id=messagesF4>'+ (messages.map(x=>notice(x,false)).join('')||'<p>No messages yet.</p>')+'</div>'+
  '<h3>Request and payment history</h3>'+orders.map(x=>orderCard(x,false)).join('')+
