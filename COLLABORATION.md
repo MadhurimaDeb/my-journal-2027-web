@@ -1,15 +1,16 @@
 # Collaboration · shared access on every paid plan
 
-**G1 is implemented for isolated review.** The agreed model gives every active paid host an included allowance of free collaborators. Only the host pays for additional capacity. Sharing and add-on checkout are not live. Existing personal journal prices and manual approval remain unchanged.
+**G1 and G2 are implemented for isolated review.** The agreed model gives every active paid host an included allowance of free collaborators. Only the host pays for additional capacity. Sharing and add-on checkout are not live. Existing personal journal prices and manual approval remain unchanged.
 
 ## G1 review and release hold
 
-In the developer preview, **Shared lists · Preview** is a fictional sample for signed-in accounts. No invitation or shared task is sent to the server. The [web client](index.html) calls `shared_tasks_g1` only in builds with the sharing service enabled. [The SQL draft](shared-g1.sql) creates a separate schema and a fixed set of operations. It does not read journal rows, write personal plans or use the personal backup pipeline. New lists start empty. G1 supports one list per eligible host. No sharing is deployed.
+In the developer preview, **Shared lists · Preview** is a fictional sample for signed-in accounts. No invitation or shared task is sent to the server. The [web client](index.html) calls `shared_tasks_g1` only in builds with the sharing service enabled. [The SQL draft](shared-g1.sql) creates a separate schema and a fixed set of operations. It does not read journal rows, write personal plans or use the personal backup pipeline. New lists start empty. G2 supports multiple lists per eligible host. No sharing is deployed.
 
 - A host enters a verified sign-in address, a display name and a role. The preview shows the scope before creation. Invitations last seven days. Recipients sign in and open **Shared with me**. No email is sent. The list title and host email are visible before acceptance. Participants see one another’s display names and roles. Only the host receives the invitee email directory.
 - Accepted access follows the verified account ID. A host can cancel a pending invitation, change a member’s role or revoke access. Leaving or revocation unassigns the person’s tasks. Existing comments and attribution remain. The activity panel shows the last 30 task events. The host is not an assignment option in this slice.
 - Every operation checks the signed-in account and current host eligibility. Writes serialize per list. Task version mismatches reject stale edits. An open list checks its version every 20 seconds while visible. Closing or hiding the tab clears the sharing view. Previously seen material cannot be recalled.
-- The five-place limit is a provisional single-list safeguard. Pending invitations reserve places. G2 covers general capacity, configuration, concurrency tests and additional places. Add-on purchases are disabled.
+- G2 serializes invitations and acceptances on the host allowance row. A pending address counts once across lists and resolves to a verified account when available. Accepted memberships use the account ID. Host counts appear on refresh. The private allowance defaults to five. A trusted operator can set a different included count. A normalized unique reference identifies one pack, and only approved rows add places. No client may edit either table. This is a fresh database draft. Do not reapply it over existing data.
+- With PostgreSQL 17 binaries on PATH and postgres@3.4.7 installed in a disposable workspace, run `node shared-g2-race.test.mjs`. The test starts a temporary socket-only cluster and verifies that a second session waits before losing the final place. Rehearse downgrade handling and operator approval with staging data before enabling requests.
 
 ### Required before release
 

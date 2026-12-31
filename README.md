@@ -13,14 +13,22 @@
 - **Photos** use the existing single-photo journal format. Separate private album storage and multi-photo restore are disabled. The E1 and G1 SQL files are review drafts. Neither has been applied to production.
 - For rollback, revert the merge after evaluating compatibility with newly saved journal fields. Preserve a verified backup before switching builds. Do not revert user data as part of a code rollback.
 
+## G2 · Collaborator places in isolated review
+
+**24 of 28 steps have review implementations.** [G3 is next](IMPLEMENTATION.md) for sharing selected items. The public link above runs G1. On this branch, open **Shared lists · Preview → Try the host allowance**. Reserve the last fictional place, then cancel it. This exercise sends no requests.
+
+The database draft counts distinct people across a host’s lists. Active monthly and lifetime hosts start with five places each. Pending invitations reserve places for seven days. The last cancellation, removal or expiry frees a place. Only approved packs count. The pack records are test fixtures for manual approval logic. Requests, prices and payments stay disabled pending agreement on duration and billing.
+
+The merged G1 page matched the deployed file byte for byte. G2 passed 50 app checks, the media and sharing database tests, and the [two-connection PostgreSQL test](shared-g2-race.test.mjs). The app passed at five Chrome widths and the Garden prototype at ten. Real account staging, security advisors, physical device and microphone checks remain open.
+
 ## G1 · Shared task lists
 
-**23 of 28 steps have review implementations.** [G2 is next](IMPLEMENTATION.md) for shared capacity and invitation limits. Live invitations remain disabled.
+Live invitations remain disabled.
 
 - **Shared with me** is separate from personal tasks. Monthly and lifetime hosts have equal permissions. The platform owner can host but needs an invitation to see anyone else’s list.
 - Create an empty list, add tasks and preview access before inviting someone. Choose Viewer, Commenter or Editor. Invitees sign in with the intended verified address and accept within seven days. Joining is free and never starts a trial or unlocks a personal journal.
 - Editors can add, assign, edit, complete and reopen tasks. Commenters can add comments. Hosts control invitations, roles and revocation. Stale edits cannot overwrite a newer task version.
-- The review build reserves up to five places on one list, including pending invitations. No add-on payments or outbound invitation emails are enabled.
+- No add-on payments or outbound invitation emails are enabled.
 
 [Client](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/e72a624209d40aed2f495c9a0987fbbe0f9f98c4) · [SQL draft](shared-g1.sql) · [PostgreSQL tests](shared-g1.test.mjs) · [Sharing and release checks](COLLABORATION.md)
 
@@ -343,7 +351,7 @@ Each tap requests one short English utterance (en-IN). Switching away or cancell
 
 The prototype is isolated from the account system. Open the HTML preview in a browser and switch between Before and Preview. Try Everyday, Creative and the light and dark palettes. The sample is a fictional Saturday. Taps, notes and Quick add reset when reloaded. Navigation outside Today is illustrative. The prototype does not replace the signed-in dashboard.
 
-## Collaboration · G1 in isolated review
+## Collaboration · G1 and G2 in isolated review
 
 [Sharing permissions and implementation plan](COLLABORATION.md) covers shared spaces, individual trackers and projects. Monthly and lifetime hosts can invite people for free to selected content. Proposed defaults include five collaborators per host and optional packs of five for ₹200 each. Only the host pays. Billing frequency and pack duration remain open. Test isolation with a shared task list before extending access to money or photos. Include subscription and revocation checks in 11G. No live sharing is enabled.
 
@@ -396,7 +404,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11D · Dashboard and appearance | D1–D3 in review | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | E1–E4 in review · E1 live checks open | Private albums, scrapbook, travel import and calculated fields |
 | 11F · Connected workflows | F1–F4 in review | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
-| 11G · Collaboration | G1 in review, G2 next | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
+| 11G · Collaboration | G1 and G2 in review, G3 next | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
 | 11H · Release checks | Pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
 
 The online edition is the priority. Existing journal versions remain separate. Desktop and commercial editions are outside this release.
