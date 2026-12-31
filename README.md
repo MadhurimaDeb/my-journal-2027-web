@@ -4,6 +4,16 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## Palette studio
+
+Open **Today → Appearance → Palette studio**. Choose Garden linen, Dusty rose, Warm neutral, Soft lavender, Cloud blue or Berry season from the [V2 collection](https://github.com/MadhurimaDeb/my-journal-2027-v2). Your existing look remains selected until you save a change.
+
+1. Choose **Create palette**, name it, then pick Accent, Paper and Secondary using the colour controls or six-digit hex values. The sample adjusts text contrast.
+2. Choose **Use palette**. To set a different look for a month, open **Customise each month** and choose its palette. A monthly accent overrides the palette accent.
+3. Choose **Save preferences** and wait for Saved. Refresh other devices before opening the changed journal. New palettes need a current client.
+
+Select a personal palette to edit or delete it. The library holds up to 48 named palettes. Deleting one resets its references in the draft. Reset appearance preserves the library. The secondary colour tints the header, navigation and Daily log.
+
 ## H3 · Developer preview
 
 [Release notes, results and rollback](RELEASE.md) · [Compare the mobile Daily log](https://madhurimadeb.github.io/my-journal-2027-web/review-daily.html)
@@ -48,7 +58,7 @@ An edit during an access check now resumes after the same session is approved. A
 
 Run `node test.cjs` and `node h1.test.mjs`. With PostgreSQL 17 on PATH and postgres@3.4.7 installed, run [node h2.test.mjs](h2.test.mjs) and `node shared-g2-race.test.mjs` in a disposable workspace. Each starts a temporary cluster on a private Unix socket. With @electric-sql/pglite@0.6.4 run `node media-e1.test.mjs` and `node shared-g1.test.mjs`.
 
-**Staging and cost checks remain open.** These tests use fictional data. Neither connected Supabase account listed the live project. Recheck actual session expiry, access policies, recovery retention, payment approvals and two-device synchronization in staging. Confirm provider storage, transfer limits and spend controls before enabling media. The draft caps each owner at 200 images or 16 MB, whichever comes first. This is an application limit. Actual plan headroom and cost are unverified. Live albums and sharing remain off.
+**Staging and cost checks remain open.** These tests use fictional data. The live dashboard review covered capacity and policy definitions. See [release evidence](RELEASE.md). Recheck actual session expiry, access policies, recovery retention, payment approvals and two-device synchronization in staging. Confirm provider storage, transfer limits and spend controls before enabling media. The draft caps each owner at 200 images or 16 MB, whichever comes first. This is an application limit. Actual plan headroom and cost are unverified. Live albums and sharing remain off.
 
 **Historical H2 rollback** — Export unsaved edits first. Revert the H2 merge to [the H1 code](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/dbb2bc31c121ad4c094612e09f30af607fb18765) if necessary. H2 changes no database schema or journal format. Verify login, save and reload with a test account. A code rollback should leave user data untouched.
 
@@ -238,7 +248,7 @@ All 37 regression groups passed, including backup round trips and year and colle
 
 Open **Today → Appearance** or **Personalise → Appearance**. Preview a month, then choose **Save preferences**. Reset appearance restores the style defaults in the editor. To remove your own photo, choose **Use illustrated landscape**.
 
-- Choose Everyday or Creative, a light, dark or device setting, a seasonal rotation or one of 12 palettes. Use a six-digit hex accent for the base or any month. The app adjusts colours for contrast. A monthly palette takes precedence over the base colour, and a monthly accent takes precedence over both.
+- Choose Everyday or Creative, a light, dark or device setting, a seasonal rotation, one of 18 built-in palettes or a personal palette. Use a six-digit hex accent for the base or any month. The app adjusts colours for contrast. A monthly palette takes precedence over the base colour, and a monthly accent takes precedence over both.
 - Choose Classic, Book, Rounded, Modern or a custom installed font. Only its name is saved. Device fonts vary and unavailable fonts fall back to system text.
 - Auto shows winter in December–February, the lake in June–September and the meadow otherwise. Select an individual scene or persistent night instead. Lighting follows the journal clock. A cover photo takes priority. Compact planner hides the landscape.
 - Choose gentle, lively or still effects. Reduced motion takes precedence. Weather is off by default. To show weather, opt in and request a forecast from **Weather** on Today. The app uses the requested city or rounded coordinates for the existing MET Norway forecast. The cache lasts up to an hour and stays out of journal backups. Without a forecast, the landscape follows local time.
