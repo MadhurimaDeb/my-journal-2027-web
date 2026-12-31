@@ -90,6 +90,38 @@ async function journey(){
  D=structuredClone(saved.journal);go('Today')
  check(waterB2(day)===3&&prefsF3().closed.includes(day),'snapshot readback')
  check(!matchMedia('(prefers-reduced-motion: reduce)').matches||!document.getAnimations().some(a=>a.playState==='running'),'motion')
+ settings(3)
+ const setting=k=>$('studio').elements.namedItem(k)
+ const change=(k,value)=>{setting(k).value=value;setting(k).dispatchEvent(new Event('input',{bubbles:true}))}
+ check($('linenGrid').children.length===6,'six palettes')
+ $('linenGrid').firstElementChild.click()
+ change('size','Large');change('style_tone','Dark')
+ $('newMix').click();change('mixName','Moon & tea')
+ change('pick0','#ab4488');change('hex1','#f3eee5');change('hex2','#eababc')
+ check(setting('hex0').value==='#ab4488'&&setting('pick1').value==='#f3eee5','colour inputs')
+ layout('studio')
+ check($('studio').scrollWidth<=$('studio').clientWidth+1,'form fit')
+ $('keepMix').click()
+ const id=setting('theme').value,m=(dt(day).getMonth()+1)%12
+ check(id.startsWith('mix'),'create palette')
+ change('m'+m,'linen3')
+ $('studio').requestSubmit();await settle()
+ check(!box.open&&saved.journal.theme===id,'save palette')
+ D=await unpackJournal(JSON.stringify(await packJournal(saved.journal)))
+ startB1();go('Today');layout('large dark')
+ check(document.body.dataset.paint==='yes'&&document.body.dataset.tone==='Dark','restored dark')
+ check(paletteD3(id,D.profile,m,{...lookD3(),tone:'Light'}).colors[2]==='#f5f3f9','month precedence')
+ settings(3);$('editMix').click();change('mixName','Monsoon');$('keepMix').click()
+ check($('mixesGrid').innerText.includes('Monsoon'),'edit')
+ change('m'+m,id)
+ const oldConfirm=window.confirm
+ window.confirm=()=>true
+ try{$('deleteMix').click()}finally{window.confirm=oldConfirm}
+ check(setting('m'+m).value==='Default'&&setting('theme').value==='Seasonal','remove references')
+ check(D.theme===id,'draft isolation')
+ $('studio').requestSubmit();await settle()
+ check(!box.open&&!saved.journal.profile.lookD3.palettes,'delete palette')
+ checkJournal(saved.journal)
  results.writes=writes
  }catch(e){results.error=e.message+' '+String(e.stack).slice(0,180)}
  window.resultH1=results
@@ -148,7 +180,7 @@ async function chrome(){
  sessionId=(await send('Target.attachToTarget',{targetId,flatten:true})).sessionId
  await send('Page.enable')
  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
- for(const [width,height] of [[320,720],[390,844],[820,1180],[1440,950]]){
+ for(const [width,height] of [[320,720],[390,844],[844,390],[820,1180],[1180,820],[1440,950]]){
  await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<1000})
  await load('')
  const result=await js('window.resultH1')
