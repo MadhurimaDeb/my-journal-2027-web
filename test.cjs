@@ -281,6 +281,37 @@ assert.deepEqual(downloaded.account.messages,['fictional'])
 assert(!downloaded.journal.messages)
 dataChallenge('clear')
 assert(box.innerHTML.includes('Type CLEAR'))
+{
+ const prior={identity,client,access,backupPrefs}
+ const calls=[]
+ identity={user:{id:'fixture'}}
+ client={rpc:async(n,{action,choice})=>{
+ assert.equal(n,'my_data')
+ calls.push([action,choice])
+ return {data:{...prefs,protected:false,erase_after:action==='erase'?'2027-01-08T00:00:00Z':null}}
+ }}
+ backupPrefs=null
+ assert.match(accountControls(),/Delete my account/)
+ await reviewDeletion()
+ assert.match(box.innerHTML,/Keep my account/)
+ const word=$('dataWord'),accept=$('dataAccept')
+ word.value='delete';word.oninput();assert(accept.disabled)
+ await accept.onclick();assert.equal(calls.length,1)
+ word.value='DELETE';word.oninput();assert(!accept.disabled)
+ const session=identity
+ identity={user:{id:'different'}};await accept.onclick();assert.equal(calls.length,1)
+ identity=session;await accept.onclick()
+ assert.deepEqual(calls[1],['erase','DELETE'])
+ assert.match(box.innerHTML,/Cancel deletion/)
+ assert.match(accountControls(),/Review scheduled deletion/)
+ await dataPanel('cancel')
+ assert.match(box.innerHTML,/Deletion cancelled/)
+ assert.deepEqual(calls[2],['cancel',''])
+ access='owner';assert(!accountControls().includes('Delete my account'))
+ await reviewDeletion();assert(!box.innerHTML.includes('Delete my account'))
+ ;({identity,client,access,backupPrefs}=prior)
+ console.log('Passed account removal preview, exact confirmation, session change, cancellation and owner protection')
+}
 console.log('Passed paused export, reminder timing, owner protection and storage checks')
 const v2state={version:1,title:'V2',name:'Test',start:'2027-01-01',workStart:'',workEnd:'',workDays:[],finance:{settings:{},months:{},cards:[],revisions:[],daily:[],snapshots:[]}}
 for(const k of 'routines todos events projects plants wardrobe inventory products hobbies learning achievements bucket creator memories vision goals custom health periods weight habits'.split(' '))v2state[k]=[]
