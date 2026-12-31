@@ -1,4 +1,4 @@
--- G1 + G2 REVIEW ONLY. Replace the empty entitlement view with a trusted, live
+-- G1 + G2 + G3 REVIEW ONLY. Replace the empty entitlement view with a trusted, live
 -- membership projection before deployment. No journal or billing table writes.
 begin;
 create schema journal_g1;
@@ -18,6 +18,11 @@ create view journal_g1.eligible as
 
 create table journal_g1.lists(
  id uuid primary key default gen_random_uuid(), host uuid not null,
+ kind text not null default 'list' check(kind in ('list','project','tracker','event','goal','trip','album','expense')),
+ amount numeric, currency text,
+ check(case when kind='expense' then amount is not null and amount>0 and amount<1000000000000
+   and scale(amount)<=3 and currency is not null and currency ~ '^[A-Z]{3}$'
+   else amount is null and currency is null end),
  title text not null check(length(title) between 1 and 90), version bigint not null default 1
 );
 create table journal_g1.grants(
@@ -103,12 +108,12 @@ begin
  if not found then raise exception 'Access unavailable'; end if;
  if op='home' then
   return jsonb_build_object('capacity',case when member.is_host then journal_g1.capacity(me) end,'host',coalesce(member.is_host,false),'email',member.email,
-   'lists',coalesce((select jsonb_agg(jsonb_build_object('id',l.id,'title',l.title,'role',
+   'lists',coalesce((select jsonb_agg(jsonb_build_object('id',l.id,'title',l.title,'kind',l.kind,'role',
     case when l.host=me then 'host' else a.permission end,'owner',h.email) order by l.title)
     from journal_g1.lists l join journal_g1.eligible h on h.uid=l.host and h.is_host
     left join journal_g1.grants a on a.board=l.id and a.recipient=me and a.state='accepted'
     where l.host=me or a.id is not null),'[]'::jsonb),
-   'pending',coalesce((select jsonb_agg(jsonb_build_object('id',a.id,'board',l.id,'title',l.title,'owner',h.email,
+   'pending',coalesce((select jsonb_agg(jsonb_build_object('id',a.id,'board',l.id,'title',case when l.kind='list' then l.title else 'Shared '||l.kind end,'kind',l.kind,'owner',h.email,
     'name',a.nickname,'role',a.permission,'expires',a.expires))
     from journal_g1.grants a join journal_g1.lists l on l.id=a.board
     join journal_g1.eligible h on h.uid=l.host and h.is_host
@@ -118,7 +123,16 @@ begin
  if op='create' then
   if member.is_host is not true then raise exception 'Hosting unavailable'; end if;
   insert into journal_g1.allowance(host) values(me) on conflict do nothing;
-  insert into journal_g1.lists(host,title) values(me,trim(p->>'title')) returning * into b;
+  -- One item per scope. No journal key, attachment, source payload or sibling link.
+  if p ? 'kind' and (jsonb_typeof(p->'kind')<>'string' or jsonb_typeof(p->'title') is distinct from 'string'
+    or (p - array['kind','title','date','amount','currency']) <> '{}'::jsonb)
+    then raise exception 'Unexpected shared fields'; end if;
+  insert into journal_g1.lists(host,title,kind,amount,currency)
+   values(me,trim(p->>'title'),coalesce(p->>'kind','list'),(p->>'amount')::numeric,p->>'currency') returning * into b;
+  if b.kind<>'list' then
+   insert into journal_g1.tasks(id,board,title,due,author)
+    values(gen_random_uuid(),b.id,'Open',nullif(p->>'date','')::date,'Host');
+  end if;
   insert into journal_g1.activity(board,version,actor,author,action) values(b.id,1,me,'Host','create');
   return jsonb_build_object('id',b.id);
  end if;
@@ -148,7 +162,7 @@ begin
  elsif perm is null then raise exception 'Access unavailable';
  elsif op='watch' then return jsonb_build_object('version',b.version,'role',perm);
  elsif op='read' then
-  return jsonb_build_object('capacity',case when perm='host' then journal_g1.capacity(me) end,'id',b.id,'title',b.title,'version',b.version,'role',perm,'name',label,
+  return jsonb_build_object('capacity',case when perm='host' then journal_g1.capacity(me) end,'id',b.id,'title',b.title,'kind',b.kind,'amount',b.amount::text,'currency',b.currency,'version',b.version,'role',perm,'name',label,
    'people',coalesce((select jsonb_agg(jsonb_build_object('id',a.id,'name',a.nickname,'role',a.permission,'state',a.state)
      || case when perm='host' then jsonb_build_object('email',a.email,'expires',a.expires) else '{}'::jsonb end order by a.nickname)
     from journal_g1.grants a where a.board=b.id and (a.state='accepted' or
@@ -160,8 +174,10 @@ begin
     from journal_g1.tasks t where t.board=b.id),'[]'::jsonb),
    'history',coalesce((select jsonb_agg(to_jsonb(v) order by v.version desc) from
     (select version,author,action,created,task from journal_g1.activity where board=b.id
-     and action in ('create','add','edit','complete','reopen','comment') order by version desc limit 30) v),'[]'::jsonb));
+     and action in ('create','add','edit','complete','reopen','comment','Open','In progress','Done') order by version desc limit 30) v),'[]'::jsonb));
  elsif op='invite' and perm='host' then
+  if b.kind<>'list' and b.version is distinct from (p->>'version')::bigint
+    then raise exception 'Refresh the list before editing'; end if;
   if address is null or length(address)>254 or address !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
    or address=member.email or lower(trim(p->>'name'))='host' then raise exception 'Invalid invitation'; end if;
   update journal_g1.grants set state='expired' where board=b.id and state='pending' and expires<=clock_timestamp();
@@ -184,7 +200,13 @@ begin
   tid:=(p->>'task')::uuid;
   if not exists(select from journal_g1.tasks where board=b.id and id=tid) then raise exception 'Task unavailable'; end if;
   insert into journal_g1.notes(id,task,author,body) values((p->>'id')::uuid,tid,label,trim(p->>'body'));
- elsif op in ('add','edit','complete','reopen') and perm in ('host','editor') then
+ elsif op='progress' and b.kind<>'list' and perm in ('host','editor') then
+  event:=p->>'status';
+  if event is null or event not in ('Open','In progress','Done') then raise exception 'Invalid status'; end if;
+  update journal_g1.tasks set title=event,done=event='Done',version=version+1
+   where board=b.id and id=(p->>'task')::uuid and version=(p->>'version')::int returning id into tid;
+  if not found then raise exception 'Refresh the list before editing'; end if;
+ elsif b.kind='list' and op in ('add','edit','complete','reopen') and perm in ('host','editor') then
   tid:=(p->>'task')::uuid;
   target:=nullif(p->>'assigned','')::uuid;
   if target is not null and not exists(select from journal_g1.grants where board=b.id and id=target and state='accepted')

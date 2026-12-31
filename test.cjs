@@ -1630,6 +1630,31 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  assert(panelF4.innerHTML.includes('Fictional collaboration preview'))
  samplePlacesG2();assert(panelF4.innerHTML.includes('5 of 5 places used'))
  samplePlacesG2();assert(panelF4.innerHTML.includes('4 of 5 places used'))
+ const oldAccess=access
+ access='approved'
+ for(const [kind,[type]] of Object.entries(kindsG3)){
+ const row={type,Title:'Garden <script>',Date:'2027-04-11',Amount:'15','Conversion rate':'2',Notes:'secret',_photo:'secret',_album:['secret'],Account:'secret',Trip:'secret'}
+ const copy=copyG3(kind,row)
+ assert.deepEqual(Object.keys(copy).sort(),(kind==='expense'?['amount','currency','date','kind','title']:['date','kind','title']))
+ assert(!js(copy).includes('secret')&&!scopeG3(copy).includes('<script>'))
+ if(kind==='expense')assert.equal(copy.amount,'30')
+ assert.equal(copyG3(kind,{...row,type:'Journal'}),null)
+ sampleItemG3(kind,'viewer')
+ assert(!panelF4.innerHTML.includes('commentG1(')&&!panelF4.innerHTML.includes('writeG1('))
+ const post={board:'example',task:'one',version:1,status:'Done'}
+ await writeG1('progress',post);assert.equal(boardG1.tasks[0].title,'Open')
+ sampleItemG3(kind,'commenter');await writeG1('comment',{...post,body:'<script>'})
+ assert(panelF4.innerHTML.includes('&lt;script&gt;'))
+ await writeG1('progress',post);assert.equal(boardG1.tasks[0].title,'Open')
+ sampleItemG3(kind,'editor');await writeG1('progress',post)
+ assert.equal(boardG1.tasks[0].title,'Done')
+ assert.equal(boardG1.history[0].action,'Done')
+ assert.equal(js(D),original)
+ }
+ access=oldAccess
+ assert.equal(copyG3('event',{type:'Tasks',Title:'Private'}),null)
+ previewShared11()
+ console.log('Passed G3 field allowlists, converted amount, seven role previews, escaping and private state isolation')
  await writeG1('complete',{board:'example',task:'0'})
  assert(boardG1.tasks[0].done)
  previewShared11('viewer');assert(!boardG1.tasks[0].done)

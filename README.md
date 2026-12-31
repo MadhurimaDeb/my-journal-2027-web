@@ -13,9 +13,19 @@
 - **Photos** use the existing single-photo journal format. Separate private album storage and multi-photo restore are disabled. The E1 and G1 SQL files are review drafts. Neither has been applied to production.
 - For rollback, revert the merge after evaluating compatibility with newly saved journal fields. Preserve a verified backup before switching builds. Do not revert user data as part of a code rollback.
 
+## G3 · Share a single item in isolated review
+
+**25 of 28 steps have review implementations.** [H1 is next](IMPLEMENTATION.md) for a full-day device and accessibility rehearsal. The public edition above is still G1.
+
+In this branch open **Shared lists · Preview → Share a single item**. Choose one of seven examples. Try reading as a viewer, posting as a commenter and changing progress as an editor. Each role starts with fresh fictional data. No invitation is sent.
+
+Hosts in the isolated service can select one hobby project, ritual, task, bucket list goal, trip, memory or shared expense. They review a separate title and date copy before creating it. Expenses also show the converted amount and journal currency. Album examples cover the memory title and date only. Photos, custom trackers, private edits and linked records are outside this scope. See [sharing boundaries](COLLABORATION.md).
+
+G3 passed 51 app groups, isolated media and sharing tests, the two-session PostgreSQL race and Chrome checks at 320, 390, 820, 1080 and 1440 pixels. Browser tests used fictional accounts and simulated service responses. Live account permissions, cross-device removal, photo access and security advisors remain open.
+
 ## G2 · Collaborator places in isolated review
 
-**24 of 28 steps have review implementations.** [G3 is next](IMPLEMENTATION.md) for sharing selected items. The public link above runs G1. On this branch, open **Shared lists · Preview → Try the host allowance**. Reserve the last fictional place, then cancel it. This exercise sends no requests.
+On this branch, open **Shared lists · Preview → Try the host allowance**. Reserve the last fictional place, then cancel it. This exercise sends no requests.
 
 The database draft counts distinct people across a host’s lists. Active monthly and lifetime hosts start with five places each. Pending invitations reserve places for seven days. The last cancellation, removal or expiry frees a place. Only approved packs count. The pack records are test fixtures for manual approval logic. Requests, prices and payments stay disabled pending agreement on duration and billing.
 
@@ -351,7 +361,7 @@ Each tap requests one short English utterance (en-IN). Switching away or cancell
 
 The prototype is isolated from the account system. Open the HTML preview in a browser and switch between Before and Preview. Try Everyday, Creative and the light and dark palettes. The sample is a fictional Saturday. Taps, notes and Quick add reset when reloaded. Navigation outside Today is illustrative. The prototype does not replace the signed-in dashboard.
 
-## Collaboration · G1 and G2 in isolated review
+## Collaboration · G1 through G3 in isolated review
 
 [Sharing permissions and implementation plan](COLLABORATION.md) covers shared spaces, individual trackers and projects. Monthly and lifetime hosts can invite people for free to selected content. Proposed defaults include five collaborators per host and optional packs of five for ₹200 each. Only the host pays. Billing frequency and pack duration remain open. Test isolation with a shared task list before extending access to money or photos. Include subscription and revocation checks in 11G. No live sharing is enabled.
 
@@ -404,7 +414,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11D · Dashboard and appearance | D1–D3 in review | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | E1–E4 in review · E1 live checks open | Private albums, scrapbook, travel import and calculated fields |
 | 11F · Connected workflows | F1–F4 in review | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
-| 11G · Collaboration | G1 and G2 in review, G3 next | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
+| 11G · Collaboration | G1 through G3 in review | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
 | 11H · Release checks | Pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
 
 The online edition is the priority. Existing journal versions remain separate. Desktop and commercial editions are outside this release.
