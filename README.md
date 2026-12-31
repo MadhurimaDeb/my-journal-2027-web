@@ -4,20 +4,20 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
-## Developer preview through G1
+## Developer preview through G3
 
-[Open the current preview](https://madhurimadeb.github.io/my-journal-2027-web/index.html?release=d023a95) · [Application changes](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/d023a952e002e6a3ffb89546cc8b77465d931abe) · [Previous main](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/64a5eb28fef59caeb66516368adfcf1792bae181)
+[Open the current preview](https://madhurimadeb.github.io/my-journal-2027-web/index.html?release=145dd2cfb488) · [Application changes](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/145dd2cfb4885de5c0b41a67af0067a144487e9c) · [Previous main](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/84ba16aa9179d112726ae7513dc2604058bf3f5d)
 
 - Signed out, choose **Try a fictional day**. Sign in with your approved account to review the current journal. Personal changes save to your real account. For owner controls, open **Admin · Payment reviews**. No automatic account or data migration runs.
-- **Shared lists · Preview** uses fictional tasks. Try editor, commenter and viewer roles. The sample resets on exit, tab hiding or role changes. Nothing is sent. The G1 hosting and invitation instructions below cover isolated tests only.
+- **Shared lists · Preview** uses fictional tasks and selected items. Try editor, commenter and viewer roles. The sample resets on exit, tab hiding or role changes. Nothing is sent. The G1–G3 hosting and invitation instructions below cover isolated tests only.
 - **Photos** use the existing single-photo journal format. Separate private album storage and multi-photo restore are disabled. The E1 and G1 SQL files are review drafts. Neither has been applied to production.
 - For rollback, revert the merge after evaluating compatibility with newly saved journal fields. Preserve a verified backup before switching builds. Do not revert user data as part of a code rollback.
 
 ## G3 · Share a single item in isolated review
 
-**25 of 28 steps have review implementations.** [H1 is next](IMPLEMENTATION.md) for a full-day device and accessibility rehearsal. The public edition above is still G1.
+**25 of 28 steps have review implementations.** [H1 is next](IMPLEMENTATION.md) for a full-day device and accessibility rehearsal. G2 and G3 are merged into main. The public preview uses fictional sharing examples.
 
-In this branch open **Shared lists · Preview → Share a single item**. Choose one of seven examples. Try reading as a viewer, posting as a commenter and changing progress as an editor. Each role starts with fresh fictional data. No invitation is sent.
+After signing in, open **Shared lists · Preview → Share a single item**. Choose one of seven examples. Try reading as a viewer, posting as a commenter and changing progress as an editor. Each role starts with fresh fictional data. No invitation is sent.
 
 Hosts in the isolated service can select one hobby project, ritual, task, bucket list goal, trip, memory or shared expense. They review a separate title and date copy before creating it. Expenses also show the converted amount and journal currency. Album examples cover the memory title and date only. Photos, custom trackers, private edits and linked records are outside this scope. See [sharing boundaries](COLLABORATION.md).
 
@@ -25,7 +25,7 @@ G3 passed 51 app groups, isolated media and sharing tests, the two-session Postg
 
 ## G2 · Collaborator places in isolated review
 
-On this branch, open **Shared lists · Preview → Try the host allowance**. Reserve the last fictional place, then cancel it. This exercise sends no requests.
+After signing in, open **Shared lists · Preview → Try the host allowance**. Reserve the last fictional place, then cancel it. This exercise sends no requests.
 
 The database draft counts distinct people across a host’s lists. Active monthly and lifetime hosts start with five places each. Pending invitations reserve places for seven days. The last cancellation, removal or expiry frees a place. Only approved packs count. The pack records are test fixtures for manual approval logic. Requests, prices and payments stay disabled pending agreement on duration and billing.
 
@@ -391,7 +391,7 @@ There is no automatic debit. Checkout starts closed. Only pay when the owner has
 
 ## Release roadmap
 
-**Phase 11 is open.** The [pre-release audit and implementation plan](PRE-RELEASE-PLAN.md) maps all 50 original sections to the current app, remaining work and release checks. The developer preview includes the client through G1 with the service limits described above.
+**Phase 11 is open.** The [pre-release audit and implementation plan](PRE-RELEASE-PLAN.md) maps all 50 original sections to the current app, remaining work and release checks. The developer preview includes the client through G3 with the service limits described above.
 
 Each phase ends with a README update recording the shipped changes, checks, limitations and next step. A working form alone does not count as a complete feature.
 
