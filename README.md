@@ -14,9 +14,29 @@ Sign in and open **My membership · Inbox**. You can go straight to monthly (₹
 
 Both checkout states passed simulated browser checks at five widths. No live payment or message was submitted.
 
-## Developer preview through G3
+## H1 · Device and accessibility rehearsal
 
-[Open the current preview](https://madhurimadeb.github.io/my-journal-2027-web/index.html?release=145dd2cfb488) · [Application changes](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/145dd2cfb4885de5c0b41a67af0067a144487e9c) · [Previous main](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/84ba16aa9179d112726ae7513dc2604058bf3f5d)
+**26 of 28 steps have review implementations. H1 still needs physical-device checks.** H2 covers reliability and recovery. H3 covers release approval.
+
+Press Tab on the main page and Enter on **Skip to journal content** to bypass the navigation. The edit dialog and screen lock now use their headings as accessible names.
+
+The [fictional day test](h1.test.mjs) starts with 365 past journal entries. It opens work hours, toggles No date and checks the time zone, completes a task, logs water, simulates microphone denial, types and reviews a command, saves a journal entry and finishes evening review. All six layouts passed with five simulated saves and an in-memory readback. No live account was involved.
+
+| Environment | Viewport width | Today / Journal / Evening review (ms) |
+| --- | --- | --- |
+| iPhone 17 simulator, iOS 26.2 Safari | 402 | 217 / 21 / 12 |
+| iPad A16 simulator, iPadOS 26.2 Safari | 820 | 344 / 20 / 13 |
+| Desktop Chrome, reduced motion | 320, 390, 820, 1440 | 18–51 / 10–17 / 7–11 |
+
+These single-run timings cover synchronous rendering only. Recheck Today on physical hardware before drawing performance conclusions. Chrome also passed emulated touch completion, keyboard skip navigation, Escape and task dialog accessibility-tree checks. App and isolated database regressions passed, including the two-session allowance test and five-width membership preview.
+
+Run `node h1.test.mjs` with Node 22+ and Chrome (set CHROME outside macOS). For simulator Safari run `node h1.test.mjs --safari`, open the printed loopback address in the simulator and inspect the terminal result. Stop with Ctrl+C.
+
+**Still open** — Test physical iPhone and tablet touch targets, actual VoiceOver reading and focus order, real English speech on desktop and iPhone, and OS microphone permission prompts. Recheck the same day with a staging account during H2. Live permissions and private media remain gated.
+
+## Developer preview through H1
+
+[Open the current preview](https://madhurimadeb.github.io/my-journal-2027-web/index.html?release=dd76ff9e2b8c) · [Application changes](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/dd76ff9e2b8c7d1d7f22507ec907ebafcaf93140) · [Previous main](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/13b76e8c3d5bac7fc48bd555681f5d107a6b0439)
 
 - Signed out, choose **Try a fictional day**. Sign in with your approved account to review the current journal. Personal changes save to your real account. For owner controls, open **Admin · Payment reviews**. No automatic account or data migration runs.
 - **Shared lists · Preview** uses fictional tasks and selected items. Try editor, commenter and viewer roles. The sample resets on exit, tab hiding or role changes. Nothing is sent. The G1–G3 hosting and invitation instructions below cover isolated tests only.
@@ -25,7 +45,7 @@ Both checkout states passed simulated browser checks at five widths. No live pay
 
 ## G3 · Share a single item in isolated review
 
-**25 of 28 steps have review implementations.** [H1 is next](IMPLEMENTATION.md) for a full-day device and accessibility rehearsal. G2 and G3 are merged into main. The public preview uses fictional sharing examples.
+G2 and G3 are merged into main. The public preview uses fictional sharing examples.
 
 After signing in, open **Shared lists · Preview → Share a single item**. Choose one of seven examples. Try reading as a viewer, posting as a commenter and changing progress as an editor. Each role starts with fresh fictional data. No invitation is sent.
 
@@ -425,7 +445,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11E · Media and flexible trackers | E1–E4 in review · E1 live checks open | Private albums, scrapbook, travel import and calculated fields |
 | 11F · Connected workflows | F1–F4 in review | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
 | 11G · Collaboration | G1 through G3 in review | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
-| 11H · Release checks | Pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
+| 11H · Release checks | H1 in review | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
 
 The online edition is the priority. Existing journal versions remain separate. Desktop and commercial editions are outside this release.
 
