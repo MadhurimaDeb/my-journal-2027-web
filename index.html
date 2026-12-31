@@ -505,6 +505,70 @@ body[data-portal=yes] .skipH1,body[data-shield=yes] .skipH1{display:none}
 body[data-paint=yes] .homeB1 article.dailyB2,body[data-paint=yes] .dockB1,body[data-paint=yes] header{background:linear-gradient(120deg,var(--detailD3),var(--paper))}
 body[data-paint=yes] .homeB1 .dailyB2 .logCard{background:linear-gradient(135deg,color-mix(in srgb,var(--tint) 14%,var(--paper)),var(--paper))}
 body[data-paint=yes] .week button:not(.on){background:var(--detailD3)}
+.launch12{margin:10px 0;overflow-wrap:anywhere}.desk12{max-width:1040px;margin:auto;overflow-wrap:anywhere}
+.desk12 :is(article,section,form,div,label){min-width:0}
+.desk12 :is(input,textarea,select){display:block;width:100%;max-width:100%;margin:5px 0;border:1px solid #92838355}
+.desk12 textarea{resize:vertical;min-height:76px}
+.desk12 label{font-weight:500;display:block}
+.desk12 button{min-height:44px;max-width:100%;white-space:normal}
+.desk12 p,.desk12 blockquote{white-space:pre-wrap}
+.desk12 blockquote{border-left:3px solid var(--a);margin:14px 0;padding:10px 18px;background:var(--b);border-radius:0 16px 16px 0}
+.banner12{display:grid;grid-template-columns:1fr min(23%,150px);align-items:center;padding:clamp(14px,4vw,36px);background:radial-gradient(circle at 85% 40%,var(--paper),transparent 42%),linear-gradient(120deg,var(--b),var(--detailD3,var(--paper)));border-radius:26px;margin-bottom:12px}
+.banner12 h1{font-size:clamp(30px,5vw,54px);line-height:1.12;margin:10px 0}
+.banner12 svg{width:100%;max-height:144px}
+.inputs12,.stats12{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));margin:12px 0}
+.stats12{grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:8px}
+.desk12 article{margin:14px 0;background:color-mix(in srgb,var(--paper) 85%,var(--b));border:1px solid #8883;padding:clamp(12px,3vw,24px);border-radius:22px}
+.stats12 article{margin:0;padding:14px}.stats12 b,.stats12 progress{display:block;width:100%;accent-color:var(--a)}
+.foot12{position:sticky;bottom:76px;padding:8px;background:var(--paper);border:1px solid #8883;border-radius:20px;z-index:2}
+.desk12 .check12{display:flex;gap:10px;align-items:center}.desk12 .check12 input{width:20px;height:20px;accent-color:var(--a)}
+.menuGrid12{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.date12{background:color-mix(in srgb,var(--b) 42%,var(--paper));border-radius:14px;padding:4px}
+.date12.active12{outline:2px solid var(--a);background:var(--b)}
+.date12 button{display:block;width:100%;font-weight:600;padding:4px}
+.date12 span{display:block;font-size:12px;font-weight:400}
+.date12 .dish12{background:var(--paper);font-size:13px;margin:4px 0;text-align:left}
+.dish12[draggable=true]{cursor:grab}
+.desk12 .inputs12 section{padding:12px;border:1px solid #8884;border-radius:16px}.meal12{border-top:1px dashed #8886;padding:10px 0}
+.desk12 img{max-width:100%;border-radius:10px}
+.finder12 input,.jump12{flex:1}.reader12{max-width:730px;margin:auto;scroll-margin-top:80px}.reader12.bound12{max-width:100%}
+.sheets12{display:grid;background:var(--a);padding:7px;border-radius:12px 24px 24px 12px;box-shadow:0 16px 38px #563d421a;margin:15px 0 110px}
+.sheets12.spread12{grid-template-columns:1fr 1fr}
+.leaf12{position:relative;min-height:410px;background:linear-gradient(90deg,#65433812,transparent 6%),var(--paper);padding:clamp(16px,4vw,40px);border-radius:4px 18px 18px 4px;box-shadow:0 3px 0 var(--b)}
+.spread12 .leaf12:first-child{border-radius:12px 4px 4px 12px;background:linear-gradient(270deg,#6543381c,transparent 6%),var(--paper);border-right:1px solid #8886}
+.leaf12 h2{margin:18px 0 9px;font-size:clamp(28px,3vw,38px)}
+.leaf12 p{font:18px/32px Georgia,serif;background:repeating-linear-gradient(transparent 0 31px,#8883 31px 32px)}
+.leaf12 .hand12{font:21px/32px "Bradley Hand","Segoe Print",Georgia,serif}
+.leaf12 small,.leaf12 em{color:var(--a)}.end12{display:grid;place-content:center;text-align:center}
+@media(max-width:760px){
+.menuGrid12{gap:3px;font-size:12px}.date12{padding:0;border-radius:10px}.date12 button{padding:4px 0}.menuGrid12:not(.week12) .dish12{display:none}.date12 span{font-size:0}.date12:has(.dish12) span:after{display:block;content:'•';font-size:14px;line-height:10px;color:var(--a)}
+.menuGrid12.week12{display:block}.week12>b{display:none}.week12 .date12{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0}.week12 .date12 button{max-width:100%;width:auto;flex:1 1 90px;padding:8px}
+.spread12.sheets12{grid-template-columns:1fr}.banner12{grid-template-columns:1fr}.banner12>div:last-child{display:none}.foot12 button{font-size:13px;padding:9px}.desk12 .jump12{flex-basis:100%;order:-1}
+}
+.desk12 .datePicker12{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}.datePicker12 input[type=date]{width:auto;max-width:100%;min-width:0}.desk12 .meal12 select{max-width:210px}
+.banner12{padding:16px clamp(14px,3vw,32px);position:relative;color:inherit;isolation:isolate}
+.banner12>div:last-child{color:var(--a);pointer-events:none}
+.banner12 svg{display:block;margin:auto;max-height:130px}
+.banner12 h1{font-size:clamp(28px,4vw,42px);margin:4px 0 6px}
+.desk12 .datePicker12{position:absolute;right:clamp(170px,26%,290px);bottom:14px}
+.desk12 .datePicker12 input{min-height:44px}
+.hint12 summary{cursor:pointer;font-weight:600;color:var(--a);padding-block:8px}
+.foot12{box-shadow:0 4px 12px #3a25220d}
+.desk12 .leaf12 .row:last-child{margin-top:18px}
+.reader12 .leaf12{animation:pageIn12 .32s ease-out;transform-origin:left}
+@keyframes pageIn12{from{opacity:.75;transform:perspective(900px) rotateY(-7deg)}}
+@media(max-width:1100px){.desk12 .datePicker12{position:static}}
+@media(max-width:760px){
+.banner12>div:last-child{display:block;position:absolute;right:4px;top:7px;width:21%;z-index:-1}
+.banner12{padding:10px 14px}.banner12 h1{max-width:84%}
+.banner12 .row{gap:4px}.banner12 button{padding-inline:7px;font-size:14px}
+.desk12 .datePicker12 input[type=date]{padding:6px 10px}
+.desk12>p{margin:8px 0}.desk12 .foot12{bottom:calc(68px + env(safe-area-inset-bottom))}
+}
+@media(max-width:365px){.banner12>div:last-child{width:16%}.banner12 small{font-size:12px}.desk12 .datePicker12{gap:4px}}
+@media(max-height:520px){.desk12 .foot12{position:static}}
+@media(prefers-reduced-motion:reduce){.reader12 .leaf12{animation:none}}
+
 </style>
 <a class="skipH1" href="#app" onclick="event.preventDefault();document.getElementById('app').focus();window.scrollTo(0,0)">Skip to journal content</a><header id="head"></header><main id="app" tabindex="-1"></main><section hidden id="portalF4"></section><dialog id="box" aria-labelledby="titleH1"></dialog><dialog id="shieldF4" aria-labelledby="lockTitleH1"></dialog>
 <script>
@@ -3865,7 +3929,7 @@ async function emailNotice(id){
  await reviews()
  })
 }
-function clearServiceF4(){
+function clearServiceF4(){desk12=null;
  leaveF4();profile={};directory={};mailToken='';offer={};backupPrefs=null
 }
 let gateSaveH2=null
@@ -4041,6 +4105,7 @@ let draftChangedA3=false
 function markDraftA3(){if(box.open)draftChangedA3=true}
 function hasDraftA3(){return !!box.open&&draftChangedA3}
 function discardA3(){
+ if(!discard12())return false
  if(!box.open&&sameDraftC1()){
  if(!confirm('Discard unsubmitted balance changes?'))return false
  draftC1=null
@@ -4059,11 +4124,11 @@ box.addEventListener?.('click',e=>{
  const b=box.getBoundingClientRect()
  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeDraftA3()
 })
-window.onbeforeunload=e=>{if(sameDraftC1()||hasDraftA3()||dirty||(user&&busy)){e.preventDefault();e.returnValue=true}}
+window.onbeforeunload=e=>{if(live12()&&desk12.changed||sameDraftC1()||hasDraftA3()||dirty||(user&&busy)){e.preventDefault();e.returnValue=true}}
 const btn=(label,action,cls='')=>'<button type=button class="'+cls+'" onclick="'+esc(action)+'">'+label+'</button>',js=JSON.stringify,link=t=>btn(esc(t),'go('+js(t)+')',t===page?'on':''),add=t=>btn('＋ Add','edit('+js(t)+')','on'),visible=t=>!D.hidden.includes(t)
 function go(t){if(!discardA3())return;;subB2='';box.close();page=t;if(t==='Today'){day=now();homeB1='today'}if(t==='Money'&&cycleName(day)!==month())day=cycleName(day)+'-01';render();scrollTo(0,0)}
 function modal(title,body){if(lockedF4)return;draftChangedA3=false;box.innerHTML='<div class=row><h2 id=titleH1>'+esc(title)+'</h2>'+btn('Close','closeDraftA3()','push')+'</div>'+body;if(!box.open)box.showModal();box.scrollTop=0}
-function menu(adding=false){modal(adding?'Add to your journal':'Explore',(adding?'':btn('Work day','openWorkB3()','on'))+Object.entries({...groups,'My trackers':D.custom.map(c=>c.name)}).map(([g,ts])=>'<p class=label>'+g+'</p>'+ts.filter(visible).filter(t=>!adding||schema(t)).map(t=>adding?btn(esc(t),'edit('+js(t)+')'):link(t)).join('')).join(''))}
+function menu(adding=false){modal(adding?'Add to your journal':'Explore',(adding?'':btn('Work day','openWorkB3()','on')+start12())+Object.entries({...groups,'My trackers':D.custom.map(c=>c.name)}).map(([g,ts])=>'<p class=label>'+g+'</p>'+ts.filter(visible).filter(t=>!adding||schema(t)).map(t=>adding?btn(esc(t),'edit('+js(t)+')'):link(t)).join('')).join(''))}
 function field(k,v='',type='text',req=false){return '<label>'+esc(k)+(Array.isArray(type)?'<select name="'+esc(k)+'">'+type.map(x=>'<option '+(v===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':'<input '+(req?'required ':'')+'name="'+esc(k)+'" type="'+type+'" '+(type==='number'?'min=0 step=any':'')+' value="'+esc(v)+'">')+'</label>'}
 function form(title,fields,cb){modal(title,'<form id=details>'+fields+'<button class=primary>Save</button></form>');$('details').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);if(cb(Object.fromEntries(f),f)===false)return;box.close();save()}}
 Object.assign(themes,{Mist:['#355976','#dce6fa','#f7faff'],Blossom:['#913f60','#f8dcea','#fff8fc'],Honey:['#774719','#ffebbb','#fffaf0'],Lagoon:['#23645f','#c9eae8','#f4fbfb'],Olive:['#525b30','#e6ebc9','#fbfbf2'],Cinnamon:['#813f35','#f4d6c4','#fff8f2'],Plum:['#704060','#efd9ed','#fdf7fc']})
@@ -4073,7 +4138,7 @@ const presets={Balanced:cards,Working:['Tasks','Money','Rituals','Journal','Kitc
 const locales={English:'en-GB',বাংলা:'bn-IN',हिन्दी:'hi-IN'}
 const zones=['Device','Asia/Kolkata','Asia/Dhaka','UTC',...new Set(Intl.supportedValuesOf?.('timeZone')||[])]
 const options={language:Object.keys(locales),zone:[...new Set(zones)],life:Object.keys(presets),work:['Flexible','Office','WFH','Hybrid','Shifts','Study','Home'],household:['Individual','Couple','Family','Shared'],mode:['Everyday','Creative'],motion:['Follow device','Reduce'],size:['Standard','Large'],prompt:['Daily','Weekdays','Off']}
-const prompts={country:'Country',language:'Greeting and date language',zone:'Time zone',life:'Lifestyle',work:'Schedule',household:'Household',start:'Start',end:'Finish',commute:'Commute in minutes',morning:'Morning routine',evening:'Evening routine',weekend:'Weekend routine',income:'Income sources',accounts:'Account labels',goals:'Commitments and goals',interests:'Interests',wellness:'Movement and personal care',prompt:'In-app routine reminder',mode:'Journal style',motion:'Animation',size:'Text size'}
+const prompts={country:'Country',language:'Greeting and date language',zone:'Time zone',life:'Lifestyle',work:'Schedule',household:'Household',start:'Work / study start',end:'Work / study finish',commute:'Commute in minutes',morning:'Morning routine',evening:'Evening routine',weekend:'Weekend routine',income:'Income sources',accounts:'Account labels',goals:'Commitments and goals',interests:'Interests',wellness:'Movement and personal care',prompt:'In-app routine reminder',mode:'Journal style',motion:'Animation',size:'Text size'}
 function profileDefaults(){
  return {...Object.fromEntries(Object.keys(prompts).map(k=>[k,options[k]?.[0]||''])),order:[...cards],months:seasons.map(()=>''),cover:''}
 }
@@ -4356,7 +4421,7 @@ function settings(initial=0){
  const modules=all().filter(t=>!['Today','Settings','Backup'].includes(t))
  modal('Make it yours','<form id=studio><div class=row>'+names.map((n,i)=>btn(n,'studioStep('+i+')')).join('')+'</div>'+
  section(0,'<h3>Your journal</h3><p>Start with the essentials. Skip any optional step. Changes apply only when saved.</p>'+field('name',D.name).replace('>name<','>Your name<')+field('title',D.title,'text',true).replace('>title<','>Journal title<')+fields('country language zone')+field('currency',D.currency,['INR','USD','GBP','EUR','AUD','CAD','JPY','SGD','BDT','AED']).replace('>currency<','>Currency (display only)<'))+
- section(1,'<h3>Your rhythm</h3>'+fields('life household work commute start end morning evening weekend prompt')+'<p>Routine prompts appear on Today, in your selected time zone.</p>')+
+ section(1,'<h3>Your rhythm</h3>'+fields('life household work commute start end morning evening weekend prompt')+'<p>Enter usual weekday hours or leave both times blank for a flexible schedule. Work hours &amp; holidays can override these times. Routine prompts appear on Today in your time zone.</p>')+
  section(2,'<h3>What matters to you</h3><p>Optional planning notes. Leave out bank numbers and passwords.</p>'+fields('income accounts goals interests wellness'))+
  section(3,'<h3>Choose your look</h3><label>Preview month<select name=previewMonth>'+seasons.map((_,i)=>'<option '+(i===dt(day).getMonth()?'selected':'')+'>'+new Date(2027,i,1).toLocaleString('en',{month:'long'})+'</option>').join('')+'</select></label><div id=look></div>'+fields('mode size motion')+field('theme',D.theme,['Seasonal',...Object.keys(themes)]).replace('>theme<','>Base palette<')+editorD3()+'<details><summary>Customise each month</summary><div class=pair>'+seasons.map((t,i)=>'<div>'+field('m'+i,p.months[i]||'Default',['Default',...Object.keys(themes)]).replace('>m'+i+'<','>'+new Date(2027,i,1).toLocaleString('en',{month:'long'})+'<')+field('color'+i,lookD3().months[i]).replace('>color'+i+'<','>Accent · #RRGGBB<')+'</div>').join('')+'</div></details><label>Optional cover photo<input type=file id=entryPhoto accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Use illustrated landscape</button>')+
  section(4,'<h3>Arrange Today</h3><p>Apply your lifestyle template or move cards individually.</p>'+btn('Use lifestyle order','applyOrder()','on')+btn('Reset order','applyOrder(true)')+'<div id=orderList></div><h3>Visible sections</h3><p>Hiding a section keeps its entries.</p><div class=pair>'+modules.map(t=>'<label><input type=checkbox name=show value="'+esc(t)+'" '+(visible(t)?'checked':'')+'> '+esc(t)+'</label>').join('')+'</div>')+
@@ -4506,6 +4571,9 @@ function edit(t,i=-1,seed={}){
  if(t==='Kitchen')refreshFoodF1()
  if(old&&projectF2===old)projectF2=record
  if(old&&workspaceE3?.r===old)workspaceE3.r=record
+ if(t==='Journal'&&live12()&&subB2==='diary12'){
+ day=record.Date;desk12.query='';desk12.offset=Math.max(0,diaryPages12(month()).indexOf(record))
+ }
  if(seed.parent)seed.parent._uid=seed.source})
  if(services11.albums)getPhoto=editorE1(r)
  else{
@@ -4865,6 +4933,7 @@ function weatherStrip(){
 }
 
 function sourceDue(r,d){
+ if(paused12(r,d))return false
  if(r.Date>d)return false
  if(recurringCare(r))return careOn(r,d)
  if(!scheduled(r))return r.Date===d||r.type==='Travel'&&r.End>=d||repeatE4(r,d)
@@ -5002,7 +5071,7 @@ function dailyB4(raw,today){
 }
 function cardB4(a,i){
  const label=x=>esc(x.label)+(x.blocked?' · Overlaps work or travel':'')
- const mark=a.options||a.slot?watch():a.key?.startsWith('water:')?glass(Math.min(8,8*Number(a.r['Water glasses'])/prefsB2().goal)):a.r?.type==='Tasks'?vase(3):''
+ const mark=a.options||a.slot?watch():a.key?.startsWith('water:')?glass(Math.min(8,8*Number(a.r['Water glasses'])/waterGoal12(a.r.Date||day))):a.r?.type==='Tasks'?vase(3):''
  const art=mark?'<span class=artB4 aria-hidden=true>'+mark+'</span>':''
  if(a.error)return '<article><strong>'+esc(a.raw)+'</strong><p>'+esc(a.error)+'</p></article>'
  if(a.options)return '<article><fieldset><legend>Choose a match</legend><div class=row>'+art+'<strong>'+esc(a.raw)+'</strong></div>'+a.options.map((v,k)=>'<label><input type=radio name="choice'+i+'" value="'+i+'" data-choice="'+k+'" '+(v.error?'disabled':'')+'> '+'<span>'+(k+1)+'. '+label(v)+'</span></label>').join('')+'<label><input type=radio name="choice'+i+'" value="-1"> Skip this command</label></fieldset></article>'
@@ -5276,7 +5345,7 @@ setInterval(()=>{
  if(!admitted()||box.open)return
  if($('scheduleNotes'))$('scheduleNotes').innerHTML=scheduleNotes()
  if(page!=='Today'||!lastClock)return
- if(subB2==='closeF3')return
+ if(subB2==='closeF3'||live12())return
  const target=$('remindersF3')
  if(target){const markup=promptsF3();if(target.dataset.last!==markup){target.innerHTML=markup;target.dataset.last=markup}}
  const c=localClock()
@@ -5291,7 +5360,7 @@ const month=()=>day.slice(0,7),monthRows=()=>D.rows.filter(r=>r.Date.startsWith(
 // Device choices only. Never write journal records to local storage.
 let homeB1='today',prefsB1={},doneOpenB1=false,skipOpenB1=false
 const lateB1=new WeakMap()
-function startB1(){projectF2=null;workspaceE3=null;bookE2=null;textD2=false;lensD1='all';pixelsD1=false;periodD1='Month';draftC1=null;;subB2='';
+function startB1(){desk12=null;projectF2=null;workspaceE3=null;bookE2=null;textD2=false;lensD1='all';pixelsD1=false;periodD1='Month';draftC1=null;;subB2='';
  prefsB1={}
  try{const p=JSON.parse(window.localStorage.getItem('journal.home.'+user))
  if(p&&typeof p==='object')prefsB1={start:['today','year'].includes(p.start)?p.start:'auto',...(['meadow','lake'].includes(p.scene)?{scene:p.scene}:{}),compact:p.compact===true,late:p.late!==false}
@@ -5596,7 +5665,7 @@ function dashboard(){
  const details=custom?'':order.filter(t=>!['Tasks','Rituals'].includes(t)&&(year||t!=='Journal')).map(section).join('')
  return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Appearance','settings(3)')+btn('Layout','preferencesB1()')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
  (visible('Companion')?'<small class=voiceB1>Speak in English. Your browser may send audio to its speech provider.</small>':'')+
- heroB1(h,p)+'<div class="row"><strong>Personal</strong>'+btn(services11.sharing?'Shared with me':'Shared lists · Preview','openG1()','push on')+'</div>'+(year?'':week)+(day<=now()?'<div class=row>'+btn('Evening review','closeF3(day)','on')+btn('Review reminders','setupF3()')+'</div><div id=remindersF3>'+promptsF3()+'</div>':'')+cardsB1(p,today)+
+ heroB1(h,p)+start12()+'<div class="row"><strong>Personal</strong>'+btn(services11.sharing?'Shared with me':'Shared lists · Preview','openG1()','push on')+'</div>'+(year?'':week)+(day<=now()?'<div class=row>'+btn('Evening review','closeF3(day)','on')+btn('Review reminders','setupF3()')+'</div><div id=remindersF3>'+promptsF3()+'</div>':'')+cardsB1(p,today)+
  (year?'':(day===now()?milestonesC3():'')+dailyMoneyC1(day)+shortcutsB2())+layout+suggestionsF3(day)+
  (intro?'<p>'+esc(intro)+'</p>':'')+(quietB3()?stripB3():'<div id=scheduleNotes>'+scheduleNotes()+'</div>'+workStrip()+weatherStrip()+upcoming()+careSchedule())+
  '<div class=grid>'+details+'</div>'+
@@ -5632,7 +5701,7 @@ function configB2(){
  const p=prefsB2()
  form('Daily shortcuts','<p>Select what appears on Today. Section visibility still applies.</p>'+Object.entries(spacesB2).filter(([k])=>allowedB2(k)).map(([k,[title]])=>'<label><input type=checkbox name="'+k+'" '+(showB2(k)?'checked':'')+'> '+title+'</label>').join('')+
  '<label><input type=checkbox name=flowers '+(p.flowers?'checked':'')+'> Bloom when rituals are completed</label>'+
- (visible('Wellness')?'<label>Water goal in glasses<input name=goal type=number min=1 max=100 step=1 required value="'+p.goal+'"></label>':''),
+ (visible('Wellness')?(plan12(month()).water?'<p>Month plan sets '+waterGoal12(day)+' glasses for this month. Your default applies when there is no planned goal.</p>':'')+'<label>Water goal in glasses<input name=goal type=number min=1 max=100 step=1 required value="'+p.goal+'"></label>':''),
  x=>{
  const next={...p,flowers:!!x.flowers,goal:+(x.goal||p.goal),off:Object.keys(spacesB2).filter(k=>allowedB2(k)?!x[k]:p.off.includes(k))}
  if(!validateDailyB2(next))return false
@@ -5842,7 +5911,7 @@ function jumpDaily(k){
  card?.scrollIntoView({block:'center'})
 }
 function dailyArt(k,rs){
- if(k==='water')return glass(Math.min(8,8*(waterB2(day)||0)/prefsB2().goal))
+ if(k==='water')return glass(Math.min(8,8*(waterB2(day)||0)/waterGoal12(day)))
  if(k==='care')return vase(prefsB2().flowers?Math.min(7,rs.filter(r=>r.done.includes(day)).length):0)
  if(k==='mood')return ''
  const drawings={
@@ -5859,7 +5928,7 @@ function dailyCard(k){
  const meals=foodsB2.filter(v=>rs.some(r=>r.Type===v&&r.done.includes(day))).length
  const count=p.counters.filter(c=>day in c.days).length
  const water=waterB2(day),sleeping=k==='sleep'&&p.start&&day===now()
- const stat=k==='water'?(water??'–')+' / '+p.goal+' glasses':k==='food'?meals+' / 4 logged':
+ const stat=k==='water'?(water??'–')+' / '+waterGoal12(day)+' glasses':k==='food'?meals+' / 4 logged':
  k==='counts'?(p.counters.length?count+' / '+p.counters.length+' logged':'Create your first counter'):
  k==='meds'||k==='care'?(rs.length?n+' / '+rs.length+' done':'None scheduled'):
  sleeping?'Timer running':k==='mood'?moodB2(day)?.Mood||'How are you?':rs.length?valueB2(k,day):k==='move'?'Walk minutes':'No sleep logged'
@@ -5869,7 +5938,7 @@ function dailyCard(k){
  '<div class=logHeading>'+dailyArt(k,rs)+'<div><h3 id="label-'+k+'">'+name+'</h3><span role=status>'+esc(stat)+'</span></div>'+
  (undo?btn('Undo','undoB2()','undoDaily').replace('<button ','<button aria-label="Undo last '+name+' log" '):'')+
  btn('History','spaceB2('+js(k)+')','logHistory').replace('<button ','<button aria-label="'+name+' history" ')+'</div>'+
- (k==='water'?'<div class=waterTrack aria-hidden=true><i style="width:'+Math.min(100,100*(water||0)/p.goal)+'%"></i></div>':'')+
+ (k==='water'?'<div class=waterTrack aria-hidden=true><i style="width:'+Math.min(100,100*(water||0)/waterGoal12(day))+'%"></i></div>':'')+
  '<div class=logActions>'+actions+'</div></section>'
 }
 function inlineUndoB2(){
@@ -5882,12 +5951,12 @@ function shortcutsB2(){
 }
 function detailB2(k){
  const p=prefsB2(),rs=recordsB2(k,day),m=moodsB2.indexOf(moodB2(day)?.Mood)
- const art=k==='water'?glass(Math.min(8,8*waterB2(day)/p.goal)):k==='mood'?face(m<0?2:m):k==='sleep'?watch():p.flowers&&['care','meds'].includes(k)?vase(Math.min(7,rs.filter(r=>r.done.includes(day)).length)):''
+ const art=k==='water'?glass(Math.min(8,8*waterB2(day)/waterGoal12(day))):k==='mood'?face(m<0?2:m):k==='sleep'?watch():p.flowers&&['care','meds'].includes(k)?vase(Math.min(7,rs.filter(r=>r.done.includes(day)).length)):''
  const week=Array.from({length:7},(_,i)=>shift(day,i-6))
  const history=week.map(d=>btn('<small>'+fmt(d,{weekday:'short',day:'numeric'})+'</small><b>'+esc(valueB2(k,d))+'</b>','dateB2('+js(d)+')',d===day?'primary':'on')).join('')
  const detail=rs.map(r=>{const i=D.rows.indexOf(r),t=r._sleepB2
  return '<div class="row logB2"><div><b>'+esc(r.Title)+'</b><br>'+esc(t?[bedtimeB2(t.start),bedtimeB2(t.end)].join(' → ').replaceAll('T',' '):[r.Time,r.Notes,r._daysB2?.map(n=>['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][n]).join(' ')].filter(Boolean).join(' · '))+'</div>'+btn('Edit','edit('+js(r.type)+','+i+')','on push')+'</div>'}).join('')
- return '<div class=spaceB2>'+btn('‹ Today','openB1("today")')+navB2()+'<article class="heroB2 '+(k==='water'?'blueB1':k==='mood'?'peachB1':'greenB1')+'"><div class=row>'+btn('‹','shiftLife(-1)')+btn(fmt(day),'shiftLife(0)','on')+btn('›','shiftLife(1)')+btn('Customize','configB2()','push')+'</div><div class=row><div><h1>'+spacesB2[k][0]+'</h1><h2>'+esc(valueB2(k,day))+(k==='water'?' / '+p.goal+' glasses':'')+'</h2></div>'+art+'</div><div class=row>'+controlsB2(k,true)+'</div></article>'+
+ return '<div class=spaceB2>'+btn('‹ Today','openB1("today")')+navB2()+'<article class="heroB2 '+(k==='water'?'blueB1':k==='mood'?'peachB1':'greenB1')+'"><div class=row>'+btn('‹','shiftLife(-1)')+btn(fmt(day),'shiftLife(0)','on')+btn('›','shiftLife(1)')+btn('Customize','configB2()','push')+'</div><div class=row><div><h1>'+spacesB2[k][0]+'</h1><h2>'+esc(valueB2(k,day))+(k==='water'?' / '+waterGoal12(day)+' glasses':'')+'</h2></div>'+art+'</div><div class=row>'+controlsB2(k,true)+'</div></article>'+
  '<article><h2>Last seven days</h2><div class=weekB2>'+history+'</div><small>– means no record'+(k==='counts'?' · '+esc(p.counters.map(c=>c.name).join(' / ')):'')+(k==='sleep'?' · Sleep is recorded on the wake date in '+esc(journalZone()):'')+'</small></article>'+
  (k==='counts'?'':'<article><div class=row><h2>Entries</h2>'+btn('Open '+spacesB2[k][1],'go('+js(spacesB2[k][1])+')','on push')+'</div>'+(detail||'<p>No entries for this date.</p>')+'</article>')+'</div>'
 }
@@ -5900,7 +5969,7 @@ function cardsB1(p,today){
  const moods=['Joyful','Calm','Okay','Anxious','Low']
  const tile=(label,n,desc,art,action,color)=>btn('<span>'+label+'</span><strong>'+esc(n)+'</strong><span>'+esc(desc)+'</span>'+art,action,'tileB1 '+color)
  return '<div class=tilesB1>'+
- (showB2('water')?tile('Water',logs.length?water:'—',logs.length?'Glasses':'Log water',glass(Math.min(water*8/prefsB2().goal,8)),'jumpDaily("water")' ,'blueB1'):'')+
+ (showB2('water')?tile('Water',logs.length?water:'—',logs.length?'Glasses':'Log water',glass(Math.min(water*8/waterGoal12(day),8)),'jumpDaily("water")' ,'blueB1'):'')+
  (visible('Rituals')?tile('Rituals',p.rituals.done+' / '+p.rituals.count,'View rituals',prefsB2().flowers?vase(Math.min(7,p.rituals.done)):'','go("Rituals")','greenB1'):'')+
  (showB2('mood')?tile('Mood',note?.Mood||'—',note?'Update mood':'Check in',note?face(moods.indexOf(note.Mood)):face(2),'jumpDaily("mood")','peachB1'):'')+
  (visible('Focus')?tile('Focus',focus+' min','Open focus',watch(),'go("Focus")','pinkB1'):'')+'</div>'
@@ -6566,7 +6635,8 @@ async function verifyPictures(j){
 
 function checkJournal(j){
  const check=x=>{if(!x)throw Error('Incomplete or incompatible journal. Choose a full web journal backup.')},str=x=>typeof x==='string',date=x=>str(x)&&/^\d{4}-\d\d-\d\d$/.test(x)&&iso(dt(x))===x
- check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion'&&k!=='dailyB2'&&k!=='tapUndoB2'&&k!=='workB3'&&k!=='householdC1'&&k!=='reviewF3'&&k!=='alertsF4').sort())===canonical(Object.keys(fresh).sort()))
+ check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='periods12'&&k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion'&&k!=='dailyB2'&&k!=='tapUndoB2'&&k!=='workB3'&&k!=='householdC1'&&k!=='reviewF3'&&k!=='alertsF4').sort())===canonical(Object.keys(fresh).sort()))
+ if(Object.hasOwn(j,'periods12'))check(validPlans12(j.periods12))
  if(Object.hasOwn(j,'alertsF4'))check(validAlertsF4(j.alertsF4))
  if(Object.hasOwn(j,'reviewF3'))check(validF3(j.reviewF3))
  if(Object.hasOwn(j,'householdC1'))check(validateHomeC1(j.householdC1))
@@ -7521,7 +7591,340 @@ function listen10(){
  }catch{stop10();status.textContent='Voice unavailable. Use keyboard dictation or type instead.'}
 }
 
+// Calendar plans are snapshots. Only explicitly recurring defaults follow a month.
+const fields12=[
+ ['Intentions','Today','focus','What matters most',''],
+ ['Intentions','Today','motto','Word of the year','', 'y'],
+ ['Money','Money','income','Income target','money'],
+ ['Money','Money','limit','Spending limit','money'],
+ ['Money','Money','saving','Savings deposits','money'],
+ ['Money','Money','invest','Investment goal','money'],
+ ['Money','Money','bills','Bills, EMIs & renewals',''],
+ ['Health & habits','Wellness','water','Glasses per day','water'],
+ ['Health & habits','Wellness','sleep','Hours of sleep per night','sleep'],
+ ['Health & habits','Movement','minutes','Movement minutes','count'],
+ ['Health & habits','Wellness','health','Health goals & checkups',''],
+ ['Health & habits','Rituals','habit','Habits to practise',''],
+ ['Health & habits','Personal care','care','Self-care rituals',''],
+ ['Kitchen & home','Kitchen','grocery','Grocery budget','money'],
+ ['Kitchen & home','Kitchen','food','Family preferences & dietary notes',''],
+ ['Kitchen & home','Kitchen','menu','Menu ideas',''],
+ ['Kitchen & home','Home','home','Cleaning & household priorities',''],
+ ['Work & learning','Calendar','work','Work rhythm, holidays & leave',''],
+ ['Work & learning','Tasks','dates','Important dates & renewals',''],
+ ['Work & learning','Learning','study','Study minutes','count'],
+ ['Work & learning','Reading','pages','Pages to read','count'],
+ ['Intentions','Today','accent','Theme accent · #RRGGBB','hex']
+]
+const recurring12=['income','limit','saving','invest','bills','water','sleep','minutes','habit','care','grocery','food','home','study','pages']
+const first12=k=>k.length===4?k+'-01-01':k+'-01'
+const validKey12=k=>typeof k==='string'&&/^[1-9]\d{3}(-(0[1-9]|1[012]))?$/.test(k)
+const step12=(k,n)=>k.length===4?String(+k+n):iso(new Date(+k.slice(0,4),+k.slice(5)-1+n,1,12)).slice(0,7)
+const label12=k=>k.length===4?k:fmt(first12(k),{month:'long',year:'numeric'})
+function validPlans12(a){
+ if(!a||typeof a!=='object'||Array.isArray(a))return false
+ return Object.entries(a).every(([key,p])=>validKey12(key)&&p&&typeof p==='object'&&!Array.isArray(p)&&Object.entries(p).every(([k,v])=>{
+ if(k==='pause')return key.length===7&&Array.isArray(v)&&v.every(stable11)&&new Set(v).size===v.length
+ const spec=fields12.find(x=>x[2]===k)
+ if(!spec||typeof v!=='string'||!v||v.length>1000||spec[5]&&key.length!==4)return false
+ const t=spec[4]
+ if(!t)return true
+ if(t==='hex')return hexD3(v)
+ if(!/^\d{1,12}(\.\d{1,2})?$/.test(v))return false
+ return t==='water'?Number.isInteger(+v)&&+v>=1&&+v<=100:t==='sleep'?+v<=24:t==='count'?Number.isInteger(+v):true
+ }))
+}
+function defaults12(key,plans=D.periods12||{}){
+ if(key.length===4)return {}
+ const prior=Object.keys(plans).filter(k=>k.length===7&&k<key).sort().at(-1)
+ const last=plans[prior]||{},year=plans[key.slice(0,4)]||{}
+ const result={}
+ for(const k of recurring12)if(last[k])result[k]=last[k]
+ for(const k of ['water','sleep','food'])if(year[k]&&(!prior||prior.slice(0,4)!==key.slice(0,4)))result[k]=year[k]
+ return result
+}
+const plan12=k=>D.periods12?.[k]??defaults12(k)
+const waterGoal12=d=>+plan12(d.slice(0,7)).water||prefsB2().goal
+const paused12=(r,d)=>r.type==='Rituals'&&r._uid&&D.periods12?.[d.slice(0,7)]?.pause?.includes(r._uid)&&!r.done.includes(d)
+function look12(d){
+ const v=lookD3(),k=d.slice(0,7),accent=D.periods12?.[k]?.accent||D.periods12?.[k.slice(0,4)]?.accent
+ if(!accent)return v
+ const months=v.months.slice();months[dt(d).getMonth()]=accent
+ return {...v,months}
+}
+let desk12=null
+const modes12={year12:'Today',month12:'Today',food12:'Kitchen',diary12:'Journal'}
+function live12(){
+ return admitted()&&!lockedF4&&desk12?.source===D&&desk12.owner===user&&desk12.mode===subB2&&modes12[subB2]===page&&visible(page)
+}
+function discard12(){
+ if(live12()&&desk12.changed&&!confirm('Discard this unsaved plan?'))return false
+ return true
+}
+function launch12(mode,date=day,extra={}){
+ if(!admitted()||lockedF4||!Object.hasOwn(modes12,mode)||!visible(modes12[mode])||!dayA2(date)||!discardA3())return
+ box.close();day=date;page=modes12[mode];subB2=mode
+ desk12={mode,source:D,owner:user,week:false,offset:0,book:false,query:'',...extra}
+ if(mode==='diary12'&&extra.jump){
+ const entries=diaryPages12(month())
+ const n=entries.findIndex(r=>r.Date>=date)
+ desk12.offset=n<0?Math.max(0,entries.length-1):n
+ }
+ render();scrollTo(0,0)
+}
+function navigate12(n){
+ if(!live12())return
+ const s=desk12
+ if(s.week)return launch12('food12',shift(day,n*7),{week:true})
+ const k=step12(s.mode==='year12'?day.slice(0,4):month(),n)
+ if(validKey12(k))launch12(s.mode,first12(k),{book:s.book,query:s.query})
+}
+function artwork12(mode){
+ const book=mode==='diary12',food=mode==='food12'
+ const motif=food?'<path d="M38 93 Q49 150 106 149 Q158 150 176 93" fill="#7b998d"/><ellipse cx="107" cy="93" rx="69" ry="20" fill="#fff1d8"/><path d="M113 84Q87 51 113 20Q144 65 113 84M111 86Q74 93 63 43Q99 43 111 86M117 89Q122 47 160 45Q154 85 117 89" fill="#729374"/><circle cx="77" cy="87" r="18" fill="#dc825c"/><circle cx="136" cy="90" r="17" fill="#efb362"/><path d="M49 109q58 32 116 0" fill="none" stroke="#fff4d9" stroke-width="5"/>':
+ '<g transform="rotate(-9 110 90)"><rect x="43" y="32" width="133" height="119" rx="9" fill="currentColor"/><rect x="50" y="28" width="120" height="115" rx="6" fill="#fffbec"/><path d="M56 60H165M56 81H165M56 102H165M56 123H165" stroke="#dec9b8" stroke-width="2"/>'+
+ (book?'<path d="M110 28V143" stroke="#cdb8a0" stroke-width="3"/><path d="M129 28H145V84L137 75L129 84Z" fill="#da8492"/>':'<path d="M75 22V40M112 22V40M148 22V40" stroke="#a37954" stroke-width="8" stroke-linecap="round"/><circle cx="83" cy="92" r="13" fill="#e9af65"/>')+'</g>'
+ return '<svg viewBox="0 0 220 178" aria-hidden="true"><ellipse cx="113" cy="155" rx="85" ry="8" fill="#49312715"/>'+motif+
+ '<path d="M148 155Q180 119 186 66" stroke="#557861" stroke-width="4" fill="none"/><path d="M165 132Q206 130 208 95Q174 104 165 132M177 111Q143 96 151 70Q177 80 177 111" fill="#89a68b"/>'+
+ range(6).map(i=>'<ellipse cx="186" cy="48" rx="10" ry="18" fill="#db889a" transform="rotate('+i*60+' 186 65)"/>').join('')+
+ '<circle cx="186" cy="65" r="10" fill="#fbd183"/><path d="M25 18l4 14 12 4-12 4-4 14-4-14-12-4 12-4ZM36 119l4 10 9 4-9 3-4 11-3-11-10-3 10-4Z" fill="#d4a456"/></svg>'
+}
+function banner12(title,key,subtitle){
+ return '<section class=banner12><div><div class=row>'+btn('‹ '+page,'go('+js(page)+')','on')+'<small>'+esc(subtitle)+'</small></div><h1>'+esc(title)+'</h1><div class=row>'+
+ btn('‹ Previous','navigate12(-1)')+'<b>'+esc(label12(key))+'</b>'+btn('Next ›','navigate12(1)')+'</div><label class=datePicker12>Jump to date<input type=date value="'+day+'" min="1000-01-01" max="9998-12-31" onchange="if(this.validity.valid&&this.value)launch12(subB2,this.value,{week:desk12.week,book:desk12.book,jump:true})"></label></div><div aria-hidden=true>'+artwork12(subB2)+'</div></section>'
+}
+function start12(){
+ const p=plan12(month()),saved=!!D.periods12?.[month()]
+ return '<div class="row launch12">'+btn('Year setup','launch12("year12")','on')+btn(saved?'Month plan':'Month setup','launch12("month12")','on')+
+ (visible('Kitchen')?btn('Meal planner','launch12("food12")'):'')+(visible('Journal')?btn('Diary','launch12("diary12")'):'')+
+ (p.focus?'<b>'+esc(p.focus.slice(0,85))+'</b>':'')+'</div>'
+}
+function progress12(k,p){
+ const a=first12(k),b=shift(first12(step12(k,1)),-1)
+ const s=a>now()?null:reviewFacts(a,b)
+ const num={invest:totalMoney((s?.purchases||[]).filter(r=>['investment','investments'].includes(moneyKey(r.Category)))),income:s?.income||0,limit:s?.spent||0,saving:s?.deposits||0,grocery:grocery12(k),study:s?.study||0,pages:s?.pages||0,minutes:s?.minutes||0}
+ const cards=fields12.filter(([,t,id])=>visible(t)&&p[id]&&Object.hasOwn(num,id)).map(([,,id,label,type])=>{
+ const value=num[id],target=type==='money'?cents(p[id]):+p[id],format=type==='money'?valueOfMoney:String
+ return '<article><small>'+label+'</small><b>'+esc(format(value))+' / '+esc(format(target))+'</b><progress aria-label="'+label+'" max="'+(target||1)+'" value="'+Math.min(target,value)+'"></progress>'+(['limit','grocery'].includes(id)&&value>target?'<strong>Over by '+format(value-target)+'</strong>':'')+'</article>'
+ })
+ if(visible('Wellness')&&p.sleep)cards.push('<article><small>Average sleep / nightly goal</small><b>'+esc(s?.sleep||'—')+' / '+esc(p.sleep)+' h</b></article>')
+ return cards.length?'<div class=stats12>'+cards.join('')+'</div>':''
+}
+function draft12(kind){
+ if(!live12()||!discard12())return
+ const s=desk12,k=s.key,prior=step12(k,-1)
+ if(kind==='later'){s.changed=false;go('Today');return}
+ s.form=kind==='blank'?{}:kind==='previous'?structuredClone(plan12(prior)):structuredClone(plan12(k))
+ delete s.form.pause
+ s.changed=true;render()
+}
+function store12(form){
+ if(!live12()||!desk12.key||form!==$('periodForm12'))return
+ const s=desk12,k=s.key,p={...(D.periods12?.[k]||{})},data=new FormData(form)
+ for(const [,,id] of fields12)if(data.has(id)){
+ const value=data.get(id).trim()
+ if(value)p[id]=value
+ else delete p[id]
+ }
+ if(k.length===7&&visible('Rituals')){
+ const paused=data.getAll('pause').map(i=>D.rows[+i]).filter(r=>r?.type==='Rituals')
+ p.pause=paused.map(r=>r._uid||crypto.randomUUID())
+ if(!p.pause.length)delete p.pause
+ if(!validPlans12({[k]:p}))return alert('Check target amounts and use six hexadecimal digits for the accent.')
+ paused.forEach((r,i)=>r._uid=p.pause[i])
+ }
+ if(!validPlans12({[k]:p}))return alert('Check target amounts and use six hexadecimal digits for the accent.')
+ D.periods12={...D.periods12,[k]:p};s.changed=false;s.form=null;s.saved=true
+ save();scrollTo(0,0)
+}
+function record12(form){
+ if(!live12())return
+ const s=desk12
+ s.changed=true;s.saved=false
+ for(const [key,v] of new FormData(form))if(key!=='pause')s.form[key]=v
+ s.form.pause=Array.from(form.querySelectorAll('[name=pause]:checked'),el=>D.rows[+el.value]?._uid||'row'+el.value)
+}
+function input12(spec,p){
+ const [,,id,label,t]=spec,v=esc(p[id]||'')
+ const attr=t==='hex'?'type=text maxlength=7 pattern="#[0-9a-fA-F]{6}" placeholder="#986178"':'type=number min='+(t==='water'?1:0)+' max='+({water:100,sleep:24}[t]||999999999999)+' step='+(['count','water'].includes(t)?1:'0.01')
+ return '<label>'+label+(t?'<input name='+id+' '+attr+' value="'+v+'">':'<textarea name='+id+' rows=2 maxlength=1000>'+v+'</textarea>')+'</label>'
+}
+function period12(){
+ const s=desk12,y=subB2==='year12',k=y?day.slice(0,4):month(),stored=D.periods12?.[k]
+ s.key=k;s.form??=structuredClone(plan12(k))
+ const p=s.form,groups=new Map()
+ for(const spec of fields12){
+ if(!visible(spec[1])||spec[5]&&!y)continue
+ if(!groups.has(spec[0]))groups.set(spec[0],[])
+ groups.get(spec[0]).push(input12(spec,p))
+ }
+ const habits=y||!visible('Rituals')?[]:rows('Rituals').filter(r=>r.Date.slice(0,7)<=k&&(!r._plan?.until||r._plan.until.slice(0,7)>=k))
+ const annual=D.periods12?.[k.slice(0,4)]
+ const jump=(name,mode,d)=>btn(name,'launch12('+js(mode)+','+js(d)+')','on')
+ return '<div class=desk12>'+banner12(y?'My year ahead':'A fresh chapter',k,y?'Annual intentions':'Monthly essentials')+
+ '<div class=row>'+btn(y?'Previous year’s plan':'Continue from last month','draft12("previous")','on')+btn('Start blank','draft12("blank")')+btn('Set up later','draft12("later")')+'</div>'+
+ '<p role=status>'+esc(s.changed?'Unsaved plan':stored?'Plan · '+status:y?'Choose what you want to work towards.':'Recurring targets carry forward until changed. Save to pin this month.')+'</p>'+
+ (!y&&annual?.focus?'<blockquote>Year intention · '+esc(annual.focus)+'</blockquote>':'')+
+ (stored?progress12(k,stored):'')+
+ '<details class=hint12><summary>How targets and carry-forward work</summary><p>Calendar targets use '+esc(D.currency)+'. Actuals come from dated logs. Investment progress uses expenses categorised as Investment or Investments. Financial cycles, recurring bills, medications and projects keep their own schedules. Starting blank clears only this draft. The last saved month supplies recurring defaults. Intentions, reminders, pauses, accents and meals stay in their own period. Annual water, sleep and food preferences seed the first month.</p></details>'+
+ '<form id=periodForm12 oninput="record12(this)" onsubmit="event.preventDefault();store12(this)">'+
+ [...groups].map(([name,controls])=>'<article><h2>'+name+'</h2><div class=inputs12>'+controls.join('')+'</div>'+
+ (name==='Intentions'?'<small>Optional accent overrides Appearance for this '+(y?'year, except where a month has its own accent.':'month.')+'</small>':'')+
+ (name==='Health & habits'&&habits.length?'<p>Pause for this month only. Completed days stay recorded.</p>'+habits.map(r=>{const i=D.rows.indexOf(r);return '<label class=check12><input type=checkbox name=pause value="'+i+'" '+(p.pause?.includes(r._uid||'row'+i)?'checked':'')+'> '+esc(r.Title)+'</label>'}).join(''):'')+setupTools12(name)+'</article>').join('')+
+ '<div class="row foot12"><button type=submit class=primary>Save '+(y?'year':'month')+' plan</button>'+btn('Back to Today','go("Today")')+'</div></form>'+
+ '<article><h2>'+(y?'Twelve chapters':'Plan the details')+'</h2><div class=inputs12>'+
+ (y?range(12).map(i=>{const m=k+'-'+String(i+1).padStart(2,'0');return jump((D.periods12?.[m]?'✓ ':'')+esc(label12(m)),'month12',m+'-01')}).join(''):jump('Year setup','year12',day))+
+ (visible('Kitchen')?jump('Meal planner','food12',day):'')+(visible('Journal')?jump('Open diary','diary12',day):'')+
+ ['Tasks','Rituals','Money','Wellness','Vision board','Calendar','Learning','Home'].filter(visible).map(t=>link(t)).join('')+btn('Appearance','settings(3)','on')+'</div></article></div>'
+}
+function setupTools12(name){
+ const tools={
+ 'Money':[['Commitments','Recurring income or bill','edit("Commitments")'],['Budgets','Financial cycle budget','edit("Budgets")'],['Savings','Savings goal','edit("Savings")']],
+ 'Health & habits':[['Rituals','New habit','edit("Rituals")'],['Wellness','Medicine schedule','medFormB2()'],['Wellness','Appointment','edit("Wellness",-1,{Record:"Appointment"})'],['Personal care','Care routine','edit("Personal care")']],
+ 'Kitchen & home':[['Home','Cleaning schedule','edit("Home",-1,{Type:"Cleaning"})'],['Kitchen','Meal planner','launch12("food12")']],
+ 'Work & learning':[['Calendar','Work hours & holidays','openWorkB3()'],['Tasks','Important date','edit("Tasks")'],['Tasks','Annual renewal','edit("Tasks",-1,{Repeat:"Yearly",Project:"Renewals"})']],
+ 'Intentions':[['Vision board','Vision card','edit("Vision board")'],['Journal','Write a reflection','edit("Journal")']]
+ }
+ const actions=(tools[name]||[]).filter(([t])=>visible(t)).map(([,label,action])=>btn('+ '+label,action,'on')).join('')
+ return actions?'<div class=row>'+actions+'</div><small>Linked entries save separately from this plan.</small>':''
+}
+
+// One set of Kitchen rows powers the planner, grocery tasks and Daily log.
+function grocery12(k){
+ return visible('Money')&&visible('Kitchen')?totalMoney(rows('Money').filter(r=>r.Date.startsWith(k)&&r.Date<=now()&&r.Kind==='Expense'&&['groceries','grocery'].includes(moneyKey(r.Category)))):0
+}
+const meals12=()=>rows('Kitchen').filter(r=>foodsB2.includes(r.Type))
+const monthDays12=k=>range(dt(shift(first12(step12(k,1)),-1)).getDate()).map(i=>shift(first12(k),i))
+function chooseDate12(d){
+ if(!live12()||!dayA2(d))return
+ day=d;render();$('dayMenu12')?.scrollIntoView({block:'start'})
+}
+function cooking12(){
+ const week=desk12.week,k=month(),p=plan12(k),days=week?weekDates():monthDays12(k)
+ const all=meals12(),forDay=d=>all.filter(r=>r.Date===d)
+ const planned=all.filter(r=>days.includes(r.Date)),logged=planned.filter(r=>r.done.includes(r.Date))
+ const recipe=rows('Kitchen').filter(r=>r.Type==='Recipe').sort((a,b)=>Number(b.Favourite==='Yes')-Number(a.Favourite==='Yes'))
+ const pantry=rows('Kitchen').filter(r=>r.Type==='Pantry'&&r.Expiry&&r.Expiry<=shift(day,7)&&r.Date<=day)
+ const drop=' ondragover="event.preventDefault()" ondrop="event.preventDefault();drop12(this.dataset.date)"'
+ return '<div class=desk12>'+banner12('At my table',k,week?'Week of '+fmt(days[0]):'Meal calendar')+
+ '<div class=row>'+btn('Month','launch12("food12")',week?'':'primary')+btn('Week','launch12("food12",day,{week:true})',week?'primary':'')+btn(week?'Repeat previous week':'Repeat previous month','repeatMenu12()','on')+
+ btn('Month setup','launch12("month12")')+'</div>'+
+ '<p>'+logged.length+' of '+planned.length+' dishes logged · Select a day to plan. Drag an uneaten dish to a new date or use Move.</p>'+
+ (p.food||p.menu?'<blockquote>'+esc([p.food,p.menu].filter(Boolean).join(' · '))+'</blockquote>':'')+
+ '<div class="menuGrid12 '+(week?'week12':'')+'">'+weekdaysF1.map(x=>'<b>'+x.slice(0,3)+'</b>').join('')+
+ (week?'':'<i></i>'.repeat((dt(days[0]).getDay()+6)%7))+
+ days.map(d=>'<div class="date12 '+(d===day?'active12':'')+'" data-date="'+d+'"'+drop+'><button type=button aria-label="'+esc(fmt(d)+' · '+forDay(d).length+' meals')+'"  aria-pressed="'+(d===day)+'" onclick="chooseDate12(\''+d+'\')">'+(week?fmt(d,{weekday:'short',day:'numeric'}):dt(d).getDate())+'<span>'+forDay(d).length+' meals</span></button>'+
+ forDay(d).map(r=>'<button class=dish12 type=button draggable="'+!r.done.length+'" ondragstart="desk12.drag='+D.rows.indexOf(r)+'" ondragend="desk12.drag=null" onclick="chooseDate12(\''+d+'\')">'+(r.done.includes(d)?'✓ ':'')+r.Type[0]+' · '+esc(r.Title)+'</button>').join('')+'</div>').join('')+'</div>'+
+ '<article id=dayMenu12><h2>'+esc(fmt(day))+'</h2><div class=inputs12>'+foodsB2.map(t=>'<section><div class=row><b>'+t+'</b>'+btn('＋ Plan','pickDish12('+js(t)+')','on push')+'</div>'+
+ forDay(day).filter(r=>r.Type===t).map(r=>{
+ const i=D.rows.indexOf(r),ate=r.done.includes(day)
+ return '<div class=meal12>'+moneyJump(r)+'<p>'+esc([r._f1?.source||'Home',r.Prep,r['Dietary notes']].filter(Boolean).join(' · '))+'</p><label>Meal source<select onchange="sourceF1('+i+',this.value)">'+['Home','Ordered','Out','Leftovers'].map(x=>'<option '+(x===(r._f1?.source||'Home')?'selected':'')+'>'+x+'</option>').join('')+'</select></label><div class=row>'+
+ (day<=now()?btn(ate?'✓ Eaten · Undo':'Mark eaten','toggle('+i+',day)',ate?'primary':'on'):'')+
+ (!ate?btn('Move','moveDish12('+i+')')+(visible('Tasks')?btn('Prep reminder','prep12('+i+')'):''):'')+'</div></div>'
+ }).join('')+'</section>').join('')+'</div></article>'+
+ (visible('Money')?'<article><h2>Groceries · '+esc(label12(k))+'</h2><p>'+valueOfMoney(grocery12(k))+(p.grocery?' of '+cash(+p.grocery):'')+' · Expenses in the Groceries category</p>'+btn('Log grocery cost','edit("Money",-1,{Category:"Groceries",Title:"Groceries",Kind:"Expense",Date:day})','on')+'</article>':'')+
+ (pantry.length?'<article><h2>Check the pantry</h2>'+pantry.map(r=>'<div class=row>'+moneyJump(r)+'<small>'+(r.Expiry<day?'Expired':'Use by')+' · '+r.Expiry+'</small></div>').join('')+'</article>':'')+
+ kitchenPanel()+'<article><h2>Recipe book</h2><p>Use Prep for timing and Notes for instructions. Add ingredients as Rice: 2 kg, Eggs: 6.</p><div class=inputs12>'+recipe.map(r=>'<section>'+albumE1(r)+'<h3>'+(r.Favourite==='Yes'?'★ ':'')+esc(r.Title)+'</h3><p>'+esc([r.Ingredients,r.Prep,r.Notes,r['Dietary notes']].filter(Boolean).join(' · '))+'</p>'+btn('Plan cooking days','recipeF1('+D.rows.indexOf(r)+')','on')+btn('Edit recipe','edit("Kitchen",'+D.rows.indexOf(r)+')')+'</section>').join('')+'</div></article></div>'
+}
+function pickDish12(type){
+ if(!live12()||!foodsB2.includes(type))return
+ const recipes=rows('Kitchen').filter(r=>r.Type==='Recipe')
+ form(type+' · '+fmt(day),'<label>Choose recipe<select name=recipe><option value="">New dish</option>'+recipes.map((r,i)=>'<option value="'+i+'">'+esc(r.Title)+'</option>').join('')+'</select></label>'+
+ field('Dish')+field('Source','Home',['Home','Ordered','Out','Leftovers'])+field('Ingredients')+field('Prep')+field('Dietary notes',plan12(month()).food||'')+
+ '<p>A selected recipe supplies the name and any blank ingredients or prep. Only home cooking adds ingredient demand.</p>',x=>{
+ const recipe=x.recipe===''?null:recipes[+x.recipe],title=x.Dish.trim()||recipe?.Title
+ if(!live12()||!title||!['Home','Ordered','Out','Leftovers'].includes(x.Source))return alert('Choose a recipe or name your dish.'),false
+ if(meals12().some(r=>r.Date===day&&r.Type===type&&moneyKey(r.Title)===moneyKey(title)))return alert('Already planned for this meal.'),false
+ const r=Object.assign(makeRow('Kitchen',title,day),{Type:type,Ingredients:x.Ingredients||recipe?.Ingredients||'',Prep:x.Prep||recipe?.Prep||'','Dietary notes':[...new Set([recipe?.['Dietary notes'],x['Dietary notes']].filter(Boolean))].join(' · '),_f1:{source:x.Source}})
+ if(recipe){recipe._uid??=crypto.randomUUID();r._f1.recipe=recipe._uid}
+ D.rows.push(r);refreshFoodF1()
+ })
+}
+function prep12(i){
+ const r=D.rows[i]
+ if(!live12()||!visible('Tasks')||!r||r.type!=='Kitchen')return
+ const date=shift(r.Date,-1),title='Prep · '+r.Title
+ const same=rows('Tasks').find(t=>t.Project==='Meal prep'&&t.Date===date&&t.Title===title)
+ edit('Tasks',same?D.rows.indexOf(same):-1,{Title:title,Date:date,Notes:r.Prep||r.Ingredients,Project:'Meal prep'})
+}
+function shiftDish12(r,date,type){
+ if(!r||r.type!=='Kitchen'||!foodsB2.includes(r.Type)||r.done.length||!dayA2(date)||!foodsB2.includes(type))return false
+ if(meals12().some(t=>t!==r&&t.Date===date&&t.Type===type&&moneyKey(t.Title)===moneyKey(r.Title)))return false
+ r.Date=date;r.Type=type;refreshFoodF1();return true
+}
+function moveDish12(i){
+ if(!live12())return
+ const r=D.rows[i]
+ form('Move dish',field('Date',r.Date,'date',true)+field('Meal',r.Type,foodsB2)+'<p>Separate preparation tasks keep their dates.</p>',x=>{
+ if(!live12()||!shiftDish12(r,x.Date,x.Meal))return alert('Choose a valid date and an unused dish slot.'),false
+ day=x.Date
+ })
+}
+function drop12(d){
+ if(!live12()||!Number.isInteger(desk12.drag))return
+ const r=D.rows[desk12.drag];desk12.drag=null
+ if(!shiftDish12(r,d,r?.Type))return alert('This dish cannot move to that slot.')
+ day=d;save()
+}
+function menuDraft12(k,weekly,anchor){
+ const meals=meals12(),target=weekly?range(7).map(i=>shift(weekOf(anchor),i)):monthDays12(k)
+ const previous=weekly?target.map(d=>shift(d,-7)):monthDays12(step12(k,-1))
+ const draft=[]
+ target.forEach((d,i)=>{
+ if(!previous[i])return
+ for(const r of meals.filter(t=>t.Date===previous[i])){
+ if(r.Title===r.Type&&r.done.length&&!r.Ingredients&&!r._f1)continue
+ if(meals.some(t=>t.Date===d&&t.Type===r.Type)||draft.some(t=>t.Date===d&&t.Type===r.Type&&moneyKey(t.Title)===moneyKey(r.Title)))continue
+ const copy=makeRow('Kitchen',r.Title,d)
+ for(const f of ['Type','Ingredients','Prep','Dietary notes','_f1'])if(r[f])copy[f]=structuredClone(r[f])
+ draft.push(copy)
+ }
+ })
+ return draft
+}
+function repeatMenu12(){
+ if(!live12())return
+ const items=menuDraft12(month(),desk12.week,day)
+ if(!items.length)return alert('No previous dishes for empty meal slots.')
+ if(!confirm('Copy '+items.length+' dishes by '+(desk12.week?'weekday':'day number')+'? Filled slots stay untouched. Photos, costs, reminders and eaten marks stay behind.'))return
+ D.rows.push(...items);refreshFoodF1();save()
+}
+
+function diaryPages12(k,query=''){
+ const needle=query.trim().toLowerCase()
+ return rows('Journal').filter(r=>r.Date.startsWith(k)&&[r.Title,r.Notes,r.Gratitude,r.Tomorrow,r.Mood,r.Date].join(' ').toLowerCase().includes(needle)).sort((a,b)=>a.Date.localeCompare(b.Date))
+}
+function turn12(offset,book=true){
+ if(!live12())return
+ desk12.offset=offset;desk12.book=book;render()
+ $('spread12')?.scrollIntoView({block:'start'})
+}
+function leaf12(r,n){
+ const i=D.rows.indexOf(r)
+ return '<section class=leaf12><div class=row><small>'+esc(fmt(r.Date))+'</small><span class=push>'+(r.Sticker&&r.Sticker!=='None'?esc(r.Sticker):'❀')+'</span></div>'+
+ '<h2>'+esc(r.Title)+'</h2>'+(r.Mood&&r.Mood!=='Unspecified'?'<em>'+esc(r.Mood)+'</em>':'')+albumE1(r)+
+ '<p class=hand12>'+esc(r.Notes)+'</p>'+[['Grateful for',r.Gratitude],['Tomorrow',r.Tomorrow]].map(([name,text])=>text?'<small>'+name+'</small><p>'+esc(text)+'</p>':'').join('')+
+ '<div class=row>'+btn('Edit entry','edit("Journal",'+i+')','on')+btn('View day','goDay12('+js(r.Date)+')')+'<small class=push>❧ '+(n+1)+'</small></div></section>'
+}
+function goDay12(d){if(!discardA3())return;subB2='';page='Today';homeB1='today';day=d;render();scrollTo(0,0)}
+function diary12(){
+ const s=desk12,k=month(),pages=diaryPages12(k,s.query),n=pages.length
+ const size=s.book&&!window.matchMedia?.('(max-width: 760px)').matches?2:1
+ const start=s.offset=Math.min(Math.max(0,s.offset),Math.max(0,n-1))
+ const spread=pages.slice(start,start+size)
+ const title=s.book?'My journal':'Dear diary'
+ return '<div class=desk12>'+banner12(title,k,'My journal · '+n+' entries')+
+ '<div class=row>'+btn('Diary','turn12(desk12.offset,false)',s.book?'on':'primary')+btn('Book view','turn12(desk12.offset,true)',s.book?'primary':'on')+
+ btn('Write an entry','edit("Journal",-1,{Date:day})','on')+(visible('Memories')?btn('Scrapbook','go("Memories");openE2()'):'')+'</div>'+
+ '<form class="row finder12" onsubmit="event.preventDefault();desk12.query=this.elements.q.value;turn12(0,desk12.book)"><input name=q aria-label="Search this month" placeholder="Search this chapter" value="'+esc(s.query)+'" maxlength=120><button type=submit class=on>Find</button>'+(s.query?btn('Clear','desk12.query=\'\';turn12(0,desk12.book)'):'')+'</form>'+
+ '<div id=spread12 class="reader12 '+(s.book?'bound12':'')+'">'+(n?
+ '<div class=row>'+(start?btn('‹ Earlier','turn12('+Math.max(0,start-size)+','+s.book+')'):'')+'<label class=jump12><select aria-label="Go to entry" onchange="turn12(+this.value,desk12.book)">'+pages.map((r,i)=>'<option value="'+i+'" '+(i===start?'selected':'')+'>'+esc(r.Date.slice(8)+' · '+r.Title)+'</option>').join('')+'</select></label>'+(start+size<n?btn('Later ›','turn12('+(start+size)+','+s.book+')'):'')+'</div>'+
+ '<div class="sheets12 '+(size===2?'spread12':'')+'">'+spread.map((r,i)=>leaf12(r,i+start)).join('')+(size===2&&spread.length===1?'<section class="leaf12 end12"><h2>Until next time</h2>'+btn('Write an entry','edit("Journal",-1,{Date:day})','on')+'</section>':'')+'</div>':
+ '<article><h2>'+(s.query?'No matching pages':'A new chapter')+'</h2><p>'+(s.query?'Try a different word or clear the search.':'Write the first entry for this month.')+'</p></article>')+'</div></div>'
+}
+
 function view(){
+ if(live12())return subB2==='food12'?cooking12():subB2==='diary12'?diary12():period12()
  if(!admitted())return ""
  if(page==='Today'&&subB2==='closeF3'&&day<=now())return eveningF3()
  if(subB2==='projectF2'&&projectF2?.type===page&&visible(page)&&D.rows.includes(projectF2))return pageF2(projectF2)
@@ -7538,6 +7941,8 @@ function view(){
  subB2='' 
  if(page==='Today')return dashboard()
  let rs=rows(page).sort((a,b)=>b.Date.localeCompare(a.Date)),out='<div class=row><h1>'+esc(page)+'</h1><span class=push></span>'+(schema(page)?add(page):'')+'</div>'
+ if(page==='Journal')out+='<div class=row>'+btn('Diary','launch12("diary12")','on')+btn('Book view','launch12("diary12",day,{book:true})','primary')+'</div>'
+ if(page==='Kitchen')out+='<div class=row>'+btn('Meal planner','launch12("food12")','primary')+btn('Weekly menu','launch12("food12",day,{week:true})','on')+'</div>'
  if(Object.hasOwn(booksE2,page))out+='<div class=row>'+btn(booksE2[page],'openE2()','primary')+'<small>Arrange photos and notes by year</small></div>'
  if(['Calendar','Money'].includes(page))out+='<div class=row>'+btn('‹','nextMonth(-1)')+'<h2>'+fmt(day,{month:'long',year:'numeric'})+'</h2>'+btn('›','nextMonth(1)')+'</div><br>'
  if(page==='Calendar')return out+(visible('Tasks')?btn('Birthday or anniversary','occasionF1()','on'):'')+calendar()+workStrip()+agenda()+upcoming()
@@ -7560,10 +7965,11 @@ function view(){
  return out+'<div class=grid>'+(rs.map(r=>item(r,true)).join('')||'<article>No entries yet. '+(schema(page)?add(page):'')+'</article>')+'</div>'
 }
 function render(){
+ if(desk12&&!live12())desk12=null
  stop10()
  if(page!=='Companion'&&window.speechSynthesis?.speaking)window.speechSynthesis.cancel()
  if(!admitted())return limited()
- applyD3(lookD3(),D.theme,D.profile,dt(day).getMonth())
+ applyD3(look12(day),D.theme,D.profile,dt(day).getMonth())
  if(document.body.dataset){
  document.body.dataset.homeB1='yes'
  document.body.dataset.mode=D.profile?.mode||'Everyday'
@@ -7592,7 +7998,7 @@ function render(){
  if(focusE2&&/E2/.test(focusE2))$(focusE2)?.focus({preventScroll:true})
 }
 window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{
- if(admitted()&&lookD3().tone==='Device')applyD3(lookD3(),D.theme,D.profile,dt(day).getMonth())
+ if(admitted()&&lookD3().tone==='Device')applyD3(look12(day),D.theme,D.profile,dt(day).getMonth())
 })
 render()
 if(typeof location!=='undefined'){
