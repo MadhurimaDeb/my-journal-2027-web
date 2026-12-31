@@ -3817,20 +3817,29 @@ async function emailNotice(id){
 function clearServiceF4(){
  leaveF4();profile={};directory={};mailToken='';offer={};backupPrefs=null
 }
+let gateSaveH2=null
 async function refreshGate(){
  if(!identity||busy||reviewing)return
  busy=true
  const session=identity
+ const gate=gateSaveH2={queued:false,verified:false}
  try{
  const next=await permission()
  if(session!==identity)return
- if(!['approved','owner'].includes(next)){
+ gate.verified=['approved','owner'].includes(next)
+ if(!gate.verified){
  if(!admitted()&&access===next)return; if(admitted()&&dirty)alert('Access changed. Unsaved changes cannot be synced.')
  clearServiceF4();knownE1.clear();forecast=null;access=next;user=null;D=structuredClone(fresh);rev=0;dirty=false;box.close();box.innerHTML='';render();unshieldF4()
  }else if(!admitted())await openJournal(identity)
  else if(access!==next){clearServiceF4();box.close();box.innerHTML='';access=next;render()}
  }catch(e){if(!admitted()){access='offline';render()}}
- finally{busy=false}
+ finally{
+ busy=false;gateSaveH2=null
+ if(gate.queued&&session===identity&&dirty&&user&&admitted()){
+ if(gate.verified)await sync()
+ else{status='Save failed. Reconnect to verify access and retry, or export your edits.';render()}
+ }
+ }
 }
 setInterval(()=>{if(identity&&(admitted()||!box.open))refreshGate()},45000)
 async function openJournal(session){draftC1=null;subB2='';
@@ -3942,26 +3951,40 @@ function save(keepUndo=false,tap=false){if(!tap)delete D.tapUndoB2;if(!keepUndo)
 function canonical(value){
  return JSON.stringify(value,(key,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)
 }
-async function sync(){
- if(busy||!user)return
- busy=true
- try{while(dirty){
- dirty=false;status='Saving…';render()
- const rec={owner:user,journal:structuredClone(D),revision:rev+1},table=client.from('journals')
- if(photosE1(rec.journal).length)rec.journal=await cloudE1(rec.journal,rec.owner)
- let {data,error}=await (rev?table.update(rec).eq('owner',user).eq('revision',rev):table.insert(rec)).select('revision').single()
- if(error||!data){
- // A lost response can mean a successful commit. Read back before retrying.
- const check=await client.from('journals').select('revision,journal').eq('owner',user).maybeSingle()
- if(check.error)throw Error('Save failed. Keep this tab open and retry when connected, or export a copy.')
- if(check.data?.revision===rec.revision&&canonical(check.data.journal)===canonical(rec.journal)){
- rev=rec.revision;status='Saved';continue
- }
- if((check.data?.revision||0)!==rev)throw Error('Save failed. Another session saved changes. Export your edits before reloading.')
+// Compare and swap for normal saves and verified replacements. Never replay a
+// write automatically after an ambiguous response. Check the exact saved copy.
+async function commitH2(journal,owner,base,session){
+ const current=()=>user===owner&&identity===session&&rev===base&&admitted()
+ const rec={owner,journal,revision:base+1}
+ if(photosE1(journal).length)rec.journal=await cloudE1(journal,owner)
+ if(!current())throw Error('Account changed')
+ const table=client.from('journals')
+ const write=base?table.update(rec).eq('owner',owner).eq('revision',base):table.insert(rec)
+ let result
+ try{result=await write.select('revision').single()}catch{result=null}
+ if(!current())throw Error('Account changed')
+ if(!result?.error&&result?.data?.revision===rec.revision)return rec.revision
+ const check=await client.from('journals').select('revision,journal').eq('owner',owner).maybeSingle()
+ if(!current()||check.error)throw Error('Save failed. Keep this tab open and retry when connected, or export a copy.')
+ if(check.data?.revision===rec.revision&&canonical(check.data.journal)===canonical(rec.journal))return rec.revision
+ if((check.data?.revision||0)!==base)throw Error('Save failed. Another session saved changes. Export your edits before reloading.')
  throw Error('Save failed. Keep this tab open and retry, or export a copy.')
+}
+async function sync(){
+ if(!user||!admitted())return
+ if(busy){if(gateSaveH2&&dirty)gateSaveH2.queued=true;return}
+ const session=identity,owner=user
+ busy=true
+ try{while(dirty&&session===identity&&user===owner&&admitted()){
+ dirty=false;status='Saving…';render()
+ const version=await commitH2(structuredClone(D),owner,rev,session)
+ if(session!==identity||user!==owner||!admitted())return
+ rev=version;status='Saved'
+ }}catch(e){
+ if(session===identity&&user===owner&&admitted()){
+ dirty=true;status=e?.message?.startsWith('Save failed')?e.message:'Save failed. Keep this tab open and retry, or export a copy.'
  }
- rev=data.revision;status='Saved'
- }}catch(e){dirty=true;status=e.message.startsWith("Save failed")?e.message:"Save failed. Keep this tab open and retry, or export a copy."}finally{busy=false;render()}
+ }finally{busy=false;render()}
 }
 let draftChangedA3=false
 function markDraftA3(){if(box.open)draftChangedA3=true}
@@ -6739,14 +6762,16 @@ async function replaceCopy(next,s){
  const proof=safetyA3.get(s)
  safetyA3.delete(s)
  if(!proof||proof.current!==canonical(D)||proof.target!==canonical(next))throw Error('Verify a current backup before replacing the journal.')
+ const session=identity
  busy=true;box.oncancel=e=>e.preventDefault();box.inert=true;status='Replacing…';render()
  try{
- const rec={owner:user,revision:rev+1,journal:next},table=client.from('journals')
- if(photosE1(rec.journal).length)rec.journal=await cloudE1(rec.journal,rec.owner)
- const {data,error}=await (rev?table.update(rec).eq('owner',user).eq('revision',rev):table.insert(rec)).select('revision').single()
- if(error||data?.revision!==rec.revision||user!==s.uid)throw Error()
- forget11();D=next;subB2='';draftC1=null;rev=data.revision;status='Saved · Journal replaced';page='Backup';box.close()
- }catch{status='Replacement unconfirmed. Reload before editing.';throw Error('Could not verify replacement. Reload and check the latest revision before trying again.')}
+ const version=await commitH2(structuredClone(next),s.uid,s.revision,session)
+ if(session!==identity||user!==s.uid||!admitted())throw Error()
+ forget11();D=next;subB2='';draftC1=null;rev=version;status='Saved · Journal replaced';page='Backup';box.close()
+ }catch{
+ if(session===identity&&user===s.uid)status='Replacement unconfirmed. Reload before editing.'
+ throw Error('Could not verify replacement. Reload and check the latest revision before trying again.')
+ }
  finally{busy=false;box.oncancel=null;box.inert=false;render()}
 }
 
@@ -7295,7 +7320,7 @@ function render(){
  const rail=$('head'),top=rail.scrollTop
  rail.innerHTML=headerB1();rail.scrollTop=top
 
- app.innerHTML=(dirty&&!busy?'<div class=row>'+btn('Export','backup()')+btn('Retry','sync()')+'</div>':'')+(subB2!=='workB3'&&['Calendar','Tasks'].includes(page)?voiceButton11():'')+undoBar11()+undoBarB2()+dataNotice()+promptsB3()+view()
+ app.innerHTML=(dirty&&!busy?'<article role=alert><strong>Unsaved changes</strong><p>'+esc(status)+'</p><div class=row>'+btn('Export','backup()')+btn('Retry','sync()')+'</div></article>':'')+(subB2!=='workB3'&&['Calendar','Tasks'].includes(page)?voiceButton11():'')+undoBar11()+undoBarB2()+dataNotice()+promptsB3()+view()
  drawB1();tick()
  if(focusE2&&/E2/.test(focusE2))$(focusE2)?.focus({preventScroll:true})
 }
