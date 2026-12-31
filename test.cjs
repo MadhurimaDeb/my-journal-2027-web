@@ -1861,5 +1861,50 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  services11.sharing=false
  console.log('Passed G1 free invitation, role changes, revocation, stale responses, escaped text and private backup isolation')
 }
+{
+ const original={D,user,access,identity,day,page,subB2}
+ user='planning-fixture';identity={user:{id:user}};access='approved'
+ D={...structuredClone(fresh),linkVersion:1};day='2028-02-29'
+ const plan={'2027-12':{focus:'Finish course',water:'7',study:'80',grocery:'700',food:'No peanuts',dates:'Holiday'},'2028':{income:'240000',water:'9',focus:'Explore',accent:'#895655'}}
+ assert(validPlans12(plan))
+ for(const bad of [{'2028-13':{}},{'2028-01':{water:'0'}},{'2028-01':{sleep:'25'}},{'2028-01':{pause:['x']}},{'2028':{limit:'-1'}},{'2028':{accent:'red'}},{'2028':{unknown:1}}])assert.throws(()=>checkJournal({...D,periods12:bad}))
+ D.periods12=structuredClone(plan)
+ assert.deepEqual(plan12('2028-01'),{water:'9',study:'80',grocery:'700',food:'No peanuts'})
+ assert.equal(step12('2027-12',1),'2028-01')
+ assert.equal(step12('2028-01',-1),'2027-12')
+ assert.equal(monthDays12('2028-02').length,29)
+ assert.equal(monthDays12('2027-02').length,28)
+ const ritual=makeRow('Rituals','Piano','2027-11-03');ritual.done=['2028-01-01']
+ const trip=makeRow('Travel','Hill country','2027-12-31');trip.End='2028-01-04'
+ const course=makeRow('Learning','Music','2027-11-03')
+ const room=makeRow('Home','Desk','2027-12-01')
+ D.rows=[ritual,trip,course,room];assignNew11(D)
+ const untouched=js(D.rows)
+ D.periods12['2028-01']={pause:[ritual._uid],water:'10',accent:'#abbedd'}
+ assert(sourceDue(ritual,'2028-01-01'));assert(!sourceDue(ritual,'2028-01-02'));assert(sourceDue(ritual,'2028-02-01'))
+ assert(sourceDue(trip,'2028-01-03'))
+ assert.equal(look12('2028-01-05').months[0],'#abbedd')
+ assert.equal(look12('2028-02-05').months[1],'#895655')
+ assert.equal(waterGoal12(day),10);D.periods12['2028-02']={}
+ assert.equal(waterGoal12(day),prefsB2().goal);assert.equal(waterGoal12('2028-01-15'),10)
+ assert.equal(js(D.rows),untouched)
+ const dish=(title,d,t='Lunch')=>Object.assign(makeRow('Kitchen',title,d),{Type:t,Ingredients:'Rice: 2 kg'})
+ const rice=dish('Rice','2028-01-29');rice.done=[rice.Date];rice.Cost='300'
+ D.rows.push(rice,dish('Bread','2028-01-30'),dish('Pasta','2028-01-02'),dish('Noodles','2028-02-02'))
+ const copies=menuDraft12('2028-02',false,day)
+ assert.equal(copies.length,1);assert.equal(copies[0].Date,day);assert.equal(copies[0].Cost,'');assert.deepEqual(copies[0].done,[])
+ D.rows.push(...copies);assert.equal(menuDraft12('2028-02',false,day).length,0)
+ assert(!shiftDish12(rice,day,'Snack'));assert(shiftDish12(copies[0],'2028-02-28','Breakfast'))
+ assert.equal(menuDraft12('2028-03',true,'2028-03-06')[0].Date,'2028-03-06')
+ const j=makeRow('Journal','<Morning>','2028-02-04','<b>Hello</b>')
+ D.rows.push(j,makeRow('Journal','Earlier','2028-02-01'),makeRow('Journal','March','2028-03-01'))
+ assert.equal(diaryPages12('2028-02')[0].Title,'Earlier')
+ assert.deepEqual(diaryPages12('2028-02','HELLO'),[j])
+ assert(leaf12(j,0).includes('&lt;Morning&gt;'));assert(!leaf12(j,0).includes('<b>Hello'))
+ assignNew11(D);assert.deepEqual(await unpackJournal(js(await packJournal(D))),D)
+ assert(!resetDraftA3(true).periods12)
+ ;({D,user,access,identity,day,page,subB2}=original)
+ console.log('Passed 12A–E boundaries, linked project continuity, goals, pauses, repeat menus, diary safety and restore')
+}
 })()
 `)(document,{},()=>{},assert,undefined,()=>{}).catch(e=>{console.error(e);process.exitCode=1})
