@@ -4,6 +4,16 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## Log directly on Today
+
+Open **Today → Daily log**. Tap **+1 glass**, pick a mood face, mark a meal or choose a walk duration. Start or stop sleep, check off a scheduled medicine or routine, or change a counter without leaving Today. Set up a schedule or counter once before using its quick buttons.
+
+- The Water and Mood summary tiles on Today jump to the matching controls. **History** opens the full tracker and its seven-day view.
+- **Undo** appears on the most recently changed card for that day. A later edit replaces this undo. The app uses the existing journal entries and online sync. Wait for **Saved** before switching devices.
+- **Customize** controls shortcuts and the water goal. Hidden sections stay hidden. Future dates remain read-only here.
+
+The [day walkthrough](h1.test.mjs) now exercises all eight cards and undo with fictional entries, plus emulated finger taps for water, mood and undo. The four Chrome layouts and iPhone 17 Safari simulator passed. Separate History and setup checks passed at five Chrome widths. Physical-device checks remain open.
+
 ## Choosing a plan
 
 Sign in and open **My membership · Inbox**. You can go straight to monthly (₹199) or lifetime (₹3,999). The seven-day trial is optional.
@@ -58,7 +68,7 @@ Run `node h1.test.mjs` with Node 22+ and Chrome (set CHROME outside macOS). For 
 
 ## Developer preview through H2
 
-[Open the current preview](https://madhurimadeb.github.io/my-journal-2027-web/index.html?release=5bca25eae011) · [Application changes](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/5bca25eae01117b59bb085eefdc20eed68dbd62f) · [Previous main](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/dbb2bc31c121ad4c094612e09f30af607fb18765)
+[Open the current preview](https://madhurimadeb.github.io/my-journal-2027-web/index.html?release=ee8819597269) · [Application changes](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/ee8819597269d079657168ad42ab32ec405fcc26) · [Previous main](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/f186b9f8ae3f752832dcf4b1c89413296ea5dfd4)
 
 - Signed out, choose **Try a fictional day**. Sign in with your approved account to review the current journal. Personal changes save to your real account. For owner controls, open **Admin · Payment reviews**. No automatic account or data migration runs.
 - **Shared lists · Preview** uses fictional tasks and selected items. Try editor, commenter and viewer roles. The sample resets on exit, tab hiding or role changes. Nothing is sent. The G1–G3 hosting and invitation instructions below cover isolated tests only.
@@ -324,7 +334,7 @@ All 28 automated groups passed, including overnight shifts across daylight-savin
 
 ## B2 · Daily log and wellness pages
 
-- Open **Today → Daily log → Customize** to choose shortcuts, set a water goal or switch ritual flowers off. Tap a tracker name for its own page, seven-day history and date controls.
+- Open **Today → Daily log → Customize** to choose shortcuts, set a water goal or switch ritual flowers off. Choose **History** for the full tracker, seven-day history and date controls.
 - Track water, sleep, mood, meals, movement, personal care, medicines and custom counters. A dash indicates no entry. Zero is a recorded value.
 - **Sleep** saves bedtime until you wake up. Elapsed hours use actual timestamps. The wake date follows the journal time zone. Edit either time after waking.
 - **Medicines → Add medicine times** accepts separate times such as 08:00, 20:00 with daily, alternate-day or selected weekday repeats. Each time has its own completion history.

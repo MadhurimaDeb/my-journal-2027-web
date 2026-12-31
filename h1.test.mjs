@@ -43,7 +43,36 @@ async function journey(){
  go('Today');const mark=app.querySelector('[aria-label="Mark complete · Collect prints"]')
  mark.click();await settle()
  check(saved.journal.rows.some(x=>x.Title==='Collect prints'&&x.done.includes(day)),'task saved')
- spaceB2('water');click('+1');await settle();check(waterB2(day)===1,'water saved')
+ // Work through every tracker in place. Restore the fixture before the rest of H1.
+ const baseline=structuredClone(D)
+ D.rows.push(makeRow('Personal care','Evening routine',day),Object.assign(makeRow('Wellness','Example reminder',day),{Record:'Medication',Time:'09:00'}))
+ D.dailyB2={...defaultB2(),counters:[{name:'Sketches',goal:2,days:{}}]}
+ assignNew11(D);render()
+ const card=k=>$('daily-'+k)
+ const quick=async(k,label)=>{
+ const b=[...card(k).querySelectorAll('button')].find(x=>x.textContent.trim()===label)
+ if(!b)throw Error('Missing '+k+' '+label)
+ b.focus({preventScroll:true});b.click();await settle()
+ check(page==='Today'&&!subB2&&!box.open&&!dirty&&card(k),k+' inline '+label)
+ }
+ for(const k of ['water','mood']){
+ app.querySelector('.tileB1[onclick*="'+k+'"]').click()
+ check(page==='Today'&&document.activeElement===card(k),'jump '+k)
+ }
+ for(const [k,label] of Object.entries({water:'+1 glass',mood:'Calm',food:'Lunch',sleep:'Start sleep',move:'Walk 15 min',care:'Mark done',meds:'Mark done',counts:'+1'})){
+ const prior=structuredClone(D)
+ await quick(k,label)
+ check(saved.journal.tapUndoB2?.k===k&&canUndoB2()&&!app.querySelector('.undoB2'),'saved '+k)
+ check(card(k).scrollWidth<=card(k).clientWidth+1,'fit '+k)
+ checkJournal(saved.journal)
+ await quick(k,'Undo')
+ check(canonical(D.rows)===canonical(prior.rows)&&canonical(prefsB2())===canonical(prior.dailyB2),'undo '+k)
+ }
+ card('water').querySelector('.logHistory').click()
+ check(subB2==='water'&&!!app.querySelector('.weekB2'),'water history')
+ D=baseline;go('Today')
+ await quick('water','+1 glass');check(waterB2(day)===1,'water saved')
+
  go('Companion')
  window.SpeechRecognition=class{start(){this.onerror({error:'not-allowed'})}abort(){}}
  click('Speak');check($('mic10').textContent.includes('denied')&&!listening10,'denial')
@@ -135,7 +164,16 @@ async function chrome(){
  await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
  await new Promise(r=>setTimeout(r,300))
  assert(await js("rows('Tasks')[0].done.includes(day)"),'touch completion')
- console.log('Passed emulated touch completion')
+ for(const selector of ['#daily-water .primary','#daily-mood button[aria-pressed]:nth-child(2)','#daily-mood .undoDaily']){
+ const xy=await js("(()=>{const b=document.querySelector('"+selector+"');b.scrollIntoView({block:'center',behavior:'instant'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()")
+ await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[xy]})
+ await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+ await new Promise(r=>setTimeout(r,250))
+ assert(await js("page==='Today'&&!subB2&&waterB2(day)===1&&!dirty"),selector)
+ if(selector.includes('aria-pressed'))assert(await js("moodB2(day)?.Mood==='Calm'"))
+ }
+ assert(await js('!moodB2(day)'))
+ console.log('Passed emulated task, water, mood and undo taps')
  await send('Emulation.setTouchEmulationEnabled',{enabled:false})
  }
  }
