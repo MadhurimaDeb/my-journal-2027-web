@@ -7,6 +7,10 @@ const document={addEventListener(name,fn){events[name]=fn},dispatch(name){events
 new Function('document','window','setInterval','assert','location','alert',script+`
 return (async()=>{
 
+async function settleSaveH2(){
+ for(let i=0;i<30&&busy;i++)await Promise.resolve()
+ assert(!busy,'Mock save did not settle')
+}
 assert(!mailCallback(new URLSearchParams(''),'yes'))
 assert(!mailCallback(new URLSearchParams('access_token=demo'),'yes'))
 assert(!mailCallback(new URLSearchParams('access_token=demo&provider_token=sample&error=denied'),'yes'))
@@ -45,7 +49,7 @@ assert.match(status,/Save failed/)
 let net='down',stored
 client.from=()=>({select(){return this},eq(){return this},update(r){stored=r;return this},
 single:async()=>{if(net==='down')throw Error('connection lost');return net==='lost'?{error:true}:{data:{revision:stored.revision}}},
-maybeSingle:async()=>({data:stored})})
+maybeSingle:async()=>({data:net==='down'?null:stored,error:net==='down'})})
 D.rows=[{Title:'Offline edit',Date:day,type:'Journal',done:[]}]
 dirty=true;await sync();assert(dirty);assert.equal(rev,4);assert.equal(D.rows.length,1)
 net='up';await sync();assert(!dirty);assert.equal(rev,5)
@@ -159,6 +163,88 @@ async function guardedReplaceA3(target,s=vaultStamp()){
  console.log('Passed A3 owner, current safety copy, stale revision, mismatched target, reset preferences, multi-undo and discard checks')
 }
 
+{
+ const priorClient=client,previous=D,session=identity,priorRev=rev
+ let server={revision:rev,journal:structuredClone(D)},attempts=0,fail='',release,gateResult='approved'
+ const pending=()=>new Promise(resolve=>{release=resolve})
+ client={rpc:async()=>{await pending();return {data:gateResult}},from(name){
+ assert.equal(name,'journals')
+ const filters={}
+ let record
+ return {select(){return this},update(r){record=r;return this},eq(k,v){filters[k]=v;return this},
+ async single(){
+ attempts++
+ assert.equal(filters.owner,'test')
+ if(filters.revision!==server.revision)return {error:true}
+ if(fail==='offline')throw Error('offline')
+ if(fail==='slow')await pending()
+ server=structuredClone(record)
+ if(fail==='lost')throw Error('timeout after commit')
+ if(fail==='wrong')return {data:{revision:0}}
+ return {data:{revision:server.revision}}
+ },async maybeSingle(){
+ assert.equal(filters.owner,'test')
+ if(fail==='offline')throw Error('unreachable')
+ return {data:structuredClone(server)}
+ }}
+ }}
+ const refresh=refreshGate()
+ D=structuredClone(previous);D.name='While checking'
+ save()
+ assert.equal(attempts,0)
+ release();await refresh
+ assert.equal(attempts,1,'Edit during membership check must resume')
+ assert.equal(server.journal.name,D.name);assert(!dirty&&!busy)
+ fail='slow';dirty=true;D.name='First';const saving=sync()
+ D.name='Newest';save();fail='';release();await saving
+ assert.equal(server.journal.name,'Newest');assert.equal(attempts,3)
+ fail='lost';D.name='Confirmed';dirty=true;await sync()
+ assert(!dirty&&rev===server.revision&&status==='Saved')
+ fail='wrong';D.name='Verify bad response';dirty=true;await sync()
+ assert(!dirty&&rev===server.revision&&rev>0)
+ const stopped=refreshGate(),n=attempts
+ D.name='No confirmation';save();gateResult='unexpected';release();await stopped
+ assert.equal(attempts,n);assert(dirty&&status.includes('Reconnect'))
+ gateResult='approved'
+ fail='offline';D.name='Disconnected';dirty=true;await sync()
+ assert(dirty&&!busy);assert.equal(server.journal.name,'Verify bad response')
+ const before=attempts
+ const poll=refreshGate();release();await poll
+ assert.equal(attempts,before,'Do not retry previously failed writes on a timer')
+ fail='';await sync();assert.equal(server.journal.name,'Disconnected');assert(!dirty)
+ // Another tab writes the same revision number with different contents.
+ server={revision:rev+1,journal:{...D,name:'Other device'}}
+ D.name='Local only';dirty=true;await sync()
+ assert(dirty&&status.includes('Another session'));assert.equal(D.name,'Local only')
+ assert(app.innerHTML.includes('Unsaved changes')&&app.innerHTML.includes('Export your edits'))
+ assert.equal(server.journal.name,'Other device')
+ assert.equal((await unpackJournal(js(await packJournal(D)))).name,'Local only')
+ D=structuredClone(server.journal);rev=server.revision;dirty=false
+ const snapshot=structuredClone(D)
+ fail='lost';await guardedReplaceA3({...snapshot,name:'Recovery'})
+ assert.equal(D.name,'Recovery');assert.equal(rev,server.revision)
+ fail='';await guardedReplaceA3(snapshot)
+ assert.equal(server.journal.name,'Other device');assert.equal(rev,server.revision)
+ const stale=vaultStamp()
+ await verifySafetyA3(fakeFileA3(await packJournal(D)),stale,sample)
+ server={revision:rev+1,journal:{...D,name:'Later revision'}}
+ await assert.rejects(replaceCopy(sample,stale))
+ assert.equal(server.journal.name,'Later revision');assert.equal(D.name,'Other device')
+ D=structuredClone(server.journal);rev=server.revision
+ // A delayed reply for a previous identity must never move the new revision.
+ fail='slow';D.name='Old tab';dirty=true
+ const lateReply=sync()
+ identity={user:{id:'another'}};user='another';D=structuredClone(fresh);rev=2;status='Connected'
+ release();await lateReply
+ assert.equal(rev,2);assert.equal(status,'Connected');assert.equal(D.name,fresh.name)
+ identity=session;user='test';rev=server.revision;D=structuredClone(server.journal);fail=''
+ const expiring=refreshGate(),count=attempts
+ D.name='Pending edit';save();gateResult='locked';release();await expiring
+ assert(!admitted()&&!user&&!dirty&&!D.rows.length);assert.equal(count,attempts)
+ assert.equal(server.journal.name,'Old tab')
+ client=priorClient;D=previous;identity=session;rev=priorRev;user='test';access='approved';dirty=busy=false;status='Saved'
+ console.log('Passed H2 queued edits, interruption, readback, conflict export, replacement rollback, stale restore and expiry')
+}
 assert.throws(()=>ensureCurrent({...prior,revision:3}))
 dirty=true;assert.throws(()=>ensureCurrent(prior));dirty=false
 client.from=()=>({update(){return this},eq(){return this},select(){return this},single(){return {error:true}}})
@@ -780,13 +866,13 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  let writes=0
  client={from(){return {update(rec){this.rec=rec;writes++;return this},eq(){return this},select(){return this},single(){return {data:{revision:this.rec.revision}}}}}}
  rev=1
- toggleB1(0,earlier);await Promise.resolve()
+ toggleB1(0,earlier);await settleSaveH2()
  assert.equal(writes,1);assert.deepEqual(late.done,[earlier])
  assert.ok(taskMatches('Carry','Completed').includes('Carry'))
  assert.equal(planB1(day).completed[0].r,late)
- toggleB1(0,earlier);await Promise.resolve()
+ toggleB1(0,earlier);await settleSaveH2()
  assert.equal(writes,2);assert.deepEqual(late.done,[])
- toggleB1(3,day);await Promise.resolve()
+ toggleB1(3,day);await settleSaveH2()
  assert.equal(writes,3);assert.ok(!ritual.done.includes(earlier))
  toggleB1(4,day);toggleB1(1,day);toggleB1(0,day);assert.equal(writes,3)
  D.hidden=['Tasks','Journal','Wellness','Focus']
@@ -810,10 +896,10 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  day=now()
  D.dailyB2={...defaultB2(),counters:[{name:'Practice',goal:3,days:{}}]}
  D=migrate11(D).draft
- const restore=async()=>{await Promise.resolve();D=await unpackJournal(js(await packJournal(cloud)));assert.deepEqual(D,cloud)}
+ const restore=async()=>{await settleSaveH2();D=await unpackJournal(js(await packJournal(cloud)));assert.deepEqual(D,cloud)}
  for(const [k,v,i] of [['water',0],['mood','Calm'],['food','Lunch'],['move',10],['counts',1,0]]){
  const before=structuredClone(D)
- assert.ok(tapB2(k,v,i));await restore();assert.ok(canUndoB2());undoB2();await Promise.resolve();assert.deepEqual(D,before)
+ assert.ok(tapB2(k,v,i));await restore();assert.ok(canUndoB2());undoB2();await settleSaveH2();assert.deepEqual(D,before)
  }
  assert.ok(tapB2('water',1));await restore();assert.ok(tapB2('water',1));await restore();undoB2();assert.equal(waterB2(day),1)
  assert.ok(tapB2('mood','Calm'));assert.ok(tapB2('mood','Low'));await restore();undoB2();assert.equal(moodB2(day).Mood,'Calm')
@@ -849,7 +935,7 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  D=migrate11(D).draft
  let cloud,writes=0
  client={from(){return {update(rec){writes++;this.rec=rec;cloud=structuredClone(rec.journal);return this},eq(){return this},select(){return this},single(){return {data:{revision:this.rec.revision}}}}}}
- const reload=async()=>{await Promise.resolve();D=await unpackJournal(js(await packJournal(cloud)));assert.deepEqual(D,cloud);render()}
+ const reload=async()=>{await settleSaveH2();D=await unpackJournal(js(await packJournal(cloud)));assert.deepEqual(D,cloud);render()}
  const early={kind:'Office',start:'00:15',end:'08:00'}
  const night={kind:'Shift',start:'23:00',end:'07:00'}
  const home={kind:'WFH',start:'09:00',end:'17:00'}
@@ -1142,7 +1228,7 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  const balance=worthC3(end).cash,count=D.rows.length
  let writes=0
  client={from(){return {update(r){this.rec=r;writes++;return this},eq(){return this},select(){return this},single(){return {data:{revision:this.rec.revision}}}}}}
- for(const item of milestoneListC3(end)){acknowledgeC3(item.i,item.date);await Promise.resolve();acknowledgeC3(item.i,item.date)}
+ for(const item of milestoneListC3(end)){acknowledgeC3(item.i,item.date);await settleSaveH2();acknowledgeC3(item.i,item.date)}
  assert.equal(writes,2)
  D=await unpackJournal(js(await packJournal(D)))
  assert.equal(milestoneListC3(end).length,0)
