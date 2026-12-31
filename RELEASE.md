@@ -1,4 +1,14 @@
-# My Journal 2027 · 12A–12E developer preview
+# My Journal 2027 · 12F–12J developer preview
+
+[App revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/a499fbe15e515d2bc7cee79a8f4693ddede1be02) · [Notebook and edition guide](README.md)
+
+- All three local regression suites passed. Checks covered linked photos without duplication, hidden sources, validation, archive restore and journal reset.
+- The fictional walkthrough passed in Chrome at 320, 390, 844, 820, 1180 and 1440 pixels and Safari on iPhone 17 and iPad A16 simulators running iOS 26.2. Each run made 35 simulated writes. Checks included notebook creation, positioning, bookmarks, private page exclusion, monthly reflections in the yearbook and restore.
+- Chrome also exercised touch dragging, ink and undo. Print emulation checked that navigation and controls were hidden and generated the first two pages of a sample yearbook as PDF. Actual paper output, physical devices, iOS file saving and live account writes were not tested.
+- Refresh all clients before saving. Keep support for the optional studio12 field during rollback. Existing membership and server settings are unchanged. Notebook inclusion controls apply to personal editions only. Review exports for private details.
+
+## Previous 12A–12E verification
+
 
 [App revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/bd95d3b8ff5b752c8e6d6c200e8d11d7e17b5262) · [Setup and meal guide](README.md)
 
