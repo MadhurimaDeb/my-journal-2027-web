@@ -10,7 +10,7 @@ Sign in and open **My membership · Inbox**. You can go straight to monthly (₹
 
 - When checkout is closed, **Ask about monthly** or **Ask about lifetime** opens an editable message. Review it and send it to the admin inbox. This does not reserve access or start a trial.
 - When checkout is open, use **Choose monthly** or **Choose lifetime**, verify the payee, pay and submit the transaction reference. Full access requires admin approval.
-- If a request is pending, use **Message admin** to discuss changing plans. The owner manages payment details under **Admin · Payment reviews → Checkout**.
+- While a trial is under review, both paid plans stay visible. Choose **Request switch to monthly** or **Request switch to lifetime**, review the draft and select **Send to inbox**. Confirm to send it to the admin. A pending paid request also shows the other paid option. The original request stays pending until reviewed. Wait for a reply before paying. The owner manages payment details under **Admin · Payment reviews → Checkout**.
 
 Both checkout states passed simulated browser checks at five widths. No live payment or message was submitted.
 
