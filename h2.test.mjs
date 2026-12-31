@@ -72,6 +72,33 @@ try{
  assert.equal(await tab(9)(old.journal),10)
  assert.deepEqual(await read(),{revision:10,journal:old.journal})
  console.log('Passed H2 competing connections, transaction rollback, lost reply and content recovery')
+ // Rehearse the observed policy combination. Account and access decisions are fixtures.
+ await sql.unsafe(`
+ create role member_fixture;
+ create table policy_fixture(owner text primary key, note text);
+ insert into policy_fixture values ('one','rose'),('two','garden');
+ alter table policy_fixture enable row level security;
+ grant select,update,insert on policy_fixture to member_fixture;
+ create policy own_rows on policy_fixture for all to member_fixture
+ using (owner=current_setting('fixture.identity')) with check (owner=current_setting('fixture.identity'));
+ create policy admission on policy_fixture as restrictive for all to member_fixture
+ using (current_setting('fixture.plan') in ('owner','approved'))
+ with check (current_setting('fixture.plan') in ('owner','approved'));`)
+ for(const [identity,plan,expected] of [['one','approved','rose'],['two','owner','garden'],['one','pending',null]]){
+ await sql.begin(async tx=>{
+ await tx`set local role member_fixture`
+ await tx`select set_config('fixture.identity',${identity},true),set_config('fixture.plan',${plan},true)`
+ const visible=async()=>Array.from(await tx`select note from policy_fixture`,r=>r.note)
+ assert.deepEqual(await visible(),expected?[expected]:[])
+ assert.equal((await tx`update policy_fixture set note='no' where owner<>${identity}`).count,0)
+ await tx`select set_config('fixture.plan','expired',true)`
+ assert.deepEqual(await visible(),[])
+ assert.equal((await tx`update policy_fixture set note='no'`).count,0)
+ await tx`select set_config('fixture.plan','approved',true)`
+ assert.equal((await visible()).length,1)
+ })
+ }
+ console.log('Passed isolated ownership, pending access, expiry and reinstatement fixtures')
 }finally{
  if(sql)await sql.end({timeout:3})
  if(started)run('pg_ctl','-D',data,'-m','fast','-w','stop')
