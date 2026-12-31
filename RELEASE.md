@@ -1,4 +1,13 @@
-# My Journal 2027 · Palette studio verification
+# My Journal 2027 · 12A–12E developer preview
+
+[App revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/bd95d3b8ff5b752c8e6d6c200e8d11d7e17b5262) · [Setup and meal guide](README.md)
+
+- The fictional walkthrough completed 29 simulated saves per run at six Chrome widths (320, 390, 820, 844, 1180 and 1440 px) and in Safari on iPhone 17 and iPad A16 simulators running iOS 26.2. The iPad rerun checked the corrected diary page turn. Physical devices and real account writes were outside this test.
+- Checks included year and month setup, blank and inherited targets, preserved history, meal shopping, rescheduling, preparation, daily logging, diary search, book layout and backup restore. The three regression suites passed, including leap dates, repeat menus and project continuity.
+- Refresh all signed-in tabs before saving a plan. Older builds can reject journals with the new optional periods12 field. Keep the compatible reader in any rollback. No server or membership changes are required.
+
+## Earlier palette studio verification
+
 
 [Reviewed app revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/424340d1a4a2a0a1b0b9e1094fe12451bc140894) · [Palette guide](README.md#palette-studio)
 
