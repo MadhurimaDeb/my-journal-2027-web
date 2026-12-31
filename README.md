@@ -14,9 +14,31 @@ Sign in and open **My membership · Inbox**. You can go straight to monthly (₹
 
 Both checkout states passed simulated browser checks at five widths. No live payment or message was submitted.
 
+## H2 · Save conflicts and recovery
+
+**27 of 28 steps have review implementations.** H3 covers release preparation. H1 hardware checks and H2 staging checks are still open.
+
+If you see **Unsaved changes**, keep that tab open. For a connection problem, reconnect and choose **Retry**. If another session has saved, choose **Export** before reloading, store the unencrypted copy privately and compare it with the latest journal. Merge wanted edits manually. Restoring a whole file replaces the journal. If a replacement remains unconfirmed, reload and check the saved revision before making another edit.
+
+An edit during an access check now resumes after the same session is approved. A denied check clears the private view. An unverified check leaves the queued edit available for export or retry. A lost confirmation triggers a readback for saves and verified replacements. Only matching revision and content confirm that ambiguous write. Delayed replies cannot advance a different account’s revision.
+
+| Rehearsal | Result |
+| --- | --- |
+| Two PostgreSQL 17 connections writing revision 7 | One committed revision 8. The other received a conflict. |
+| Failure before commit, lost response after commit, recovery | Rollback preserved 8. Readback confirmed 9. Restoring the original content advanced to 10. |
+| App and sharing fixtures | Queued edits, expiry, blocked access, revocation, failed network, stale recovery, backup verification and collaborator races passed. |
+| Isolated media draft | Cross-account reads and over-quota uploads were denied. A recovery snapshot kept its referenced image during cleanup. |
+| Chrome | Conflict warning and membership flows passed at five widths. Four layouts passed the H1 day test. |
+
+Run `node test.cjs` and `node h1.test.mjs`. With PostgreSQL 17 on PATH and postgres@3.4.7 installed, run [node h2.test.mjs](h2.test.mjs) and `node shared-g2-race.test.mjs` in a disposable workspace. Each starts a temporary cluster on a private Unix socket. With @electric-sql/pglite@0.6.4 run `node media-e1.test.mjs` and `node shared-g1.test.mjs`.
+
+**Staging and cost checks remain open.** These tests use fictional data. Neither connected Supabase account listed the live project. Recheck actual session expiry, access policies, recovery retention, payment approvals and two-device synchronization in staging. Confirm provider storage, transfer limits and spend controls before enabling media. The draft caps each owner at 200 images or 16 MB, whichever comes first. This is an application limit. Actual plan headroom and cost are unverified. Live albums and sharing remain off.
+
+**Code rollback** — Export unsaved edits first. Revert the H2 merge to [the H1 code](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/dbb2bc31c121ad4c094612e09f30af607fb18765) if necessary. H2 changes no database schema or journal format. Verify login, save and reload with a test account. A code rollback should leave user data untouched.
+
 ## H1 · Device and accessibility rehearsal
 
-**26 of 28 steps have review implementations. H1 still needs physical-device checks.** H2 covers reliability and recovery. H3 covers release approval.
+**H1 still needs physical-device checks.**
 
 Press Tab on the main page and Enter on **Skip to journal content** to bypass the navigation. The edit dialog and screen lock now use their headings as accessible names.
 
@@ -34,9 +56,9 @@ Run `node h1.test.mjs` with Node 22+ and Chrome (set CHROME outside macOS). For 
 
 **Still open** — Test physical iPhone and tablet touch targets, actual VoiceOver reading and focus order, real English speech on desktop and iPhone, and OS microphone permission prompts. Recheck the same day with a staging account during H2. Live permissions and private media remain gated.
 
-## Developer preview through H1
+## Developer preview through H2
 
-[Open the current preview](https://madhurimadeb.github.io/my-journal-2027-web/index.html?release=dd76ff9e2b8c) · [Application changes](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/dd76ff9e2b8c7d1d7f22507ec907ebafcaf93140) · [Previous main](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/13b76e8c3d5bac7fc48bd555681f5d107a6b0439)
+[Open the current preview](https://madhurimadeb.github.io/my-journal-2027-web/index.html?release=5bca25eae011) · [Application changes](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/5bca25eae01117b59bb085eefdc20eed68dbd62f) · [Previous main](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/dbb2bc31c121ad4c094612e09f30af607fb18765)
 
 - Signed out, choose **Try a fictional day**. Sign in with your approved account to review the current journal. Personal changes save to your real account. For owner controls, open **Admin · Payment reviews**. No automatic account or data migration runs.
 - **Shared lists · Preview** uses fictional tasks and selected items. Try editor, commenter and viewer roles. The sample resets on exit, tab hiding or role changes. Nothing is sent. The G1–G3 hosting and invitation instructions below cover isolated tests only.
@@ -445,7 +467,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11E · Media and flexible trackers | E1–E4 in review · E1 live checks open | Private albums, scrapbook, travel import and calculated fields |
 | 11F · Connected workflows | F1–F4 in review | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
 | 11G · Collaboration | G1 through G3 in review | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
-| 11H · Release checks | H1 in review | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
+| 11H · Release checks | H1 and H2 in review | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
 
 The online edition is the priority. Existing journal versions remain separate. Desktop and commercial editions are outside this release.
 
