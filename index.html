@@ -451,8 +451,11 @@ body[data-shield]>*:not(#shieldF4){visibility:hidden!important;pointer-events:no
 .planChoices section{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
 .club .planChoices section h3{margin:0}
 .club .planChoices section button{margin:auto 0 0;white-space:normal}
+.skipH1{position:fixed;top:10px;left:10px;z-index:9999;padding:12px 18px;background:var(--paper);color:inherit;border-radius:12px;transform:translateY(-160%)}
+.skipH1:focus{transform:none}
+body[data-portal=yes] .skipH1,body[data-shield=yes] .skipH1{display:none}
 </style>
-<header id="head"></header><main id="app"></main><section hidden id="portalF4"></section><dialog id="box"></dialog><dialog id="shieldF4"></dialog>
+<a class="skipH1" href="#app" onclick="event.preventDefault();document.getElementById('app').focus();window.scrollTo(0,0)">Skip to journal content</a><header id="head"></header><main id="app" tabindex="-1"></main><section hidden id="portalF4"></section><dialog id="box" aria-labelledby="titleH1"></dialog><dialog id="shieldF4" aria-labelledby="lockTitleH1"></dialog>
 <script>
 // Enable each service only after its server migration and access checks pass.
 const services11={albums:false,sharing:false}
@@ -3562,7 +3565,7 @@ function lockF4(){
  hideG1()
  lockedF4=true;leaveVoice11();window.speechSynthesis?.cancel()
  document.body.dataset.shield='yes'
- shieldF4.innerHTML='<small>MY JOURNAL</small><h2>Screen locked</h2><form id=unlockF4><label>Tab passphrase<input type=password required name=phrase autocomplete=off></label><button class=primary>Unlock</button></form><p id=lockedMsgF4 role=status></p>'+btn('Forgot passphrase · Sign out','recoverF4()')
+ shieldF4.innerHTML='<small>MY JOURNAL</small><h2 id=lockTitleH1>Screen locked</h2><form id=unlockF4><label>Tab passphrase<input type=password required name=phrase autocomplete=off></label><button class=primary>Unlock</button></form><p id=lockedMsgF4 role=status></p>'+btn('Forgot passphrase · Sign out','recoverF4()')
  shieldF4.oncancel=e=>e.preventDefault()
  shieldF4.showModal()
  $('unlockF4').onsubmit=e=>{e.preventDefault();const pin=e.target.phrase.value;e.target.reset();unlockF4(pin)}
@@ -3985,7 +3988,7 @@ box.addEventListener?.('click',e=>{
 window.onbeforeunload=e=>{if(sameDraftC1()||hasDraftA3()||dirty||(user&&busy)){e.preventDefault();e.returnValue=true}}
 const btn=(label,action,cls='')=>'<button type=button class="'+cls+'" onclick="'+esc(action)+'">'+label+'</button>',js=JSON.stringify,link=t=>btn(esc(t),'go('+js(t)+')',t===page?'on':''),add=t=>btn('＋ Add','edit('+js(t)+')','on'),visible=t=>!D.hidden.includes(t)
 function go(t){if(!discardA3())return;;subB2='';box.close();page=t;if(t==='Today'){day=now();homeB1='today'}if(t==='Money'&&cycleName(day)!==month())day=cycleName(day)+'-01';render();scrollTo(0,0)}
-function modal(title,body){if(lockedF4)return;draftChangedA3=false;box.innerHTML='<div class=row><h2>'+esc(title)+'</h2>'+btn('Close','closeDraftA3()','push')+'</div>'+body;if(!box.open)box.showModal();box.scrollTop=0}
+function modal(title,body){if(lockedF4)return;draftChangedA3=false;box.innerHTML='<div class=row><h2 id=titleH1>'+esc(title)+'</h2>'+btn('Close','closeDraftA3()','push')+'</div>'+body;if(!box.open)box.showModal();box.scrollTop=0}
 function menu(adding=false){modal(adding?'Add to your journal':'Explore',(adding?'':btn('Work day','openWorkB3()','on'))+Object.entries({...groups,'My trackers':D.custom.map(c=>c.name)}).map(([g,ts])=>'<p class=label>'+g+'</p>'+ts.filter(visible).filter(t=>!adding||schema(t)).map(t=>adding?btn(esc(t),'edit('+js(t)+')'):link(t)).join('')).join(''))}
 function field(k,v='',type='text',req=false){return '<label>'+esc(k)+(Array.isArray(type)?'<select name="'+esc(k)+'">'+type.map(x=>'<option '+(v===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':'<input '+(req?'required ':'')+'name="'+esc(k)+'" type="'+type+'" '+(type==='number'?'min=0 step=any':'')+' value="'+esc(v)+'">')+'</label>'}
 function form(title,fields,cb){modal(title,'<form id=details>'+fields+'<button class=primary>Save</button></form>');$('details').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);if(cb(Object.fromEntries(f),f)===false)return;box.close();save()}}
