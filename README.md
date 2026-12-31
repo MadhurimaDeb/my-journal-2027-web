@@ -4,6 +4,16 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## Choosing a plan
+
+Sign in and open **My membership · Inbox**. You can go straight to monthly (₹199) or lifetime (₹3,999). The seven-day trial is optional.
+
+- When checkout is closed, **Ask about monthly** or **Ask about lifetime** opens an editable message. Review it and send it to the admin inbox. This does not reserve access or start a trial.
+- When checkout is open, use **Choose monthly** or **Choose lifetime**, verify the payee, pay and submit the transaction reference. Full access requires admin approval.
+- If a request is pending, use **Message admin** to discuss changing plans. The owner manages payment details under **Admin · Payment reviews → Checkout**.
+
+Both checkout states passed simulated browser checks at five widths. No live payment or message was submitted.
+
 ## Developer preview through G3
 
 [Open the current preview](https://madhurimadeb.github.io/my-journal-2027-web/index.html?release=145dd2cfb488) · [Application changes](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/145dd2cfb4885de5c0b41a67af0067a144487e9c) · [Previous main](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/84ba16aa9179d112726ae7513dc2604058bf3f5d)
