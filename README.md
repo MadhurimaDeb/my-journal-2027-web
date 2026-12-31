@@ -4,6 +4,37 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## 12F–12J · Notebooks and keepsakes
+
+Refresh the app on each device before using these features. Open **Today → Notebooks** or **Journal → Notebooks**. Older journals using name-based links need **Review stable record links** first. Save a backup before upgrading.
+
+### 12F · Creative pages
+
+1. Add a photo to a memory, trip or journal entry. Open a notebook, choose **New page**, add a heading and save.
+2. Choose **Add piece**. Select a dated original or enter just a caption, sticker or sticky note. Choose a frame, position, width and angle. Drag to move. Use **Layer → Edit piece** to reach overlapping pieces or use the sliders. Parts outside the square will be cropped.
+3. Tap **Draw** to annotate, pick an ink colour, then **Finish drawing** to move pieces. Ink stays on the page when a picture moves. **Undo stroke** removes the latest line.
+4. Choose **Photo calendar**, **Timeline** or **Gallery** to browse by month. Tap a date for that day's stories. The existing **Yearly scrapbook** remains available.
+
+Photos stay linked to the original. Removing a piece keeps its original. Hiding or deleting a source makes its photo unavailable. Captions and ink you wrote separately remain on the page.
+
+### 12G · Personal notebooks
+
+Use **New notebook** to start from a theme or choose Custom. Choose the emblem, paper, colours, type and writing or collage layout. Use **Edit page** to mark dividers. Bookmarks appear in Contents. Monthly scrapbook names use the selected month. All books continue until you delete them.
+
+Notebooks belong to the signed-in journal. **Edit cover** lets you include pages in personal editions by page date. Pages are excluded by default. This setting does not hide the linked originals or add a separate password. A full journal backup includes private pages. No notebook sharing is enabled.
+
+### 12H · Monthly magazine and yearbook
+
+Choose **Magazine** or **Yearbook**, then navigate to the period. Use **Curate edition** for a title, reflection and a checklist of stories. Original journal entries, trips, memories and selected sections with photos appear automatically. New entries can appear after you curate. Each edition has its own choices. Yearbooks include monthly reflections and group stories by month. A story can also appear on a notebook page you opted in.
+
+### 12I · Printable keepsakes
+
+Open a notebook or edition and choose **Print preview**. Check the entire preview for personal information, then **Print / Save PDF**. Select a printer or your browser's PDF destination. On iPhone, expand the print preview and use Share → Save to Files where available. Enable background graphics and disable browser headers if offered. Exports are separate files and will not update when originals change.
+
+### 12J · Integration
+
+The existing online save and backup include covers, pages, ink and edition preferences. See [verification notes](RELEASE.md) for device coverage and limitations. Refresh older tabs before saving. Older versions can reject the new journal fields.
+
 ## 12A–12E · Planning, meals and diary
 
 Open **Today**, **My year** or **Explore** for the four shortcuts. Nothing is reset automatically. Existing journals work without setup. Refresh your other signed-in tabs before using the new plans.
@@ -671,7 +702,7 @@ Open Explore to find the five updated areas.
 - **Creator studio** tracks drafts through publication, including scripts, captions, shot lists, recording dates and performance. Import ideas as a JSON array such as `[{"title":"Morning walk","platform":"Video"}]`. Review the preview before confirming. Duplicate title and platform pairs are skipped.
 - **Custom trackers** supports text, number, date, status and checkbox fields. Rename, reorder, duplicate a structure, archive, export or delete trackers. Import a saved tracker under a unique name or preview a definition such as `{"title":"Sketches","fields":[{"label":"Minutes","type":"number"}]}`.
 
-The prompt builder creates text you can copy. The app does not send drafts to an AI service. Natural-language dashboard creation, custom formulas and freeform photo collages remain open.
+The prompt builder creates text you can copy. The app does not send drafts to an AI service. Natural-language dashboard creation and custom formulas remain open. Create freeform collages in Notebooks.
 
 All automated tests passed, including older reading records, multiple sessions, learning completion, duplicate ideas, invalid imports and backup round trips. [Pages deployment](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52453397315) succeeded. All five forms and both import previews fit a 390 px browser viewport. The live checks stopped before saving or confirming imports. Physical iPhone testing of these new controls remains open.
 
@@ -685,7 +716,7 @@ Open **Explore → Bucket list** to start with a wish, or **Explore → Travel**
 - **Vision board** groups cards by year and board name. Add a photo or affirmation and use Position or Earlier and Later to arrange cards. Previous years stay available.
 - **Memories** groups entries by month and year. Search the timeline or select Photos only to see a gallery. Link moments to trips, wishes and home or hobby projects. Use one entry per photo. Links match titles, so use distinct names for projects.
 
-The board uses ordered cards. Freeform placement and multi-photo scrapbook layouts remain open. Conversion rates are manual.
+The board uses ordered cards. Use Notebooks for freeform placement and multi-photo layouts. Conversion rates are manual.
 
 Automated checks passed for trip dates and preparation reminders, packing, separate personal and shared totals, wish progress, board order, linked records and legacy backup loading. [GitHub Pages deployed successfully](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52453967600). All four live forms fit a 390 px browser viewport. The gallery filter responded on an empty timeline. No live records were saved during these checks. Physical iPhone verification and live gallery testing with photos remain open.
 

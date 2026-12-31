@@ -569,6 +569,26 @@ body[data-paint=yes] .week button:not(.on){background:var(--detailD3)}
 @media(max-height:520px){.desk12 .foot12{position:static}}
 @media(prefers-reduced-motion:reduce){.reader12 .leaf12{animation:none}}
 
+.studio12{overflow-wrap:anywhere;min-width:0}.studio12 .row{margin-block:12px}.studio12 .tabs12{padding:8px;background:var(--b);border-radius:18px;gap:4px}.studio12 .tabs12 button{flex:auto;padding:9px}
+.studio12 .shelf12 button{padding:0;background:transparent}.shelf12 button:hover{transform:translateY(-3px)}
+.jacket12,.folio12,.letter12{width:100%;max-width:720px;margin:20px auto;border-radius:6px 22px 22px 6px;padding:clamp(14px,4vw,40px);box-shadow:0 6px 16px #34211318}
+.jacket12{--cover:var(--a);background:linear-gradient(90deg,#0003,transparent 5%,#fff2 6%,transparent 7%),repeating-linear-gradient(45deg,#fff1 0 1px,transparent 1px 5px),color-mix(in srgb,var(--cover),#211723 32%);text-align:center;color:#ffefd3;outline:1px solid #ffda9990;outline-offset:-10px;display:grid;place-content:center;gap:18px;min-height:310px}
+.jacket12 span{font:58px Georgia}.jacket12 small{color:inherit;letter-spacing:.08em}.jacket12 strong{font:clamp(26px,4vw,50px)/1.2 Georgia}.shelf12 strong{font-size:26px}.shelf12 .jacket12{margin:0}
+.folio12{color:#322433;background-color:color-mix(in srgb,var(--stock),white 50%);border-left:7px solid var(--cover);line-height:1.6}
+.folio12 p,.letter12 p,.story12 p,.chapter12 p{white-space:pre-wrap;font-size:18px}.folio12 p{line-height:32px}.folio12 h2,.folio12 small,.folio12 p{color:inherit;font-family:inherit}.divide12{text-align:center;border-block:14px double var(--cover)}
+.stock0{background-image:repeating-linear-gradient(transparent 0 31px,#77584426 31px 32px)}.stock1{background-image:radial-gradient(#76452745 1px,transparent 1px);background-size:16px 16px}.stock2{background-image:linear-gradient(#75572423 1px,transparent 1px),linear-gradient(90deg,#75572423 1px,transparent 1px);background-size:20px 20px}.stock3{background-image:linear-gradient(120deg,#b6773477,#bb894436)}.stock4{background-image:repeating-linear-gradient(60deg,#74593210 0 1px,transparent 1px 4px),repeating-linear-gradient(-60deg,#74593214 0 1px,transparent 1px 5px)}
+.stage12{position:relative;aspect-ratio:1;overflow:hidden;container-type:inline-size;outline:1px dashed #89553345;margin:14px 0}.stage12 svg{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}.drawing12 svg{pointer-events:auto;touch-action:none}
+.studio12 .piece12{position:absolute;display:block;touch-action:none;cursor:move;user-select:none;padding:3%;background:#fffdf8;color:#493140;font:clamp(10px,4cqw,23px)/1.2 Georgia;text-align:center;white-space:pre-wrap;box-shadow:0 4px 9px #31201220;border-radius:1px;min-height:0}
+.studio12 .piece12 img{width:100%;max-height:43cqw;object-fit:cover;border-radius:0;display:block;pointer-events:none;margin-bottom:5%}
+.studio12 .trim1{clip-path:polygon(0 0,100% 3%,97% 100%,82% 96%,63% 100%,44% 96%,30% 100%,0 95%);background:#eddabc}.trim2:before{content:'';position:absolute;top:-6px;left:23%;width:54%;height:14px;background:repeating-linear-gradient(45deg,#d3869bbd 0 6px,#f8c5ceab 6px 10px);transform:rotate(-7deg)}.studio12 .trim3{border:4px dashed #bb7786}.studio12 .trim4{background:#fff1a9}.studio12 .trim5{border:4px double #788c60}.trim5:before,.trim5:after{content:'❀';color:#b14968}.studio12 .trim6{background:transparent;box-shadow:none}.picked12{outline:2px dashed var(--a)}
+.stories12{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px;align-items:start}.studio12 .story12{margin:0}.studio12 .story12 img{width:100%;max-height:460px;object-fit:contain;margin-bottom:10px}
+.calStudio12{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.calStudio12 button{padding:3px;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:14px;border:1px solid #95746933}.calStudio12 img{width:100%;aspect-ratio:1;object-fit:cover}.calStudio12 small{font-size:clamp(10px,2vw,14px)}
+@media print{
+ body:has(.print12){display:block!important;margin:0!important;padding:0!important;background:white!important;color:#302333!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body:has(.print12)>:not(#app),#app:has(.print12)>:not(.studio12),.studio12:has(.print12)>:not(.print12),.print12 .controls12,body[data-shield=yes] #app{display:none!important}
+ #app:has(.print12),.studio12:has(.print12),.print12{display:block!important;margin:0!important;width:100%!important;max-width:none!important;padding:0!important;overflow:visible!important}
+ .print12 .jacket12{min-height:80vh;break-after:page}.print12 .folio12,.print12 .chapter12{break-before:page}.print12 .stage12,.print12 .story12{break-inside:avoid}.print12 .stories12{display:block}.print12 .story12{margin-block:20px}.print12 .picked12,.print12 .stage12{outline:0}
+}
 </style>
 <a class="skipH1" href="#app" onclick="event.preventDefault();document.getElementById('app').focus();window.scrollTo(0,0)">Skip to journal content</a><header id="head"></header><main id="app" tabindex="-1"></main><section hidden id="portalF4"></section><dialog id="box" aria-labelledby="titleH1"></dialog><dialog id="shieldF4" aria-labelledby="lockTitleH1"></dialog>
 <script>
@@ -4116,7 +4136,7 @@ function discardA3(){
 }
 function closeDraftA3(){if(discardA3())box.close()}
 for(const event of ['input','change'])box.addEventListener?.(event,e=>{
- if(e.target.closest('#details,#studio,#builder,#growImport,#movementForm,#noteform,#homePrefs,#formG1'))markDraftA3()
+ if(e.target.closest('#bind12,#details,#studio,#builder,#growImport,#movementForm,#noteform,#homePrefs,#formG1'))markDraftA3()
 })
 box.addEventListener?.('cancel',e=>{if(box.inert||!discardA3())e.preventDefault()})
 box.addEventListener?.('click',e=>{
@@ -6635,7 +6655,8 @@ async function verifyPictures(j){
 
 function checkJournal(j){
  const check=x=>{if(!x)throw Error('Incomplete or incompatible journal. Choose a full web journal backup.')},str=x=>typeof x==='string',date=x=>str(x)&&/^\d{4}-\d\d-\d\d$/.test(x)&&iso(dt(x))===x
- check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='periods12'&&k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion'&&k!=='dailyB2'&&k!=='tapUndoB2'&&k!=='workB3'&&k!=='householdC1'&&k!=='reviewF3'&&k!=='alertsF4').sort())===canonical(Object.keys(fresh).sort()))
+ check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='studio12'&&k!=='periods12'&&k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion'&&k!=='dailyB2'&&k!=='tapUndoB2'&&k!=='workB3'&&k!=='householdC1'&&k!=='reviewF3'&&k!=='alertsF4').sort())===canonical(Object.keys(fresh).sort()))
+ if(Object.hasOwn(j,'studio12'))check(j.linkVersion===1&&validStudio12(j.studio12))
  if(Object.hasOwn(j,'periods12'))check(validPlans12(j.periods12))
  if(Object.hasOwn(j,'alertsF4'))check(validAlertsF4(j.alertsF4))
  if(Object.hasOwn(j,'reviewF3'))check(validF3(j.reviewF3))
@@ -7653,7 +7674,7 @@ function look12(d){
  return {...v,months}
 }
 let desk12=null
-const modes12={year12:'Today',month12:'Today',food12:'Kitchen',diary12:'Journal'}
+const modes12={studio12:'Journal',year12:'Today',month12:'Today',food12:'Kitchen',diary12:'Journal'}
 function live12(){
  return admitted()&&!lockedF4&&desk12?.source===D&&desk12.owner===user&&desk12.mode===subB2&&modes12[subB2]===page&&visible(page)
 }
@@ -7676,8 +7697,8 @@ function navigate12(n){
  if(!live12())return
  const s=desk12
  if(s.week)return launch12('food12',shift(day,n*7),{week:true})
- const k=step12(s.mode==='year12'?day.slice(0,4):month(),n)
- if(validKey12(k))launch12(s.mode,first12(k),{book:s.book,query:s.query})
+ const k=step12(s.mode==='year12'||s.tab==='Yearbook'?day.slice(0,4):month(),n)
+ if(validKey12(k))launch12(s.mode,first12(k),{book:s.book,query:s.query,tab:s.tab,id:s.id,pos:s.pos})
 }
 function artwork12(mode){
  const book=mode==='diary12',food=mode==='food12'
@@ -7691,13 +7712,13 @@ function artwork12(mode){
 }
 function banner12(title,key,subtitle){
  return '<section class=banner12><div><div class=row>'+btn('‹ '+page,'go('+js(page)+')','on')+'<small>'+esc(subtitle)+'</small></div><h1>'+esc(title)+'</h1><div class=row>'+
- btn('‹ Previous','navigate12(-1)')+'<b>'+esc(label12(key))+'</b>'+btn('Next ›','navigate12(1)')+'</div><label class=datePicker12>Jump to date<input type=date value="'+day+'" min="1000-01-01" max="9998-12-31" onchange="if(this.validity.valid&&this.value)launch12(subB2,this.value,{week:desk12.week,book:desk12.book,jump:true})"></label></div><div aria-hidden=true>'+artwork12(subB2)+'</div></section>'
+ btn('‹ Previous','navigate12(-1)')+'<b>'+esc(label12(key))+'</b>'+btn('Next ›','navigate12(1)')+'</div><label class=datePicker12>Jump to date<input type=date value="'+day+'" min="1000-01-01" max="9998-12-31" onchange="if(this.validity.valid&&this.value)launch12(subB2,this.value,{week:desk12.week,book:desk12.book,jump:true,tab:desk12.tab,id:desk12.id,pos:desk12.pos})"></label></div><div aria-hidden=true>'+artwork12(subB2)+'</div></section>'
 }
 function start12(){
  const p=plan12(month()),saved=!!D.periods12?.[month()]
  return '<div class="row launch12">'+btn('Year setup','launch12("year12")','on')+btn(saved?'Month plan':'Month setup','launch12("month12")','on')+
  (visible('Kitchen')?btn('Meal planner','launch12("food12")'):'')+(visible('Journal')?btn('Diary','launch12("diary12")'):'')+
- (p.focus?'<b>'+esc(p.focus.slice(0,85))+'</b>':'')+'</div>'
+ studioLink12()+(p.focus?'<b>'+esc(p.focus.slice(0,85))+'</b>':'')+'</div>'
 }
 function progress12(k,p){
  const a=first12(k),b=shift(first12(step12(k,1)),-1)
@@ -7915,7 +7936,7 @@ function diary12(){
  const title=s.book?'My journal':'Dear diary'
  return '<div class=desk12>'+banner12(title,k,'My journal · '+n+' entries')+
  '<div class=row>'+btn('Diary','turn12(desk12.offset,false)',s.book?'on':'primary')+btn('Book view','turn12(desk12.offset,true)',s.book?'primary':'on')+
- btn('Write an entry','edit("Journal",-1,{Date:day})','on')+(visible('Memories')?btn('Scrapbook','go("Memories");openE2()'):'')+'</div>'+
+ studioLink12()+btn('Write an entry','edit("Journal",-1,{Date:day})','on')+(visible('Memories')?btn('Scrapbook','go("Memories");openE2()'):'')+'</div>'+
  '<form class="row finder12" onsubmit="event.preventDefault();desk12.query=this.elements.q.value;turn12(0,desk12.book)"><input name=q aria-label="Search this month" placeholder="Search this chapter" value="'+esc(s.query)+'" maxlength=120><button type=submit class=on>Find</button>'+(s.query?btn('Clear','desk12.query=\'\';turn12(0,desk12.book)'):'')+'</form>'+
  '<div id=spread12 class="reader12 '+(s.book?'bound12':'')+'">'+(n?
  '<div class=row>'+(start?btn('‹ Earlier','turn12('+Math.max(0,start-size)+','+s.book+')'):'')+'<label class=jump12><select aria-label="Go to entry" onchange="turn12(+this.value,desk12.book)">'+pages.map((r,i)=>'<option value="'+i+'" '+(i===start?'selected':'')+'>'+esc(r.Date.slice(8)+' · '+r.Title)+'</option>').join('')+'</select></label>'+(start+size<n?btn('Later ›','turn12('+(start+size)+','+s.book+')'):'')+'</div>'+
@@ -7923,7 +7944,218 @@ function diary12(){
  '<article><h2>'+(s.query?'No matching pages':'A new chapter')+'</h2><p>'+(s.query?'Try a different word or clear the search.':'Write the first entry for this month.')+'</p></article>')+'</div></div>'
 }
 
+// 12F–I. Only stable entry references, never copies of source photos.
+const subjects12=['Journal','Memories','Travel','Kitchen','Reading','Home','Garden','Hobbies','Vision board']
+const presets12=['Custom','Gratitude','Travel diary','Home transformation','Food journal','Reading journal','Creative ideas','Plant diary','Future letters','Pets','Family memories','Manifestation','Monthly scrapbook']
+const textures12=['Lined','Dotted','Grid','Kraft','Linen','Plain'],faces12=['Handwritten','Classic','Decorative','Modern']
+const trims12=['Polaroid','Torn paper','Washi','Stamp','Sticky note','Floral','Simple']
+const blankLeaf12=()=>({title:'',date:day,notes:'',mark:false,divider:false,items:[],ink:[]})
+const newBook12=()=>({id:crypto.randomUUID(),title:'',colour:'#944d64',paper:'#fff7eb',texture:'Lined',face:'Handwritten',layout:'Writing',symbol:'❀',private:true,pages:[]})
+const symbols12=['❀','✈','☕','☾','✧','♡','🌿','🌷','📚','🐾','💌','🏡']
+function validStudio12(a){
+ const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.split(' ').length&&keys.split(' ').every(k=>Object.hasOwn(v,k))
+ const str=(x,n)=>typeof x==='string'&&x.length<=n,col=x=>str(x,7)&&/^#[\da-f]{6}$/i.test(x)
+ const arr=(x,n,f)=>Array.isArray(x)&&x.length<=n&&x.every(f),num=(v,l,h)=>Number.isInteger(v)&&v>=l&&v<=h
+ const stroke=s=>exact(s,'c points')&&col(s.c)&&arr(s.points,1200,p=>Array.isArray(p)&&p.length===2&&p.every(x=>num(x,0,1000)))
+ const item=i=>exact(i,'ref pic text trim x y size tilt')&&(!i.ref?i.ref===''&&i.pic==='':stable11(i.ref)&&(i.pic===''||i.pic==='original'||stable11(i.pic)))&&str(i.text,200)&&trims12.includes(i.trim)&&num(i.x,0,100)&&num(i.y,0,100)&&num(i.size,15,95)&&num(i.tilt,-45,45)
+ const leaf=p=>exact(p,'title date notes mark divider items ink')&&str(p.title,100)&&dayA2(p.date)&&str(p.notes,12000)&&typeof p.mark==='boolean'&&typeof p.divider==='boolean'&&arr(p.items,40,item)&&arr(p.ink,180,stroke)
+ const book=b=>exact(b,'id title colour paper texture face layout symbol private pages')&&stable11(b.id)&&str(b.title,100)&&col(b.colour)&&col(b.paper)&&textures12.includes(b.texture)&&faces12.includes(b.face)&&['Writing','Collage'].includes(b.layout)&&symbols12.includes(b.symbol)&&typeof b.private==='boolean'&&arr(b.pages,500,leaf)
+ const edition=e=>exact(e,'title notes skip')&&str(e.title,100)&&str(e.notes,12000)&&arr(e.skip,20000,stable11)
+ return exact(a,'books editions')&&arr(a.books,150,book)&&new Set(a.books.map(b=>b.id)).size===a.books.length&&a.editions&&typeof a.editions==='object'&&!Array.isArray(a.editions)&&Object.entries(a.editions).every(([k,e])=>validKey12(k)&&edition(e))
+}
+const shelf12=()=>D.studio12||{books:[],editions:{}}
+const library12=()=>shelf12().books.find(b=>b.id===desk12.id)
+const leafNow12=()=>library12()?.pages[desk12.pos]
+const storyRows12=(k='')=>D.rows.filter(r=>subjects12.includes(r.type)&&visible(r.type)&&r.Date?.startsWith(k)).sort((a,b)=>a.Date.localeCompare(b.Date))
+const studioOn12=()=>live12()&&subB2==='studio12'
+function changeStudio12(edit,next={}){
+ if(!studioOn12())return
+ const a=structuredClone(shelf12()),b=a.books.find(x=>x.id===desk12.id)
+ edit(a,b,b?.pages[desk12.pos])
+ if(!validStudio12(a))return alert('This collection is full or a field is invalid. Try another page or a shorter entry.')
+ D.studio12=a;Object.assign(desk12,{pen:false},next);draftChangedA3=false;box.close();save()
+}
+function browse12(tab='Notebooks',id='',pos=0){
+ if(!studioOn12())return
+ Object.assign(desk12,{tab,id,pos,pen:false,selected:-1,review:false});render();scrollTo(0,0)
+}
+function formStudio12(title,fields,commit){
+ const state=desk12,record=library12(),pos=state.pos
+ modal(title,'<form id=bind12>'+fields+'<button class=primary>Save changes</button></form>')
+ $('bind12').onsubmit=e=>{
+ e.preventDefault()
+ if(!studioOn12()||desk12!==state||library12()!==record||pos!==state.pos)return
+ commit(Object.fromEntries(new FormData(e.target)))
+ }
+}
+const textStudio12=(k,label,v,n=100)=>'<label>'+label+(n>200?'<textarea rows=6 maxlength="'+n+'" name="'+k+'">'+esc(v)+'</textarea>':'<input name="'+k+'" maxlength="'+n+'" value="'+esc(v)+'" '+(k==='title'?'required':'')+'>')+'</label>'
+const selectStudio12=(k,label,opts,v)=>'<label>'+label+'<select name="'+k+'">'+optionsE2(opts,v)+'</select></label>'
+const tickStudio12=(k,label,on)=>'<label><input type=checkbox name="'+k+'" '+(on?'checked':'')+'> '+label+'</label>'
+function coverForm12(create=false){
+ const b=create?newBook12():library12()
+ formStudio12(create?'New notebook':'Edit cover',
+ (create?selectStudio12('kind','Start with',presets12,'Custom'):'')+textStudio12('title','Notebook name',b.title)+
+ '<div class=inputs12>'+selectStudio12('symbol','Emblem',symbols12,b.symbol)+selectStudio12('layout','Layout', ['Writing','Collage'],b.layout)+selectStudio12('texture','Paper',textures12,b.texture)+selectStudio12('face','Lettering',faces12,b.face)+
+ '<label>Cover<input type=color name=colour value="'+b.colour+'"></label><label>Page colour<input type=color name=paper value="'+b.paper+'"></label></div>'+
+ tickStudio12('private','Keep pages out of magazines and yearbooks',b.private)+'<p>Only your account can open this notebook. Linked originals have their own place in highlights.</p>',v=>{
+ delete v.kind;v.private=!!v.private
+ changeStudio12((a,old)=>{if(create)a.books.push({...b,...v});else Object.assign(old,v)},{id:b.id,pos:create?0:desk12.pos,tab:'Notebooks'})
+ })
+ if(create)$('bind12').elements.kind.onchange=e=>{
+ const f=e.target.form.elements,i=presets12.indexOf(e.target.value)
+ f.title.value=i===12?label12(month())+' scrapbook':i?presets12[i]:''
+ f.layout.value=[2,3,6,9,10,11,12].includes(i)?'Collage':'Writing'
+ f.symbol.value=symbols12[[0,5,1,11,2,8,4,6,10,9,7,3,0][i]]
+ f.texture.value=textures12[[0,3,2,4,0,1,2,0,1,4,5,3,4][i]]
+ f.colour.value=['#944d64','#43695a','#465883','#966346'][i%4]
+ }
+}
+function pageForm12(create=false){
+ const p=create?blankLeaf12():leafNow12()
+ formStudio12(create?'New page':'Edit page',textStudio12('title','Heading',p.title)+'<label>Date<input name=date type=date required value="'+p.date+'"></label>'+textStudio12('notes','Write here',p.notes,12000)+tickStudio12('divider','Chapter divider',p.divider)+tickStudio12('mark','Bookmark',p.mark),v=>{
+ v.divider=!!v.divider;v.mark=!!v.mark
+ changeStudio12((a,b,old)=>{if(create)b.pages.push({...p,...v});else Object.assign(old,v)},{pos:create?library12().pages.length:desk12.pos,selected:-1})
+ })
+}
+function pieceForm12(editing=false){
+ const i=desk12.selected,p=leafNow12(),t=editing?p.items[i]:{text:'',trim:'Polaroid',x:35+p.items.length%4*10,y:30+p.items.length%5*10,size:40,tilt:-4,ref:'',pic:''}
+ const choices=storyRows12().reverse().filter(r=>r._uid).flatMap(r=>{
+ const pics=picturesE2(r)
+ return (pics.length?pics:[{id:''}]).map((f,n)=>({ref:r._uid,pic:f.id,label:r.Date+' · '+r.type+' · '+r.Title+(pics.length?' · photo '+(n+1):'')}))
+ })
+ if(t.ref&&!choices.some(c=>c.ref===t.ref&&c.pic===t.pic))choices.push({ref:t.ref,pic:t.pic,label:'Unavailable entry'})
+ formStudio12('Collage piece','<label>Link an entry or photo<select name=src><option value="">Text or sticker only</option>'+choices.map((o,n)=>'<option value="'+n+'" '+(t.ref===o.ref&&t.pic===o.pic?'selected':'')+'>'+esc(o.label)+'</option>').join('')+'</select></label>'+
+ textStudio12('text','Caption, sticky note or sticker',t.text,200)+'<div class=row>'+symbols12.map(s=>btn(s,'$("bind12").elements.text.value+=this.textContent;markDraftA3()')).join('')+'</div>'+selectStudio12('trim','Frame',trims12,t.trim)+
+ [['x','Across',0,100],['y','Down',0,100],['size','Width',15,95],['tilt','Rotation',-45,45]].map(([k,l,min,max])=>'<label>'+l+'<input type=range name="'+k+'" min="'+min+'" max="'+max+'" value="'+t[k]+'"></label>').join(''),v=>{
+ const {ref='',pic=''}=choices[v.src]||{}
+ if(!ref&&!v.text.trim())return alert('Choose an entry or add a caption.')
+ changeStudio12((a,b,x)=>{x.items[editing?i:x.items.length]={ref,pic,text:v.text,trim:v.trim,x:+v.x,y:+v.y,size:+v.size,tilt:+v.tilt}},{selected:editing?i:p.items.length})
+ })
+}
+function movePiece12(e,i){
+ if(!studioOn12()||desk12.pen||!e.isPrimary||e.button!==0)return
+ const el=e.currentTarget,rect=el.parentNode.getBoundingClientRect(),p=leafNow12(),t=p.items[i]
+ let x=t.x,y=t.y
+ el.setPointerCapture(e.pointerId)
+ el.onpointermove=v=>{
+ x=Math.max(0,Math.min(100,Math.round(t.x+(v.clientX-e.clientX)*100/rect.width)))
+ y=Math.max(0,Math.min(100,Math.round(t.y+(v.clientY-e.clientY)*100/rect.height)))
+ el.style.left=x+'%';el.style.top=y+'%'
+ }
+ el.onpointercancel=()=>render()
+ el.onpointerup=()=>{
+ el.onpointermove=el.onpointerup=null
+ if(studioOn12()&&p===leafNow12()&&(x!==t.x||y!==t.y))changeStudio12((a,b,q)=>Object.assign(q.items[i],{x,y}),{selected:i})
+ }
+}
+function pen12(e){
+ if(!studioOn12()||!desk12.pen||!e.isPrimary||e.button!==0)return
+ const svg=e.currentTarget,r=svg.getBoundingClientRect(),p=leafNow12(),s={c:desk12.tint||'#64364f',points:[]}
+ svg.setPointerCapture(e.pointerId)
+ const point=(x,n)=>Math.max(0,Math.min(1000,Math.round(1000*x/n)))
+ svg.onpointermove=v=>{
+ if(s.points.length>=1200)return
+ s.points.push([point(v.clientX-r.left,r.width),point(v.clientY-r.top,r.height)])
+ svg.lastElementChild.setAttribute('points',s.points.join(' '))
+ }
+ svg.onpointermove(e)
+ svg.onpointercancel=()=>render()
+ svg.onpointerup=v=>{
+ svg.onpointermove(v);svg.onpointermove=svg.onpointerup=null
+ if(studioOn12()&&leafNow12()===p)changeStudio12((a,b,q)=>q.ink.push(s),{pen:true})
+ }
+}
+function paperStudio12(b,p,refs,active=false){
+ const pen=active&&desk12.pen
+ const f=['"Bradley Hand",cursive','Georgia,serif','"Palatino Linotype",fantasy','system-ui'][faces12.indexOf(b.face)]
+ const stage='<div class="stage12 '+(pen?'drawing12':'')+'">'+p.items.map((t,i)=>{
+ const r=refs.get(t.ref),pic=r&&picturesE2(r).find(x=>x.id===t.pic)
+ const tag=active?'button':'div'
+ return '<'+tag+' class="piece12 trim'+trims12.indexOf(t.trim)+(active&&desk12.selected===i?' picked12':'')+'" style="left:'+t.x+'%;top:'+t.y+'%;width:'+t.size+'%;transform:translate(-50%,-50%) rotate('+t.tilt+'deg)" '+(active?'onpointerdown="movePiece12(event,'+i+')" onclick="desk12.selected='+i+';render()"':'')+'>'+(pic?'<img draggable=false src="'+esc(pic.src)+'" alt="'+esc(pic.alt)+'">':'')+esc(t.text||(r?.Title||'Unavailable entry'))+'</'+tag+'>'
+ }).join('')+'<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" onpointerdown="pen12(event)">'+[...p.ink,{c:pen?desk12.tint||'#64364f':'#64364f',points:[]}].map(s=>'<polyline points="'+s.points.join(' ')+'" fill="none" stroke="'+s.c+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>').join('')+'</svg></div>'
+ return '<section class="folio12 stock'+textures12.indexOf(b.texture)+(p.divider?' divide12':'')+'" style="--stock:'+b.paper+';--cover:'+b.colour+';font-family:'+esc(f)+'"><small>'+esc(p.date)+(p.mark?' · ⚑':'')+' · '+esc(b.title)+'</small><h2>'+esc(p.title)+'</h2>'+(active||p.items.length||p.ink.length||b.layout==='Collage'?stage:'')+'<p>'+esc(p.notes)+'</p></section>'
+}
+function coverStudio12(b){
+ return '<div class=jacket12 style="--cover:'+b.colour+'"><span>'+b.symbol+'</span><strong>'+esc(b.title)+'</strong><small>'+b.pages.length+' pages · '+b.layout+'</small></div>'
+}
+function removeStudio12(whole){
+ if(!confirm(whole?'Delete this notebook and all its pages? Linked originals will stay.':'Delete this page? Linked originals will stay.'))return
+ changeStudio12((a,b)=>{if(whole)a.books.splice(a.books.indexOf(b),1);else b.pages.splice(desk12.pos,1)},{pos:0,id:whole?'':desk12.id,selected:-1})
+}
+function printControls12(){
+ return '<div class="row controls12">'+btn('Print / Save PDF','window.print()','primary')+btn('Close preview','desk12.review=false;render()')+'<small>Choose Save as PDF in the print dialog. Turn on backgrounds and turn off browser headers for a keepsake. Files you save are outside your journal.</small></div>'
+}
+const preview12=()=>btn('Print preview','desk12.review=true;desk12.pen=false;render();scrollTo(0,0)','on')
+function notebook12(refs){
+ const s=desk12,b=library12()
+ if(!b)return '<div class=row>'+btn('New notebook','coverForm12(true)','primary')+'<p>Choose a theme or create your own. Collections continue across months.</p></div><div class="inputs12 shelf12">'+shelf12().books.map(x=>btn(coverStudio12(x),'browse12("Notebooks",'+js(x.id)+')')).join('')+'</div>'
+ if(s.review)return printControls12()+'<div class=print12>'+coverStudio12(b)+b.pages.map(p=>paperStudio12(b,p,refs)).join('')+'</div>'
+ const p=leafNow12(),i=s.selected,t=p?.items[i]
+ return '<div class=row>'+btn('‹ All notebooks','browse12()')+btn('Edit cover','coverForm12()')+btn('New page','pageForm12(true)','primary')+preview12()+'</div>'+
+ (!p?coverStudio12(b):'<label>Contents<select onchange="browse12(\'Notebooks\',desk12.id,+this.value)">'+b.pages.map((a,n)=>'<option value="'+n+'" '+(p===a?'selected':'')+'>'+(a.mark?'⚑ ':'')+(n+1)+' · '+esc(a.title)+'</option>').join('')+'</select></label>'+
+ '<div class=row>'+btn('Edit page','pageForm12()')+btn(p.mark?'Unbookmark':'Bookmark','changeStudio12((a,b,p)=>p.mark=!p.mark)')+
+ btn('Add piece','pieceForm12()','on')+btn(s.pen?'Finish drawing':'Draw','desk12.pen=!desk12.pen;render()','on')+
+ (s.pen?'<input aria-label="Ink colour" style="width:50px;height:42px" type=color value="'+(s.tint||'#64364f')+'" onchange="desk12.tint=this.value;render()">':'')+
+ (p.ink.length?btn('Undo stroke','changeStudio12((a,b,p)=>p.ink.pop(),{pen:desk12.pen})'):'')+'</div>'+
+ (p.items.length?'<div class=row><label>Layer<select onchange="desk12.selected=+this.value;render()"><option value=-1>Choose a piece</option>'+p.items.map((v,n)=>'<option value="'+n+'" '+(n===i?'selected':'')+'>'+(n+1)+' · '+esc((v.text||refs.get(v.ref)?.Title||'Unavailable').slice(0,24))+'</option>').join('')+'</select></label>'+(t?btn('Edit piece','pieceForm12(true)')+btn('Bring forward','changeStudio12((a,b,p)=>p.items.push(p.items.splice('+i+',1)[0]),{selected:'+(p.items.length-1)+'})')+btn('Remove piece','changeStudio12((a,b,p)=>p.items.splice('+i+',1),{selected:-1})'):'')+'</div>':'')+
+ '<small>'+(s.pen?'Draw directly on the page. Finish drawing to move pieces.':'Drag pieces or use Edit piece to adjust placement. Add photos to an entry first.')+'</small>'+paperStudio12(b,p,refs,true)+
+ '<div class=row>'+(s.pos?btn('‹ Previous page','browse12("Notebooks",desk12.id,desk12.pos-1)'):'')+(s.pos+1<b.pages.length?btn('Next page ›','browse12("Notebooks",desk12.id,desk12.pos+1)'):'')+btn('Delete page','removeStudio12(false)')+'</div>')+
+ '<details><summary>Notebook settings</summary><p>'+(b.private?'Excluded from editions':'Included in editions by page date')+'</p>'+btn('Delete notebook','removeStudio12(true)')+'</details>'
+}
+const highlight12=r=>['Journal','Memories','Travel'].includes(r.type)||picturesE2(r).length>0
+const editionData12=k=>shelf12().editions[k]||{title:label12(k),notes:'',skip:[]}
+function curate12(k){
+ const e=editionData12(k),list=storyRows12(k).filter(highlight12)
+ formStudio12('Curate '+label12(k),textStudio12('title','Cover title',e.title)+textStudio12('notes','Looking back · highlights and lessons',e.notes,12000)+
+ '<p>Include these original entries in this edition. Notebook pages use the privacy setting on each cover.</p>'+list.map(r=>tickStudio12(r._uid,esc(r.Date+' · '+r.Title),!e.skip.includes(r._uid))).join(''),v=>{
+ changeStudio12(a=>a.editions[k]={title:v.title,notes:v.notes,skip:list.filter(r=>!v[r._uid]).map(r=>r._uid)})
+ })
+}
+function vignette12(r,full=false){
+ const images=picturesE2(r)
+ return '<article class=story12>'+images.map(f=>'<img src="'+esc(f.src)+'" alt="'+esc(f.alt||r.Title)+'">').join('')+
+ '<small>'+esc(r.Date+' · '+r.type)+(r.Mood&&r.Mood!=='Unspecified'?' · '+esc(r.Mood):'')+'</small><h3>'+esc(r.Title)+'</h3>'+(full?'<p>'+esc(r.Notes)+'</p>'+(r.Gratitude?'<p>Grateful for '+esc(r.Gratitude)+'</p>':''):'')+
+ (desk12.review?'':'<div class=controls12>'+btn('Open original','edit('+js(r.type)+','+D.rows.indexOf(r)+')')+'</div>')+'</article>'
+}
+function edition12(k,list,refs){
+ const e=editionData12(k),year=k.length===4,skip=new Set(e.skip)
+ const rows=list.filter(r=>highlight12(r)&&!skip.has(r._uid))
+ const pages=shelf12().books.filter(b=>!b.private).flatMap(b=>b.pages.filter(p=>p.date.startsWith(k)).map(p=>({b,p})))
+ const chapters=year?range(12).map(i=>k+'-'+String(i+1).padStart(2,'0')):[k]
+ const sections=chapters.map(m=>{
+ const group=rows.filter(r=>r.Date.startsWith(m)),extra=pages.filter(x=>x.p.date.startsWith(m))
+ const reflection=year?shelf12().editions[m]?.notes:''
+ if(!group.length&&!extra.length&&!reflection)return ''
+ return '<section class=chapter12><h2>'+esc(label12(m))+'</h2>'+(reflection?'<p>'+esc(reflection)+'</p>':'')+'<div class=stories12>'+group.map(r=>vignette12(r,true)).join('')+'</div>'+extra.map(({b,p})=>paperStudio12(b,p,refs)).join('')+'</section>'
+ }).join('')
+ return (desk12.review?printControls12():'<div class=row>'+btn('Curate edition','curate12('+js(k)+')','primary')+preview12()+'<small>Includes journal, travel, memories, photo entries and opted-in pages. Yearbooks include monthly reflections. Curate original entries separately for each edition.</small></div>')+
+ '<div class=print12><div class=jacket12><small>'+esc(k)+' · '+(year?'YEARBOOK':'MONTHLY MAGAZINE')+'</small><span>❦</span><strong>'+esc(e.title)+'</strong><small>'+rows.length+' stories · '+rows.reduce((n,r)=>n+picturesE2(r).length,0)+' photos · '+pages.length+' notebook pages</small></div>'+
+ (e.notes?'<section class=letter12><h2>Looking back</h2><p>'+esc(e.notes)+'</p></section>':'')+(sections||'<p>Write an entry or add a memory to begin.</p>')+'</div>'
+}
+function studio12(){
+ const s=desk12,tab=s.tab||'Notebooks',k=tab==='Yearbook'?day.slice(0,4):month()
+ if(D.linkVersion!==1)return '<article><h2>Notebooks</h2><p>Link your entries before using them in collections.</p>'+btn('Review stable record links','upgrade11()')+'</article>'
+ const all=storyRows12(),refs=new Map(all.map(r=>[r._uid,r])),list=all.filter(r=>r.Date.startsWith(k))
+ let html=''
+ if(tab==='Notebooks')html=notebook12(refs)
+ else if(tab==='Yearbook'||tab==='Magazine')html=edition12(k,list,refs)
+ else if(tab==='Photo calendar'){
+ html='<div class=calStudio12>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(n=>'<small>'+n+'</small>').join('')+'<i></i>'.repeat(dt(first12(k)).getDay())+monthDays12(k).map(d=>{
+ const a=list.filter(r=>r.Date===d),pic=a.flatMap(picturesE2)[0],m=a.find(r=>r.Mood&&r.Mood!=='Unspecified')?.Mood
+ return btn(d.slice(-2)+(pic?'<img src="'+esc(pic.src)+'" alt="'+esc(pic.alt)+'">':'')+(m?'<small>'+esc(m)+'</small>':''),'launch12("studio12",'+js(d)+',{tab:"Photo calendar"})',day===d?'on':'')
+ }).join('')+'</div><h2>'+esc(fmt(day))+'</h2>'+btn('Open day','goDay12(day)')+list.filter(r=>r.Date===day).map(r=>vignette12(r,true)).join('')
+ }else html='<div class=stories12>'+(list.filter(r=>tab==='Gallery'?picturesE2(r).length:highlight12(r)).map(r=>vignette12(r,tab==='Timeline')).join('')||'<p>No stories yet for this month.</p>')+'</div>'
+ return '<div class="desk12 studio12">'+(s.review?'':banner12(tab,k,tab==='Notebooks'?'Creative studio · All dates':'From your journal')+
+ '<div class="row tabs12">'+['Notebooks','Photo calendar','Timeline','Gallery','Magazine','Yearbook'].map(t=>btn(t,'browse12('+js(t)+')',t===tab?'primary':'')).join('')+
+ '<div class=row>'+btn('Write an entry','edit("Journal")')+(visible('Memories')?btn('Add memory','edit("Memories")')+btn('Yearly scrapbook','go("Memories");openE2()'):'')+'</div>')+html+'</div>'
+}
+
+function studioLink12(){
+ return visible('Journal')?btn('Notebooks','launch12("studio12")','on')+btn('Magazine','launch12("studio12",day,{tab:"Magazine"})')+btn('Yearbook','launch12("studio12",day,{tab:"Yearbook"})'):''
+}
 function view(){
+ if(studioOn12())return studio12()
+
  if(live12())return subB2==='food12'?cooking12():subB2==='diary12'?diary12():period12()
  if(!admitted())return ""
  if(page==='Today'&&subB2==='closeF3'&&day<=now())return eveningF3()
@@ -7941,6 +8173,7 @@ function view(){
  subB2='' 
  if(page==='Today')return dashboard()
  let rs=rows(page).sort((a,b)=>b.Date.localeCompare(a.Date)),out='<div class=row><h1>'+esc(page)+'</h1><span class=push></span>'+(schema(page)?add(page):'')+'</div>'
+ if(['Journal','Memories'].includes(page))out+='<div class=row>'+studioLink12()+'</div>'
  if(page==='Journal')out+='<div class=row>'+btn('Diary','launch12("diary12")','on')+btn('Book view','launch12("diary12",day,{book:true})','primary')+'</div>'
  if(page==='Kitchen')out+='<div class=row>'+btn('Meal planner','launch12("food12")','primary')+btn('Weekly menu','launch12("food12",day,{week:true})','on')+'</div>'
  if(Object.hasOwn(booksE2,page))out+='<div class=row>'+btn(booksE2[page],'openE2()','primary')+'<small>Arrange photos and notes by year</small></div>'
