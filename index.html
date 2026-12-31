@@ -3203,7 +3203,7 @@ function previewShared11(role='editor'){
 }
 function drawShared11(){
  const b=boardG1
- showF4('shared',b.title,'<article class=pulse><h2>Fictional collaboration preview</h2><p>Real invitations are off. Use sample details only. Closing, switching roles or leaving this tab resets the example.</p><div class=row>'+['editor','commenter','viewer'].map(k=>btn(k,'previewShared11('+js(k)+')',b.role===k?'primary':'on')).join('')+'</div></article>'+listG1(b))
+ showF4('shared',b.title,'<article class=pulse><h2>Fictional collaboration preview</h2><p>Real invitations are off. Use sample details only. Closing, switching roles or leaving this tab resets the example.</p><div class=row>'+['editor','commenter','viewer'].map(k=>btn(k,'previewShared11('+js(k)+')',b.role===k?'primary':'on')).join('')+'</div></article><details><summary>Try the host allowance</summary><p>Four fictional members share two lists. Tara belongs to both. One more person can join.</p>'+placesG2({used:b.reserved?5:4,total:5})+btn(b.reserved?'Cancel sample invitation':'Reserve sample place','samplePlacesG2()','on')+'</details>'+listG1(b))
 }
 function sampleChange11(op,p){
  const b=boardG1
@@ -3223,7 +3223,7 @@ async function callG1(op,p,session){
  const {data,error}=await client.rpc('shared_tasks_g1',{op,p,expected_user:session.user.id})
  if(error||!data){
  const msg=error?.message
- throw Error(error?.code==='23505'?'Already recorded. Refresh the list or choose a different name.':msg==='Refresh the list before editing'?'Someone changed this task. Refresh and review the latest version.':msg==='List allowance reached'?'All five places are reserved. Cancel an invitation or remove a participant first.':msg==='Invitation unavailable'?'This invitation is no longer available.':'Shared access could not be verified. Check your connection, account and invitation.')
+ throw Error(error?.code==='23505'?'Already recorded. Refresh the list or choose a different name.':msg==='Refresh the list before editing'?'Someone changed this task. Refresh and review the latest version.':msg==='List allowance reached'?'All places are reserved. Review your invitations across all lists.':msg==='Invitation unavailable'?'This invitation is no longer available.':'Shared access could not be verified. Check your connection, account and invitation.')
  }
  return data
 }
@@ -3285,6 +3285,16 @@ async function writeG1(op,p){
 function confirmG1(op,p,question){
  if(confirm(question))return writeG1(op,p)
 }
+function placesG2(c){
+ if(!c)return ''
+ return '<article><h3>'+Number(c.used)+' of '+Number(c.total)+' places used</h3><progress max="'+Math.max(1,c.total)+'" value="'+Number(c.used)+'"></progress><p>Each person counts once across your lists, including pending invitations. Their last invitation or membership holds the place.</p>'+(c.used>=c.total?'<p>You can still invite someone already counted. To add a new person, cancel an invitation or remove access from all lists. Extra places are unavailable during review.</p>':'')+'</article>'
+}
+function samplePlacesG2(){
+ if(services11.sharing||boardG1?.id!=='example')return
+ boardG1.reserved=!boardG1.reserved
+ drawShared11()
+ panelF4.querySelector('details').open=true
+}
 function homeG1(data){
  const card=x=>'<article><small>'+esc(x.role.toUpperCase())+'</small><h2>'+esc(x.title)+'</h2><p>'+esc(x.owner)+'</p>'+btn('Open list','openG1('+js(x.id)+')','on')+'</article>'
  const own=data.lists.filter(x=>x.role==='host'),others=data.lists.filter(x=>x.role!=='host')
@@ -3293,7 +3303,7 @@ function homeG1(data){
  const p=js({board:x.board,grant:x.id})
  return '<article><small>FROM '+esc(x.owner)+'</small><h2>'+esc(x.title)+'</h2><p>'+esc(x.role)+' · '+esc(rolesG1[x.role])+'</p><p>Everyone on this list sees your name as '+esc(x.name)+'. Only the host sees your email. Comments and past activity stay after you leave.</p><p>Expires '+deadline(x.expires)+'</p>'+btn('Accept invitation','writeG1("accept",'+p+')','primary')+btn('Decline','confirmG1("decline",'+p+',"Decline this invitation?")')+'</article>'
  }).join('')+'</div><h2>Joined lists</h2><div class=grid>'+(others.map(card).join('')||'<article>No joined lists yet. Check that the host invited your verified sign-in address.</article>')+'</div>'+
- (data.host?'<h2>My shared list</h2><div class=grid>'+(own.map(card).join('')||'<article>Start with an empty list. Personal tasks are never copied here.<p>'+btn('Create shared list','createG1()','primary')+'</p></article>')+'</div>':'')+'</div>'
+ (data.host?'<h2>My shared lists</h2>'+placesG2(data.capacity)+btn('Create shared list','createG1()','primary')+'<div class=grid>'+own.map(card).join('')+'</div>':'')+'</div>'
 }
 function formG1(title,html,submit,action='Save'){
  modal(title,'<form id=formG1>'+(services11.sharing?'':'<p>Fictional preview · No changes are saved or sent.</p>')+html+'<p id=errorG1 role=status></p><button class=primary>'+esc(action)+'</button></form>')
@@ -3344,7 +3354,7 @@ function listG1(b){
  const pending=x.state==='pending',p=js({board:b.id,grant:x.id})
  return '<div class="row mline"><div class=grow><strong>'+esc(x.name)+'</strong> · '+esc(x.role)+(host?'<br>'+esc(x.email):'')+(pending?'<p>Pending · '+deadline(x.expires)+'</p>':'')+'</div>'+(host?(!pending?btn('Change role','roleG1('+i+')','on'):'')+btn(pending?'Cancel invitation':'Remove','confirmG1("'+(pending?'cancel':'remove')+'",'+p+',"End this person’s access to the list?")'):'')+'</div>'
  }).join('')
- return '<div class=sharedG1><div class=row>'+(services11.sharing?btn('‹ Shared with me','openG1()')+btn('Refresh','openG1('+js(b.id)+')','push'):btn('Reset sample','previewShared11('+js(b.role)+')','push'))+'</div><div class=summaryF4>'+vase(5)+'<div class=grow><small>'+(host?'YOUR SHARED LIST':esc(b.name)+' · '+esc(b.role.toUpperCase()))+'</small><h2>'+done+' of '+b.tasks.length+' complete</h2><progress max="'+Math.max(b.tasks.length,1)+'" value="'+done+'"></progress><p>'+rolesG1[b.role]+'</p>'+(write?btn('Add task','taskG1()','primary'):'')+'</div></div><div class=grid>'+(tasks||'<article>Nothing on this list yet.</article>')+'</div><article><h2>People'+(host?' · '+b.people.length+' of 5 places reserved':'')+'</h2><p>Host · Full control</p>'+people+(host?(b.people.length<5?btn('Invite someone','inviteG1()','on'):'<p>Cancel an invitation or remove a participant to free a place.</p>'):services11.sharing?btn('Leave list','confirmG1("leave",'+js({board:b.id})+',"Leave this list? Your contributions will remain.")'):btn('Exit preview','leaveF4()'))+'</article><details><summary>Recent task activity</summary>'+b.history.map(x=>'<p>'+esc(stamp(x.created))+' · '+esc(x.author)+' · '+esc(x.action)+' · '+esc(b.tasks.find(t=>t.id===x.task)?.title)+'</p>').join('')+'</details></div>'
+ return '<div class=sharedG1><div class=row>'+(services11.sharing?btn('‹ Shared with me','openG1()')+btn('Refresh','openG1('+js(b.id)+')','push'):btn('Reset sample','previewShared11('+js(b.role)+')','push'))+'</div><div class=summaryF4>'+vase(5)+'<div class=grow><small>'+(host?'YOUR SHARED LIST':esc(b.name)+' · '+esc(b.role.toUpperCase()))+'</small><h2>'+done+' of '+b.tasks.length+' complete</h2><progress max="'+Math.max(b.tasks.length,1)+'" value="'+done+'"></progress><p>'+rolesG1[b.role]+'</p>'+(write?btn('Add task','taskG1()','primary'):'')+'</div></div><div class=grid>'+(tasks||'<article>Nothing on this list yet.</article>')+'</div>'+(host?placesG2(b.capacity):'')+'<article><h2>People</h2><p>Host · Full control</p>'+people+(host?btn('Invite someone','inviteG1()','on'):services11.sharing?btn('Leave list','confirmG1("leave",'+js({board:b.id})+',"Leave this list? Your contributions will remain.")'):btn('Exit preview','leaveF4()'))+'</article><details><summary>Recent task activity</summary>'+b.history.map(x=>'<p>'+esc(stamp(x.created))+' · '+esc(x.author)+' · '+esc(x.action)+' · '+esc(b.tasks.find(t=>t.id===x.task)?.title)+'</p>').join('')+'</details></div>'
 }
 function leaveF4(){
  if(screenF4==='shared')resetG1()
