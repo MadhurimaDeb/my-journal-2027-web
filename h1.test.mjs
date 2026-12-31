@@ -183,7 +183,27 @@ async function journey(){
  check(app.querySelector('.leaf12')?.innerText.includes('Evening sketch'),'diary search')
  D=await unpackJournal(JSON.stringify(await packJournal(saved.journal)))
  check(waterGoal12(original)===10&&meals12().some(r=>r.Title==='Lemon poha'),'plan and meal restore')
- go('Today')
+ click('Notebooks');layout('shelf')
+ click('New notebook');layout('cover settings')
+ const bind=()=>$('bind12').elements
+ bind().kind.value='Travel diary';bind().kind.onchange({target:bind().kind})
+ click('Save changes');await settle();layout('notebook')
+ click('New page');bind().title.value='Quiet harbour';bind().notes.value='Blue sky';click('Save changes');await settle()
+ click('Bookmark');await settle();check(leafNow12().mark,'bookmark')
+ click('Add piece');layout('piece settings')
+ bind().text.value='Postcard';bind().src.value='0';bind().trim.value='Washi'
+ click('Save changes');await settle();check(!!leafNow12().items[0].ref,'linked piece')
+ click('Edit piece');bind().tilt.value=21;click('Save changes');await settle()
+ check(leafNow12().items[0].tilt===21,'position')
+ click('Draw');layout('drawing');click('Finish drawing')
+ click('Print preview');layout('notebook print');click('Close preview')
+ for(const name of ['Photo calendar','Gallery','Timeline','Magazine']){click(name);layout(name)}
+ check(!app.innerText.includes('Quiet harbour'),'private page excluded')
+ click('Curate edition');bind().notes.value='Late summer';click('Save changes');await settle()
+ click('Yearbook');layout('annual');check(app.innerText.includes('Late summer'),'reflection')
+ click('Print preview');layout('yearbook print')
+ D=await unpackJournal(JSON.stringify(await packJournal(saved.journal)))
+ check(D.studio12.books[0].pages[0].items[0].text==='Postcard','studio restore')
  results.writes=writes
  }catch(e){results.error=e.message+' '+String(e.stack).slice(0,180)}
  window.resultH1=results
@@ -247,7 +267,31 @@ async function chrome(){
  await load('')
  const result=await js('window.resultH1')
  assert.equal(result.width,width);assert(!result.error,result.error)
+ if(width===820){
+ await send('Emulation.setEmulatedMedia',{media:'print'})
+ assert(await js("!!document.querySelector('.print12')&&getComputedStyle($('head')).display==='none'&&[...document.querySelectorAll('.controls12')].every(e=>getComputedStyle(e).display==='none')"),'print isolation')
+ const pdf=await send('Page.printToPDF',{printBackground:true,pageRanges:'1-2'})
+ assert(pdf.data.startsWith('JVBER'),'PDF')
+ await send('Emulation.setEmulatedMedia',{media:'screen'})
+ }
  if(width===390){
+ await send('Emulation.setTouchEmulationEnabled',{enabled:true})
+ await js("launch12('studio12',day,{id:D.studio12.books[0].id,pos:0})")
+ const gesture=async selector=>{
+ const pt=await js("(()=>{let el=document.querySelector('"+selector+"');el.scrollIntoView({block:'center',behavior:'instant'});let r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()")
+ await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[pt]})
+ for(let n=1;n<=4;n++)await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:pt.x+n*9,y:pt.y+n*3}]})
+ await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+ await new Promise(r=>setTimeout(r,240))
+ }
+ await gesture('.piece12')
+ assert(await js("leafNow12().items[0].x>35"),'piece touch drag')
+ await js("desk12.pen=true;render()")
+ await gesture('.stage12 svg')
+ assert(await js("leafNow12().ink[0].points.length>2"),'freehand stroke')
+ await js("changeStudio12((a,b,p)=>p.ink.pop())")
+ assert(await js("!leafNow12().ink.length"),'undo ink')
+ console.log('Passed touch placement, drawing and undo')
  await load('?keyboard')
  await send('Emulation.setTouchEmulationEnabled',{enabled:true})
  await js("(()=>{const b=app.querySelector('[aria-label*=Collect]');b.scrollIntoView({block:'center',behavior:'instant'});return true})()")
