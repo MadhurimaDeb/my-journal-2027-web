@@ -2,7 +2,7 @@
 
 **H1 is next.** Twenty-five of 28 steps have review implementations. G1 through G3 passed isolated PostgreSQL and browser checks. Live collaboration is blocked pending a verified entitlement mapping and staging tests. Live session revocation, expiry and device verification remain open. E1 is pending Supabase integration. Before release verify live schema, security advisors, capacity, recovery retention and cross-account denial. Live cross-device appearance verification remains open. B4 remains in review for spoken English commands on desktop and a physical iPhone. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
 
-The developer preview on main includes the client through G1. Keep both flags in `services11` off while E1 and G1 await staging verification. Single-photo entry saves remain available. See the [preview notes](README.md) for developer access, constraints and rollback.
+The developer preview on main includes the client through G3. Keep both flags in `services11` off while E1 and G1 await staging verification. Single-photo entry saves remain available. See the [preview notes](README.md) for developer access, constraints and rollback.
 
 ## Navigation for every section
 
