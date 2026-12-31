@@ -447,6 +447,10 @@ body[data-shield]>*:not(#shieldF4){visibility:hidden!important;pointer-events:no
 .frameF4 .row:has(#memberQueryF4) .grow{flex:1 1 260px}
 @media(max-width:560px){.frameF4 .row:has(#memberQueryF4) .grow{flex-basis:100%}.frameF4 .summaryF4{padding:15px;gap:11px}.frameF4 .summaryF4 h2{font-size:23px}.frameF4 .summaryF4>div{min-width:0}.frameF4 .summaryF4 svg{width:19%}}
 .sharedG1{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.sharedG1 .grid{margin:0}.sharedG1 progress{width:100%}.sharedG1 article{overflow-wrap:anywhere}.sharedG1 article h3{font-size:23px;line-height:1.25}.sharedG1 .row button{max-width:100%;white-space:normal}.sharedG1 .grid article{border-top:4px solid var(--a)}.sharedG1 .mline .grow{min-width:min(165px,100%)}.sharedG1 details{margin-top:12px}.sharedG1 .summaryF4 small{color:var(--a);letter-spacing:1px}#formG1 label:first-letter{text-transform:uppercase}
+ .planChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:12px 0}
+.planChoices section{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.club .planChoices section h3{margin:0}
+.club .planChoices section button{margin:auto 0 0;white-space:normal}
 </style>
 <header id="head"></header><main id="app"></main><section hidden id="portalF4"></section><dialog id="box"></dialog><dialog id="shieldF4"></dialog>
 <script>
@@ -3629,13 +3633,30 @@ async function fetchOffer(){
  offer=r.data||{}
 }
 function plansCard(){
- return '<article class=club><span class=label>Membership</span><h2>Make this journal yours</h2><p>7-day trial · ₹199 monthly · ₹3,999 lifetime</p><p>The trial is optional. You can request either paid plan directly. All plans need approval. No automatic debit. One trial per Gmail identity, starting on approval.</p><div id=offerInfo>'+offerInfo()+'</div><p>'+draft('My Journal membership','Hi, I have a question about My Journal.','Contact the administrator')+' · '+feedback+'</p></article>'
+ return '<article class=club><span class=label>Membership</span><h2>Make this journal yours</h2><p>7-day trial · ₹199 monthly · ₹3,999 lifetime</p><p>The trial is optional. Sign in and open My membership · Inbox to choose a paid plan or ask about one. All plans need approval. No automatic debit. One trial per Gmail identity, starting on approval.</p><div id=offerInfo>'+offerInfo()+'</div><p>'+draft('My Journal membership','Hi, I have a question about My Journal.','Contact the administrator')+' · '+feedback+'</p></article>'
 }
 function offerInfo(){
  return offer.upi&&validPicture(offer.qr)?'<details><summary>View payment QR and UPI ID</summary>'+picture(offer.qr)+'<b>'+esc(offer.upi)+'</b><p>Verify the payee before paying. Sign in to submit your reference.</p></details>':'<small>UPI checkout is closed. Please wait before paying.</small>'
 }
 function feedbackDraft(k,email){
  return draft('My Journal · '+prices[k],'Hi,\n\nPlease review my '+prices[k]+' request for '+email+'.'+(k==='trial'?'':' I have paid via UPI. My reference is [enter reference]. I am attaching my payment screenshot.')+'\n\nThank you.',k==='trial'?'Request trial by email':'Email payment details')
+}
+function askPlan(plan){
+ if(!identity||lockedF4||screenF4!=='member'||!['monthly','lifetime'].includes(plan))return
+ compose('message')
+ const f=$('noteform')
+ f.elements.namedItem('subject').value='Plan enquiry · '+prices[plan]
+ f.elements.namedItem('body').value='Hello, I’m interested in the '+prices[plan]+' plan. Please let me know when checkout opens and how to apply. Thank you.'
+}
+function planChoices(m,active,paid){
+ if(active&&m.plan==='lifetime')return ''
+ const cards=['monthly','lifetime'].map(k=>{
+ const monthly=k==='monthly',renew=monthly&&active&&m.plan==='monthly'
+ const action=paid?jump(renew?'Renew monthly':monthly?'Choose monthly':'Choose lifetime','applyForm',k):jump(monthly?'Ask about monthly':'Ask about lifetime','askPlan',k)
+ return '<section><h3>'+prices[k]+'</h3><p>'+(monthly?'One month of access. Renew manually.':'One payment for lifetime access.')+'</p>'+action+'</section>'
+ })
+ if(profile.trial&&!active)cards.push('<section><h3>'+prices.trial+'</h3><p>Optional. Starts on approval.</p>'+jump('Request free trial','applyForm','trial')+'</section>')
+ return (paid?'<p>Choose a paid plan to see payment details and submit your reference for review.</p>':'<p><strong>Checkout is closed.</strong> Please wait before paying. Ask the admin about either plan below. Your message won’t start a trial or submit a payment request.</p>')+'<div class=planChoices>'+cards.join('')+'</div>'
 }
 async function membership(){
  if(!identity)return account()
@@ -3647,9 +3668,8 @@ async function membership(){
  let m=profile.member||{},orders=profile.orders||[],messages=profile.messages||[],pending=orders.find(o=>o.state==='pending'),paid=!!(offer.upi&&validPicture(offer.qr))
  const active=access==='approved'&&!m.paused&&(!m.ends||Date.parse(m.ends)>Date.now())
  showF4('member','My membership','<div class=club><div class=summaryF4>'+letterF4()+'<div><h2>'+esc(memberStateF4(m,active))+'</h2>'+esc(profile.email)+(active?'<p>No automatic renewal. Your entries stay with your account.</p>':'<p>The trial is optional. Paid access needs payment verification and approval.</p>')+btn('Refresh status','checkNow()','on')+'</div></div><article><h3>'+esc(prices[m.plan]||'Choose a plan')+'</h3><p>'+(m.plan?esc(memberStateF4(m,active))+' · '+deadline(m.ends):'No automatic debit. Approval required.')+'</p>'+
- (pending?'<p>Awaiting review · '+prices[pending.plan]+'</p>'+feedbackDraft(pending.plan,profile.email)+btn('Check approval','checkNow()'):
- (profile.trial&&!active?jump('Request free trial','applyForm','trial'):'')+
- (paid&&!(active&&m.plan==='lifetime')?jump(active?'Renew monthly · ₹199':'Monthly · ₹199','applyForm','monthly')+jump('Lifetime · ₹3,999','applyForm','lifetime'):paid?'':'<p>Checkout is closed. Please wait before paying.</p>'))+
+ (pending?'<p>Awaiting review · '+prices[pending.plan]+'</p><p>One request can be reviewed at a time. To change plans, use Message admin below.</p>'+feedbackDraft(pending.plan,profile.email)+btn('Check approval','checkNow()'):
+ planChoices(m,active,paid))+
  (active&&!m.cancelled?btn(m.plan==='trial'?'End trial':'Cancel plan','cancelMember()'):'')+'</article>'+
  '<h3>Inbox · '+messages.filter(x=>!x.from_member&&(!m.seen||x.created>m.seen)).length+' new</h3><div class=row><label>Show messages<select onchange="inboxF4(this.value)"><option>All</option><option>Unread</option><option>Sent</option></select></label>'+btn('Message admin','compose("message")','on')+btn('Mark all read','memberUpdate("seen",{})')+'</div><div id=messagesF4>'+ (messages.map(x=>notice(x,false)).join('')||'<p>No messages yet.</p>')+'</div>'+
  '<h3>Request and payment history</h3>'+orders.map(x=>orderCard(x,false)).join('')+
