@@ -1,4 +1,4 @@
--- G1 REVIEW ONLY. Replace the empty entitlement view with a trusted, live
+-- G1 + G2 REVIEW ONLY. Replace the empty entitlement view with a trusted, live
 -- membership projection before deployment. No journal or billing table writes.
 begin;
 create schema journal_g1;
@@ -17,7 +17,7 @@ create view journal_g1.eligible as
  and u.deleted_at is null and (u.banned_until is null or u.banned_until<=clock_timestamp());
 
 create table journal_g1.lists(
- id uuid primary key default gen_random_uuid(), host uuid not null unique,
+ id uuid primary key default gen_random_uuid(), host uuid not null,
  title text not null check(length(title) between 1 and 90), version bigint not null default 1
 );
 create table journal_g1.grants(
@@ -55,6 +55,39 @@ alter table journal_g1.notes enable row level security;
 alter table journal_g1.activity enable row level security;
 revoke all on all tables in schema journal_g1 from public,anon,authenticated;
 
+-- G2. Only trusted operators can configure capacity or record a verified pack.
+create index lists_by_host on journal_g1.lists(host);
+create table journal_g1.allowance(
+ host uuid primary key, included int not null default 5 check(included between 0 and 10000),
+ revision bigint not null default 0
+);
+create table journal_g1.packs(
+ reference text primary key check(reference=lower(trim(reference)) and length(reference) between 1 and 120),
+ host uuid not null references journal_g1.allowance,
+ places int not null default 5 check(places between 1 and 100),
+ status text not null default 'pending' check(status in ('pending','approved','declined'))
+);
+create index approved_packs on journal_g1.packs(host) where status='approved';
+alter table journal_g1.allowance enable row level security;
+alter table journal_g1.packs enable row level security;
+revoke all on journal_g1.allowance,journal_g1.packs from public,anon,authenticated;
+
+-- Resolve unbound invitations to verified identities once available.
+create function journal_g1.capacity(who uuid) returns jsonb
+language sql volatile set search_path='' as $$
+ with people as (
+   select distinct coalesce(g.recipient::text,u.id::text,g.email) person
+   from journal_g1.lists l join journal_g1.grants g on g.board=l.id
+   left join auth.users u on g.recipient is null and lower(trim(u.email))=g.email
+     and u.email_confirmed_at is not null and u.deleted_at is null
+   where l.host=who and (g.state='accepted' or (g.state='pending' and g.expires>clock_timestamp()))
+ )
+ select jsonb_build_object('used',(select count(*) from people),
+   'total',coalesce((select included from journal_g1.allowance where host=who),5)
+   + coalesce((select sum(places) from journal_g1.packs where host=who and status='approved'),0))
+$$;
+revoke all on function journal_g1.capacity(uuid) from public,anon,authenticated;
+
 create function journal_g1.dispatch(op text,expected_user uuid,p jsonb) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare
@@ -69,7 +102,7 @@ begin
  select * into member from journal_g1.eligible where uid=me;
  if not found then raise exception 'Access unavailable'; end if;
  if op='home' then
-  return jsonb_build_object('host',coalesce(member.is_host,false),'email',member.email,
+  return jsonb_build_object('capacity',case when member.is_host then journal_g1.capacity(me) end,'host',coalesce(member.is_host,false),'email',member.email,
    'lists',coalesce((select jsonb_agg(jsonb_build_object('id',l.id,'title',l.title,'role',
     case when l.host=me then 'host' else a.permission end,'owner',h.email) order by l.title)
     from journal_g1.lists l join journal_g1.eligible h on h.uid=l.host and h.is_host
@@ -84,6 +117,7 @@ begin
  end if;
  if op='create' then
   if member.is_host is not true then raise exception 'Hosting unavailable'; end if;
+  insert into journal_g1.allowance(host) values(me) on conflict do nothing;
   insert into journal_g1.lists(host,title) values(me,trim(p->>'title')) returning * into b;
   insert into journal_g1.activity(board,version,actor,author,action) values(b.id,1,me,'Host','create');
   return jsonb_build_object('id',b.id);
@@ -98,6 +132,13 @@ begin
   select * into mine from journal_g1.grants where board=b.id and recipient=me and state='accepted';
   perm:=mine.permission; label:=mine.nickname;
  end if;
+ -- Serialize reservations across boards. A real update also forces stale
+ -- repeatable-read transactions to retry instead of admitting two final seats.
+ if (op='invite' and perm='host') or op='accept' then
+  update journal_g1.allowance set revision=revision+1 where host=b.host;
+  if not found or not exists(select from journal_g1.eligible where uid=b.host and is_host)
+   then raise exception 'Access unavailable'; end if;
+ end if;
  if op in ('accept','decline') then
   select * into g from journal_g1.grants where board=b.id and id=(p->>'grant')::uuid
    and state='pending' and email=member.email and (recipient is null or recipient=me) and expires>clock_timestamp();
@@ -107,7 +148,7 @@ begin
  elsif perm is null then raise exception 'Access unavailable';
  elsif op='watch' then return jsonb_build_object('version',b.version,'role',perm);
  elsif op='read' then
-  return jsonb_build_object('id',b.id,'title',b.title,'version',b.version,'role',perm,'name',label,
+  return jsonb_build_object('capacity',case when perm='host' then journal_g1.capacity(me) end,'id',b.id,'title',b.title,'version',b.version,'role',perm,'name',label,
    'people',coalesce((select jsonb_agg(jsonb_build_object('id',a.id,'name',a.nickname,'role',a.permission,'state',a.state)
      || case when perm='host' then jsonb_build_object('email',a.email,'expires',a.expires) else '{}'::jsonb end order by a.nickname)
     from journal_g1.grants a where a.board=b.id and (a.state='accepted' or
@@ -124,9 +165,6 @@ begin
   if address is null or length(address)>254 or address !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'
    or address=member.email or lower(trim(p->>'name'))='host' then raise exception 'Invalid invitation'; end if;
   update journal_g1.grants set state='expired' where board=b.id and state='pending' and expires<=clock_timestamp();
-  -- Provisional single-list safeguard. G2 owns configurable cross-space capacity.
-  if (select count(*) from journal_g1.grants where board=b.id and state in ('pending','accepted'))>=5
-    then raise exception 'List allowance reached'; end if;
   select id into recipient_id from auth.users where lower(trim(email))=address and email_confirmed_at is not null and deleted_at is null;
   if recipient_id is not null and exists(select from journal_g1.grants where board=b.id and recipient=recipient_id and state='accepted')
     then raise exception 'Already invited'; end if;
@@ -164,6 +202,11 @@ begin
    if not found then raise exception 'Refresh the list before editing'; end if;
   end if;
  else raise exception 'Action unavailable'; end if;
+ -- Check the resulting unique set, rolling back the grant on overflow.
+ if op in ('invite','accept') then
+  if exists(select from jsonb_to_record(journal_g1.capacity(b.host)) as c(used bigint,total bigint)
+    where c.used>c.total) then raise exception 'List allowance reached'; end if;
+ end if;
  update journal_g1.lists set version=version+1 where id=b.id returning * into b;
  insert into journal_g1.activity(board,version,actor,author,action,task) values(b.id,b.version,me,label,event,tid);
  return jsonb_build_object('id',b.id,'version',b.version);
