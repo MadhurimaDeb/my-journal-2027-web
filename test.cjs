@@ -1346,6 +1346,32 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  document.body.dataset={};document.hidden=true;document.dispatch('visibilitychange')
  assert.equal(document.body.dataset.paused,'yes')
  document.hidden=false;document.dispatch('visibilitychange');assert.equal(document.body.dataset.paused,'no')
+{
+ const ink={...linenD3[0],id:'mix'+'a'.repeat(32),name:'Sunrise'}
+ const profile=profileDefaults()
+ profile.lookD3={...defaultsD3(),palettes:[ink]}
+ profile.months[1]=ink.id
+ const journal={...structuredClone(fresh),theme:ink.id,profile}
+ assert.deepEqual(await unpackJournal(js(await packJournal(journal,'fiction',1))),journal)
+ for(const bad of [{name:'Rose'},{id:'__proto__'},{accent:'url(test)'},{detail:''},{paper:'bad'},{extra:1}]){
+ assert(!validPaintsD3([{...ink,...bad}]))
+ }
+ assert(!validPaintsD3([ink,ink]))
+ assert.throws(()=>checkJournal({...journal,theme:'mix'+'b'.repeat(32)}))
+ const hues=['#000000','#ffffff','#ffaadd','#00ff00','#0000ff','#888888']
+ let total=0
+ for(const p of [...linenD3,...hues.flatMap(accent=>hues.flatMap(paper=>hues.map(detail=>({accent,paper,detail}))))]){
+ for(const dark of [true,false]){
+ const {colors:[a,b,paper],detail}=composeD3(p,dark)
+ for(const background of [b,paper,detail,dark?'#1d1922':'#ffffff']){
+ const l=luminanceD3(a),r=luminanceD3(background)
+ assert((Math.max(l,r)+.05)/(Math.min(l,r)+.05)>=4.5)
+ total++
+ }
+ }
+ }
+ console.log('Passed named palettes, references, archive round trip and '+total+' contrast pairs')
+}
  console.log('Passed D3 old profiles, backup and layout retention, safe fonts and colours, all palette variants, monthly overrides, seasons, weather fallback and visibility')
 }
 {

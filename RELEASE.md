@@ -1,4 +1,22 @@
-# My Journal 2027 · H3 release review
+# My Journal 2027 · Palette studio verification
+
+[Reviewed app revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/424340d1a4a2a0a1b0b9e1094fe12451bc140894) · [Palette guide](README.md#palette-studio)
+
+**Developer preview only.** The following checks extend the earlier H3 review.
+
+| Check | Result |
+|---|---|
+| Chrome at 320, 390, 844, 820, 1180 and 1440 px | Passed the complete fictional day, including phone and tablet landscape layouts, large dark layout, palette creation, editing, deletion, month override, backup readback and 23 simulated saves per run. |
+| Safari on iOS 26.2 simulators | iPhone 17 at 402 px and iPad A16 at 820 px passed the same walkthrough. |
+| Colour and backup tests | Passed 1,776 foreground and background checks for the new palette generator, invalid input rejection, references and archive round trip. This covers generated colours only. |
+| Recovery and access | Passed isolated PostgreSQL conflicts, lost replies, rollback, last-seat race and ownership plus membership fixtures. Chrome membership and recovery checks passed at five widths. |
+| Live read-only review | Confirmed journal row security, owner and restrictive membership policies, aggregate storage usage, project backup status, advisor reports and published checkout fields. Review findings privately with the owner before launch. |
+
+**Compatibility** — Older builds reject journals containing new palette references or a personal library. Preserve the new reader and validation when reverting visual changes. Use a forward fix and test custom and monthly palettes in staging before deployment. The historical H3 rollback below only applies to its named build and legacy fixture.
+
+**Remaining** — Physical devices, assistive technology, real speech and reminder delivery, hosted account isolation and recovery, approval and delivery workflows, provider backup coverage, advisor review and media capacity under realistic growth still need verification. Keep albums and sharing off.
+
+## Historical H3 release review
 
 **Decision — keep the developer preview live. Hold the general release.** All 28 [implementation steps](IMPLEMENTATION.md) have review material. Physical-device and hosted-service checks remain open. H3 adds documentation, a static comparison and a compatibility test. It makes no app, database, account or checkout changes.
 
@@ -35,7 +53,7 @@ These items are unverified on this build. Record the revision, environment, expe
 4. **Recovery and limits** — Test interrupted saves across two devices, private photo restore, export while paused, storage exhaustion and retention. Record actual account, snapshot and media growth, free capacity and delivery quotas. Verify failure preserves the last good copy. Avoid automatic paid upgrades.
 5. **Scope and approval** — Keep albums and sharing off until their separate hosted checks and entitlement mapping pass. Confirm deferred scope and obtain explicit approval for the release revision. After publication repeat guest, sign-in, save, restore and account boundary checks with test accounts.
 
-## Rolling back the Daily log client
+## Historical rollback for the pre-palette Daily log client
 
 For a regression in the tested client, preserve unsaved edits privately and verify a backup first. Confirm the deployed index still matches the candidate. If it has changed, review intervening changes before choosing a rollback. In a clean full clone use a separate review branch.
 
