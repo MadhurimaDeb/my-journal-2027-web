@@ -9,8 +9,13 @@
 | 12C | Monthly defaults, explicit copy, blank plans, pause controls and goals | Inheritance, independence, completed rituals and resumed schedules |
 | 12D | Meal calendar, source, recipes, shopping, prep and menu copies | Dated ingredient demand, move, reminder date and completion |
 | 12E | Diary and book reading views over journal entries | Search, rendering, page layout and editing shared records |
+| 12F | Collage editor, annotated pages, calendar, timeline and gallery | Source links, hidden data, placement, drawing and undo |
+| 12G | Private notebooks with themes, covers, bookmarks and dividers | Backup, reset and default exclusion |
+| 12H | Monthly magazine and annual chapters | Reflections and original entry selection |
+| 12I | Print layouts and browser PDF export | Print isolation and Chrome PDF rendering |
+| 12J | Mobile and desktop integration | Fictional journeys, touch and restore |
 
-See [the user guide](README.md) and [verification notes](RELEASE.md). The proposed additions from 12F onward are separate work.
+See [the user guide](README.md) and [verification notes](RELEASE.md).
 
 ## Phase 11 · Earlier review
 
