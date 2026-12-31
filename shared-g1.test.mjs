@@ -132,4 +132,51 @@ assert.equal(retained.tasks[0].assigned,null);assert.equal(retained.tasks[0].com
 await admin("select 1")
 assert.deepEqual((await db.query('select journal from public.journals')).rows,[{journal:{secret:'not in shared tasks'}}])
 console.log('Passed G1 expiry, cancellation, decline, leave, participant lapse, suspension, renewal, revocation and private data isolation')
+for(const bad of [{kind:'journal'},{kind:'health'},{kind:'expense'},{kind:'project',balance:10},{kind:'album',photo:'private'},{kind:'goal',amount:'20',currency:'INR'}]){
+ await deny('lifetime','create',{title:'Restricted',...bad})
+}
+const sibling=(await call('lifetime','create',{kind:'goal',title:'Hidden sibling'})).id
+for(const kind of ['project','tracker','event','goal','trip','album','expense']){
+ const title='Restricted '+kind
+ const {id:board}=await call('lifetime','create',{kind,title,date:'2027-04-11',...(kind==='expense'?{amount:'480',currency:'INR'}:{})})
+ const proposal={board,email:email('free'),role:'viewer',name:'Guest',version:1}
+ await deny('lifetime','invite',{...proposal,version:0})
+ await call('lifetime','invite',proposal)
+ const invitation=(await call('free','home')).pending.find(x=>x.board===board)
+ assert.equal(invitation.title,'Shared '+kind)
+ assert(!('amount' in invitation))
+ await deny('free','read',{board})
+ const grant={board,grant:invitation.id}
+ await call('free','accept',grant)
+ const read=()=>call('free','read',{board})
+ const item=await read()
+ assert.equal(item.kind,kind);assert.equal(item.title,title);assert.equal(item.tasks.length,1)
+ assert.equal(item.amount,kind==='expense'?'480':null)
+ assert(!JSON.stringify(item).includes('Hidden sibling'))
+ await deny('free','read',{board:sibling})
+ const task=item.tasks[0].id
+ const progress={board,task,status:'Done',version:1}
+ const comment={board,task,id:id(),body:'This item only'}
+ await deny('free','progress',progress);await deny('free','comment',comment)
+ await call('lifetime','role',{...grant,role:'commenter'})
+ await call('free','comment',comment)
+ await deny('free','progress',progress)
+ await call('lifetime','role',{...grant,role:'editor'})
+ await deny('free','invite',proposal)
+ await deny('free','add',{board,task:id(),title:'Sibling'})
+ await deny('free','edit',{...progress,title:'Overwrite'})
+ await deny('free','progress',{...progress,status:'Secret'})
+ await deny('free','comment',{...comment,id:id(),task:(await call('lifetime','read',{board:sibling})).tasks[0].id})
+ await call('free','progress',progress)
+ await deny('free','progress',{...progress,status:'Open'})
+ const updated=await read()
+ assert.equal(updated.tasks[0].comments[0].body,comment.body)
+ assert.equal(updated.tasks[0].title,'Done')
+ assert.equal(updated.history[0].action,'Done')
+ await call('lifetime','remove',grant)
+ await deny('free','watch',{board});await deny('free','read',{board})
+ await deny('free','progress',{...progress,status:'Open',version:2})
+ await deny('free','comment',{...comment,id:id()})
+}
+console.log('Passed G3 seven scopes, field limits, invitation privacy, role changes, conflicts, revocation and sibling isolation')
 }finally{await db.close()}
