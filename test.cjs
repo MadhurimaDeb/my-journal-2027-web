@@ -1791,7 +1791,8 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  D=structuredClone(fresh);D.rows=[makeRow('Journal','Personal note',now())]
  user=null;access='locked';identity={user:{id:'sample-free'}};page='Today';subB2=''
  const original=js(D)
- assert(!services11.sharing&&!services11.albums)
+ assert(services11.sharing&&services11.albums)
+ services11.sharing=false
  await openG1()
  assert(panelF4.innerHTML.includes('Fictional collaboration preview'))
  samplePlacesG2();assert(panelF4.innerHTML.includes('5 of 5 places used'))
@@ -1858,7 +1859,7 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  const pending=openG1('board')
  leaveF4();identity={user:{id:'different'}};release({data:sample});await pending
  assert(!screenF4&&!boardG1&&!panelF4.innerHTML)
- services11.sharing=false
+ services11.sharing=true
  console.log('Passed G1 free invitation, role changes, revocation, stale responses, escaped text and private backup isolation')
 }
 {
@@ -1902,6 +1903,16 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  assert.deepEqual(diaryPages12('2028-02','HELLO'),[j])
  assert(leaf12(j,0).includes('&lt;Morning&gt;'));assert(!leaf12(j,0).includes('<b>Hello'))
  assignNew11(D);assert.deepEqual(await unpackJournal(js(await packJournal(D))),D)
+ const plan13=arrange13('Meals first, then health and tasks. Hide money.',cards)
+ assert.deepEqual(plan13.order.slice(0,3),['Kitchen','Wellness','Tasks'])
+ assert.deepEqual(plan13.hidden,['Money'])
+ assert.deepEqual(arrange13('Show spending and routines',cards).shown,['Money','Rituals'])
+ assert(!arrange13('hello',cards).matched)
+ const pack13={ticket:crypto.randomUUID(),status:'pending',ref:'abc123',email:'<guest>',submitted:'2027-01-01'}
+ assert(packPanel13([pack13],true).includes('decide13('))
+ assert(!packPanel13([pack13],false).includes('decide13('))
+ assert(!packPanel13([pack13],true).includes('<guest>'))
+ assert(packPanel13([pack13],false).includes('Awaiting admin review'))
  const book=newBook12(),sheet=blankLeaf12()
  sheet.notes='<script>test';book.title='Letters';book.pages.push(sheet)
  sheet.items.push({text:'',ref:j._uid,pic:'original',x:50,y:50,size:32,tilt:0,trim:'Stamp'})
