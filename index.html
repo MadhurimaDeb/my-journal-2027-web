@@ -589,11 +589,23 @@ body[data-paint=yes] .week button:not(.on){background:var(--detailD3)}
  #app:has(.print12),.studio12:has(.print12),.print12{display:block!important;margin:0!important;width:100%!important;max-width:none!important;padding:0!important;overflow:visible!important}
  .print12 .jacket12{min-height:80vh;break-after:page}.print12 .folio12,.print12 .chapter12{break-before:page}.print12 .stage12,.print12 .story12{break-inside:avoid}.print12 .stories12{display:block}.print12 .story12{margin-block:20px}.print12 .picked12,.print12 .stage12{outline:0}
 }
+
+.arrange13,.pack13 article{background:linear-gradient(125deg,var(--b),var(--paper));border:1px solid #8883;padding:clamp(12px,3vw,24px);border-radius:20px;overflow-wrap:anywhere;margin:12px auto}
+.arrange13 textarea,.pack13 input{font-size:16px;width:100%;min-width:0}.pack13 img{display:block;max-width:min(240px,100%);margin:12px auto}.pack13 summary{padding:14px;background:var(--b);border-radius:14px;cursor:pointer}
+#photoView section{border:1px solid #8884;padding:12px;margin:14px auto;border-radius:18px}#photoView section img{display:block;max-height:250px;max-width:100%;border-radius:14px;margin:auto}
+#result13:not(:empty){margin:12px auto;padding:14px;background:var(--b);border-radius:14px;overflow-wrap:anywhere}
+@media(max-width:680px){
+.launch12.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-block:14px}
+.launch12.row b{grid-column:1/-1}.launch12.row button,.arrange13 button,.pack13 button,.sharedG1 button,#photoView button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:9px}
+.launch12.row button{border:1px solid #8883;font-size:14px;line-height:1.2}
+#photoView .row{gap:6px}#photoView button{flex:auto}
+#formG1 input,#pack13 input,#builder textarea{font-size:16px}
+}
 </style>
 <a class="skipH1" href="#app" onclick="event.preventDefault();document.getElementById('app').focus();window.scrollTo(0,0)">Skip to journal content</a><header id="head"></header><main id="app" tabindex="-1"></main><section hidden id="portalF4"></section><dialog id="box" aria-labelledby="titleH1"></dialog><dialog id="shieldF4" aria-labelledby="lockTitleH1"></dialog>
 <script>
 // Enable each service only after its server migration and access checks pass.
-const services11={albums:false,sharing:false}
+const services11={albums:true,sharing:true}
 const $=id=>document.getElementById(id),app=$('app'),box=$('box'),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),now=()=>localClock().date,dt=s=>new Date(s+'T12:00:00'),shift=(s,n)=>{let d=dt(s);d.setDate(d.getDate()+n);return iso(d)},fmt=(s,opt={weekday:'long',day:'numeric',month:'long',year:'numeric'})=>dt(s).toLocaleDateString(locales[D.profile?.language]||'en-GB',opt)
 let day=iso(new Date),page='Today',db,D={name:'',title:'My Journal',currency:'INR',theme:'Seasonal',hidden:[],custom:[],rows:[]}
@@ -1641,7 +1653,8 @@ function evolveE4(old,c,entries){
 }
 function trackerBuilder(i=-1,duplicate=false,draft=null){
  const old=D.custom[i],spec=old?trackerDefinition(old):draft||{title:'',fields:[]}
- modal(duplicate?'Duplicate structure':old?'Edit tracker':'Create tracker','<form id=builder>'+field('Name',spec.title+(duplicate?' copy':''),'text',true)+'<label>Description<textarea name=description maxlength=2000>'+esc(spec.description||'')+'</textarea></label><p>Title, date, notes and photos are included. Write one field per line.</p><details open><summary>Field examples</summary><p>Use text, number, date, status, checkbox, choice, link, repeat, formula or progress. Progress uses percentages.</p><pre>'+esc(readingE4.fields.map(formatE4).join('\n'))+'\nRemaining: formula: [Total pages] - [Pages read]</pre></details><label>Fields<textarea required name=spec rows=8 placeholder="Distance: number&#10;Renewal: date&#10;Stage: status">'+esc(spec.fields.map(formatE4).join('\n'))+'</textarea></label><small>Reorder lines or add fields. Changed formulas recalculate the entire history. Keep any choices already in use.</small><p role=status id=builderError></p><button class=primary>Save tracker</button></form>')
+ modal(duplicate?'Duplicate structure':old?'Edit tracker':'Create tracker','<form id=builder>'+field('Name',spec.title+(duplicate?' copy':''),'text',true)+'<label>Description<textarea name=description maxlength=2000>'+esc(spec.description||'')+'</textarea></label><p>Title, date, notes and photos are included. Write one field per line.</p><details open><summary>Field examples</summary><p>Use text, number, date, status, checkbox, choice, link, repeat, formula or progress. Progress uses percentages.</p><pre>'+esc(readingE4.fields.map(formatE4).join('\n'))+'\nRemaining: formula: [Total pages] - [Pages read]</pre></details><label>Fields<textarea required name=spec rows=8 placeholder="Distance: number&#10;Renewal: date&#10;Stage: status">'+esc(spec.fields.map(formatE4).join('\n'))+'</textarea></label>'+btn('Test formulas','formula13()','on')+'<div id=result13></div><small>Reorder lines or add fields. Changed formulas recalculate the entire history. Keep any choices already in use.</small><p role=status id=builderError></p><button class=primary>Save tracker</button></form>')
+ $('builder').elements.spec.oninput=()=>{$('result13').innerHTML=''}
  $('builder').onsubmit=e=>{
  e.preventDefault()
  try{
@@ -3498,9 +3511,91 @@ async function writeG1(op,p){
 function confirmG1(op,p,question){
  if(confirm(question))return writeG1(op,p)
 }
+// Pack approvals use the signed-in identity and the server's fixed price and place count.
+function packPanel13(orders,owner){
+ const pending=orders.some(o=>o.status==='pending')
+ const history=orders.map(o=>'<article><small>'+esc(stamp(o.submitted))+' · '+esc(o.status)+'</small><h3>'+esc(o.email)+'</h3><p>₹200 · 5 places · '+esc(o.ref)+'</p>'+
+ (owner&&o.status==='pending'?'<div class=row>'+btn('Verified · Approve','decide13('+js(o.ticket)+',"approved")','primary')+btn('Decline','decide13('+js(o.ticket)+',"declined")')+'</div>':'')+'</article>').join('')
+ return '<section class=pack13><p>Five people are included with monthly and lifetime plans. Each ₹200 pack adds five more places once approved. Your places carry over between paid plans. They pause when paid access ends and return on renewal. No automatic charges.</p>'+
+ (owner?'<p>Verify each ₹200 payment against the transaction reference in your UPI records before approving. Check for previous use, including memberships.</p>':
+ pending?'<strong>Awaiting admin review. Please don’t pay again.</strong>':
+ offer.upi&&validPicture(offer.qr)?'<details><summary>Add 5 places · ₹200 once</summary>'+picture(offer.qr)+'<p>UPI · <b>'+esc(offer.upi)+'</b></p><p>Verify the payee. Pay ₹200 outside the app, then submit your transaction reference. Never enter a PIN or OTP.</p><form id=pack13><label>Transaction reference<input required name=ref pattern="[A-Za-z0-9]{6,64}" maxlength=64 minlength=6 autocomplete=off></label><button class=primary>Submit for approval</button></form></details>':'<p>Checkout is closed. Please wait before paying.</p>')+
+ '<h3>Pack history</h3>'+(history||'<p>No requests yet.</p>')+'<p role=status id=packStatus13></p></section>'
+}
+let packContext13=null
+function activePack13(c){
+ return c&&c===packContext13&&c.session===identity&&c.screen===screenF4&&!lockedF4&&box.open&&$('packStatus13')===c.el&&c.el?.isConnected
+}
+async function packs13(){
+ if(!identity||!services11.sharing||lockedF4||!['owner','shared'].includes(screenF4)||!discardA3())return
+ const session=identity,screen=screenF4,owner=access==='owner',ticket={}
+ packContext13=ticket
+ try{
+ const data=await callG1('packs',{},session)
+ if(!owner&&!data.orders.some(o=>o.status==='pending'))await fetchOffer()
+ if(packContext13!==ticket||session!==identity||screen!==screenF4||lockedF4||box.open)return
+ modal(owner?'Review collaborator packs':'Collaborator places',packPanel13(data.orders,owner))
+ const c=packContext13={session,screen,owner,orders:data.orders,el:$('packStatus13')}
+ if($('pack13'))$('pack13').onsubmit=e=>{e.preventDefault();sendPack13(c,'buy_pack',{ref:e.target.elements.ref.value.trim()})}
+ }catch(e){if(session===identity&&screen===screenF4&&!lockedF4)alert(e.message)}
+}
+function decide13(ticket,decision){
+ const c=packContext13
+ if(!activePack13(c)||!c.owner||access!=='owner')return
+ const o=c.orders.find(x=>x.ticket===ticket&&x.status==='pending')
+ if(o&&confirm((decision==='approved'?'Confirm verified ₹200 and add 5 places for ':'Decline this request for ')+o.email+' · '+o.ref+'?'))sendPack13(c,'decide_pack',{ticket,decision})
+}
+async function sendPack13(c,op,p){
+ if(!activePack13(c)||c.busy)return
+ c.busy=true;c.el.textContent='Saving…'
+ try{
+ const r=await callG1(op,p,c.session)
+ if(!activePack13(c))return
+ draftChangedA3=false;box.close()
+ if(c.owner)await packs13()
+ else await openG1('','Your pack request is '+r.status+'. Check Collaborator places for updates.')
+ }catch(e){if(activePack13(c))c.el.textContent='Could not confirm this request. Reopen pack history before retrying. Check for a duplicate reference or contact the admin. Do not pay twice.'}
+ finally{c.busy=false}
+}
+// English phrases are parsed on this device. Only the settings form is changed.
+function arrange13(raw,order){
+ const words=raw.toLowerCase().replace(/[^a-z ]/g,' ').trim()
+ const names={Tasks:'tasks?|to do|todos?|planner',Rituals:'habits?|rituals?|routines?',Journal:'journals?|diary|reflection[s]?',Money:'finances?|budget|money|expenses?|spending',Wellness:'health|wellness|water|sleep',Kitchen:'food|meals?|cooking|kitchen'}
+ const priority=[],hidden=new Set(),shown=new Set()
+ const rx=new RegExp('\\b(hide|remove|without|show|include|first|then|last|'+Object.values(names).join('|')+')\\b','g')
+ let verb='',last=''
+ for(const [w] of words.matchAll(rx)){
+ const k=cards.find(t=>new RegExp('^(?:'+names[t]+')$').test(w))
+ if(!k){if(w==='last'&&priority.length)last=priority.at(-1);verb=w;continue}
+ if(['hide','remove','without'].includes(verb)){hidden.add(k);shown.delete(k);continue}
+ if(['include','show'].includes(verb)){shown.add(k);hidden.delete(k)}
+ if(!priority.includes(k))priority.push(k)
+ }
+ const list=[...new Set([...priority,...order])].filter(t=>t!==last)
+ if(last)list.push(last)
+ return {order:list,hidden:[...hidden],shown:[...shown],matched:priority.length+hidden.size}
+}
+function arrangeTools13(){
+ return '<section class=arrange13><h3>Describe your dashboard</h3><p>Put your priorities in order. Use “hide” or “show” to change section visibility. Tasks and rituals share one planner.</p><label>English request<textarea id=wish13 maxlength=350 rows=2 placeholder="Meals first, then health and tasks. Hide money."></textarea></label><div class=row>'+btn('Preview layout','try13()','on')+btn('Study day','try13("Tasks first, then habits, diary and health")')+btn('Home day','try13("Meals first, then money and routines")')+'</div><div id=preview13 role=status></div></section>'
+}
+function formula13(){
+ const f=$('builder'),out=$('result13')
+ try{
+ const specs=f.elements.spec.value.split('\n').filter(x=>x.trim()).map(fieldLineE4)
+ const engine=compileE4(specs.map(encodeE4).join('|')),nums=specs.filter(s=>s.type==='number')
+ if(!nums.length||!specs.some(computedE4))throw Error('Add a number field and a formula first.')
+ out.innerHTML=nums.map((x,i)=>'<label>'+esc(x.label)+'<input type=number step=any value="'+(i+1)+'"></label>').join('')+'<div role=status></div>'
+ out.oninput=()=>{
+ const values=engine.values(Object.fromEntries([...out.querySelectorAll('input')].map((x,i)=>[nums[i].label,x.value])))
+ out.querySelector('div').textContent=specs.filter(computedE4).map(s=>s.label+' = '+showE4(values.get(s.label),s)).join(' · ')
+ }
+ out.oninput()
+ }catch(e){out.textContent=e.message}
+}
+
 function placesG2(c){
  if(!c)return ''
- return '<article><h3>'+Number(c.used)+' of '+Number(c.total)+' places used</h3><progress max="'+Math.max(1,c.total)+'" value="'+Number(c.used)+'"></progress><p>Each person counts once across your lists, including pending invitations. Their last invitation or membership holds the place.</p>'+(c.used>=c.total?'<p>You can still invite someone already counted. To add a new person, cancel an invitation or remove access from all lists. Extra places are unavailable during review.</p>':'')+'</article>'
+ return '<article><h3>'+Number(c.used)+' of '+Number(c.total)+' places used</h3><progress max="'+Math.max(1,c.total)+'" value="'+Number(c.used)+'"></progress><p>Each person counts once across your lists, including pending invitations. Their last invitation or membership holds the place.</p>'+(c.used>=c.total?'<p>You can still invite someone already counted. To add a new person, cancel an invitation or remove access from all lists. Additional packs are optional.</p>':'')+'</article>'
 }
 function samplePlacesG2(){
  if(services11.sharing||boardG1?.id!=='example')return
@@ -3516,7 +3611,7 @@ function homeG1(data){
  const p=js({board:x.board,grant:x.id})
  return '<article><small>FROM '+esc(x.owner)+'</small><h2>'+esc(x.title)+'</h2><p>'+esc(x.role)+' · '+esc(rolesG1[x.role])+'</p><p>Everyone on this list sees your name as '+esc(x.name)+'. Only the host sees your email. Comments and past activity stay after you leave.</p><p>Expires '+deadline(x.expires)+'</p>'+btn('Accept invitation','writeG1("accept",'+p+')','primary')+btn('Decline','confirmG1("decline",'+p+',"Decline this invitation?")')+'</article>'
  }).join('')+'</div><h2>Joined lists and items</h2><div class=grid>'+(others.map(card).join('')||'<article>No joined lists or items yet. Check that the host invited your verified sign-in address.</article>')+'</div>'+
- (data.host?'<h2>My shared lists and items</h2>'+placesG2(data.capacity)+btn('Create shared list','createG1()','primary')+(admitted()?btn('Share one item','chooseG3()','on'):'')+'<div class=grid>'+own.map(card).join('')+'</div>':'')+'</div>'
+ (data.host?'<h2>My shared lists and items</h2>'+placesG2(data.capacity)+(services11.sharing?btn(access==='owner'?'Review collaborator packs':'Collaborator places · +5 for ₹200','packs13()','on'):'')+btn('Create shared list','createG1()','primary')+(admitted()?btn('Share one item','chooseG3()','on'):'')+'<div class=grid>'+own.map(card).join('')+'</div>':'')+'</div>'
 }
 function formG1(title,html,submit,action='Save'){
  modal(title,'<form id=formG1>'+(services11.sharing?'':'<p>Fictional preview · No changes are saved or sent.</p>')+html+'<p id=errorG1 role=status></p><button class=primary>'+esc(action)+'</button></form>')
@@ -3571,11 +3666,13 @@ function listG1(b){
  return '<div class=sharedG1><div class=row>'+(services11.sharing?btn('‹ Shared with me','openG1()')+btn('Refresh','openG1('+js(b.id)+')','push'):btn('Reset sample','previewShared11('+js(b.role)+')','push'))+'</div><div class=summaryF4>'+vase(5)+'<div class=grow><small>'+(host?'YOUR SHARED LIST':esc(b.name)+' · '+esc(b.role.toUpperCase()))+'</small><h2>'+done+' of '+b.tasks.length+' complete</h2><progress max="'+Math.max(b.tasks.length,1)+'" value="'+done+'"></progress><p>'+rolesG1[b.role]+'</p>'+(write?btn('Add task','taskG1()','primary'):'')+'</div></div><div class=grid>'+(tasks||'<article>Nothing on this list yet.</article>')+'</div>'+(host?placesG2(b.capacity):'')+'<article><h2>People</h2><p>Host · Full control</p>'+people+(host?btn('Invite someone','inviteG1()','on'):services11.sharing?btn('Leave list','confirmG1("leave",'+js({board:b.id})+',"Leave this list? Your contributions will remain.")'):btn('Exit preview','leaveF4()'))+'</article><details><summary>Recent task activity</summary>'+b.history.map(x=>'<p>'+esc(stamp(x.created))+' · '+esc(x.author)+' · '+esc(x.action)+' · '+esc(b.tasks.find(t=>t.id===x.task)?.title)+'</p>').join('')+'</details></div>'
 }
 function leaveF4(){
+ packContext13=null
  if(screenF4==='shared')resetG1()
  screenF4='';tourF4=null;panelF4.innerHTML='';panelF4.hidden=true
  if(document.body.dataset)delete document.body.dataset.portal
 }
 function showF4(kind,title,html){
+ packContext13=null
  if(lockedF4||kind==='owner'&&access!=='owner'||kind==='member'&&!identity)return
  leaveVoice11();window.speechSynthesis?.cancel();box.close();screenF4=kind
  if(document.body.dataset)document.body.dataset.portal='yes'
@@ -3697,6 +3794,7 @@ async function othersF4(){
 }
 function lockF4(){
  if(lockedF4||!lockDataF4()||!admitted())return
+ packContext13=null
  hideG1()
  lockedF4=true;leaveVoice11();window.speechSynthesis?.cancel()
  document.body.dataset.shield='yes'
@@ -3860,7 +3958,7 @@ async function reviews(){
  if(identity!==session||access!=='owner'||lockedF4)return
  directory={members:d.members||[],orders:d.orders||[],messages:d.messages||[]}
  let {members,orders,messages}=directory,pending=orders.filter(x=>x.state==='pending'),active=members.filter(x=>x.active),trials=active.filter(x=>x.plan==='trial')
- showF4('owner','Members & payments','<div class=club><div class=summaryF4>'+vase(8)+'<div><small>OWNER REVIEW</small><h2>'+pending.length+' awaiting approval</h2><p>'+messages.filter(x=>x.from_member).length+' member messages in recent activity</p><p>Verify payment independently before approving. A trial is optional.</p></div></div><div class=row>'+btn('Refresh','reviews()')+btn('Grant access','grantForm()','primary')+btn('Checkout','checkoutForm()')+btn('Community','compose("broadcast")')+btn(mailToken?'Gmail authorized for this session':'Connect Gmail','connectMail()','on')+'</div><p>'+pending.length+' pending · '+(active.length-trials.length)+' paid · '+trials.length+' trials · '+members.filter(x=>x.plan&&!x.active).length+' expired or paused · '+members.filter(x=>x.news).length+' subscribers</p><p>'+ (offer.upi&&validPicture(offer.qr)?'Checkout open · '+esc(offer.upi):'Checkout closed')+' · <a target="_blank" rel="noopener" href="https://docs.google.com/forms/d/1ZE-RzXrRHzoexwMXDR0T1l3e60sq1zJQpLHUBnBvCJ8/edit#responses">Feedback responses</a></p><div class=row><label class=grow>Find a member or reference<input id=memberQueryF4 type=search oninput="directoryList(this.value)"></label><label>Access<select id=filterF4 onchange="directoryList(document.getElementById(&quot;memberQueryF4&quot;).value)"><option>All</option><option>Pending</option><option>Applicants</option><option>Trial</option><option>Paid</option><option>Ending soon</option><option>Paused</option><option>Expired</option></select></label><a href="#latestF4" onclick="event.preventDefault();document.getElementById(&quot;latestF4&quot;).scrollIntoView()">Latest messages</a></div><div id=directoryList></div><h3 id=latestF4>Latest inbox activity</h3>'+messages.slice(0,60).map(x=>'<p>'+jump(memberName(x.uid),'memberThread',x.uid)+'</p>'+notice(x,true)).join('')+'</div>')
+ showF4('owner','Members & payments','<div class=club><div class=summaryF4>'+vase(8)+'<div><small>OWNER REVIEW</small><h2>'+pending.length+' awaiting approval</h2><p>'+messages.filter(x=>x.from_member).length+' member messages in recent activity</p><p>Verify payment independently before approving. A trial is optional.</p></div></div><div class=row>'+btn('Refresh','reviews()')+(services11.sharing?btn('Review collaborator packs','packs13()','on'):'')+btn('Grant access','grantForm()','primary')+btn('Checkout','checkoutForm()')+btn('Community','compose("broadcast")')+btn(mailToken?'Gmail authorized for this session':'Connect Gmail','connectMail()','on')+'</div><p>'+pending.length+' pending · '+(active.length-trials.length)+' paid · '+trials.length+' trials · '+members.filter(x=>x.plan&&!x.active).length+' expired or paused · '+members.filter(x=>x.news).length+' subscribers</p><p>'+ (offer.upi&&validPicture(offer.qr)?'Checkout open · '+esc(offer.upi):'Checkout closed')+' · <a target="_blank" rel="noopener" href="https://docs.google.com/forms/d/1ZE-RzXrRHzoexwMXDR0T1l3e60sq1zJQpLHUBnBvCJ8/edit#responses">Feedback responses</a></p><div class=row><label class=grow>Find a member or reference<input id=memberQueryF4 type=search oninput="directoryList(this.value)"></label><label>Access<select id=filterF4 onchange="directoryList(document.getElementById(&quot;memberQueryF4&quot;).value)"><option>All</option><option>Pending</option><option>Applicants</option><option>Trial</option><option>Paid</option><option>Ending soon</option><option>Paused</option><option>Expired</option></select></label><a href="#latestF4" onclick="event.preventDefault();document.getElementById(&quot;latestF4&quot;).scrollIntoView()">Latest messages</a></div><div id=directoryList></div><h3 id=latestF4>Latest inbox activity</h3>'+messages.slice(0,60).map(x=>'<p>'+jump(memberName(x.uid),'memberThread',x.uid)+'</p>'+notice(x,true)).join('')+'</div>')
  directoryList('')
  }catch(e){alert(e.message)}
 }
@@ -4136,7 +4234,7 @@ function discardA3(){
 }
 function closeDraftA3(){if(discardA3())box.close()}
 for(const event of ['input','change'])box.addEventListener?.(event,e=>{
- if(e.target.closest('#bind12,#details,#studio,#builder,#growImport,#movementForm,#noteform,#homePrefs,#formG1'))markDraftA3()
+ if(e.target.closest('#pack13,#bind12,#details,#studio,#builder,#growImport,#movementForm,#noteform,#homePrefs,#formG1'))markDraftA3()
 })
 box.addEventListener?.('cancel',e=>{if(box.inert||!discardA3())e.preventDefault()})
 box.addEventListener?.('click',e=>{
@@ -4444,7 +4542,7 @@ function settings(initial=0){
  section(1,'<h3>Your rhythm</h3>'+fields('life household work commute start end morning evening weekend prompt')+'<p>Enter usual weekday hours or leave both times blank for a flexible schedule. Work hours &amp; holidays can override these times. Routine prompts appear on Today in your time zone.</p>')+
  section(2,'<h3>What matters to you</h3><p>Optional planning notes. Leave out bank numbers and passwords.</p>'+fields('income accounts goals interests wellness'))+
  section(3,'<h3>Choose your look</h3><label>Preview month<select name=previewMonth>'+seasons.map((_,i)=>'<option '+(i===dt(day).getMonth()?'selected':'')+'>'+new Date(2027,i,1).toLocaleString('en',{month:'long'})+'</option>').join('')+'</select></label><div id=look></div>'+fields('mode size motion')+field('theme',D.theme,['Seasonal',...Object.keys(themes)]).replace('>theme<','>Base palette<')+editorD3()+'<details><summary>Customise each month</summary><div class=pair>'+seasons.map((t,i)=>'<div>'+field('m'+i,p.months[i]||'Default',['Default',...Object.keys(themes)]).replace('>m'+i+'<','>'+new Date(2027,i,1).toLocaleString('en',{month:'long'})+'<')+field('color'+i,lookD3().months[i]).replace('>color'+i+'<','>Accent · #RRGGBB<')+'</div>').join('')+'</div></details><label>Optional cover photo<input type=file id=entryPhoto accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Use illustrated landscape</button>')+
- section(4,'<h3>Arrange Today</h3><p>Apply your lifestyle template or move cards individually.</p>'+btn('Use lifestyle order','applyOrder()','on')+btn('Reset order','applyOrder(true)')+'<div id=orderList></div><h3>Visible sections</h3><p>Hiding a section keeps its entries.</p><div class=pair>'+modules.map(t=>'<label><input type=checkbox name=show value="'+esc(t)+'" '+(visible(t)?'checked':'')+'> '+esc(t)+'</label>').join('')+'</div>')+
+ section(4,arrangeTools13()+'<h3>Arrange Today</h3><p>Apply your lifestyle template or move cards individually.</p>'+btn('Use lifestyle order','applyOrder()','on')+btn('Reset order','applyOrder(true)')+'<div id=orderList></div><h3>Visible sections</h3><p>Hiding a section keeps its entries.</p><div class=pair>'+modules.map(t=>'<label><input type=checkbox name=show value="'+esc(t)+'" '+(visible(t)?'checked':'')+'> '+esc(t)+'</label>').join('')+'</div>')+
  '<div class=row>'+btn('Back','studioStep(-1)')+btn('Next','studioStep(-2)','on')+'<button type=submit class="primary push">Save preferences</button></div></form>')
  const f=$('studio'),el=k=>f.elements.namedItem(k)
  f.querySelectorAll('input[type=text]:not([maxlength])').forEach(x=>x.maxLength=500)
@@ -4464,6 +4562,23 @@ function settings(initial=0){
  function list(){
  $('orderList').innerHTML=p.order.map((t,i)=>'<div class=row><b>'+t+'</b><span class=push></span>'+(i?btn('↑ Up','moveCard('+i+',-1)'):'')+(i<5?btn('↓ Down','moveCard('+i+',1)'):'')+'</div>').join('')
  }
+ window.try13=example=>{
+ const input=$('wish13')
+ if(example)input.value=example
+ const v=arrange13(input.value,p.order)
+ const out=$('preview13')
+ if(!v.matched){out.textContent='Try tasks, habits, diary, money, health or meals.';return}
+ out.innerHTML='<p>'+v.order.join(' → ')+'</p>'+(v.hidden.length?'<p>Hide '+v.hidden.join(', ')+'</p>':'')+(v.shown.length?'<p>Show '+v.shown.join(', ')+'</p>':'')+btn('Use this layout','use13()','on')
+ window.use13=()=>{
+ p.order=v.order
+ for(const el of f.querySelectorAll('[name=show]')){
+ if(v.hidden.includes(el.value))el.checked=false
+ if(v.shown.includes(el.value))el.checked=true
+ }
+ markDraftA3();list();out.textContent='Review the cards below, then Save preferences.'
+ }
+ }
+ $('wish13').oninput=()=>{$('preview13').textContent=''}
  window.moveCard=(i,d)=>{markDraftA3();p.order.splice(i+d,0,p.order.splice(i,1)[0]);list()}
  window.applyOrder=reset=>{markDraftA3();p.order=[...presets[reset?'Balanced':el('life').value]];list()}
  list();window.studioStep(initial)
@@ -5685,7 +5800,7 @@ function dashboard(){
  const details=custom?'':order.filter(t=>!['Tasks','Rituals'].includes(t)&&(year||t!=='Journal')).map(section).join('')
  return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Appearance','settings(3)')+btn('Layout','preferencesB1()')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
  (visible('Companion')?'<small class=voiceB1>Speak in English. Your browser may send audio to its speech provider.</small>':'')+
- heroB1(h,p)+start12()+'<div class="row"><strong>Personal</strong>'+btn(services11.sharing?'Shared with me':'Shared lists · Preview','openG1()','push on')+'</div>'+(year?'':week)+(day<=now()?'<div class=row>'+btn('Evening review','closeF3(day)','on')+btn('Review reminders','setupF3()')+'</div><div id=remindersF3>'+promptsF3()+'</div>':'')+cardsB1(p,today)+
+ heroB1(h,p)+start12()+'<div class="row">'+btn('Arrange Today','settings(4)','on')+btn(services11.sharing?'Shared with me':'Shared lists · Preview','openG1()','push on')+'</div>'+(year?'':week)+(day<=now()?'<div class=row>'+btn('Evening review','closeF3(day)','on')+btn('Review reminders','setupF3()')+'</div><div id=remindersF3>'+promptsF3()+'</div>':'')+cardsB1(p,today)+
  (year?'':(day===now()?milestonesC3():'')+dailyMoneyC1(day)+shortcutsB2())+layout+suggestionsF3(day)+
  (intro?'<p>'+esc(intro)+'</p>':'')+(quietB3()?stripB3():'<div id=scheduleNotes>'+scheduleNotes()+'</div>'+workStrip()+weatherStrip()+upcoming()+careSchedule())+
  '<div class=grid>'+details+'</div>'+

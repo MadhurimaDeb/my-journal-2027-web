@@ -122,6 +122,62 @@ async function journey(){
  $('studio').requestSubmit();await settle()
  check(!box.open&&!saved.journal.profile.lookD3.palettes,'delete palette')
  checkJournal(saved.journal)
+ click('Arrange Today');layout('dashboard editor')
+ $('wish13').value='Meals first then health and habits. Hide money.'
+ click('Preview layout');check($('preview13').innerText.includes('Kitchen'),'layout preview')
+ click('Use this layout');check(!D.hidden.includes('Money'),'settings draft')
+ $('studio').requestSubmit();await settle()
+ check(D.profile.order[0]==='Kitchen'&&D.hidden.includes('Money'),'layout saved')
+ settings(4);$('wish13').value='Show money and tasks';click('Preview layout');click('Use this layout')
+ $('studio').requestSubmit();await settle()
+ trackerBuilder()
+ $('builder').elements.spec.value='Hours: number\nRate: number\nTotal: formula: [Hours] * [Rate]'
+ click('Test formulas');layout('formula preview')
+ check($('result13').innerText.includes('Total = 2'),'formula result')
+ box.close()
+ const oldClient=client,oldRPC=client.rpc,orders=[],media=new Map()
+ const pixel=document.createElement('canvas');pixel.width=pixel.height=20
+ const jpg=pixel.toDataURL('image/jpeg')
+ client.rpc=async(name,p)=>{
+ if(name==='journal_offer')return {data:{upi:'sample@invalid',qr:jpg}}
+ if(name==='journal_media_e1'){
+ if(p.op==='put'){media.set(p.media_id,p.payload);return {data:'ok'}}
+ if(p.op==='read')return {data:media.get(p.media_id)}
+ }
+ if(name!=='shared_tasks_g1')throw Error('unexpected RPC')
+ if(p.op==='home')return {data:{lists:[],pending:[],host:true,email:'test@example.invalid',capacity:{used:1,total:5}}}
+ if(p.op==='packs')return {data:{orders}}
+ if(p.op==='buy_pack'){
+ orders.push({ticket:crypto.randomUUID(),status:'pending',submitted:new Date().toISOString(),email:'test@example.invalid',ref:p.p.ref})
+ return {data:{status:'pending'}}
+ }
+ if(p.op==='decide_pack'){orders[0].status=p.p.decision;return {data:{status:p.p.decision}}}
+ throw Error('unexpected action')
+ }
+ await openG1();await packs13();layout('buy pack')
+ $('pack13').closest('details').open=true
+ $('pack13').elements.ref.value='demo1234';$('pack13').requestSubmit();await settle()
+ await packs13();check(!document.getElementById('pack13')&&orders.length===1,'pack pending')
+ box.close();access='owner';await packs13();layout('pack review')
+ window.confirm=()=>true
+ try{click('Verified · Approve');await settle()}finally{window.confirm=oldConfirm}
+ check(orders[0].status==='approved','owner pack approval')
+ box.close();leaveF4();access='approved'
+ edit('Memories');$('details').elements.namedItem('Title').value='Test album'
+ const file=await new Promise(resolve=>pixel.toBlob(resolve,'image/png'))
+ const transfer=new DataTransfer()
+ for(const name of ['one.png','two.png'])transfer.items.add(new File([file],name,{type:'image/png'}))
+ $('entryPhoto').files=transfer.files
+ await $('entryPhoto').onchange()
+ for(let n=0;n<150&&$('entryPhoto').disabled;n++)await new Promise(r=>setTimeout(r,20))
+ check($('photoView').querySelectorAll('section').length===2,'multi photo')
+ layout('album')
+ click('Set cover');$('details').requestSubmit();await settle()
+ check(media.size===2&&photosE1(saved.journal).every(p=>!p.src),'private upload')
+ D=await hydrateE1(structuredClone(saved.journal),user)
+ check(photosE1(D)[1].cover&&photosE1(D).every(p=>jpegE1(p.src)),'album reload')
+ D.rows=D.rows.filter(r=>r.Title!=='Test album');save();await settle()
+ client.rpc=oldRPC
  let scheduled=false
  client.rpc=async(name,p)=>{
  if(name==='journal_offer')return {data:{}}

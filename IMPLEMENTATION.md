@@ -1,5 +1,17 @@
 # My Journal 2027 · Implementation order
 
+## Phase 13 · Online release
+
+| Step | Work | Evidence |
+|---|---|---|
+| 13A | Album editor and private upload service | Hosted privileges, photo isolation, upload and reload in fixtures |
+| 13B | Verified invitations and paid hosting | Membership projection, role and revocation tests |
+| 13C | One-time collaborator packs | Duplicate and self-approval rejection, expiry and renewal, last-place contention |
+| 13D | English dashboard layout and tracker formula tester | Live preview before saving, formula samples |
+| 13E | Mobile controls and photo layout | Six Chrome widths |
+| 13F | Service and recovery review | [Release evidence](RELEASE.md) |
+| 13G | Release on main and published client comparison | Physical and live service checks remain open before broad promotion |
+
 ## Phase 12 · Developer preview
 
 | Step | Implementation | Verification |
@@ -19,9 +31,7 @@ See [the user guide](README.md) and [verification notes](RELEASE.md).
 
 ## Phase 11 · Earlier review
 
-**[H3 release review](RELEASE.md) prepared.** All 28 steps have review material. Hardware and staging verification remain open. G1 through G3 passed isolated PostgreSQL and browser checks. Live collaboration is blocked pending a verified entitlement mapping and staging tests. Live session revocation, expiry and device verification remain open. E1 is pending Supabase integration. Before release verify live schema, security advisors, capacity, recovery retention and cross-account denial. Live cross-device appearance verification remains open. B4 remains in review for spoken English commands on desktop and a physical iPhone. Work down the list one item at a time. Each item is a reviewable change. The [50-section inventory](PRE-RELEASE-PLAN.md) describes the detailed requirements and [sharing rules](COLLABORATION.md) govern every shared record.
-
-The developer preview on main includes the Daily log client and H3 evidence. Keep both flags in `services11` off while E1 and G1 await staging verification. Single-photo entry saves remain available. See the [preview notes](README.md) for developer access, constraints and rollback.
+The older review below records the starting point for Phase 13. Follow [current sharing rules](COLLABORATION.md) and [the latest release notes](RELEASE.md) for service activation and verification.
 
 ## Navigation for every section
 
@@ -94,7 +104,7 @@ Give each main activity its own page with the journal navigation available. Open
 | G2 · Isolated review | Count unique people per host and reserve pending invitations. Handle cancellation, expiry, reused places, host suspension and optional capacity requests. | Test simultaneous last-place requests, duplicate grants and approval retries. Keep checkout disabled while terms are undecided. |
 | G3 · Isolated review, selected copies only. Photo access and device revocation pending | Extend verified permissions to selected projects, trackers, events, goals, trips, albums and selected shared expenses. Add comments and change history. | Preview exact access. Private siblings, balances, health, diary, backup and payment details remain inaccessible. Revoked users lose access on every device. |
 
-Five included collaborators and ₹200 per additional five are illustrative settings. Confirm final allowance, price, duration and renewal before paid expansion. Only hosts pay. Use separate manual approval for extra capacity.
+Five people are included. Each ₹200 pack adds five places once approved, usable during active paid access.
 
 ## 11H · Release rehearsal
 
