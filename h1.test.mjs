@@ -162,6 +162,29 @@ async function journey(){
  settings(3)
  const setting=k=>$('studio').elements.namedItem(k)
  const change=(k,value)=>{setting(k).value=value;setting(k).dispatchEvent(new Event('input',{bubbles:true}))}
+ const pane16=n=>{
+ document.querySelector('[data-tab16="'+n+'"]').click()
+ check(!document.querySelector('[data-pane16="'+n+'"]').hidden,'show '+n)
+ }
+ pane16('Scenes')
+ document.querySelector('[data-value=Meadow]').click()
+ change('light16','Day')
+ check(setting('style_scene').value==='Meadow'&&$('look').querySelector('.Glint')&&$('sampleD3').width>0,'meadow illustration')
+ change('light16','Night')
+ check($('look').querySelector('.moonB1'),'night preview')
+ pane16('Type')
+ document.querySelector('[data-value=Book]').click()
+ change('mode','Creative');change('size','Large');change('motion','Reduce')
+ check($('look').dataset.creative==='true'&&$('look').style.fontSize==='18px'&&$('look').style.fontFamily.includes('Georgia'),'paper preview')
+ check(!$('look').getAnimations({subtree:true}).some(a=>a.playState==='running'),'draft motion')
+ pane16('Calendar')
+ const periods16=D.periods12
+ D.periods12={...periods16,[day.slice(0,7)]:{accent:'#235678'}}
+ change('color'+dt(day).getMonth(),'#774411')
+ check($('note16').innerText.includes('month setup')&&$('look').style.getPropertyValue('--a').trim()==='#235678','planned accent')
+ D.periods12=periods16
+ change('color'+dt(day).getMonth(),'')
+ pane16('Colours')
  check($('linenGrid').children.length===6,'six palettes')
  $('linenGrid').firstElementChild.click()
  change('size','Large');change('style_tone','Dark')
@@ -178,6 +201,7 @@ async function journey(){
  check(!box.open&&saved.journal.theme===id,'save palette')
  D=await unpackJournal(JSON.stringify(await packJournal(saved.journal)))
  startB1();go('Today');layout('large dark')
+ check(lookD3().scene==='Meadow'&&lookD3().font==='Book'&&D.profile.mode==='Creative','restored appearance')
  check(document.body.dataset.paint==='yes'&&document.body.dataset.tone==='Dark','restored dark')
  check(paletteD3(id,D.profile,m,{...lookD3(),tone:'Light'}).colors[2]==='#f5f3f9','month precedence')
  settings(3);$('editMix').click();change('mixName','Monsoon');$('keepMix').click()

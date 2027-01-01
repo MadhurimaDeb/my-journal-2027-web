@@ -4,6 +4,12 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## 16 · Appearance studio
+
+Open **Today → Appearance**. In **Colours**, choose a palette or mix your own. **Type** previews Creative paper, lettering, size and motion. **Scenes** shows the illustrated landscapes. A cover photo takes precedence and Compact layout hides the landscape. **Calendar** lets you set monthly colours. An accent from month setup takes priority, followed by year setup.
+
+Compare months or switch the preview between Now, Day and Night. These controls only affect the sample. The sample walk is never added to your tasks. Choose **Save preferences** to apply your look. Existing preferences continue to work.
+
 ## 15A–15E · Welcome, first entries and feedback
 
 **15A · Welcome** — Sign out to see the illustrated welcome page. Try a fictional day, sign in with Google or email, create an account, reset a password or compare plans. A selection on this page is a preference for this tab for up to 30 minutes. It never submits a payment, requests a trial or grants access. Applicants review options under My membership after sign-in. The trial stays optional.

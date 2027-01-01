@@ -1,3 +1,11 @@
+# My Journal 2027 · Phase 16
+
+[Appearance revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/698c1635c03532e4ce6be0f1dbba18d9cdadfa93)
+
+- Added illustrated choices and a responsive preview that follows the saved journal’s palette and landscape rules. No database migration.
+- Passed 61 test groups and bidirectional backup and corruption checks. Chrome passed six widths. Safari passed on iPhone 17 and iPad A16 simulators. Each layout completed 45 fictional writes. Physical devices were outside this run.
+- Checked 32 browser captures across four widths, including Creative preview and the saved journal. Tests use isolated data.
+
 # My Journal 2027 · Phase 15
 
 [Application revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/fc4d70a770a5d74ce3bd403082695534784ee087) · [Feedback migration](supabase/migrations/20270102120000_journal_feedback.sql) · [Guide](README.md)
