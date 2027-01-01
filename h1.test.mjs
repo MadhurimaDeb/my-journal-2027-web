@@ -33,6 +33,25 @@ async function journey(){
  startB1()
  measure('today',()=>go('Today'));layout('Today')
  if(location.search==='?keyboard'){window.readyH1=true;return}
+ const loc14=q=>document.querySelector(q).getBoundingClientRect()
+ if(innerWidth===390){
+ const dock=loc14('.dockB1').top
+ for(const q of ['.focus14 button','#daily-water .primary','#daily-mood button[aria-pressed]'])check(loc14(q).bottom<dock,'above dock '+q)
+ }
+ menu()
+ find14('travel')
+ check([...$('pages14').querySelectorAll('button')].filter(b=>!b.hidden).map(b=>b.innerText).join()==='Travel','search pages')
+ box.close()
+ welcome14();click('Start with Today')
+ go('Travel');click('Weekend getaway')
+ check($('details').elements.Title.value==='Weekend getaway'&&!rows('Travel').length,'starter is draft only')
+ box.close();go('Today')
+ edit('Travel');layout('short trip')
+ const more=$('details').querySelector('.extras14')
+ check(!more.open&&more.contains($('details').elements.Packing)&&!more.contains($('details').elements.Title),'trip essentials')
+ more.open=true;$('details').elements.Packing.value='Hat'
+ check(new FormData($('details')).get('Packing')==='Hat','packing preserved')
+ box.close()
  click('Work hours & holidays');check(!!document.querySelector('.deskB3'),'work page');layout('work')
  go('Tasks');edit('Tasks')
  const fields=$('details').elements
@@ -136,12 +155,13 @@ async function journey(){
  check($('result13').innerText.includes('Total = 2'),'formula result')
  box.close()
  const oldClient=client,oldRPC=client.rpc,orders=[],media=new Map()
+ let interrupted14=false
  const pixel=document.createElement('canvas');pixel.width=pixel.height=20
  const jpg=pixel.toDataURL('image/jpeg')
  client.rpc=async(name,p)=>{
  if(name==='journal_offer')return {data:{upi:'sample@invalid',qr:jpg}}
  if(name==='journal_media_e1'){
- if(p.op==='put'){media.set(p.media_id,p.payload);return {data:'ok'}}
+ if(p.op==='put'){media.set(p.media_id,p.payload);if(!interrupted14){interrupted14=true;throw Error('Lost upload reply')}return {data:'ok'}}
  if(p.op==='read')return {data:media.get(p.media_id)}
  }
  if(name!=='shared_tasks_g1')throw Error('unexpected RPC')
@@ -173,6 +193,8 @@ async function journey(){
  check($('photoView').querySelectorAll('section').length===2,'multi photo')
  layout('album')
  click('Set cover');$('details').requestSubmit();await settle()
+ check(interrupted14&&dirty&&media.size===1,'photo loss stays unsaved')
+ await sync();await settle()
  check(media.size===2&&photosE1(saved.journal).every(p=>!p.src),'private upload')
  D=await hydrateE1(structuredClone(saved.journal),user)
  check(photosE1(D)[1].cover&&photosE1(D).every(p=>jpegE1(p.src)),'album reload')
