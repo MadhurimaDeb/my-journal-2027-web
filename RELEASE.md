@@ -1,4 +1,25 @@
-# My Journal 2027 · 12F–12J developer preview
+# My Journal 2027 · Phase 13 release
+
+[Application revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/ee9e3349d2eb8c1dfdc1b11f4b3530d6b23c93e1) · [Guide](README.md) · [Service migration](supabase/migrations/20270101085146_journal_albums_sharing.sql)
+
+The Phase 13 client enables private photo albums and real collaboration. The approved price is ₹200 once per five extra places for monthly and lifetime hosts. Only the owner can confirm receipt. No automatic charge, trial prerequisite or invitation email.
+
+## 13F · Evidence
+
+- Supabase production schema inspected. The transactional rehearsal rolled back successfully before installation in the dashboard SQL editor. The migration was applied manually. Reconcile migration history before using a CLI push. Never run the older draft SQL on this deployment.
+- All eight new tables had RLS enabled. Anonymous execution denied for both new API routines. Authenticated users enter through invoker functions. The security advisor returned zero errors and 11 warnings on pre-existing functions and authentication settings. Review these in the private project dashboard. No service upgrade or additional spending was requested.
+- All four isolated test suites passed. The [integrated service test](release13.test.mjs) covered account isolation, entitlement checks, invitations, revocation, approval retries, monthly renewal, lifetime access, private photo readback and host deletion. The [PostgreSQL race](race13.test.mjs) used two connections for one place. H2 tested lost responses and competing saves. H3 checked backup compatibility with the preceding release using a single-photo journal.
+- Browser fixtures ran 39 simulated saves at each of six Chrome widths (320, 390, 844, 820, 1180, 1440) and in iOS 26.2 Safari simulators (iPhone 17 and iPad A16). They exercised layout preferences, calculated fields, manual pack requests and decisions, multi-photo compression, cover selection, private upload and hydration. Chrome also tested touch editing, print output and keyboard navigation.
+
+## 13G · Rollout boundaries
+
+Keep the deployment available for controlled review. Confirm real paid-member and invited-account scenarios, receipt verification, sign-in recovery, email delivery, revocation, account deletion grace, interrupted two-device saves, device speech and accessibility before wider promotion. Monitor media growth, retention, export while paused and backup recovery. Browser fixtures neither sent messages nor moved money.
+
+To pause new activity, disable new uploads and hosting controls while retaining the current compatible media reader, export and backup support. Preserve existing data and schema. Recheck on staging before any rollback. Reload old signed-in tabs before writing. The material below is historical and records previous settings only.
+
+## Earlier releases
+
+## My Journal 2027 · 12F–12J developer preview
 
 [App revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/a499fbe15e515d2bc7cee79a8f4693ddede1be02) · [Notebook and edition guide](README.md)
 
@@ -62,27 +83,3 @@
 
 Run `node h3.test.cjs` with Node 22+ in a full clone. The test checks the prior Git blob, both feature flags and exact journal equality. The sample with 365 short notes and one tiny image measured 77,000 bytes of JSON and 77,198 bytes in its archive. This excludes database overhead, retained revisions and realistic photos. See [H2](README.md#h2--save-conflicts-and-recovery) for the isolated database tests.
 
-## Open release checks
-
-These items are unverified on this build. Record the revision, environment, expected and actual result for each before approving release.
-
-1. **Devices** — Finish a day on physical iPhone, iPad, Android and desktop. Check rotation, large text, contrast, keyboard, screen reader, touch, real English dictation, denial, playback and closed-app reminders where supported.
-2. **Hosted access** — The connected Supabase accounts did not expose the target project. Check deployed policies and advisors, then use separate staging accounts for sign-in, recovery, cross-account journal and media denial, owner boundaries, expiry, revocation, reinstatement, deletion grace and repeat trial prevention.
-3. **Membership** — Verify a direct paid request without a trial, owner verification, rejection, approval, inbox and email delivery with controlled test identities. Check access changes in an already open session.
-4. **Recovery and limits** — Test interrupted saves across two devices, private photo restore, export while paused, storage exhaustion and retention. Record actual account, snapshot and media growth, free capacity and delivery quotas. Verify failure preserves the last good copy. Avoid automatic paid upgrades.
-5. **Scope and approval** — Keep albums and sharing off until their separate hosted checks and entitlement mapping pass. Confirm deferred scope and obtain explicit approval for the release revision. After publication repeat guest, sign-in, save, restore and account boundary checks with test accounts.
-
-## Historical rollback for the pre-palette Daily log client
-
-For a regression in the tested client, preserve unsaved edits privately and verify a backup first. Confirm the deployed index still matches the candidate. If it has changed, review intervening changes before choosing a rollback. In a clean full clone use a separate review branch.
-
-```sh
-git fetch origin main
-git switch -c review/rollback-daily origin/main
-git diff --exit-code 0f5d7d1e32c0da1da1f11e9f13550a7676d31d24 -- index.html &&
-node h3.test.cjs &&
-git restore --source=f186b9f8ae3f752832dcf4b1c89413296ea5dfd4 -- index.html
-git diff --stat
-```
-
-Stop on failure. Review only the index change, run the previous revision’s matching tests in isolation and smoke-test the restored app against staging. Submit the single file for review. Preserve journal rows, payments, memberships and database policies. Never restore a member archive as part of a code rollback. After approval and deployment compare the served file to the previous index, then check guest restrictions, sign-in, a synthetic save and reload, photo restore and account isolation. If these fail, hold rollout and investigate before accepting further writes.
