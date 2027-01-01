@@ -57,7 +57,28 @@ net='lost';dirty=true;await sync();assert(!dirty);assert.equal(rev,6)
 assert.equal(canonical({a:1,b:2}),canonical({b:2,a:1}))
 gate='revoked';await refreshGate();assert(!user);assert(!D.rows.length);assert(!view());assert(app.innerHTML.includes('revoked'))
 console.log('Passed guest, pending, approval, owner navigation and revocation checks')
-assert.match(app.innerHTML,/checkout is closed/i)
+assert.match(app.innerHTML,/Open My membership · Inbox for current payment options/)
+{
+ const prior=identity,oldRPC=client.rpc
+ identity=null
+ assert.match(offerInfo(),/Checking UPI availability/)
+ for(const reply of [()=>{throw Error('network')},()=>({error:true}),()=>({data:null})]){
+ client.rpc=reply;await refreshPublicCheckout14()
+ assert.match($('offerInfo').innerHTML,/Retry checkout/)
+ assert.doesNotMatch(offerInfo(),/closed|View payment QR/)
+ }
+ client.rpc=()=>({data:{}})
+ await refreshPublicCheckout14()
+ assert.match(offerInfo(),/checkout is closed/i)
+ client.rpc=()=>({data:{upi:'demo@invalid',qr:'data:image/png;base64,AAAA'}})
+ await refreshPublicCheckout14()
+ assert.match(offerInfo(),/View payment QR/)
+ client.rpc=()=>({error:true})
+ await refreshPublicCheckout14()
+ assert.doesNotMatch(offerInfo(),/demo@invalid|View payment QR/)
+ identity=prior;client.rpc=oldRPC;offer={}
+ console.log('Passed guest checkout loading, offline, retry, closed, configured and stale QR suppression')
+}
 assert(!app.innerHTML.includes('Admin · Payment reviews'))
 assert.equal(validPicture('data:image/svg+xml;base64,AAAA'),false)
 assert(!notice({body:'<script>',subject:'<b>',kind:'support'},false).includes('<script>'))
