@@ -3,11 +3,11 @@ const assert = require('node:assert/strict')
 const {readFileSync} = require('node:fs')
 const {execFileSync} = require('node:child_process')
 const {createHash} = require('node:crypto')
-const ref = 'f186b9f8ae3f752832dcf4b1c89413296ea5dfd4'
+const ref = '0b4d2ecb231864e73568dcbff34378f1e85152ec'
 const prior = process.argv[2] ? readFileSync(process.argv[2]) :
   execFileSync('git',['show',ref+':index.html'],{cwd:__dirname,maxBuffer:8*1024*1024})
 assert.equal(createHash('sha1').update('blob '+prior.length+'\0').update(prior).digest('hex'),
-  'd0395bb2d89f7d317a6a271fd912f4250ec78452')
+  '524cdc2676b60cea057ca3715b1e1dd02f1f73bc')
 
 function client(html){
   const elements = new Map()
@@ -28,7 +28,8 @@ function client(html){
 async function rehearse(){
   const current = client(readFileSync(__dirname+'/index.html'))
   const old = client(prior)
-  for(const app of [old,current]) assert.deepEqual(app.services11,{albums:false,sharing:false})
+  assert.deepEqual(old.services11,{albums:false,sharing:false})
+  assert.deepEqual(current.services11,{albums:true,sharing:true})
   const seed = structuredClone(current.fresh)
   for(let i=0;i<365;i++){
     const day = new Date(Date.UTC(2027,0,i+1)).toISOString().slice(0,10)
