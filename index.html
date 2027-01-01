@@ -692,6 +692,56 @@ dialog:has(.welcome14)>svg{max-width:145px;margin:10px auto}
 @media(max-width:710px){.spread15{grid-template-columns:1fr}.cover15{min-height:0}.title15{padding:19px 18px 108px}.title15 p{margin:9px 0;font-size:14px}.title15 button{font-size:13px;padding:8px 12px}.landArt15{height:47%}.title15 h1{font-size:36px;margin:8px 0}.inside15 .push{margin:0 0 8px}.sign15 .row button{font-size:12px;padding:4px}.sign15 .row{gap:0}}
 
 
+#studio [data-step="3"]>.label{display:none}
+.atelier16{display:grid;grid-template-columns:44% 1fr;gap:28px;align-items:start}
+.pin16,.controls16{min-width:0}
+.pin16{position:sticky;top:0;z-index:2;background:var(--paper);padding:5px 0}
+.bar16,.tabs16,.page16{display:flex;align-items:center;gap:6px}
+#studio .bar16 select{min-width:0;width:auto;margin:0;flex:1;padding:7px}
+#studio .bar16 select:last-child{max-width:95px}
+#studio #look{padding:9px;margin:7px 0;box-shadow:0 6px 16px #3a28400b}
+#studio #look .skyB1{height:154px;border-radius:13px}
+#studio #look .helloB1{padding:12px;max-width:68%}
+#look strong{font:600 1.25em/1.12 var(--title16);letter-spacing:-.04em}
+#look .helloB1 strong{font-size:1.6em}
+#look[data-creative=true]{background-image:radial-gradient(color-mix(in srgb,var(--a) 30%,transparent) 1px,transparent 1px);background-size:12px 12px}
+.page16{padding:12px 8px;justify-content:space-between;flex-wrap:wrap}
+#look[data-creative=true] .page16,body[data-mode=Creative] .homeB1 .skyB1{outline:1px dashed currentColor;outline-offset:-5px;border-radius:20px 9px 20px 9px}
+.page16 span{color:var(--a);background:var(--b);border-left:6px solid var(--sheet);border-radius:12px;padding:6px 10px}
+#studio #note16{display:block;font-size:13px;overflow-wrap:anywhere}
+.tabs16{margin-top:8px;gap:2px;border-radius:15px;background:var(--b);padding:3px}
+#studio .tabs16 button{flex:1;padding:4px 1px;font-size:14px;color:var(--a);min-height:42px}
+#studio .tabs16 [aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px #0002;font-weight:700}
+.cards16{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:14px 0}
+#studio .cards16 button{min-width:0;padding:5px;border:1px solid #8885}
+.cards16 canvas,.cards16 b{display:block;width:100%;height:74px;border-radius:11px;margin-bottom:4px;font-size:40px;line-height:74px}
+#studio .cards16 [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--a);background:var(--b);color:var(--a)}
+#studio .controls16 section{margin:0}
+#studio .controls16 :is(input,select,button){scroll-margin-top:20px}
+.airD3.Glint i{background:#fff4c5;box-shadow:0 0 6px 2px #fff7cb88}
+@keyframes drift16{from{opacity:.1;translate:-6px 12px}to{opacity:.85;translate:7px -12px}}
+@media(prefers-reduced-motion:no-preference){
+#look[data-reduce=false] .airD3:not(.Still):not(.Cloud) i{animation:fallD3 var(--speed,8s) linear infinite}
+body:not([data-motion=Reduce]) .airD3.Glint:not(.Still) i,#look[data-reduce=false] .airD3.Glint:not(.Still) i{animation:drift16 var(--speed,7s) ease-in-out infinite alternate}
+#look[data-reduce=true] .airD3 i{animation:none}
+}
+@media(max-width:780px){
+.atelier16{display:block}
+#studio #look .skyB1{height:98px}
+#studio .controls16 :is(input,select,button){scroll-margin-top:325px}
+#studio .controls16{padding-top:12px}
+#studio .page16{padding:8px;font-size:.9em}
+#studio .tabs16 button{font-size:13px}
+}
+@media(max-height:640px){.pin16{position:static}#studio .controls16 :is(input,select,button){scroll-margin-top:10px}}
+#look[data-creative=true] .skyB1{outline:1px dashed currentColor;outline-offset:-5px;border-radius:20px 9px 20px 9px}
+#look .helloB1 small{font:600 .65em system-ui;letter-spacing:.08em;margin-bottom:5px}
+@media(max-width:500px){
+#studio>.row:first-child{justify-content:space-between;gap:0}
+#studio>.row:first-child button{padding-inline:3px;font-size:clamp(12px,3.45vw,15px)}
+#studio .linenGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#studio .linenGrid button{font-size:14px}
+}
 </style>
 <a class="skipH1" href="#app" onclick="event.preventDefault();document.getElementById('app').focus();window.scrollTo(0,0)">Skip to journal content</a><header id="head"></header><main id="app" tabindex="-1"></main><section hidden id="portalF4"></section><dialog id="box" aria-labelledby="titleH1"></dialog><dialog id="shieldF4" aria-labelledby="lockTitleH1"></dialog>
 <script>
@@ -4513,8 +4563,8 @@ function effectD3(v,f,date,h,ms=Date.now()){
 function skyD3(v,date,h){
  const scene=sceneryD3(v,dt(date).getMonth(),h)
  const effect=effectD3(v,forecast,date,h)
- const kind=effect||(scene.kind==='Winter'?'Snow':'')
- const particles=kind==='Cloud'?'<i class=mistD3></i>':kind?range(v.strength==='Lively'?65:32).map(i=>'<i style="left:'+((37*i)%100)+'%;top:'+((i*23)%100)+'%;animation-delay:-'+(i*.47).toFixed(2)+'s"></i>').join(''):''
+ const kind=effect||(scene.kind==='Winter'?'Snow':'Glint')
+ const particles=kind==='Cloud'?'<i class=mistD3></i>':kind?range(kind==='Glint'?(v.strength==='Lively'?23:10):v.strength==='Lively'?65:32).map(i=>'<i style="left:'+((37*i)%100)+'%;top:'+((i*23)%100)+'%;animation-delay:-'+(i*.47).toFixed(2)+'s"></i>').join(''):''
  return '<div aria-hidden=true class="airD3 '+kind+' '+v.strength+'">'+particles+'</div>'+(effect?'<small class=creditD3>'+effect+' · MET Norway</small>':'')
 }
 function applyD3(v,theme,p,m){
@@ -4607,28 +4657,67 @@ function wirePaintD3(f,el,preview,list){
  return {refresh,close}
 }
 
-function editorD3(){
+function editorD3(p,fields){
  const v=lookD3(),ask=k=>field('style_'+k,v[k],choicesD3[k]||'text').replace('>style_'+k+'<','>'+labelsD3[k]+'<')
- return paintEditorD3()+swatchesD3()+'<div class=pair>'+['tone','accent','font','family','scene','header','strength','weather'].map(ask).join('')+'</div><small>Custom uses a font installed on this device, with a system fallback. Colours adjust for readability. A named monthly palette replaces the base accent. A monthly colour takes priority over both.</small><p>Auto uses winter in December–February, lake in June–September and meadow otherwise. A cover photo replaces the illustration. Weather uses only an unexpired forecast you request through Weather on Today.</p>'+btn('Reset appearance','resetD3()','on')
+ const month=i=>new Date(2027,i,1).toLocaleString('en',{month:'long'})
+ const cards=k=>'<div class="cards16 '+k+'">'+choicesD3[k].map(n=>'<button type=button data-choice16="'+k+'" data-value="'+n+'">'+(k==='scene'?'<canvas aria-hidden=true></canvas>':'<b aria-hidden=true>Aa</b>')+n+'</button>').join('')+'</div>'
+ return '<div class=atelier16><div class=pin16><div class=bar16><strong>Preview</strong><select aria-label="Preview month" name=previewMonth>'+seasons.map((_,i)=>'<option '+(i===dt(day).getMonth()?'selected':'')+'>'+month(i)+'</option>').join('')+'</select><select aria-label="Preview light" name=light16><option>Now</option><option>Day</option><option>Night</option></select></div><div id=look></div><small id=note16></small>'+
+ '<div class=tabs16>'+['Colours','Type','Scenes','Calendar'].map(n=>'<button type=button data-tab16="'+n+'">'+n+'</button>').join('')+'</div></div>'+
+ '<div class=controls16><div data-pane16=Colours>'+paintEditorD3()+'<div class=pair>'+field('theme',D.theme,['Seasonal',...Object.keys(themes)]).replace('>theme<','>Base palette<')+ask('tone')+'</div>'+swatchesD3()+ask('accent')+'<small>Use six digits, like #785469. Colours adjust for readability.</small></div>'+
+ '<div data-pane16=Type hidden><h3>Lettering &amp; paper</h3>'+cards('font')+fields('mode size motion')+'<div class=pair>'+ask('font')+ask('family')+'</div><p>Creative adds dotted paper and scrapbook details. Custom uses an installed font on this device, with a system fallback.</p></div>'+
+ '<div data-pane16=Scenes hidden><h3>Today’s landscape</h3>'+cards('scene')+'<div class=pair>'+['scene','header','strength','weather'].map(ask).join('')+'</div><p>Auto follows the seasons. Day and Night in the preview only change the light here. Weather uses a forecast you request on Today. Reduced motion takes priority.</p><label>Optional cover photo<input type=file id=entryPhoto accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Use illustrated landscape</button></div>'+
+ '<div data-pane16=Calendar hidden><h3>A year in colour</h3><p>Default follows your base palette. A monthly accent overrides its palette. Month and year setup accents take priority.</p><div class=pair>'+seasons.map((t,i)=>'<div>'+field('m'+i,p.months[i]||'Default',['Default',...Object.keys(themes)]).replace('>m'+i+'<','>'+month(i)+'<')+field('color'+i,v.months[i]).replace('>color'+i+'<','>Accent · #RRGGBB<')+'</div>').join('')+'</div></div>'+
+ '<hr>'+btn('Reset appearance','resetD3()','on')+'</div></div>'
 }
+
 function wireD3(f,el,getCover){
  const list=structuredClone(lookD3().palettes||[])
  const val=k=>el(k).value
  const read=()=>({...(list.length?{palettes:list}:{}),...Object.fromEntries(Object.keys(labelsD3).map(k=>[k,val('style_'+k).trim()])),months:seasons.map((_,i)=>val('color'+i).trim())})
- const preview=()=>{
+ const preview=e=>{
  if(f.querySelector('[data-step="3"]').hidden)return
- const m=el('previewMonth').selectedIndex,h=localClock({zone:val('zone')}).hour,v=read()
- const p={months:seasons.map((_,i)=>val('m'+i)==='Default'?'':val('m'+i))}
- const {dark,colors:[a,b,paper]}=paletteD3(val('theme'),p,m,v,window.matchMedia?.('(prefers-color-scheme: dark)').matches)
+ const match=/^(?:m|color)(\d+)$/.exec(e?.target?.name||'')
+ if(match)el('previewMonth').selectedIndex=+match[1]
+ const m=el('previewMonth').selectedIndex,h=[localClock({zone:val('zone')}).hour,13,21][el('light16').selectedIndex]
+ const date=m===dt(day).getMonth()?day:day.slice(0,4)+'-'+String(m+1).padStart(2,'0')+'-01'
+ const raw=read(),v=look12(date,raw),p={months:seasons.map((_,i)=>val('m'+i)==='Default'?'':val('m'+i))}
+ const {dark,detail,colors:[a,b,paper]}=paletteD3(val('theme'),p,m,v,window.matchMedia?.('(prefers-color-scheme: dark)').matches)
  f.querySelectorAll('[data-swatch]').forEach(b=>b.setAttribute('aria-pressed',String(!v.accent&&b.dataset.swatch===val('theme'))))
  paints.refresh()
- const cover=getCover(),sky=sceneryD3(v,m,h),font=fontD3(v)
- $('look').style.cssText='--a:'+a+';--b:'+b+';background:'+paper+';color:'+(dark?'#fffaf4':'#352f35')+';font-family:'+(font||'system-ui')
- $('look').innerHTML=(v.header==='Hide'?'':'<section class="skyB1 '+(sky.night?'moonB1':'')+'">'+(cover?'<img alt="" src="'+esc(cover)+'">':'<canvas id=sampleD3 aria-hidden=true></canvas>')+'<div class=helloB1><h2 style="font-family:'+(font?'inherit':'Georgia')+'">'+greeting(h,{language:val('language')})+'</h2></div></section>')+
- '<div class=row><b>'+esc(val('mode'))+' · '+esc(val('style_font')||'')+'</b><span class=push style="background:'+b+';color:'+a+';padding:7px 14px;border-radius:16px">'+a+'</span></div>'
+ const cover=getCover(),sky=sceneryD3(v,m,h),font=fontD3(v),look=$('look'),creative=val('mode')==='Creative'
+ const hidden=v.header==='Hide'||prefsB1.compact
+ look.style.cssText='--a:'+a+';--b:'+b+';--sheet:'+(detail||b)+';background-color:'+paper+';color:'+(dark?'#fffaf4':'#352f35')+';font-size:'+(val('size')==='Large'?18:16)+'px'
+ look.style.fontFamily=font||'system-ui'
+ look.style.setProperty('--title16',font||'Georgia,serif')
+ look.dataset.creative=creative
+ look.dataset.reduce=val('motion')==='Reduce'
+ look.innerHTML=(hidden?'':'<div class="skyB1 '+(sky.night?'moonB1':'')+'">'+(cover?'<img alt="" src="'+esc(cover)+'">':'<canvas id=sampleD3 aria-hidden=true></canvas>'+skyD3(v,date,h))+'<div class=helloB1><small>'+esc(fmt(date,{month:"long",day:"numeric"}))+'</small><strong>'+esc(greeting(h,{language:val('language')}))+'</strong></div></div>')+
+ '<div class=page16><strong>'+(creative?'✧ ':'')+'Today</strong><span>✓ Morning walk</span></div>'
  if($('sampleD3'))paintB1($('sampleD3'),sky,h)
+ const note=v!==raw?'Accent from '+(D.periods12[date.slice(0,7)]?.accent?'month':'year')+' setup':v.months[m]?'Monthly accent':p.months[m]?'Monthly palette':v.accent?'Custom accent':el('theme').selectedOptions[0]?.textContent
+ $('note16').textContent=[note,prefsB1.compact?'Compact layout hides the header':hidden?'Header hidden':cover?'Photo replaces landscape':sky.kind].join(' · ')
+ for(const card of f.querySelectorAll('[data-choice16]')){
+ const k=card.dataset.choice16,n=card.dataset.value
+ card.setAttribute('aria-pressed',String(v[k]===n))
+ if(k==='font')card.firstChild.style.fontFamily=fontD3({...v,font:n})||'Georgia,serif'
+ else if(card.offsetWidth)paintB1(card.firstChild,sceneryD3({scene:n},m,13),13)
  }
+ }
+ window.tab16=n=>{
+ for(const b of f.querySelectorAll('[data-tab16]'))b.setAttribute('aria-pressed',String(b.dataset.tab16===n))
+ for(const p of f.querySelectorAll('[data-pane16]'))p.hidden=p.dataset.pane16!==n
+ box.scrollTop=0;preview()
+ }
+ for(const b of f.querySelectorAll('[data-tab16]'))b.onclick=()=>window.tab16(b.dataset.tab16)
+ for(const b of f.querySelectorAll('[data-choice16]'))b.onclick=()=>{
+ const k=b.dataset.choice16
+ el('style_'+k).value=b.dataset.value
+ if(k==='scene')el('style_header').value='Show'
+ markDraftA3();preview()
+ }
+
  const paints=wirePaintD3(f,el,preview,list)
+ window.tab16('Colours')
  window.chooseD3=k=>{
  markDraftA3();el('theme').value=k;el('style_accent').value='';preview()
  }
@@ -4667,7 +4756,7 @@ function settings(initial=0){
  section(0,'<h3>Your journal</h3><p>Start with the essentials. Skip any optional step. Changes apply only when saved.</p>'+field('name',D.name).replace('>name<','>Your name<')+field('title',D.title,'text',true).replace('>title<','>Journal title<')+fields('country language zone')+field('currency',D.currency,['INR','USD','GBP','EUR','AUD','CAD','JPY','SGD','BDT','AED']).replace('>currency<','>Currency (display only)<'))+
  section(1,'<h3>Your rhythm</h3>'+fields('life household work commute start end morning evening weekend prompt')+'<p>Enter usual weekday hours or leave both times blank for a flexible schedule. Work hours &amp; holidays can override these times. Routine prompts appear on Today in your time zone.</p>')+
  section(2,'<h3>What matters to you</h3><p>Optional planning notes. Leave out bank numbers and passwords.</p>'+fields('income accounts goals interests wellness'))+
- section(3,'<h3>Choose your look</h3><label>Preview month<select name=previewMonth>'+seasons.map((_,i)=>'<option '+(i===dt(day).getMonth()?'selected':'')+'>'+new Date(2027,i,1).toLocaleString('en',{month:'long'})+'</option>').join('')+'</select></label><div id=look></div>'+fields('mode size motion')+field('theme',D.theme,['Seasonal',...Object.keys(themes)]).replace('>theme<','>Base palette<')+editorD3()+'<details><summary>Customise each month</summary><div class=pair>'+seasons.map((t,i)=>'<div>'+field('m'+i,p.months[i]||'Default',['Default',...Object.keys(themes)]).replace('>m'+i+'<','>'+new Date(2027,i,1).toLocaleString('en',{month:'long'})+'<')+field('color'+i,lookD3().months[i]).replace('>color'+i+'<','>Accent · #RRGGBB<')+'</div>').join('')+'</div></details><label>Optional cover photo<input type=file id=entryPhoto accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Use illustrated landscape</button>')+
+ section(3,editorD3(p,fields))+
  section(4,arrangeTools13()+'<h3>Arrange Today</h3><p>Apply your lifestyle template or move cards individually.</p>'+btn('Use lifestyle order','applyOrder()','on')+btn('Reset order','applyOrder(true)')+'<div id=orderList></div><h3>Visible sections</h3><p>Hiding a section keeps its entries.</p><div class=pair>'+modules.map(t=>'<label><input type=checkbox name=show value="'+esc(t)+'" '+(visible(t)?'checked':'')+'> '+esc(t)+'</label>').join('')+'</div>')+
  '<div class=row>'+btn('Back','studioStep(-1)')+btn('Next','studioStep(-2)','on')+'<button type=submit class="primary push">Save preferences</button></div></form>')
  const f=$('studio'),el=k=>f.elements.namedItem(k)
@@ -4713,12 +4802,12 @@ function settings(initial=0){
  if(!el('title').value.trim()){window.studioStep(0);el('title').focus();return}
  if(!el('commute').validity.valid){window.studioStep(1);el('commute').reportValidity();return}
  const cover=getCover();if(cover===false)return
- if(!$('mixForm').hidden){window.studioStep(3);$('keepMix').focus();return alert('Choose Use palette or Cancel before saving preferences.')}
+ if(!$('mixForm').hidden){window.studioStep(3);window.tab16('Colours');$('keepMix').focus();return alert('Choose Use palette or Cancel before saving preferences.')}
  p.lookD3=read()
  if(!validD3(p.lookD3)){
  window.studioStep(3)
  const k=!hexD3(p.lookD3.accent)?'style_accent':!p.lookD3.months.every(hexD3)?'color'+p.lookD3.months.findIndex(x=>!hexD3(x)):'style_family'
- if(k.startsWith('color'))f.querySelector('details').open=true
+ window.tab16(k.startsWith('color')?'Calendar':k==='style_family'?'Type':'Colours')
  el(k).focus()
  return alert(k==='style_family'?'Use an installed font name with letters, numbers, spaces or hyphens, up to 60 characters.':'Enter a six-digit hex colour such as #785469 or leave it blank.')
  }
@@ -8207,8 +8296,8 @@ function defaults12(key,plans=D.periods12||{}){
 const plan12=k=>D.periods12?.[k]??defaults12(k)
 const waterGoal12=d=>+plan12(d.slice(0,7)).water||prefsB2().goal
 const paused12=(r,d)=>r.type==='Rituals'&&r._uid&&D.periods12?.[d.slice(0,7)]?.pause?.includes(r._uid)&&!r.done.includes(d)
-function look12(d){
- const v=lookD3(),k=d.slice(0,7),accent=D.periods12?.[k]?.accent||D.periods12?.[k.slice(0,4)]?.accent
+function look12(d,v=lookD3()){
+ const k=d.slice(0,7),accent=D.periods12?.[k]?.accent||D.periods12?.[k.slice(0,4)]?.accent
  if(!accent)return v
  const months=v.months.slice();months[dt(d).getMonth()]=accent
  return {...v,months}
