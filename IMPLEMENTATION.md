@@ -1,5 +1,17 @@
 # My Journal 2027 · Implementation order
 
+## Phase 15 · First use and member feedback
+
+| Step | Behaviour | Evidence |
+|---|---|---|
+| 15A | Inline Google and email access, signup, recovery, tour and plan handoff | Form mode, selected plan and guest privacy tests |
+| 15B | Six guided entry paths, with the existing editor performing the only write | Browser walkthrough checks one save per path |
+| 15C | Private, server-selected survey occasions | [Postgres fixture](feedback15.test.mjs) checks authorization, timing, pending orders, replay and deletion |
+| 15D | Owner dashboard with aggregate ratings, topic counts and escaped comments | Owner rendering and non-owner denial tests |
+| 15E | Release verification | [Evidence and remaining checks](RELEASE.md) |
+
+The [feedback migration](supabase/migrations/20270102120000_journal_feedback.sql) depends on the existing journal membership schema, the Phase 13 private schema and the approved-account access function. It uses no journal content. Responses are separate from both the journal and the account-linked completion markers. Application code checks the current session again after each asynchronous request.
+
 ## Phase 14 · Daily use
 
 | Step | Implementation | Verification |

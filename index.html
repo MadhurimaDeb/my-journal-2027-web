@@ -648,6 +648,50 @@ dialog:has(.welcome14)>svg{max-width:145px;margin:10px auto}
 @media(max-width:600px){.start14{flex-direction:column;text-align:center;gap:15px}.start14 h1{font-size:32px}.start14>div:first-child{width:48%}.ideas14{margin:17px 0}}
 @media(max-height:760px) and (max-width:500px){.homeB1 .skyB1{height:86px}.homeB1 .helloB1 h1{font-size:23px}.homeB1 .dailyB2>.row small{display:none}.homeB1 .dailyB2 .quickB2{margin-top:1px;gap:5px}.homeB1 .logCard{padding:5px}.homeB1 .barB1{margin-block:0}}
 
+.landing15{--a:#844159;--b:#f6e5e5;--paper:#fffaf7;color:#402f36;font-size:15px}
+.landing15 button,.paths15 button,.pulse15 button{min-height:44px}
+.spread15{display:grid;grid-template-columns:1.35fr 1fr;gap:22px}
+.cover15,.sign15,.samples15 button,.choice15>div{border-radius:25px;overflow:hidden;min-width:0;border:1px solid #97675d26}
+.cover15{position:relative;isolation:isolate;background:#f9efdf;display:flex;align-items:flex-start;min-height:480px}
+.landArt15{position:absolute;inset:auto 0 0;height:62%;z-index:-1}
+.landArt15 svg{width:100%;height:100%;display:block}
+.landArt15:after{content:"";position:absolute;inset:0;background:linear-gradient(#f9efdf,transparent 54%)}
+.title15{padding:clamp(22px,3vw,44px);padding-bottom:190px}
+.title15 h1{font-size:clamp(37px,4.5vw,68px);line-height:1.02;letter-spacing:-.05em}
+.title15 p{max-width:36ch;margin:16px 0 20px}
+.title15 .on{background:#fffaf7}
+.sign15{padding:clamp(18px,2.3vw,34px);background:#fffefb;box-shadow:0 12px 32px #60363809}
+.sign15 h2,.inside15 h2,#plans15 h2{margin:5px 0 12px;font-size:clamp(25px,2.6vw,35px)}
+.sign15 form>button{width:100%}.sign15 label{font-weight:600;margin:10px 0}
+.sign15 input{font-size:16px;font-weight:400;min-height:46px}
+.sign15 .row button{font-size:13px;padding:6px;text-decoration:underline;text-underline-offset:3px}
+.sign15 .row{margin:-6px 0 5px}.sign15 small{display:block}.sign15 #message:empty{margin:0}
+.sign15,#plans15{scroll-margin-top:82px}
+.inside15,#plans15{margin-top:32px}
+.samples15,.choice15{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.samples15 button{display:flex;align-items:center;gap:12px;text-align:left;background:#e3eee7;padding:18px;font-size:13px;line-height:1.5;color:#35483f}
+.samples15 button:nth-child(2){background:#f9ebd7;color:#684224}.samples15 button:last-child{background:#f3e6ec;color:#653749}
+.samples15 button:hover{box-shadow:0 0 0 2px var(--a) inset}
+.samples15 b{display:block;font:21px Georgia;margin:4px 0}.samples15 svg{width:30%;max-width:102px;flex:none}.samples15 small{color:inherit;letter-spacing:1.5px;text-transform:uppercase;font-size:11px}
+.choice15>div{display:flex;flex-direction:column;padding:22px;background:#fffefb}.choice15 p{flex:1}
+#plans15 summary{cursor:pointer;padding:12px 0;border-top:1px solid #97675d36;color:var(--a)}
+#plans15 #offerInfo{margin:18px 0}#plans15 img{max-width:220px;display:block}
+.paths15{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.paths15 svg{width:70px;display:block;margin:0 auto 7px}
+.pulse15{display:flex;align-items:center;flex-wrap:wrap;padding:12px 18px;gap:6px;margin:10px 0;background:var(--paper);border:1px solid var(--a);border-radius:20px}
+.pulse15>div{flex:1 1 200px}.pulse15 h3{font-size:19px}
+#opinion15 fieldset{min-width:0;border:0;margin:0;padding:0}
+.stars15{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.stars15 label{position:relative;min-width:0;cursor:pointer}.stars15 input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.stars15 span{display:grid;place-items:center;min-height:44px;border-radius:12px;background:var(--b);color:var(--a)}
+.stars15 input:checked+span{background:var(--a);color:var(--paper)}
+.stars15 input:focus-visible+span{outline:3px solid currentColor}
+.report15{margin:22px 0}.report15 h2{margin:22px 0 8px}.report15 article{margin:10px 0}.report15 article p{white-space:pre-wrap;overflow-wrap:anywhere}
+.bar15{display:grid;grid-template-columns:minmax(105px,1fr) 2fr 40px;gap:12px;align-items:center;margin:7px 0}.bar15 progress{width:100%}
+@media(max-width:840px){.samples15,.choice15{grid-template-columns:1fr}.samples15 svg{max-width:79px}.samples15 button{padding:14px}.spread15{grid-template-columns:1fr 1fr;gap:14px}}
+@media(max-width:710px){.spread15{grid-template-columns:1fr}.cover15{min-height:0}.title15{padding:19px 18px 108px}.title15 p{margin:9px 0;font-size:14px}.title15 button{font-size:13px;padding:8px 12px}.landArt15{height:47%}.title15 h1{font-size:36px;margin:8px 0}.inside15 .push{margin:0 0 8px}.sign15 .row button{font-size:12px;padding:4px}.sign15 .row{gap:0}}
+
+
 </style>
 <a class="skipH1" href="#app" onclick="event.preventDefault();document.getElementById('app').focus();window.scrollTo(0,0)">Skip to journal content</a><header id="head"></header><main id="app" tabindex="-1"></main><section hidden id="portalF4"></section><dialog id="box" aria-labelledby="titleH1"></dialog><dialog id="shieldF4" aria-labelledby="lockTitleH1"></dialog>
 <script>
@@ -3375,10 +3419,15 @@ function limited(){projectF2=null;workspaceE3=null;bookE2=null;knownE1.clear();d
  forget11()
  stop10();if(window.speechSynthesis?.speaking)window.speechSynthesis.cancel()
  $('head').innerHTML='<b class=logo>❀ My Journal</b>'+btn(identity?'Sign out':'Sign in','account()','push')
+ if(!identity&&access==='guest'){
+ $('head').innerHTML='<b class=logo>❀ My Journal</b>'+btn('Sign in','jump15("sign15")','push on')
+ app.innerHTML=landing15()
+ return
+ }
  const pending=access==='pending'
  const action=!identity?btn('Sign in or create an account','account()','primary'):btn('My membership · Inbox','membership()','primary')
  const title={guest:'A little space for every day',locked:'Request journal access',pending:'Awaiting admin approval',declined:'Payment could not be verified',revoked:'Access has been revoked',offline:'Access check unavailable'}[access]||'Checking access'
- app.innerHTML='<section class=hero>'+scene(new Date().getHours(),new Date().getMonth())+'<div class=label>My Journal · 2027</div><h1 style="max-width:55%;font-size:clamp(26px,3.4vw,42px)">'+title+'</h1>'+(access==='offline'?btn('Try again','refreshGate()','primary'):action)+'</section>'+
+ app.innerHTML=slot15()+'<section class=hero>'+scene(new Date().getHours(),new Date().getMonth())+'<div class=label>My Journal · 2027</div><h1 style="max-width:55%;font-size:clamp(26px,3.4vw,42px)">'+title+'</h1>'+(access==='offline'?btn('Try again','refreshGate()','primary'):action)+'</section>'+
  (identity?btn(services11.sharing?'Shared with me':'Shared lists · Preview','openG1()','on')+dataNotice()+btn('My data','dataPanel()','on'):'')+btn('Try a fictional day','guideF4()','on')+(pending?'<p>Awaiting review. Open My membership to check your request.</p>':'')+plansCard()+
  '<div class=label>Sample day · Fictional entries · Read only</div><div class=grid><article><h2>Priorities</h2><p>✓　Pick up fresh flowers</p><p>○　Plan a weekend walk</p></article><article><h2>Daily rituals</h2><p>2 of 3 complete</p><progress value=2 max=3></progress><p>Stretch　·　Read　·　Reflect</p></article><article><h2>Reflections</h2><p>“The first jasmine bloomed today. I took my tea outside and stayed until sunset.”</p></article></div>'
 }
@@ -3866,7 +3915,7 @@ async function unlockF4(pin){
  const gate=await permission()
  if(user!==owner||!lockedF4||identity?.user?.id!==owner)return
  if(gate!==access){await refreshGate();if(access!==gate||!admitted()){msg.textContent='Access changed. Please retry.';return}}
- unshieldF4()
+ unshieldF4();check15()
  }catch{msg.textContent='Connect to verify your journal access and retry.'}
  finally{unlockingF4=false}
 }
@@ -3976,7 +4025,7 @@ function planChoices(m,active,paid,pending=null){
  if(profile.trial&&!active)cards.push('<section><h3>'+prices.trial+'</h3><p>Optional. Starts on approval.</p>'+jump('Request free trial','applyForm','trial')+'</section>')
  return (paid?'<p>Skip the trial if you like. Choose a plan, pay once via UPI, then submit your reference. Access starts after admin verification. Already paid? Submit your existing reference without paying again.</p>':'<p><strong>Checkout is closed.</strong> Please wait before paying. Ask the admin about either plan below. Your message won’t start a trial or submit a payment request.</p>')+'<div class=planChoices>'+cards.join('')+'</div>'
 }
-async function membership(){
+async function membership(selection=''){
  if(!identity)return account()
  await workOn(async()=>{
  const session=identity
@@ -3985,12 +4034,13 @@ async function membership(){
  profile=result
  let m=profile.member||{},orders=profile.orders||[],messages=profile.messages||[],pending=orders.find(o=>o.state==='pending'),paid=!!(offer.upi&&validPicture(offer.qr))
  const active=access==='approved'&&!m.paused&&(!m.ends||Date.parse(m.ends)>Date.now())
- showF4('member','My membership','<div class=club><div class=summaryF4>'+letterF4()+'<div><h2>'+esc(memberStateF4(m,active))+'</h2>'+esc(profile.email)+(active?'<p>No automatic renewal. Your entries stay with your account.</p>':'<p>The trial is optional. Paid access needs payment verification and approval.</p>')+btn('Refresh status','checkNow()','on')+'</div></div><article><h3>'+esc(prices[m.plan]||'Choose a plan')+'</h3><p>'+(m.plan?esc(memberStateF4(m,active))+' · '+deadline(m.ends):'No automatic debit. Approval required.')+'</p>'+
+ showF4('member','My membership',slot15()+(Object.hasOwn(prices,selection)?'<p role=status>You selected '+esc(prices[selection])+'. Review your eligibility and options below. Nothing has been submitted.</p>':'')+'<div class=club><div class=summaryF4>'+letterF4()+'<div><h2>'+esc(memberStateF4(m,active))+'</h2>'+esc(profile.email)+(active?'<p>No automatic renewal. Your entries stay with your account.</p>':'<p>The trial is optional. Paid access needs payment verification and approval.</p>')+btn('Refresh status','checkNow()','on')+'</div></div><article><h3>'+esc(prices[m.plan]||'Choose a plan')+'</h3><p>'+(m.plan?esc(memberStateF4(m,active))+' · '+deadline(m.ends):'No automatic debit. Approval required.')+'</p>'+
  planChoices(m,active,paid,pending)+
  (active&&!m.cancelled?btn(m.plan==='trial'?'End trial':'Cancel plan','cancelMember()'):'')+'</article>'+
  '<h3>Inbox · '+messages.filter(x=>!x.from_member&&(!m.seen||x.created>m.seen)).length+' new</h3><div class=row><label>Show messages<select onchange="inboxF4(this.value)"><option>All</option><option>Unread</option><option>Sent</option></select></label>'+btn('Message admin','compose("message")','on')+btn('Mark all read','memberUpdate("seen",{})')+'</div><div id=messagesF4>'+ (messages.map(x=>notice(x,false)).join('')||'<p>No messages yet.</p>')+'</div>'+
  '<h3>Request and payment history</h3>'+orders.map(x=>orderCard(x,false)).join('')+
  '<p>Optional product news, offers and referral emails can continue after membership ends. Service notices are separate.</p>'+jump(m.news?'Unsubscribe from offers':'Subscribe to offers','memberUpdate','news',{yes:!m.news})+' '+feedback+'<div data-account-controls>'+accountControls()+'</div>'+'</div>')
+ check15()
  })
 }
 async function checkNow(){box.close();await refreshGate();if(identity&&access!=='owner')await membership()}
@@ -4000,7 +4050,8 @@ async function memberUpdate(op,p){
 async function cancelMember(){
  if(!confirm(profile.member.plan==='monthly'?'Cancel at the end of your current paid period?':'Pause access immediately? Saved entries will remain.'))return
  if(dirty||busy)return alert('Finish saving first.')
- try{await club('cancel');box.close();await refreshGate();await membership()}catch(e){alert(e.message)}
+ const session=identity
+ try{await club('cancel');if(session!==identity)return;box.close();check15();await refreshGate();if(session===identity)await membership()}catch(e){alert(e.message)}
 }
 function applyForm(k){
  if(!identity||lockedF4||!Object.hasOwn(prices,k)||profile.orders?.some(o=>o.state==='pending'))return
@@ -4029,7 +4080,7 @@ async function reviews(){
  if(identity!==session||access!=='owner'||lockedF4)return
  directory={members:d.members||[],orders:d.orders||[],messages:d.messages||[]}
  let {members,orders,messages}=directory,pending=orders.filter(x=>x.state==='pending'),active=members.filter(x=>x.active),trials=active.filter(x=>x.plan==='trial')
- showF4('owner','Members & payments','<div class=club><div class=summaryF4>'+vase(8)+'<div><small>OWNER REVIEW</small><h2>'+queue14(pending.length,packs)+'</h2><p>'+messages.filter(x=>x.from_member).length+' member messages in recent activity</p><p>Verify payment independently before approving. A trial is optional.</p></div></div><div class=row>'+btn('Refresh','reviews()')+(services11.sharing?btn('Review collaborator packs','packs13()','on'):'')+btn('Grant access','grantForm()','primary')+btn('Checkout','checkoutForm()')+btn('Community','compose("broadcast")')+btn(mailToken?'Gmail authorized for this session':'Connect Gmail','connectMail()','on')+'</div><p>'+pending.length+' pending memberships · '+(active.length-trials.length)+' paid · '+trials.length+' trials · '+members.filter(x=>x.plan&&!x.active).length+' expired or paused · '+members.filter(x=>x.news).length+' subscribers</p><p>'+ (offer.upi&&validPicture(offer.qr)?'Checkout open · '+esc(offer.upi):'Checkout closed')+' · <a target="_blank" rel="noopener" href="https://docs.google.com/forms/d/1ZE-RzXrRHzoexwMXDR0T1l3e60sq1zJQpLHUBnBvCJ8/edit#responses">Feedback responses</a></p><div class=row><label class=grow>Find a member or reference<input id=memberQueryF4 type=search oninput="directoryList(this.value)"></label><label>Access<select id=filterF4 onchange="directoryList(document.getElementById(&quot;memberQueryF4&quot;).value)"><option>All</option><option>Pending</option><option>Applicants</option><option>Trial</option><option>Paid</option><option>Ending soon</option><option>Paused</option><option>Expired</option></select></label><a href="#latestF4" onclick="event.preventDefault();document.getElementById(&quot;latestF4&quot;).scrollIntoView()">Latest messages</a></div><div id=directoryList></div><h3 id=latestF4>Latest inbox activity</h3>'+messages.slice(0,60).map(x=>'<p>'+jump(memberName(x.uid),'memberThread',x.uid)+'</p>'+notice(x,true)).join('')+'</div>')
+ showF4('owner','Members & payments','<div class=club><div class=summaryF4>'+vase(8)+'<div><small>OWNER REVIEW</small><h2>'+queue14(pending.length,packs)+'</h2><p>'+messages.filter(x=>x.from_member).length+' member messages in recent activity</p><p>Verify payment independently before approving. A trial is optional.</p></div></div><div class=row>'+btn('Feedback analytics','analytics15()','primary')+btn('Refresh','reviews()')+(services11.sharing?btn('Review collaborator packs','packs13()','on'):'')+btn('Grant access','grantForm()','primary')+btn('Checkout','checkoutForm()')+btn('Community','compose("broadcast")')+btn(mailToken?'Gmail authorized for this session':'Connect Gmail','connectMail()','on')+'</div><p>'+pending.length+' pending memberships · '+(active.length-trials.length)+' paid · '+trials.length+' trials · '+members.filter(x=>x.plan&&!x.active).length+' expired or paused · '+members.filter(x=>x.news).length+' subscribers</p><p>'+ (offer.upi&&validPicture(offer.qr)?'Checkout open · '+esc(offer.upi):'Checkout closed')+' · <a target="_blank" rel="noopener" href="https://docs.google.com/forms/d/1ZE-RzXrRHzoexwMXDR0T1l3e60sq1zJQpLHUBnBvCJ8/edit#responses">Feedback responses</a></p><div class=row><label class=grow>Find a member or reference<input id=memberQueryF4 type=search oninput="directoryList(this.value)"></label><label>Access<select id=filterF4 onchange="directoryList(document.getElementById(&quot;memberQueryF4&quot;).value)"><option>All</option><option>Pending</option><option>Applicants</option><option>Trial</option><option>Paid</option><option>Ending soon</option><option>Paused</option><option>Expired</option></select></label><a href="#latestF4" onclick="event.preventDefault();document.getElementById(&quot;latestF4&quot;).scrollIntoView()">Latest messages</a></div><div id=directoryList></div><h3 id=latestF4>Latest inbox activity</h3>'+messages.slice(0,60).map(x=>'<p>'+jump(memberName(x.uid),'memberThread',x.uid)+'</p>'+notice(x,true)).join('')+'</div>')
  directoryList('')
  }catch(e){alert(e.message)}
 }
@@ -4118,7 +4169,7 @@ async function emailNotice(id){
  await reviews()
  })
 }
-function clearServiceF4(){desk12=null;
+function clearServiceF4(){pulse15=null;seq15++;desk12=null;
  leaveF4();profile={};directory={};mailToken='';offer={};backupPrefs=null
 }
 let gateSaveH2=null
@@ -4133,7 +4184,7 @@ async function refreshGate(){
  gate.verified=['approved','owner'].includes(next)
  if(!gate.verified){
  if(!admitted()&&access===next)return; if(admitted()&&dirty)alert('Access changed. Unsaved changes cannot be synced.')
- clearServiceF4();knownE1.clear();forecast=null;access=next;user=null;D=structuredClone(fresh);rev=0;dirty=false;box.close();box.innerHTML='';render();unshieldF4()
+ clearServiceF4();knownE1.clear();forecast=null;access=next;user=null;D=structuredClone(fresh);rev=0;dirty=false;box.close();box.innerHTML='';render();unshieldF4();check15()
  }else if(!admitted())await openJournal(identity)
  else if(access!==next){clearServiceF4();box.close();box.innerHTML='';access=next;render()}
  }catch(e){if(!admitted()){access='offline';render()}}
@@ -4156,13 +4207,16 @@ async function openJournal(session){draftC1=null;subB2='';
  const opening=identity
  const next=await permission()
  if(identity!==opening)return
- if(!['owner','approved'].includes(next)){access=next;if(user){user=undefined;D=structuredClone(fresh);knownE1.clear();rev=0;dirty=false}box.close();box.innerHTML='';render();unshieldF4();loadNotice();return}
+ if(!['owner','approved'].includes(next)){access=next;if(user){user=undefined;D=structuredClone(fresh);knownE1.clear();rev=0;dirty=false}box.close();box.innerHTML='';render();unshieldF4();loadNotice();check15()
+ const selected=planned15()
+ if(selected){currentPlan=selected;await membership(selected)}
+ return}
  const u=session.user.id
  const {data,error}=await client.from('journals').select('revision,journal').eq('owner',u).maybeSingle()
  if(identity!==opening)return
  if(error)throw error
  if(data?.journal&&photosE1(data.journal).length){await hydrateE1(data.journal,u);if(identity!==opening)return}
- access=next;user=u;rev=data?.revision||0;D=data?.journal||{...structuredClone(fresh),linkVersion:1};status='Connected';box.close();startB1();day=now();page='Today';lockF4();render();scrollTo(0,0);if(!data&&!lockedF4)welcome14();loadNotice()
+ access=next;user=u;rev=data?.revision||0;D=data?.journal||{...structuredClone(fresh),linkVersion:1};status='Connected';box.close();startB1();day=now();page='Today';lockF4();render();scrollTo(0,0);planned15();if(!data&&!lockedF4)welcome14();loadNotice();check15()
 }
 function mailCallback(hash,requested){
  return requested==='yes'&&!!hash.get('access_token')&&!!hash.get('provider_token')&&!hash.has('error')&&!hash.has('error_description')
@@ -4239,13 +4293,8 @@ async function login(f,mode){
 function account(){
  if(identity)return logout()
  if(D.rows.length&&!confirm('Signing in replaces the guest session. Export your guest entries first if needed. Continue?'))return
- modal('Your journal',`<p>Your session survives refreshes in this tab. Sign out on shared devices.</p>
- <form onsubmit="event.preventDefault();login(this,'signin')">
- <button type=button id=google class=on ${google?'':'hidden'} onclick="login(this.form,'google')">Continue with Google</button>
- <label>Email<input required name=email type=email autocomplete=email></label>
- <label>Password<input required type=password name=password minlength=8 autocomplete=current-password></label>
- <button class=primary>Sign in</button> <button type=button onclick="login(this.form,'signup')">Create account</button>
- <button type=button onclick="login(this.form,'reset')">Forgot password?</button><p id=message role=status></p></form>`)
+ if(access==='guest'&&$('auth15')?.isConnected){jump15('sign15');return}
+ modal('Your journal',signIn15())
 }
 function passwordDialog(){
  if(busy||dirty)return alert('Finish saving before changing your password.')
@@ -4322,7 +4371,7 @@ function menu(adding=false){
  const links=ts.filter(visible).filter(t=>!adding||schema(t)).map(t=>adding?btn(esc(t),'edit('+js(t)+')'):link(t)).join('')
  return links?'<section><p class=label>'+esc(g)+'</p>'+links+'</section>':''
  }).join('')
- modal(adding?'Add to your journal':'Explore','<label>Find a page<input type=search placeholder="Try Travel or Money" oninput="find14(this.value)"></label><div id=pages14>'+(adding?'':'<section>'+btn('Work day','openWorkB3()','on')+start12()+'</section>')+sections+'</div><small role=status id=matches14></small>')
+ modal(adding?'Add to your journal':'Explore','<label>Find a page<input type=search placeholder="Try Travel or Money" oninput="find14(this.value)"></label><div id=pages14>'+(adding?'':'<section>'+btn('Help me start','welcome14()','on')+btn('Work day','openWorkB3()','on')+start12()+'</section>')+sections+'</div><small role=status id=matches14></small>')
 }
 function field(k,v='',type='text',req=false){return '<label>'+esc(k)+(Array.isArray(type)?'<select name="'+esc(k)+'">'+type.map(x=>'<option '+(v===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':'<input '+(req?'required ':'')+'name="'+esc(k)+'" type="'+type+'" '+(type==='number'?'min=0 step=any':'')+' value="'+esc(v)+'">')+'</label>'}
 function form(title,fields,cb){modal(title,'<form id=details>'+fields+'<button class=primary>Save</button></form>');$('details').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);if(cb(Object.fromEntries(f),f)===false)return;box.close();save()}}
@@ -5907,10 +5956,220 @@ function shortForm14(t,seed){
  f.addEventListener('invalid',()=>{extra.open=true},true)
  f.addEventListener('submit',()=>{extra.open=true},true)
 }
-function welcome14(){
- modal('Make this journal yours',scene14('Journal',0)+'<p>Choose a small first step. You can change your pages, colours and daily routine anytime in Settings.</p><div class=welcome14>'+
- btn('Set my name and routine','settings()','primary')+btn('Plan my first task','edit("Tasks")','on')+btn('Write a journal entry','edit("Journal")','on')+btn('Try the daily log','box.close();jumpDaily("water")','on')+btn('Start with Today','box.close()')+'</div>')
+function motif15(t,i=0){
+ if(t==='Wellness')return glass(5)
+ if(t==='Tasks')return watch()
+ if(t==='Kitchen')return svg('<ellipse fill="#cd967a" cx="60" cy="96" rx="40" ry="5"/><ellipse fill="#fff0c5" cx="60" cy="55" rx="50" ry="19"/><path d="M10 55Q60 87 110 55Q103 96 60 98Q17 96 10 55" fill="#d57e67"/><path d="M20 72Q62 98 100 72M44 41Q33 31 43 22M60 39Q49 26 59 12M76 41Q65 31 76 20" fill="none" stroke="#ffedcc" stroke-linecap="round" stroke-width="5"/><path fill="#719f75" d="M68 55q-29 7-35-11 29-4 35 11m0 0q2-18 22-15-3 15-22 15"/>')
+ return scene14(t,i)
 }
+function signIn15(){
+ return `<section class=sign15 id=sign15><span class=label>Member access</span>
+ <h2 id=signTitle15>Welcome back</h2>
+ <form id=auth15 onsubmit="event.preventDefault();login(this,this.dataset.mode||'signin')">
+ <button type=button id=google class=on ${google?'':'hidden'} onclick="login(this.form,'google')">Continue with Google</button>
+ <label>Email<input required name=email type=email autocomplete=email placeholder="you@example.com"></label>
+ <label>Password<input required type=password name=password minlength=8 autocomplete=current-password placeholder="At least 8 characters"></label>
+ <div class=row><button type=button onclick="togglePassword15(this)">Show password</button><button class=push type=button onclick="login(this.form,'reset')">Forgot password?</button></div>
+ <button class=primary id=enter15>Sign in</button>
+ <button id=swap15 type=button onclick="swap15()">Create account</button>
+ <small>Sign out on shared devices. Refreshing this tab keeps you signed in.</small>
+ <p id=message role=status></p></form></section>`
+}
+function togglePassword15(b){
+ const input=b.form.elements.password
+ input.type=input.type==='password'?'text':'password'
+ b.textContent=input.type==='password'?'Show password':'Hide password'
+}
+function swap15(){
+ const f=$('auth15'),create=f.dataset.mode!=='signup'
+ f.dataset.mode=create?'signup':'signin'
+ f.elements.password.autocomplete=create?'new-password':'current-password'
+ f.elements.password.value=''
+ $('signTitle15').textContent=create?'Create your account':'Welcome back'
+ $('enter15').textContent=create?'Create account':'Sign in'
+ $('swap15').textContent=create?'Already registered? Sign in':'Create account'
+ $('message').textContent=create?'Use the email you’ll keep for your journal. Check your inbox for confirmation.':''
+ f.elements.email.focus()
+}
+function landing15(){
+ const now15=new Date()
+ return `<div class=landing15><section class=spread15>
+ <div class=cover15><div class=landArt15>${scene(now15.getHours(),now15.getMonth())}</div>
+ <div class=title15><span class=label>THE 2027 EDITION</span>
+ <h1>A little space<br>for every day</h1>
+ <p>Plan your morning, keep track of the small things and save a favourite moment before bed.</p>
+ <div class=row>${btn('Try a fictional day','guideF4()','primary')}${btn('Compare plans','jump15("plans15")','on')}</div></div></div>
+ ${signIn15()}</section>
+ <section class=inside15><div class=row><h2>Inside your journal</h2><small class=push>Fictional entries · no sign-in needed</small></div>
+ <div class=samples15>${[['Tasks','Morning','Plan a market walk','Tasks, habits and a calendar'],['Wellness','Afternoon','Log water and mood','Health, habits and daily logs'],['Memories','Evening','Review the day','See how small actions add up']].map(([t,stamp,title,desc],i)=>'<button onclick="tour15('+i+')">'+motif15(t,i+1)+'<span><small>'+stamp+'</small><b>'+title+'</b>'+desc+'</span></button>').join('')}</div></section>
+ <section id=plans15 tabindex="-1"><span class=label>Choose your access</span><h2>Start with the plan you want</h2>
+ <p>The trial is optional. Sign in, then submit your request in My membership. All plans need admin approval.</p>
+ <div class=choice15>${['monthly','lifetime','trial'].map((k,i)=>'<div><h3>'+prices[k]+'</h3><p>'+['Renew manually. No automatic debit.','Pay once for ongoing access.','One trial per Gmail identity, starting on approval.'][i]+'</p>'+btn(['Choose monthly','Choose lifetime','Choose free trial'][i],'choose15('+js(k)+')',i===0?'primary':'on')+'</div>').join('')}</div>
+ <p>Both paid plans include five collaborators. Extra places cost ₹200 per five, once, and return when you renew.</p>
+ <div id=offerInfo aria-live=polite>${offerInfo()}</div>
+ <details><summary>How does payment work?</summary><p>Check the UPI payee, pay outside the journal and submit the reference once in My membership. Wait for verification. Never share a PIN or OTP. If you already paid, don’t pay again.</p></details>
+ <details><summary>What happens when access ends?</summary><p>Your saved pages stay in your account. Use the same login to renew, download your data or request deletion.</p></details>
+ <p>${draft('My Journal membership','Hi, I have a question about My Journal.','Contact the administrator')} · ${feedback}</p></section></div>`
+}
+function jump15(id){
+ const el=$(id)
+ el?.scrollIntoView?.({block:'start'})
+ if(id==='sign15')$('auth15')?.elements?.email.focus({preventScroll:true})
+ else el?.focus?.({preventScroll:true})
+}
+function tour15(i){
+ guideF4()
+ guideF4(i+1)
+}
+function choose15(k){
+ if(identity||!Object.hasOwn(prices,k))return
+ try{sessionStorage.setItem('plan15',js({k,at:Date.now()}))}catch{}
+ jump15('sign15')
+ $('message').textContent=prices[k]+' selected. Sign in or create an account to review. Nothing has been submitted.'
+}
+function planned15(){
+ try{
+ const p=JSON.parse(sessionStorage.getItem('plan15'))
+ sessionStorage.removeItem('plan15')
+ if(p&&Object.hasOwn(prices,p.k)&&Date.now()-p.at<1800000)return p.k
+ }catch{}
+ return ''
+}
+const steps15={
+ Tasks:['Plan a task','What needs doing?','Collect the prints','Time','time','Pick a time or leave it open for the day.'],
+ Journal:['Write a reflection','Give this moment a title','A quiet morning','Notes','area','Write one sentence about what you want to remember.'],
+ Money:['Record a purchase','What did you buy?','Market groceries','Amount','number','Enter the amount in your journal currency. You can add a category at review.'],
+ Kitchen:['Plan a meal','What will you make?','Lemon rice','Ingredients','text','List what you need. Choose breakfast, lunch or dinner at review.'],
+ Travel:['Plan a trip','Where are you going?','A weekend in the hills','Destination','text','Use the departure date. Add travel details later.'],
+ Wellness:['Log water','Name your check-in','Afternoon water','Water glasses','number','Enter glasses of water, including zero. For one tap next time use Today.']
+}
+function guided15(t){
+ if(!admitted()||lockedF4||!visible(t)||!Object.hasOwn(steps15,t))return
+ const [name,prompt,sample,k,kind,hint]=steps15[t],session=identity
+ modal(name,'<small>STEP 2 OF 3 · Fill in the essentials</small><progress max=3 value=2></progress><form id=first15><label>'+prompt+'<input required name=Title maxlength=160 placeholder="'+sample+'"></label>'+btn('Use “'+sample+'”','this.form.elements.Title.value='+js(sample)+';markDraftA3()','on')+field('Date',now(),'date',true)+'<p>'+hint+'</p><label>'+k+(kind==='area'?'<textarea name=Notes></textarea>':'<input name="'+k+'" type="'+kind+'" '+(kind==='number'?'required min='+(t==='Money'?'0.01 step=0.01':'0 step=1'):'')+'>')+'</label><button class=primary>Review entry</button> '+btn('Back','if(discardA3())welcome14()')+'</form>')
+ const f=$('first15')
+ f.oninput=markDraftA3
+ f.onsubmit=e=>{
+ e.preventDefault()
+ if(identity!==session||!admitted()||lockedF4||!visible(t)||f!==$('first15'))return
+ const seed=Object.fromEntries(new FormData(f))
+ if(!seed.Title.trim()){
+ f.elements.Title.value='';f.elements.Title.reportValidity();return
+ }
+ if(t==='Money')seed.Kind='Expense'
+ if(t==='Kitchen')seed.Type='Lunch'
+ edit(t,-1,seed)
+ const entry=$('details')
+ entry.insertAdjacentHTML('afterbegin','<small>STEP 3 OF 3 · Review and save</small><progress max=3 value=3></progress><p>Check your details. Save adds this to '+esc(t)+'. You can edit it there later.</p>')
+ markDraftA3()
+ }
+}
+function welcome14(){
+ if(lockedF4||!admitted())return
+ modal('Make this journal yours','<small>STEP 1 OF 3 · Choose a first entry</small><progress max=3 value=1></progress><p>We’ll help you fill it in. Nothing is saved until you review it and tap Save.</p><div class=paths15>'+Object.keys(steps15).filter(visible).map(t=>btn(motif15(t)+steps15[t][0],'guided15('+js(t)+')','on')).join('')+'</div><div class=row>'+btn('Set my name and routine','settings()','on')+(showB2('water')?btn('Try the daily log','box.close();go("Today");jumpDaily("water")'):'')+btn('Start with Today','box.close()')+'</div><small>Reopen this guide from Explore → Help me start.</small>')
+}
+
+const moments15={
+ week:['First week','How did your first week go?'],
+ expired:['Missed renewal','What made you decide against renewing?'],
+ cancel:['Cancellation','What led you to cancel?'],
+ delete:['Deletion request','What led you to request deletion?']
+}
+const reasons15={ease:'Ease of use',features:'Features',price:'Price',time:'Time or routine',privacy:'Privacy',technical:'Technical issues',other:'Something else'}
+let pulse15=null,seq15=0
+async function service15(op,session,p={}){
+ if(!session||identity!==session||lockedF4)throw Error('Session changed')
+ const r=await client.rpc('journal_feedback15',{op,expected:session.user.id,p})
+ if(r.error||session!==identity||lockedF4)throw Error('Feedback unavailable')
+ return r.data||{}
+}
+function banner15(){
+ const x=pulse15
+ return x&&identity&&x.session===identity&&access!=='owner'?
+ '<aside class=pulse15><div><small>Optional feedback</small><h3>'+moments15[x.kind][1]+'</h3></div>'+btn('Share feedback','respond15()','on')+btn('Skip','skip15(this)')+'</aside>':''
+}
+function slot15(){
+ return '<div data-feedback15 aria-live=polite>'+banner15()+'</div>'
+}
+function paint15(){
+ document.querySelectorAll?.('[data-feedback15]').forEach(el=>el.innerHTML=banner15())
+}
+async function check15(){
+ const session=identity,ticket=++seq15
+ if(!session||lockedF4||access==='owner'||access==='offline')return
+ try{
+ const q=await service15('check',session)
+ if(ticket!==seq15||session!==identity||lockedF4)return
+ if(q.key&&pulse15?.session===session&&q.key===pulse15.key)return
+ pulse15=Object.hasOwn(moments15,q.kind)&&q.key?{kind:q.kind,key:q.key,session}:null
+ paint15()
+ }catch{}
+}
+setInterval(()=>{if(identity&&!document.hidden&&!box.open)check15()},900000)
+async function skip15(b){
+ const x=pulse15
+ if(!x||x.session!==identity||x.sending)return
+ x.sending=true;b.disabled=true
+ try{
+ await service15('skip',x.session,{key:x.key})
+ if(x===pulse15){seq15++;pulse15=null;paint15()}
+ }catch{b.disabled=false;b.textContent='Retry skip'}finally{x.sending=false}
+}
+function respond15(){
+ const x=pulse15
+ if(!x||x.session!==identity||lockedF4||x.sending||access==='owner')return
+ const back=!!box.open&&x.kind==='delete'
+ modal(moments15[x.kind][1],`<form id=opinion15>
+ <p>Optional. Your answer won’t affect access, payment or deletion.</p>
+ <fieldset><legend>Overall experience</legend><div class=stars15>${[1,2,3,4,5].map(i=>'<label><input required type=radio name=stars value="'+i+'"><span>'+i+' ★</span></label>').join('')}</div><small>1 · Poor &nbsp; to &nbsp; 5 · Excellent</small></fieldset>
+ <label>What mattered most?<select required name=reason><option value="">Choose a topic</option>${Object.entries(reasons15).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select></label>
+ <label>What should we keep or change? (optional)<textarea maxlength=500 name=note placeholder="Please leave out names, payment details and private entries."></textarea></label>
+ <p><small>The admin sees the occasion, date, rating, topic and comment without your email or account ID. Feedback stays after account deletion. Only include details you want to share.</small></p>
+ <button class=primary>Send feedback</button> ${btn('Skip','skip15(this).then(()=>{if(!pulse15)box.close()})')}<p role=status></p></form>`)
+ const f=$('opinion15'),msg=f.querySelector('[role=status]')
+ f.onsubmit=async e=>{
+ e.preventDefault()
+ if(x!==pulse15||identity!==x.session||lockedF4){msg.textContent='This request has changed. Close this form and check again.';return}
+ if(x.sending)return
+ x.sending=true;msg.textContent='Sending…'
+ const p=Object.fromEntries(new FormData(f))
+ try{
+ const result=await service15('send',x.session,{key:x.key,...p})
+ if(pulse15===x){seq15++;pulse15=null;paint15()}
+ if(f.isConnected&&box.open)modal(result.saved?'Thank you':'Feedback window closed','<p>'+(result.saved?'Your feedback was sent to the admin.':'No further response is needed.')+'</p>'+(back?btn('Return to My data','dataPanel()','on'):''))
+ }catch{msg.textContent='Could not confirm delivery. You can retry safely or close this form.'}
+ finally{x.sending=false}
+ }
+}
+function report15(data){
+ const groups=data.groups,notes=data.comments
+ const count=rows=>rows.reduce((s,r)=>s+Number(r.n),0)
+ const average=rows=>count(rows)?(rows.reduce((s,r)=>s+r.n*r.stars,0)/count(rows)).toFixed(1)+' / 5':'—'
+ const total=count(groups)
+ return '<div class=report15><div class=row><h2>'+total+(total===1?' response':' responses')+'</h2><b>Average rating · '+average(groups)+'</b>'+btn('Refresh','analytics15()','on push')+'</div>'+
+ '<p>All submissions, grouped by when we asked. Skips are excluded.</p><div class=grid>'+
+ Object.entries(moments15).map(([k,[label]])=>{
+ const rows=groups.filter(x=>x.moment===k)
+ return '<article><h3>'+label+'</h3><p>'+count(rows)+' responses · '+average(rows)+'</p><progress aria-label="'+label+'" max="'+Math.max(1,total)+'" value="'+count(rows)+'"></progress></article>'
+ }).join('')+'</div><h2>What mattered most</h2>'+
+ (total?Object.entries(reasons15).map(([k,label])=>{
+ const n=count(groups.filter(x=>x.reason===k))
+ return '<div class=bar15><span>'+label+'</span><progress aria-label="'+label+'" max="'+total+'" value="'+n+'"></progress><b>'+n+'</b></div>'
+ }).join(''):'<p>No feedback yet.</p>')+
+ '<h2>Recent comments</h2><small>Up to 100 comments · dates in UTC</small>'+
+ (notes.map(r=>'<article><small>'+esc(r.day)+' · '+esc(moments15[r.moment]?.[0])+' · '+esc(reasons15[r.reason])+' · '+esc(r.stars)+' / 5</small><p>'+esc(r.note)+'</p></article>').join('')||'<p>No comments yet.</p>')+'</div>'
+}
+async function analytics15(){
+ if(access!=='owner'||!identity||lockedF4)return
+ const session=identity
+ showF4('owner','Feedback analytics',btn('Members & payments','reviews()','on')+'<div id=report15 role=status>Loading feedback…</div>')
+ const el=$('report15')
+ try{
+ const d=await service15('analytics',session)
+ if(identity===session&&access==='owner'&&el.isConnected&&!lockedF4)el.innerHTML=report15(d)
+ }catch{if(el.isConnected)el.innerHTML='Could not load feedback. '+btn('Retry','analytics15()','on')}
+}
+
 const prompts14={
  Tasks:'Choose one thing to finish. Pick a time or tick No date for later.',Rituals:'Name a small habit and choose how often to repeat it.',Journal:'What moment would you like to remember? Write it in Notes.',Travel:'Start with a trip name and departure date. Packing and costs can wait.',Learning:'Name a topic. Add your first milestone when you’re ready.',Reading:'Add a book to your shelf, even if you haven’t started it.',Kitchen:'Plan one meal or add an ingredient to your pantry.',Home:'Choose a room and name your first project.',Garden:'Name a plant to start your garden.',Wardrobe:'Save an outfit you’d wear again.',Wellness:'Start with last night’s sleep or today’s water.',Movement:'Log a walk and how long it took.','Personal care':'Add one product or routine.',Hobbies:'Save a project idea or log time spent making it.','Creator studio':'Capture an idea before planning the script.',Memories:'Name a moment and add a photo under More details.','Bucket list':'What have you always wanted to try?','Vision board':'Write an intention for the year.',Money:'Start with one purchase or income payment.',Balances:'Record the balance of one account.',Budgets:'Pick a spending category and set a limit.',Savings:'Choose a goal and the amount you want to save.',Shared:'Record who paid and who shared the expense.',Settlements:'Record a repayment between two people.',Portfolio:'Add your first holding and its unit cost.',Loans:'Enter the amount borrowed and your repayment terms.',Commitments:'Add an upcoming payment.', 'Plan changes':'Record a change to a financial plan.','Card bills':'Record a statement and its due date.',Accounts:'Keep a login hint here. Never store passwords or recovery codes.'
 }
@@ -6246,7 +6505,7 @@ function inlineUndoB2(){
 }
 function shortcutsB2(){
  const keys=[...new Set(['water','mood',...Object.keys(spacesB2)])].filter(showB2)
- return '<article class=dailyB2><div class=row><div><h2>Daily log</h2><small>'+esc(fmt(day,{weekday:'long',day:'numeric',month:'short'}))+'</small></div>'+btn('Customize','configB2()','on push')+'</div>'+
+ return '<article class=dailyB2><div class=row><div><h2>Daily log</h2><small>'+esc(fmt(day,{weekday:'long',day:'numeric',month:'short'}))+'</small></div>'+(!D.rows.length?btn('Help me start','welcome14()','on'):'')+btn('Customize','configB2()','on push')+'</div>'+
  (keys.length?'<div class=quickB2>'+keys.map(dailyCard).join('')+'</div>':'<p>Choose shortcuts in Customize to log here.</p>')+'</article>'
 }
 function detailB2(k){
@@ -6302,7 +6561,7 @@ function drawB1(){
 }
 
 function accountMenuB1(){
- modal('My journal','<div class=row>'+btn(services11.sharing?'Shared with me':'Shared lists · Preview','openG1()','on')+btn('Try a fictional day','guideF4()','on')+btn('Privacy & devices','securityF4()')+(lockDataF4()?btn('Lock now','lockF4()','primary'):'')+btn('Review reminders','setupF3()')+btn('Personalise','settings()','on')+btn('Start page & layout','preferencesB1()')+(access==='owner'?btn('Admin · Payment reviews','reviews()','on'):btn('My membership · Inbox','membership()','on'))+btn('Sign out','account()')+'</div>')
+ modal('My journal','<div class=row>'+btn('Help me start','welcome14()','on')+btn(services11.sharing?'Shared with me':'Shared lists · Preview','openG1()','on')+btn('Try a fictional day','guideF4()','on')+btn('Privacy & devices','securityF4()')+(lockDataF4()?btn('Lock now','lockF4()','primary'):'')+btn('Review reminders','setupF3()')+btn('Personalise','settings()','on')+btn('Start page & layout','preferencesB1()')+(access==='owner'?btn('Admin · Payment reviews','reviews()','on'):btn('My membership · Inbox','membership()','on'))+btn('Sign out','account()')+'</div>')
 }
 
 const svg=(body,view='0 0 120 120')=>'<svg aria-hidden="true" viewBox="'+view+'">'+body+'</svg>'
@@ -7089,6 +7348,7 @@ function dataPanel(action='status',choice=''){
  return workOn(async()=>{
  const p=await myData(action,choice)
  backupPrefs=p;render()
+ if(action==='erase'||action==='cancel'||p.erase_after)check15()
  if(screenF4==='member'&&['cancel','erase'].includes(action)){
  const controls=panelF4.querySelector('[data-account-controls]')
  if(controls)controls.innerHTML=accountControls()
@@ -7113,7 +7373,7 @@ function showData(p,msg=''){
  const bytes=n=>Number(n||0).toLocaleString()+' bytes',c=p.copies||{}
  const usage=[['Current journal',p.journalBytes],['Recent versions',c.recent],['Daily snapshots',c.daily],['Monthly snapshots',c.monthly],['Payment images',p.proofBytes]]
  const erase=access==='owner'||p.protected?'<p>Owner account protected from deletion.</p>':p.erase_after?'<p>Deletion scheduled after '+esc(stamp(p.erase_after))+'.</p>'+btn('Cancel deletion','dataPanel("cancel")','on'):btn('Delete my account','dataChallenge("erase")')
- modal('My data','<p role=status>'+esc(msg)+'</p>'+erase+
+ modal('My data','<p role=status>'+esc(msg)+'</p>'+erase+(p.erase_after?slot15():'')+
  '<article><h3>Private downloads</h3><p>Account export includes your last synced journal, membership, messages, requests and payment details. Historical copies are separate. Restoring this file imports only the journal. Files are unencrypted.</p>'+
  (user?btn('Download journal','backup()'):'')+btn('Download account data','exportAccount()','primary')+'</article>'+
  '<article><h3>Backup reminders</h3><p>Last confirmed copy · '+(p.backed?esc(stamp(p.backed)):'None yet')+'</p>'+
@@ -8498,7 +8758,7 @@ function render(){
  const rail=$('head'),top=rail.scrollTop
  rail.innerHTML=headerB1();rail.scrollTop=top
 
- app.innerHTML=(dirty&&!busy?'<article role=alert><strong>Unsaved changes</strong><p>'+esc(status)+'</p><div class=row>'+btn('Export','backup()')+btn('Retry','sync()')+'</div></article>':'')+(subB2!=='workB3'&&['Calendar','Tasks'].includes(page)?voiceButton11():'')+undoBar11()+undoBarB2()+dataNotice()+promptsB3()+view()
+ app.innerHTML=(page==='Today'&&!subB2?slot15():'')+(dirty&&!busy?'<article role=alert><strong>Unsaved changes</strong><p>'+esc(status)+'</p><div class=row>'+btn('Export','backup()')+btn('Retry','sync()')+'</div></article>':'')+(subB2!=='workB3'&&['Calendar','Tasks'].includes(page)?voiceButton11():'')+undoBar11()+undoBarB2()+dataNotice()+promptsB3()+view()
  drawB1();tick()
  if(activeDaily){
  const card=$(activeDaily.id)

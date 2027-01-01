@@ -1,3 +1,17 @@
+# My Journal 2027 · Phase 15
+
+[Application revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/fc4d70a770a5d74ce3bd403082695534784ee087) · [Feedback migration](supabase/migrations/20270102120000_journal_feedback.sql) · [Guide](README.md)
+
+- The Supabase dashboard migration was rehearsed with a rollback, then committed. All three feedback tables had row-level security enabled and denied direct reads to clients. The public wrapper allowed authenticated calls and denied anonymous calls. Reconcile migration history before a CLI deployment.
+- Five isolated suites passed, including the new [feedback cases](feedback15.test.mjs). To rerun the feedback test use Node 22 with @electric-sql/pglite installed and run `node feedback15.test.mjs`. The cases cover an early check, the seven-day boundary, trial, expiration with or without pending payment, renewal, cancellation, deletion, skips, invalid responses, duplicate submissions and unauthorized reports.
+- Chrome tested six layouts with 45 simulated journal writes per layout. Each guided path reached the normal editor and saved once. The cancellation and deletion checks verified that the optional prompts appear after the actions. The browser tests also checked escaped comments, plan selection and signup mode. A separate review covered eight views at four widths without horizontal overflow.
+- iPhone 17 and iPad A16 Safari simulators each completed 45 simulated writes, including guided saves, feedback submission and skip. Subsequent refinements to the illustrations and unlock check and additional survey assertions were tested in Chrome.
+- No live member was cancelled or deleted to exercise a survey. Test responses stayed in disposable databases. Observe real feedback as members reach the relevant occasions. Earlier release limits for physical devices and genuine payment workflows still apply.
+
+---
+
+
+
 # My Journal 2027 · Phase 14 developer review
 
 [App revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/6f64cea99edff46d47446932e560775388f5db4b) · [Receipt guard](supabase/migrations/20270101103000_receipt_guard.sql) · [Guide](README.md)
