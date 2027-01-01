@@ -601,6 +601,53 @@ body[data-paint=yes] .week button:not(.on){background:var(--detailD3)}
 #photoView .row{gap:6px}#photoView button{flex:auto}
 #formG1 input,#pack13 input,#builder textarea{font-size:16px}
 }
+.chapter14{display:grid;grid-template-columns:clamp(72px,12vw,152px) minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 0;margin-bottom:10px}
+.chapter14 svg,dialog:has(.welcome14)>svg{display:block;width:100%;color:var(--a)}
+dialog:has(.welcome14)>svg{max-width:145px;margin:10px auto}
+.chapter14 h1{font-size:clamp(24px,4vw,48px);overflow-wrap:anywhere;margin:0}
+.chapter14 p{margin:3px 0;font-size:14px}
+.welcome14{display:grid;gap:8px}
+#pages14 button{min-height:44px;margin:2px;background:var(--b);color:var(--a)}
+#pages14 [hidden]{display:none}
+.extras14 summary,.tools14 summary{padding:12px 8px;color:var(--a);font-weight:600;cursor:pointer}
+#details>.primary:last-child{width:100%;margin-top:9px;min-height:46px}
+.homeB1 .skyB1{height:clamp(125px,11vw,176px)}
+.homeB1 .helloB1{padding:12px 22px;justify-content:center}
+.homeB1 .helloB1 h1{font-size:clamp(26px,3vw,40px);line-height:1.1;margin:4px 0}
+.focus14{margin:6px 0;min-height:44px;flex-wrap:nowrap}
+.focus14 button{min-height:44px}
+.focus14 .focusTitle14{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.focus14 small{flex:none}
+.homeB1 article.dailyB2{margin:6px 0;padding:12px}
+.homeB1 .dailyB2 .quickB2{gap:10px;margin-top:7px}
+.homeB1 .dailyB2 h2{margin:0}
+.homeB1 .week{margin:4px 0}
+@media(max-width:680px){
+ .chapter14{padding:5px 0;gap:8px;grid-template-columns:68px minmax(0,1fr) auto}
+ .chapter14 p{font-size:13px}
+ .homeB1 .barB1{margin:0;gap:3px}
+ .homeB1 .barB1 button{font-size:13px;padding:6px;min-height:44px}
+ .homeB1 .barB1 h2{font-size:20px}
+ .homeB1 .voiceB1{font-size:11px;margin:0 0 5px}
+ .homeB1 .skyB1{height:107px}
+ .homeB1 .helloB1{padding:8px 14px}
+ .homeB1 .week button{padding:3px 0;min-height:44px}
+ .homeB1 article.dailyB2{padding:6px}
+ .dailyB2 .logCard{padding:8px}
+ .dailyB2 .logActions{margin-top:5px}
+ .dailyB2 .logHeading>svg{width:36px;height:36px}
+ .homeB1 .dailyB2 .log-mood svg{width:29px;height:29px}
+ .homeB1 .dailyB2 .log-mood button{font-size:11px}
+}
+.start14{border-radius:24px;display:flex;align-items:center;gap:clamp(16px,4vw,60px);padding:clamp(18px,3vw,40px);background:linear-gradient(120deg,var(--b),var(--paper));border:1px solid var(--line);overflow-wrap:anywhere}
+.start14>div:first-child{width:33%;flex:none;color:var(--a);transform:rotate(-4deg)}
+.start14 svg{width:100%;display:block;border:6px solid var(--paper);border-radius:22px;box-shadow:0 9px 18px #45323617}
+.start14 h1,.ideas14 h3{margin:4px 0}.start14 p{margin:6px 0 15px;max-width:38ch}
+.start14 button{min-width:125px;min-height:44px}.ideas14{margin:24px 0;padding-inline:6px}
+.ideas14 .row{margin-top:10px;gap:8px}.ideas14 button{min-height:44px}
+@media(max-width:600px){.start14{flex-direction:column;text-align:center;gap:15px}.start14 h1{font-size:32px}.start14>div:first-child{width:48%}.ideas14{margin:17px 0}}
+@media(max-height:760px) and (max-width:500px){.homeB1 .skyB1{height:86px}.homeB1 .helloB1 h1{font-size:23px}.homeB1 .dailyB2>.row small{display:none}.homeB1 .dailyB2 .quickB2{margin-top:1px;gap:5px}.homeB1 .logCard{padding:5px}.homeB1 .barB1{margin-block:0}}
+
 </style>
 <a class="skipH1" href="#app" onclick="event.preventDefault();document.getElementById('app').focus();window.scrollTo(0,0)">Skip to journal content</a><header id="head"></header><main id="app" tabindex="-1"></main><section hidden id="portalF4"></section><dialog id="box" aria-labelledby="titleH1"></dialog><dialog id="shieldF4" aria-labelledby="lockTitleH1"></dialog>
 <script>
@@ -3552,14 +3599,15 @@ async function sendPack13(c,op,p){
  const r=await callG1(op,p,c.session)
  if(!activePack13(c))return
  draftChangedA3=false;box.close()
- if(c.owner)await packs13()
+ if(c.owner){if(c.screen==='owner')await reviews();await packs13()}
  else await openG1('','Your pack request is '+r.status+'. Check Collaborator places for updates.')
  }catch(e){if(activePack13(c))c.el.textContent='Could not confirm this request. Reopen pack history before retrying. Check for a duplicate reference or contact the admin. Do not pay twice.'}
  finally{c.busy=false}
 }
 // English phrases are parsed on this device. Only the settings form is changed.
 function arrange13(raw,order){
- const words=raw.toLowerCase().replace(/[^a-z ]/g,' ').trim()
+ const words=raw.toLowerCase().replace(/[’']/g,'').replace(/[\n.!?;:]+/g,' then ').replace(/[^a-z ]/g,' ').trim()
+ if(/\b(no|not|dont|never|except|unless|without hiding|avoid|stop|shouldnt|cant|cannot|wont|isnt|instead|but|neither|nor|keep|leave)\b/.test(words))return {order:[...order],hidden:[],shown:[],matched:0,problem:'Nothing changed. Say “show money” to make it visible, or “hide money” to hide it.'}
  const names={Tasks:'tasks?|to do|todos?|planner',Rituals:'habits?|rituals?|routines?',Journal:'journals?|diary|reflection[s]?',Money:'finances?|budget|money|expenses?|spending',Wellness:'health|wellness|water|sleep',Kitchen:'food|meals?|cooking|kitchen'}
  const priority=[],hidden=new Set(),shown=new Set()
  const rx=new RegExp('\\b(hide|remove|without|show|include|first|then|last|'+Object.values(names).join('|')+')\\b','g')
@@ -3901,10 +3949,10 @@ function planChoices(m,active,paid,pending=null){
  })
  if(pending){
  const status='<p><strong>Awaiting review · '+esc(prices[pending.plan])+'</strong> '+btn('Check approval','checkNow()','on')+'</p>'
- return status+'<p>Want a different plan? Choose one below to draft a message to the admin. Your current request stays pending until reviewed. Wait for a reply before paying.</p><div class=planChoices>'+cards.join('')+'</div>'
+ return status+'<p>Want a different plan? Choose one below to draft a message to the admin. Your current request stays pending until reviewed. Wait for a reply before paying. If you have paid, do not pay again.</p><div class=planChoices>'+cards.join('')+'</div>'
  }
  if(profile.trial&&!active)cards.push('<section><h3>'+prices.trial+'</h3><p>Optional. Starts on approval.</p>'+jump('Request free trial','applyForm','trial')+'</section>')
- return (paid?'<p>Choose a paid plan to see payment details and submit your reference for review.</p>':'<p><strong>Checkout is closed.</strong> Please wait before paying. Ask the admin about either plan below. Your message won’t start a trial or submit a payment request.</p>')+'<div class=planChoices>'+cards.join('')+'</div>'
+ return (paid?'<p>Skip the trial if you like. Choose a plan, pay once via UPI, then submit your reference. Access starts after admin verification. Already paid? Submit your existing reference without paying again.</p>':'<p><strong>Checkout is closed.</strong> Please wait before paying. Ask the admin about either plan below. Your message won’t start a trial or submit a payment request.</p>')+'<div class=planChoices>'+cards.join('')+'</div>'
 }
 async function membership(){
  if(!identity)return account()
@@ -3955,10 +4003,11 @@ async function reviews(){
  try{
  const session=identity
  await fetchOffer();let d=await club('admin')
+ const packs=services11.sharing?await callG1('packs',{},session).then(x=>x.orders.filter(o=>o.status==='pending').length).catch(()=>null):null
  if(identity!==session||access!=='owner'||lockedF4)return
  directory={members:d.members||[],orders:d.orders||[],messages:d.messages||[]}
  let {members,orders,messages}=directory,pending=orders.filter(x=>x.state==='pending'),active=members.filter(x=>x.active),trials=active.filter(x=>x.plan==='trial')
- showF4('owner','Members & payments','<div class=club><div class=summaryF4>'+vase(8)+'<div><small>OWNER REVIEW</small><h2>'+pending.length+' awaiting approval</h2><p>'+messages.filter(x=>x.from_member).length+' member messages in recent activity</p><p>Verify payment independently before approving. A trial is optional.</p></div></div><div class=row>'+btn('Refresh','reviews()')+(services11.sharing?btn('Review collaborator packs','packs13()','on'):'')+btn('Grant access','grantForm()','primary')+btn('Checkout','checkoutForm()')+btn('Community','compose("broadcast")')+btn(mailToken?'Gmail authorized for this session':'Connect Gmail','connectMail()','on')+'</div><p>'+pending.length+' pending · '+(active.length-trials.length)+' paid · '+trials.length+' trials · '+members.filter(x=>x.plan&&!x.active).length+' expired or paused · '+members.filter(x=>x.news).length+' subscribers</p><p>'+ (offer.upi&&validPicture(offer.qr)?'Checkout open · '+esc(offer.upi):'Checkout closed')+' · <a target="_blank" rel="noopener" href="https://docs.google.com/forms/d/1ZE-RzXrRHzoexwMXDR0T1l3e60sq1zJQpLHUBnBvCJ8/edit#responses">Feedback responses</a></p><div class=row><label class=grow>Find a member or reference<input id=memberQueryF4 type=search oninput="directoryList(this.value)"></label><label>Access<select id=filterF4 onchange="directoryList(document.getElementById(&quot;memberQueryF4&quot;).value)"><option>All</option><option>Pending</option><option>Applicants</option><option>Trial</option><option>Paid</option><option>Ending soon</option><option>Paused</option><option>Expired</option></select></label><a href="#latestF4" onclick="event.preventDefault();document.getElementById(&quot;latestF4&quot;).scrollIntoView()">Latest messages</a></div><div id=directoryList></div><h3 id=latestF4>Latest inbox activity</h3>'+messages.slice(0,60).map(x=>'<p>'+jump(memberName(x.uid),'memberThread',x.uid)+'</p>'+notice(x,true)).join('')+'</div>')
+ showF4('owner','Members & payments','<div class=club><div class=summaryF4>'+vase(8)+'<div><small>OWNER REVIEW</small><h2>'+queue14(pending.length,packs)+'</h2><p>'+messages.filter(x=>x.from_member).length+' member messages in recent activity</p><p>Verify payment independently before approving. A trial is optional.</p></div></div><div class=row>'+btn('Refresh','reviews()')+(services11.sharing?btn('Review collaborator packs','packs13()','on'):'')+btn('Grant access','grantForm()','primary')+btn('Checkout','checkoutForm()')+btn('Community','compose("broadcast")')+btn(mailToken?'Gmail authorized for this session':'Connect Gmail','connectMail()','on')+'</div><p>'+pending.length+' pending memberships · '+(active.length-trials.length)+' paid · '+trials.length+' trials · '+members.filter(x=>x.plan&&!x.active).length+' expired or paused · '+members.filter(x=>x.news).length+' subscribers</p><p>'+ (offer.upi&&validPicture(offer.qr)?'Checkout open · '+esc(offer.upi):'Checkout closed')+' · <a target="_blank" rel="noopener" href="https://docs.google.com/forms/d/1ZE-RzXrRHzoexwMXDR0T1l3e60sq1zJQpLHUBnBvCJ8/edit#responses">Feedback responses</a></p><div class=row><label class=grow>Find a member or reference<input id=memberQueryF4 type=search oninput="directoryList(this.value)"></label><label>Access<select id=filterF4 onchange="directoryList(document.getElementById(&quot;memberQueryF4&quot;).value)"><option>All</option><option>Pending</option><option>Applicants</option><option>Trial</option><option>Paid</option><option>Ending soon</option><option>Paused</option><option>Expired</option></select></label><a href="#latestF4" onclick="event.preventDefault();document.getElementById(&quot;latestF4&quot;).scrollIntoView()">Latest messages</a></div><div id=directoryList></div><h3 id=latestF4>Latest inbox activity</h3>'+messages.slice(0,60).map(x=>'<p>'+jump(memberName(x.uid),'memberThread',x.uid)+'</p>'+notice(x,true)).join('')+'</div>')
  directoryList('')
  }catch(e){alert(e.message)}
 }
@@ -4091,7 +4140,7 @@ async function openJournal(session){draftC1=null;subB2='';
  if(identity!==opening)return
  if(error)throw error
  if(data?.journal&&photosE1(data.journal).length){await hydrateE1(data.journal,u);if(identity!==opening)return}
- access=next;user=u;rev=data?.revision||0;D=data?.journal||{...structuredClone(fresh),linkVersion:1};status='Connected';box.close();startB1();day=now();page='Today';lockF4();render();scrollTo(0,0);if(!data&&!lockedF4)settings();loadNotice()
+ access=next;user=u;rev=data?.revision||0;D=data?.journal||{...structuredClone(fresh),linkVersion:1};status='Connected';box.close();startB1();day=now();page='Today';lockF4();render();scrollTo(0,0);if(!data&&!lockedF4)welcome14();loadNotice()
 }
 function mailCallback(hash,requested){
  return requested==='yes'&&!!hash.get('access_token')&&!!hash.get('provider_token')&&!hash.has('error')&&!hash.has('error_description')
@@ -4246,7 +4295,13 @@ window.onbeforeunload=e=>{if(live12()&&desk12.changed||sameDraftC1()||hasDraftA3
 const btn=(label,action,cls='')=>'<button type=button class="'+cls+'" onclick="'+esc(action)+'">'+label+'</button>',js=JSON.stringify,link=t=>btn(esc(t),'go('+js(t)+')',t===page?'on':''),add=t=>btn('＋ Add','edit('+js(t)+')','on'),visible=t=>!D.hidden.includes(t)
 function go(t){if(!discardA3())return;;subB2='';box.close();page=t;if(t==='Today'){day=now();homeB1='today'}if(t==='Money'&&cycleName(day)!==month())day=cycleName(day)+'-01';render();scrollTo(0,0)}
 function modal(title,body){if(lockedF4)return;draftChangedA3=false;box.innerHTML='<div class=row><h2 id=titleH1>'+esc(title)+'</h2>'+btn('Close','closeDraftA3()','push')+'</div>'+body;if(!box.open)box.showModal();box.scrollTop=0}
-function menu(adding=false){modal(adding?'Add to your journal':'Explore',(adding?'':btn('Work day','openWorkB3()','on')+start12())+Object.entries({...groups,'My trackers':D.custom.map(c=>c.name)}).map(([g,ts])=>'<p class=label>'+g+'</p>'+ts.filter(visible).filter(t=>!adding||schema(t)).map(t=>adding?btn(esc(t),'edit('+js(t)+')'):link(t)).join('')).join(''))}
+function menu(adding=false){
+ const sections=Object.entries({...groups,'My trackers':D.custom.map(c=>c.name)}).map(([g,ts])=>{
+ const links=ts.filter(visible).filter(t=>!adding||schema(t)).map(t=>adding?btn(esc(t),'edit('+js(t)+')'):link(t)).join('')
+ return links?'<section><p class=label>'+esc(g)+'</p>'+links+'</section>':''
+ }).join('')
+ modal(adding?'Add to your journal':'Explore','<label>Find a page<input type=search placeholder="Try Travel or Money" oninput="find14(this.value)"></label><div id=pages14>'+(adding?'':'<section>'+btn('Work day','openWorkB3()','on')+start12()+'</section>')+sections+'</div><small role=status id=matches14></small>')
+}
 function field(k,v='',type='text',req=false){return '<label>'+esc(k)+(Array.isArray(type)?'<select name="'+esc(k)+'">'+type.map(x=>'<option '+(v===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':'<input '+(req?'required ':'')+'name="'+esc(k)+'" type="'+type+'" '+(type==='number'?'min=0 step=any':'')+' value="'+esc(v)+'">')+'</label>'}
 function form(title,fields,cb){modal(title,'<form id=details>'+fields+'<button class=primary>Save</button></form>');$('details').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);if(cb(Object.fromEntries(f),f)===false)return;box.close();save()}}
 Object.assign(themes,{Mist:['#355976','#dce6fa','#f7faff'],Blossom:['#913f60','#f8dcea','#fff8fc'],Honey:['#774719','#ffebbb','#fffaf0'],Lagoon:['#23645f','#c9eae8','#f4fbfb'],Olive:['#525b30','#e6ebc9','#fbfbf2'],Cinnamon:['#813f35','#f4d6c4','#fff8f2'],Plum:['#704060','#efd9ed','#fdf7fc']})
@@ -4567,7 +4622,7 @@ function settings(initial=0){
  if(example)input.value=example
  const v=arrange13(input.value,p.order)
  const out=$('preview13')
- if(!v.matched){out.textContent='Try tasks, habits, diary, money, health or meals.';return}
+ if(!v.matched){out.textContent=v.problem||'Try tasks, habits, diary, money, health or meals.';return}
  out.innerHTML='<p>'+v.order.join(' → ')+'</p>'+(v.hidden.length?'<p>Hide '+v.hidden.join(', ')+'</p>':'')+(v.shown.length?'<p>Show '+v.shown.join(', ')+'</p>':'')+btn('Use this layout','use13()','on')
  window.use13=()=>{
  p.order=v.order
@@ -4719,6 +4774,7 @@ function edit(t,i=-1,seed={}){
  if(t==='Shared')billE3(old)
  financeInputs(t);lifeForm(t)
  if(noDate(r))undate($('details').elements.namedItem('undated'))
+ if(!old&&!userTracker)shortForm14(t,seed)
 }
 function removeRow(i){if(confirm('Delete this entry and its history? Undo is available until the next edit or reload.')&&takeOut11(i)){box.close();save(true)}}
 const scheduled=r=>['Tasks','Rituals'].includes(r.type)
@@ -5779,6 +5835,91 @@ function heroB1(h,p){
  const salutation=day===now()?esc(greeting(h))+(D.name?', <em>'+esc(D.name)+'</em>':''):fmt(day,{weekday:'long'})
  return '<section class="skyB1 '+(night?'moonB1':'')+'">'+(D.profile?.cover?'<img alt="" src="'+esc(D.profile.cover)+'">':'<canvas aria-hidden=true id=lakeB1></canvas>'+skyD3(v,day,h))+'<div class=helloB1><small>'+esc(fmt(day))+'</small><h1>'+salutation+'</h1><div>'+p.open.length+' open · '+p.completed.length+' done</div></div></section>'
 }
+function queue14(n,p){
+ return n+(n===1?' membership':' memberships')+' · '+(p==null?'Pack queue unavailable':p+(p===1?' pack':' packs'))+'<small style="display:block">Awaiting review</small>'
+}
+function focus14(p){
+ const next=p.open.find(x=>x.r.Priority==='High')||p.open[0]
+ if(!next&&!visible('Tasks'))return ''
+ return '<div class="row focus14">'+(next?
+ btn('○','toggleB1('+next.i+','+js(next.date)+')','on').replace('<button ','<button aria-label="Mark complete · '+esc(next.r.Title)+'" ')+btn('<b>'+esc(next.r.Title)+'</b>','edit('+js(next.r.type)+','+next.i+')','focusTitle14')+'<small>'+(next.late?'Overdue':next.time?esc(next.time):'Up next')+'</small>':
+ '<b>'+(p.completed.length?'All caught up':'One thing for today')+'</b>'+btn('＋ Add task','edit("Tasks")','push on'))+'</div>'
+}
+function find14(value){
+ let n=0
+ for(const group of $('pages14').children){
+ let any=false
+ for(const b of group.querySelectorAll('button')){
+ b.hidden=!b.textContent.toLowerCase().includes(value.trim().toLowerCase())
+ if(!b.hidden){n++;any=true}
+ }
+ group.hidden=!any
+ }
+ $('matches14').textContent=n?'':'No matching pages. Try a shorter name.'
+}
+function shortForm14(t,seed){
+ const f=$('details')
+ if(!f?.children||!f.addEventListener)return
+ const main=new Set(['Title','Date','Amount','Kind','Account','Category','Type','Time','undated','Priority','Repeat','Paid by','Participants (comma separated)','Course','Author','Platform','Stage','Target','Principal','Units','Budget','Product','Activity','Minutes','Room','Sleep hours','Water glasses','Website','Mood'])
+ for(const key of ({Settlements:['From','To'],Portfolio:['Unit cost','Current price'],Balances:['Owner','Balance'],'Card bills':['Owner','Outstanding','Generated','Statement','Due'],Commitments:['Flow','Frequency'],'Plan changes':['Flow']})[t]||[])main.add(key)
+ if(t==='Travel'){main.delete('Budget');main.delete('Stage')}
+ if(['Memories','Journal','Creator studio','Vision board'].includes(t))main.add('Notes')
+ const extra=document.createElement('details')
+ extra.className='extras14'
+ extra.innerHTML='<summary>'+(t==='Travel'?'Dates, budget, packing & photos':scheduled({type:t})?'Schedule, notes & photos':'More details & photos')+'</summary>'
+ const submit=f.querySelector('button[type=submit],button:not([type])')||f.lastElementChild
+ for(const el of [...f.children]){
+ if(el===submit||el.matches('p')&&(t==='Accounts'||t==='Balances')||el.matches(':required')||el.querySelector(':required'))continue
+ const fields=[el,...el.querySelectorAll('[name]')].filter(x=>x.name)
+ if(fields.some(x=>main.has(x.name)||Object.hasOwn(seed,x.name)))continue
+ if(t==='Accounts'&&el.textContent.includes('password'))continue
+ extra.append(el)
+ }
+ if(extra.childElementCount>1)f.insertBefore(extra,submit)
+ if(t==='Travel')f.elements.Date.parentElement.firstChild.textContent='Departure date'
+ if(scheduled({type:t}))f.elements.Repeat.addEventListener('change',()=>{if(f.elements.Repeat.value==='Weekly')extra.open=true})
+ if(t==='Money')f.elements.Kind.addEventListener('change',()=>{
+ if(['Loan payment','Transfer','Card repayment'].includes(f.elements.Kind.value))extra.open=true
+ })
+ 
+ f.addEventListener('invalid',()=>{extra.open=true},true)
+ f.addEventListener('submit',()=>{extra.open=true},true)
+}
+function welcome14(){
+ modal('Make this journal yours',scene14('Journal',0)+'<p>Choose a small first step. You can change your pages, colours and daily routine anytime in Settings.</p><div class=welcome14>'+
+ btn('Set my name and routine','settings()','primary')+btn('Plan my first task','edit("Tasks")','on')+btn('Write a journal entry','edit("Journal")','on')+btn('Try the daily log','box.close();jumpDaily("water")','on')+btn('Start with Today','box.close()')+'</div>')
+}
+const prompts14={
+ Tasks:'Choose one thing to finish. Pick a time or tick No date for later.',Rituals:'Name a small habit and choose how often to repeat it.',Journal:'What moment would you like to remember? Write it in Notes.',Travel:'Start with a trip name and departure date. Packing and costs can wait.',Learning:'Name a topic. Add your first milestone when you’re ready.',Reading:'Add a book to your shelf, even if you haven’t started it.',Kitchen:'Plan one meal or add an ingredient to your pantry.',Home:'Choose a room and name your first project.',Garden:'Name a plant to start your garden.',Wardrobe:'Save an outfit you’d wear again.',Wellness:'Start with last night’s sleep or today’s water.',Movement:'Log a walk and how long it took.','Personal care':'Add one product or routine.',Hobbies:'Save a project idea or log time spent making it.','Creator studio':'Capture an idea before planning the script.',Memories:'Name a moment and add a photo under More details.','Bucket list':'What have you always wanted to try?','Vision board':'Write an intention for the year.',Money:'Start with one purchase or income payment.',Balances:'Record the balance of one account.',Budgets:'Pick a spending category and set a limit.',Savings:'Choose a goal and the amount you want to save.',Shared:'Record who paid and who shared the expense.',Settlements:'Record a repayment between two people.',Portfolio:'Add your first holding and its unit cost.',Loans:'Enter the amount borrowed and your repayment terms.',Commitments:'Add an upcoming payment.', 'Plan changes':'Record a change to a financial plan.','Card bills':'Record a statement and its due date.',Accounts:'Keep a login hint here. Never store passwords or recovery codes.'
+}
+function scene14(t,n){
+ const family=Object.keys(groups).find(g=>groups[g].includes(t))
+ const object={
+ Plan:'<path fill="#fff6dc" d="M37 37Q56 30 76 42Q96 30 115 37V82Q98 76 76 87Q53 76 37 82Z"/><path d="M76 43V87M46 48l20 3m-20 8 20 3m20-11 19-4m-19 15 19-4"/>',
+ Finances:'<path fill="#f8d78a" d="M32 63h32v22H32zM71 47h32v38H71zM32 70h32m-32 8h32m7-22h32M71 66h32M71 76h32"/><circle fill="#ffdf89" cx="93" cy="33" r="14"/>',
+ 'Daily life':'<path fill="#ffedcb" d="M43 50h62v37H43z"/><path fill="#d98272" d="M31 52l43-34 44 34Z"/><path fill="#a4bcb1" d="M67 87V63h14v24M51 60h9v12h-9zM88 60h9v12h-9z"/>',
+ Grow:'<path d="M77 75Q82 42 68 21"/><path fill="#8ebe9b" d="M76 54Q44 54 41 30Q73 33 76 54M78 46Q79 18 111 20Q107 42 78 46"/><path fill="#db8c71" d="M53 59h48l-7 30H60Z"/>',
+ Explore:'<path fill="#638e86" d="M8 81L53 22 77 54 99 32 141 81Z"/><path fill="#fff7dc" d="M36 44L53 22 69 44 54 38Z"/><path fill="#fbcb80" d="M57 66h40v26H57ZM69 66V58h15v8M64 66v26m25-26v26"/>'
+ }[family]||'<circle cx="75" cy="55" r="34" fill="#f8d992"/><path fill="#fff9df" d="M88 33L81 59 59 77 66 50Z"/>'
+ const i=Object.values(groups).flat().indexOf(t)
+ return svg('<rect width="150" height="100" rx="24" fill="currentColor" opacity=".09"/><circle cx="'+(23+(i+1)*13%101)+'" cy="21" r="13" fill="#f4bc77"/><path fill="#9cc8bc" d="M0 73Q33 46 76 65T150 54V82Q150 100 130 100H20Q0 100 0 80Z"/><g stroke="#745348" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none">'+object+'</g>'+range(Math.min(n,5)).map(j=>'<circle cx="'+(15+j*9)+'" cy="90" r="3" fill="#fff6d9"/>').join(''),'0 0 150 100')
+}
+function chapter14(t,rs){
+ const can=schema(t),empty=can&&!rs.length
+ const hint=empty?(Object.hasOwn(prompts14,t)?prompts14[t]:'Name your first entry and choose a date.'):can?rs.length+(rs.length===1?' entry':' entries')+(noDate(rs[0])?'':' · '+fmt(rs[0].Date,{day:'numeric',month:'short',year:'numeric'})):''
+ if(empty&&Object.hasOwn(examples14,t))return first14(t,hint)
+ return '<section class=chapter14>'+scene14(t,rs.length)+'<div><h1>'+esc(t)+'</h1>'+(hint?'<p>'+esc(hint)+'</p>':'')+'</div>'+(can?add(t):'')+'</section>'
+}
+const examples14={
+ Tasks:['Call a friend','Pick up groceries','Plan the week'],Travel:['Weekend getaway','Family holiday','Solo adventure'],Learning:['First lesson','Exam revision','Practice project'],Journal:['A little win','A moment of calm','A letter to myself'],Rituals:['Morning stretch','Evening walk','Read before bed'],Memories:['A favourite photograph','A day together'],Reading:['My next book','Book club pick'],Hobbies:['Sketchbook','Knitting project'],'Creator studio':['Video idea','First newsletter'],'Vision board':['A place to visit','A skill to learn'],'Bucket list':['Watch a sunrise','Learn a new language'],Home:['Bedroom refresh','Reading corner'],Garden:['Kitchen herbs','Balcony garden']
+}
+function first14(t,hint){
+ const draft=v=>btn(esc(v),'edit('+js(t)+',-1,'+js({Title:v})+')','on')
+ const art=scene14(t,0)
+ return '<section class=start14><div>'+art+'</div><div><small>'+esc(D.name?D.name+' · '+day.slice(0,4):day.slice(0,4))+'</small><h1>'+esc(t)+'</h1><p>'+esc(hint)+'</p>'+add(t).replace('class="on"','class="primary"')+'</div></section>'+
+ '<section class=ideas14><h3>Start with an idea</h3><small>Pick a title to edit. Only Save adds it to your journal.</small><div class=row>'+examples14[t].map(draft).join('')+'</div></section>'
+}
+
 function dashboard(){
  if(!admitted())return ''
  lastClock=localClock()
@@ -5800,8 +5941,10 @@ function dashboard(){
  const details=custom?'':order.filter(t=>!['Tasks','Rituals'].includes(t)&&(year||t!=='Journal')).map(section).join('')
  return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Appearance','settings(3)')+btn('Layout','preferencesB1()')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
  (visible('Companion')?'<small class=voiceB1>Speak in English. Your browser may send audio to its speech provider.</small>':'')+
- heroB1(h,p)+start12()+'<div class="row">'+btn('Arrange Today','settings(4)','on')+btn(services11.sharing?'Shared with me':'Shared lists · Preview','openG1()','push on')+'</div>'+(year?'':week)+(day<=now()?'<div class=row>'+btn('Evening review','closeF3(day)','on')+btn('Review reminders','setupF3()')+'</div><div id=remindersF3>'+promptsF3()+'</div>':'')+cardsB1(p,today)+
- (year?'':(day===now()?milestonesC3():'')+dailyMoneyC1(day)+shortcutsB2())+layout+suggestionsF3(day)+
+ (year?layout+start12():heroB1(h,p)+focus14(p)+week+shortcutsB2())+
+ '<details class=tools14><summary>Planning, sharing &amp; reviews</summary>'+(year?'':start12())+'<div class=row>'+btn('Arrange Today','settings(4)','on')+btn(services11.sharing?'Shared with me':'Shared lists · Preview','openG1()','push on')+'</div>'+(day<=now()?'<div class=row>'+btn('Evening review','closeF3(day)','on')+btn('Review reminders','setupF3()')+'</div>':'')+'</details>'+
+ (day<=now()?'<div id=remindersF3>'+promptsF3()+'</div>':'')+cardsB1(p,today)+
+ (year?'':(day===now()?milestonesC3():'')+dailyMoneyC1(day)+layout)+suggestionsF3(day)+
  (intro?'<p>'+esc(intro)+'</p>':'')+(quietB3()?stripB3():'<div id=scheduleNotes>'+scheduleNotes()+'</div>'+workStrip()+weatherStrip()+upcoming()+careSchedule())+
  '<div class=grid>'+details+'</div>'+
  today.filter(r=>!cards.includes(r.type)).map(r=>item(r)).join('')+'</div>'
@@ -6080,7 +6223,7 @@ function inlineUndoB2(){
  return page==='Today'&&homeB1==='today'&&!subB2&&canUndoB2()&&D.tapUndoB2.d===day&&showB2(D.tapUndoB2.k)
 }
 function shortcutsB2(){
- const keys=Object.keys(spacesB2).filter(showB2)
+ const keys=[...new Set(['water','mood',...Object.keys(spacesB2)])].filter(showB2)
  return '<article class=dailyB2><div class=row><div><h2>Daily log</h2><small>'+esc(fmt(day,{weekday:'long',day:'numeric',month:'short'}))+'</small></div>'+btn('Customize','configB2()','on push')+'</div>'+
  (keys.length?'<div class=quickB2>'+keys.map(dailyCard).join('')+'</div>':'<p>Choose shortcuts in Customize to log here.</p>')+'</article>'
 }
@@ -8287,7 +8430,8 @@ function view(){
  if(subB2&&allowedB2(subB2)&&page===spacesB2[subB2][1])return detailB2(subB2)
  subB2='' 
  if(page==='Today')return dashboard()
- let rs=rows(page).sort((a,b)=>b.Date.localeCompare(a.Date)),out='<div class=row><h1>'+esc(page)+'</h1><span class=push></span>'+(schema(page)?add(page):'')+'</div>'
+ let rs=rows(page).sort((a,b)=>b.Date.localeCompare(a.Date)),out=chapter14(page,rs)
+ if(!rs.length&&['Tasks','Travel','Learning'].includes(page))return out
  if(['Journal','Memories'].includes(page))out+='<div class=row>'+studioLink12()+'</div>'
  if(page==='Journal')out+='<div class=row>'+btn('Diary','launch12("diary12")','on')+btn('Book view','launch12("diary12",day,{book:true})','primary')+'</div>'
  if(page==='Kitchen')out+='<div class=row>'+btn('Meal planner','launch12("food12")','primary')+btn('Weekly menu','launch12("food12",day,{week:true})','on')+'</div>'
@@ -8297,7 +8441,7 @@ function view(){
  if(Object.hasOwn(travelBase,page))return out+(page==='Bucket list'?progressD2(page):'')+journeyPanel(page,rs)
  if(page==='Tasks')return out+taskList()
  if(page==='Money')return out+(allowC1()?'<div class="row stripC1">'+btn('Household setup','openC1()','on')+btn('Cash flow','openC2()','on')+btn('Financial history','openC3()','on')+btn('Evening check-in','openC1(-1)','primary')+'</div>':'')+moneyView()
- if(lifeTypes.includes(page))return out+(page==='Movement'?progressD2(page):'')+lifePanel(page)+'<div class=grid id=lifeCards>'+(rs.map(r=>item(r,true)).join('')||'<article>No entries yet. '+add(page)+'</article>')+'</div>'
+ if(lifeTypes.includes(page))return out+(page==='Movement'?progressD2(page):'')+lifePanel(page)+'<div class=grid id=lifeCards>'+(rs.map(r=>item(r,true)).join('')||'')+'</div>'
  if(['Shared','Settlements'].includes(page))out+=sharedView()
  if(page==='Portfolio')out+=portfolioView()
  if(financeTypes.includes(page))out+=btn('Money overview','go("Money")','on')
@@ -8310,7 +8454,7 @@ function view(){
  if(page==='Look back')return out+reviewPanel()
  if(page==='Savings')out+=progressD2(page,now())
  if(page==='Focus')out+=focusPanel()
- return out+'<div class=grid>'+(rs.map(r=>item(r,true)).join('')||'<article>No entries yet. '+(schema(page)?add(page):'')+'</article>')+'</div>'
+ return out+'<div class=grid>'+(rs.map(r=>item(r,true)).join('')||'')+'</div>'
 }
 function render(){
  if(desk12&&!live12())desk12=null
