@@ -33,6 +33,52 @@ async function journey(){
  startB1()
  measure('today',()=>go('Today'));layout('Today')
  if(location.search==='?keyboard'){window.readyH1=true;return}
+ const who=identity,old15=client.rpc
+ identity=null;access='guest';user=null;render()
+ layout('welcome')
+ check(!!$('auth15')&&!!$('plans15'),'login and plans inline')
+ swap15();check($('auth15').elements.password.autocomplete==='new-password','signup password')
+ swap15();choose15('monthly');check(planned15()==='monthly'&&planned15()==='','one-shot plan selection')
+ identity=who;access='approved';user=who.user.id;go('Today')
+ const preGuide=structuredClone(D)
+ for(const t of Object.keys(steps15)){
+ welcome14();guided15(t)
+ const form=$('first15')
+ form.elements.Title.value='Guided '+t
+ const key15=steps15[t][3]
+ form.elements.namedItem(key15).value=t==='Tasks'?'12:00':['Wellness','Money'].includes(t)?'3':'Sample'
+ form.requestSubmit()
+ const full=$('details')
+ check(full?.elements.Title.value==='Guided '+t&&full.elements.namedItem(key15).value===form.elements.namedItem(key15).value,'guided '+t)
+ layout('review '+t)
+ check(!D.rows.some(r=>r.Title==='Guided '+t),'review private '+t)
+ full.requestSubmit();await settle()
+ check(!box.open&&saved?.journal.rows.some(r=>r.Title==='Guided '+t&&r.type===t&&r[key15]===form.elements.namedItem(key15).value),'saved guided '+t)
+ checkJournal(saved.journal)
+ }
+ check(writes===6,'guide saves once per entry')
+ D=preGuide;go('Today')
+ let event15='week',sent15=[]
+ client.rpc=async(name,{op,p})=>{
+ if(name!=='journal_feedback15')throw Error('Unexpected request')
+ if(op==='check')return {data:{kind:event15,key:event15}}
+ if(op==='analytics')return {data:{groups:[{moment:'week',n:1,stars:4,reason:'ease'}],comments:[{moment:'week',stars:4,day:'2027-01-01',reason:'ease',note:'<img src=x>'}]}}
+ sent15.push([op,p]);return {data:{saved:true}}
+ }
+ await check15()
+ check(app.querySelector('.pulse15'),'week prompt')
+ respond15();layout('feedback')
+ const survey=$('opinion15')
+ survey.elements.stars.value='4';survey.elements.reason.value='ease';survey.requestSubmit();await settle()
+ check(!pulse15&&sent15.length===1&&sent15[0][0]==='send','sent feedback')
+ box.close()
+ event15='expired';await check15();await skip15(app.querySelector('.pulse15 button:last-child'))
+ check(!pulse15&&sent15[1][0]==='skip','skip feedback')
+ access='owner';await analytics15()
+ check($('report15').innerText.includes('4.0 / 5')&&!$('report15').querySelector('img'),'owner analytics and escaped comment')
+ layout('analytics')
+ leaveF4();access='approved';client.rpc=old15;go('Today')
+
  const loc14=q=>document.querySelector(q).getBoundingClientRect()
  if(innerWidth===390){
  const dock=loc14('.dockB1').top
@@ -200,10 +246,16 @@ async function journey(){
  check(photosE1(D)[1].cover&&photosE1(D).every(p=>jpegE1(p.src)),'album reload')
  D.rows=D.rows.filter(r=>r.Title!=='Test album');save();await settle()
  client.rpc=oldRPC
- let scheduled=false
+ let scheduled=false,cancelled15=false
  client.rpc=async(name,p)=>{
  if(name==='journal_offer')return {data:{}}
- if(name==='club'&&p.op==='home')return {data:{email:'member@example.invalid'}}
+ if(name==='club'&&p.op==='home')return {data:{email:'member@example.invalid',member:{plan:'monthly',cancelled:cancelled15}}}
+ if(name==='club'&&p.op==='cancel'){cancelled15=true;return {data:{}}}
+ if(name==='journal_access')return {data:'approved'}
+ if(name==='journal_feedback15'){
+ const k=scheduled?'delete':cancelled15?'cancel':null
+ return {data:k?{kind:k,key:k}:{}}
+ }
  if(name!=='my_data')throw Error('Unexpected request')
  if(p.action==='erase'&&p.choice==='DELETE')scheduled=true
  if(p.action==='cancel')scheduled=false
@@ -212,16 +264,20 @@ async function journey(){
  securityF4();click('Delete my account');await settle();layout('privacy deletion')
  click('Keep my account');check(!scheduled,'kept account')
  await membership()
+ window.confirm=()=>true
+ try{await cancelMember();await settle()}finally{window.confirm=oldConfirm}
+ check(cancelled15&&panelF4.querySelector('.pulse15')?.innerText.includes('cancel'),'optional cancellation survey')
  const removal=panelF4.querySelector('[data-account-controls]')
  const trigger=()=>[...removal.querySelectorAll('button')].at(-1).click()
  trigger();await settle();layout('delete review')
  $('dataWord').value='DELETE';$('dataWord').dispatchEvent(new Event('input'))
  click('Schedule deletion');await settle()
+ check(box.querySelector('.pulse15')?.innerText.includes('deletion'),'optional deletion survey')
  check(scheduled&&box.innerText.includes('Cancel deletion'),'scheduled')
  box.close();trigger();await settle()
  click('Cancel deletion');await settle()
  check(!scheduled&&box.innerText.includes('Deletion cancelled'),'cancelled')
- box.close();leaveF4()
+ box.close();leaveF4();pulse15=null;cancelled15=false
  const original=now()
  go('Today');click('Year setup');layout('year setup')
  const writePlan=async values=>{
@@ -291,7 +347,7 @@ const html=page[0]+'\n;('+journey.toString()+')()</script></html>'
 const server=createServer((req,res)=>{
  res.setHeader('Cache-Control','no-store')
  if(req.method==='POST'&&req.url==='/result'){
- let body='';req.on('data',d=>{if(body.length<4000)body+=d});req.on('end',()=>{console.log(JSON.stringify(body));res.end()});return
+ let body='';req.on('data',d=>{if(body.length<10000)body+=d});req.on('end',()=>{console.log(JSON.stringify(body));res.end()});return
  }
  if(!['/','/?keyboard'].includes(req.url)){res.writeHead(404);res.end();return}
  res.setHeader('Content-Type','text/html; charset=utf-8');res.end(html)
