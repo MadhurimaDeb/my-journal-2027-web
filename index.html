@@ -3911,15 +3911,37 @@ async function imageData(file){
  return out
 }
 const upload='<input type=file name=photo accept="image/png,image/jpeg,image/webp">'
+let guestCheckout14='loading'
+async function refreshPublicCheckout14(){
+ if(identity)return
+ const panel=$('offerInfo')
+ if(!panel)return
+ guestCheckout14='loading'
+ panel.innerHTML=offerInfo()
+ try{
+ const c=await connect(),r=await c.rpc('journal_offer')
+ if(r.error||!r.data||typeof r.data!=='object')throw Error('Unavailable')
+ if(identity||panel!==$('offerInfo'))return
+ offer=r.data
+ guestCheckout14='ready'
+ }catch{
+ if(identity||panel!==$('offerInfo'))return
+ guestCheckout14='unavailable'
+ }
+ panel.innerHTML=offerInfo()
+}
 async function fetchOffer(){
  const c=await connect(),r=await c.rpc('journal_offer')
  if(r.error)throw Error('Checkout unavailable. Please try again.')
  offer=r.data||{}
 }
 function plansCard(){
- return '<article class=club><span class=label>Membership</span><h2>Make this journal yours</h2><p>7-day trial · ₹199 monthly · ₹3,999 lifetime</p><p>The trial is optional. Sign in and open My membership · Inbox to choose a paid plan or ask about one. All plans need approval. No automatic debit. One trial per Gmail identity, starting on approval.</p><div id=offerInfo>'+offerInfo()+'</div><p>'+draft('My Journal membership','Hi, I have a question about My Journal.','Contact the administrator')+' · '+feedback+'</p></article>'
+ return '<article class=club><span class=label>Membership</span><h2>Make this journal yours</h2><p>7-day trial · ₹199 monthly · ₹3,999 lifetime</p><p>The trial is optional. Sign in and open My membership · Inbox to choose a paid plan or ask about one. All plans need approval. No automatic debit. One trial per Gmail identity, starting on approval.</p><div id=offerInfo aria-live=polite>'+offerInfo()+'</div><p>'+draft('My Journal membership','Hi, I have a question about My Journal.','Contact the administrator')+' · '+feedback+'</p></article>'
 }
 function offerInfo(){
+ if(identity)return '<small>Open My membership · Inbox for current payment options.</small>'
+ if(guestCheckout14==='loading')return '<small>Checking UPI availability…</small>'
+ if(guestCheckout14==='unavailable')return '<small>Could not check UPI availability. Please wait before paying.</small> '+btn('Retry checkout','refreshPublicCheckout14()','on')
  return offer.upi&&validPicture(offer.qr)?'<details><summary>View payment QR and UPI ID</summary>'+picture(offer.qr)+'<b>'+esc(offer.upi)+'</b><p>Verify the payee before paying. Sign in to submit your reference.</p></details>':'<small>UPI checkout is closed. Please wait before paying.</small>'
 }
 function feedbackDraft(k,email){
@@ -8494,6 +8516,6 @@ window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',
 })
 render()
 if(typeof location!=='undefined'){
- start().then(async()=>{if(!identity){try{await fetchOffer();if($('offerInfo'))$('offerInfo').innerHTML=offerInfo()}catch{}}})
+ start().then(refreshPublicCheckout14)
 }
 </script></html>

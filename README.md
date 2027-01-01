@@ -4,6 +4,10 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## Checkout and recovery verification
+
+On the public page, wait for **Checking UPI availability** to finish. If the connection fails, use **Retry checkout** before paying. A closed checkout message appears only after the settings load. Signed-in applicants can check **My membership · Inbox**. See [release checks](RELEASE.md) for the testing scope.
+
 ## 14A–14G · Daily use and release checks
 
 Refresh the app after saving any open drafts. Open **Today → Planning, sharing & reviews** for month and year setup, Shared with me, Arrange Today and evening review. Explore also has the setup shortcuts.
