@@ -4,6 +4,25 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## 15A–15E · Welcome, first entries and feedback
+
+**15A · Welcome** — Sign out to see the illustrated welcome page. Try a fictional day, sign in with Google or email, create an account, reset a password or compare plans. A selection on this page is a preference for this tab for up to 30 minutes. It never submits a payment, requests a trial or grants access. Applicants review options under My membership after sign-in. The trial stays optional.
+
+**15B · First entries** — New approved users without a saved journal see the setup guide. Reopen it from **Explore → Help me start**, or from an empty Today log. Choose a task, reflection, purchase, meal, trip or water entry. Fill the prompts, review the normal editor, then choose Save. Examples are editable drafts.
+
+**15C · Feedback** — Optional prompts have three choices. Send a rating and a topic with an optional comment, skip this occasion, or close the form for later. Feedback never gates access, cancellation, deletion or renewal. Survey occasions include
+
+- Seven days after the first approved journal opening observed by this release. Earlier journal creation dates were unavailable. Existing members start the clock when they return.
+- A successful subscription cancellation or early trial ending.
+- Monthly access expiring without renewal, when no paid request is pending.
+- A scheduled account deletion. The seven-day grace period and Cancel deletion stay available.
+
+Prompts appear in the app when the member returns or refreshes. No reminders go out by email. Deletion and cancellation take priority over a first-week prompt. Responses and skips are deduplicated for each occasion.
+
+**15D · Admin** — Open **Admin · Payment reviews → Feedback analytics**. View all-time totals, average ratings by occasion, topic counts and up to 100 recent comments. Skips do not count as responses. Submitted ratings, topics, comments and UTC dates remain after account deletion. The analytics table omits account IDs, email addresses, journal contents and payment records. Please leave personal details out of comments. The separate account-linked timer and response markers are removed with the login.
+
+**15E · Verification** — Read the [release evidence](RELEASE.md) and [implementation notes](IMPLEMENTATION.md).
+
 ## Checkout and recovery verification
 
 On the public page, wait for **Checking UPI availability** to finish. If the connection fails, use **Retry checkout** before paying. A closed checkout message appears only after the settings load. Signed-in applicants can check **My membership · Inbox**. See [release checks](RELEASE.md) for the testing scope.
