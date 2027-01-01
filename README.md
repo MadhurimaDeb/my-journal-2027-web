@@ -4,6 +4,20 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## 14A–14G · Daily use and release checks
+
+Refresh the app after saving any open drafts. Open **Today → Planning, sharing & reviews** for month and year setup, Shared with me, Arrange Today and evening review. Explore also has the setup shortcuts.
+
+- **14A · Today** keeps the scenic greeting compact. Complete a priority item or add a task, then tap water or mood directly. Customize controls which daily cards appear. My year opens on annual progress.
+- **14B · Navigation and entry** adds page search in Explore and the page picker. In a new entry, expand the details section for optional fields and photos. Existing entries retain the full editor.
+- **14C · Personalisation** adds illustrated section headings, entry totals and dates. Starter panels use your name when available.
+- **14D · First steps** lets new members start with setup, Tasks, Journal, the daily log or Today. Try **Travel → Weekend getaway** on an empty page. Edit the title and departure date. Only Save creates an entry.
+- **14E · Dashboard requests** separates instructions at sentence boundaries. Try “Hide money. Meals first, then health.” Negated requests such as “Do not hide money” leave the draft alone. Review the preview before applying a layout.
+- **14F · Access** keeps the trial optional. Monthly and lifetime members can request approval directly. The admin summary lists memberships and packs separately. An unavailable pack queue has its own warning. A ₹200 purchase adds five places while the host has paid access, including after renewal.
+- **14G · Protection** checks membership and pack references in both directions. Admins must still verify each payment independently. See [test results and remaining live checks](RELEASE.md).
+
+Earlier sections below describe previous builds.
+
 ## 13A–13G · Photos, collaboration and personalisation
 
 Refresh every signed-in tab. **Shared with me** now works with real accounts. Use a fictional test list when trying it out. See [release checks](RELEASE.md) before a wider rollout.
