@@ -1,5 +1,19 @@
 # My Journal 2027 · Implementation order
 
+## Phase 14 · Daily use
+
+| Step | Implementation | Verification |
+|---|---|---|
+| 14A | Compact Today, priority row, early daily cards and annual view | Dock clearance, taps, undo and hidden cards |
+| 14B | Search and expandable fields in new entries | 31 form measurements, FormData and scheduling tests |
+| 14C | Themed chapter illustrations and personal entry summaries | 52 routes and five subscription states at four widths |
+| 14D | First-run chooser and editable starter titles | Fictional trip draft leaves journal untouched |
+| 14E | Sentence boundaries and negation handling | Command regression cases |
+| 14F | Membership guidance and separate approval counts | Checkout states, pending requests, unavailable queue and pack approval |
+| 14G | Cross-order receipt guard and recovery tests | Two PostgreSQL sessions, upload interruption, archive compatibility and live privilege check |
+
+See [release evidence](RELEASE.md) for the limits of the automated checks.
+
 ## Phase 13 · Online release
 
 | Step | Work | Evidence |

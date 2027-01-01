@@ -1908,6 +1908,20 @@ console.log('Passed care schedules, privacy, meal and pantry matching, shopping 
  assert.deepEqual(plan13.hidden,['Money'])
  assert.deepEqual(arrange13('Show spending and routines',cards).shown,['Money','Rituals'])
  assert(!arrange13('hello',cards).matched)
+ for(const q of ['Do not hide money','Don’t remove meals','Never hide tasks','Hide nothing except health']){
+ const draft=arrange13(q,cards)
+ assert(!draft.matched&&draft.problem)
+ assert.deepEqual(draft.hidden,[])
+ assert.deepEqual(draft.order,cards)
+ }
+ const two=arrange13('Hide money. Meals first, then health.',cards)
+ assert.deepEqual(two.hidden,['Money'])
+ assert.deepEqual(two.order.slice(0,2),['Kitchen','Wellness'])
+ assert.deepEqual(arrange13('Hide money and tasks; show diary',cards).hidden,['Money','Tasks'])
+ assert.match(queue14(0,1),/0 memberships · 1 pack</)
+ assert.match(queue14(1,null),/Pack queue unavailable/)
+ assert.match(queue14(2,2),/2 memberships · 2 packs/)
+ console.log('Passed Phase 14 command boundaries, negation and review counts')
  const pack13={ticket:crypto.randomUUID(),status:'pending',ref:'abc123',email:'<guest>',submitted:'2027-01-01'}
  assert(packPanel13([pack13],true).includes('decide13('))
  assert(!packPanel13([pack13],false).includes('decide13('))

@@ -1,3 +1,23 @@
+# My Journal 2027 · Phase 14 developer review
+
+[App revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/6f64cea99edff46d47446932e560775388f5db4b) · [Receipt guard](supabase/migrations/20270101103000_receipt_guard.sql) · [Guide](README.md)
+
+## Verification
+
+- Across 228 fictional screen and width combinations, the audit found no empty screens, horizontal overflow or malformed inline button handlers. It measured the initial state of 31 add forms. At 390 × 844, 30 previously exceeded 844 px of content and none now exceed that height. Larger text, expanded fields, the keyboard and dialog margins can still require scrolling.
+- The first daily card moved from y=1301 to y=418 at 390 px. The priority action, water and mood cleared the dock. Chrome exercised 320, 390, 844, 820, 1180 and 1440 px. Safari simulators exercised iPhone 17 and iPad A16. All eight runs completed 39 simulated writes each, including recovery from a lost photo upload reply. Touch, keyboard and dialog checks ran in Chrome.
+- Four isolated suites passed, including photo ownership, list revocation, expiry and renewed capacity. Backup compatibility passed against af2a0346. PostgreSQL 17 tests covered conflicting writes, rollback, a lost response and the final collaboration place.
+- Run `node receipt14.test.mjs` with postgres 3.4.7 installed and PostgreSQL 17 binaries on PATH. Two connections competed for the same reference in both orders. The losing submission failed. A live metadata check found no existing overlaps. After a rollback rehearsal, the migration was applied manually to production. Both triggers were enabled and authenticated clients lacked direct execute permission. Reconcile migration history before CLI deployment. Do not reapply blindly.
+- The guard serializes matching references in the normal read-committed checkout flow. It compares trimmed, lowercase references across retained orders. It does not establish receipt authenticity. If a checkout problem arises, close checkout in Admin and investigate before accepting more payments.
+
+## Remaining live checks
+
+The automated checks used fictional identities and payments. Verify a real paid renewal, an invitation and revocation across two accounts, private album recovery across physical devices, email delivery, sign-in recovery and device speech before wider promotion. No live access decisions, emails or payments were made in these tests.
+
+---
+
+
+
 # My Journal 2027 · Phase 13 release
 
 [Application revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/ee9e3349d2eb8c1dfdc1b11f4b3530d6b23c93e1) · [Guide](README.md) · [Service migration](supabase/migrations/20270101085146_journal_albums_sharing.sql)
