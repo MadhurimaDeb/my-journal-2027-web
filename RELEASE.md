@@ -10,9 +10,16 @@
 - Run `node receipt14.test.mjs` with postgres 3.4.7 installed and PostgreSQL 17 binaries on PATH. Two connections competed for the same reference in both orders. The losing submission failed. A live metadata check found no existing overlaps. After a rollback rehearsal, the migration was applied manually to production. Both triggers were enabled and authenticated clients lacked direct execute permission. Reconcile migration history before CLI deployment. Do not reapply blindly.
 - The guard serializes matching references in the normal read-committed checkout flow. It compares trimmed, lowercase references across retained orders. It does not establish receipt authenticity. If a checkout problem arises, close checkout in Admin and investigate before accepting more payments.
 
+## Follow-up verification
+
+- Compared the deployed Phase 14 page with the reviewed file byte for byte. Reran browser journeys at six widths, backup compatibility, both database migrations together, concurrent requests, access changes and recovery with fictional data.
+- Live read-only checks confirmed both receipt guards, zero reference overlaps, restricted table privileges, and authenticated access to both sharing and album endpoints with anonymous execution denied.
+- Confirmed fresh delivery of one requested password recovery email. The link remained unopened and the password unchanged. Historical evidence also confirmed delivery of the earlier send-only Gmail test. No new Gmail notice was sent.
+- The original guest page could label checkout closed while loading or after a network error. The follow-up distinguishes loading, unavailability, closed and open. Regression tests cover retries and removal of stale QR details.
+
 ## Remaining live checks
 
-The automated checks used fictional identities and payments. Verify a real paid renewal, an invitation and revocation across two accounts, private album recovery across physical devices, email delivery, sign-in recovery and device speech before wider promotion. No live access decisions, emails or payments were made in these tests.
+Verify a genuine paid renewal, invitation and revocation across consenting live accounts, album recovery between physical devices and speech recognition with an actual microphone. The recovery message check covers delivery only. A full password-change rehearsal was completed in a previous phase. No live approval, payment, invitation or journal edit was made in these checks.
 
 ---
 
