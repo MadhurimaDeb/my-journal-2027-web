@@ -5971,7 +5971,7 @@ function signIn15(){
  <label>Password<input required type=password name=password minlength=8 autocomplete=current-password placeholder="At least 8 characters"></label>
  <div class=row><button type=button onclick="togglePassword15(this)">Show password</button><button class=push type=button onclick="login(this.form,'reset')">Forgot password?</button></div>
  <button class=primary id=enter15>Sign in</button>
- <button id=swap15 type=button onclick="swap15()">Create account</button>
+ <button id=authMode15 type=button onclick="swap15()">Create account</button>
  <small>Sign out on shared devices. Refreshing this tab keeps you signed in.</small>
  <p id=message role=status></p></form></section>`
 }
@@ -5987,7 +5987,7 @@ function swap15(){
  f.elements.password.value=''
  $('signTitle15').textContent=create?'Create your account':'Welcome back'
  $('enter15').textContent=create?'Create account':'Sign in'
- $('swap15').textContent=create?'Already registered? Sign in':'Create account'
+ $('authMode15').textContent=create?'Already registered? Sign in':'Create account'
  $('message').textContent=create?'Use the email you’ll keep for your journal. Check your inbox for confirmation.':''
  f.elements.email.focus()
 }
