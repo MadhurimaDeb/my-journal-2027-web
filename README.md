@@ -4,6 +4,24 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## 13A–13G · Photos, collaboration and personalisation
+
+Refresh every signed-in tab. **Shared with me** now works with real accounts. Use a fictional test list when trying it out. See [release checks](RELEASE.md) before a wider rollout.
+
+- **13A · Entry photos** — Open an entry and choose up to 10 images, then reorder, describe or set a cover. The 16 MB and 200-photo limits include retained album uploads. New uploads pause above 400 MB total database usage. Original single images stay in place. Private JSON backups include your pictures.
+- **13B · Collaboration** — Monthly and lifetime members can host. Invitees can join for free. Invitations reserve places. People count once across the host’s lists. Your journal and notebook pages stay private.
+- **13C · Optional capacity** — Five people are included. Choose **Shared with me → Collaborator places** for another five. Pay ₹200 once per pack using the displayed UPI details, then enter the transaction reference. Check pack history before retrying. There is no automatic charge. Extra places work while the host has an active paid plan and return on renewal. The owner uses **Members & payments → Review collaborator packs** to verify payment independently, then approve or decline. No trial is required.
+- **13D · Dashboard** — Choose **Today → Arrange Today**. Try “Meals first, then health and tasks. Hide money.” Preview, use the layout, review visibility and save preferences. The local English parser understands the six dashboard categories and common synonyms. It does not generate arbitrary widgets. Hidden sections retain their entries.
+- **13D · Trackers** — Choose **Test formulas** in the tracker builder. Try the three lines below and change the sample inputs. Field names must match. Calculations use arithmetic and parentheses, never executable code.
+- **13E · Mobile** — Two-column Today shortcuts, larger tap targets and album controls.
+- **13F–G · Verification and release** — See [evidence and outstanding checks](RELEASE.md). The deployed schema is in [the Phase 13 migration](supabase/migrations/20270101085146_journal_albums_sharing.sql). The old E1 and G1 SQL drafts are historical test fixtures only.
+
+```text
+Hours: number
+Rate: number
+Total: formula: [Hours] * [Rate]
+```
+
 ## 12F–12J · Notebooks and keepsakes
 
 Refresh the app on each device before using these features. Open **Today → Notebooks** or **Journal → Notebooks**. Older journals using name-based links need **Review stable record links** first. Save a backup before upgrading.
@@ -89,7 +107,7 @@ Select a personal palette to edit or delete it. The library holds up to 48 named
 
 [Release notes, results and rollback](RELEASE.md) · [Compare the mobile Daily log](https://madhurimadeb.github.io/my-journal-2027-web/review-daily.html)
 
-All 28 steps have review material. General release remains on hold for physical device and hosted checks, then owner approval. The public offer returned UPI and QR details during H3. Payment and approval still need an end-to-end test. Live collaboration and multi-photo albums remain off.
+All 28 steps have review material. General release remains on hold for physical device and hosted checks, then owner approval. The public offer returned UPI and QR details during H3. Payment and approval still need an end-to-end test. Phase 13 supersedes H3 service flags.
 
 ## Log directly on Today
 
@@ -153,45 +171,14 @@ Run `node h1.test.mjs` with Node 22+ and Chrome (set CHROME outside macOS). For 
 
 **Still open** — Test physical iPhone and tablet touch targets, actual VoiceOver reading and focus order, real English speech on desktop and iPhone, and OS microphone permission prompts. Recheck the same day with a staging account during H2. Live permissions and private media remain gated.
 
-## Developer preview through H3
+## Shared lists and individual items
 
-[Open the current preview](https://madhurimadeb.github.io/my-journal-2027-web/index.html?release=ee8819597269) · [Application changes](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/ee8819597269d079657168ad42ab32ec405fcc26) · [Previous main](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/f186b9f8ae3f752832dcf4b1c89413296ea5dfd4)
-
-- Signed out, choose **Try a fictional day**. Sign in with your approved account to review the current journal. Personal changes save to your real account. For owner controls, open **Admin · Payment reviews**. No automatic account or data migration runs.
-- **Shared lists · Preview** uses fictional tasks and selected items. Try editor, commenter and viewer roles. The sample resets on exit, tab hiding or role changes. Nothing is sent. The G1–G3 hosting and invitation instructions below cover isolated tests only.
-- **Photos** use the existing single-photo journal format. Separate private album storage and multi-photo restore are disabled. The E1 and G1 SQL files are review drafts. Neither has been applied to production.
-- For rollback, revert the merge after evaluating compatibility with newly saved journal fields. Preserve a verified backup before switching builds. Do not revert user data as part of a code rollback.
-
-## G3 · Share a single item in isolated review
-
-G2 and G3 are merged into main. The public preview uses fictional sharing examples.
-
-After signing in, open **Shared lists · Preview → Share a single item**. Choose one of seven examples. Try reading as a viewer, posting as a commenter and changing progress as an editor. Each role starts with fresh fictional data. No invitation is sent.
-
-Hosts in the isolated service can select one hobby project, ritual, task, bucket list goal, trip, memory or shared expense. They review a separate title and date copy before creating it. Expenses also show the converted amount and journal currency. Album examples cover the memory title and date only. Photos, custom trackers, private edits and linked records are outside this scope. See [sharing boundaries](COLLABORATION.md).
-
-G3 passed 51 app groups, isolated media and sharing tests, the two-session PostgreSQL race and Chrome checks at 320, 390, 820, 1080 and 1440 pixels. Browser tests used fictional accounts and simulated service responses. Live account permissions, cross-device removal, photo access and security advisors remain open.
-
-## G2 · Collaborator places in isolated review
-
-After signing in, open **Shared lists · Preview → Try the host allowance**. Reserve the last fictional place, then cancel it. This exercise sends no requests.
-
-The database draft counts distinct people across a host’s lists. Active monthly and lifetime hosts start with five places each. Pending invitations reserve places for seven days. The last cancellation, removal or expiry frees a place. Only approved packs count. The pack records are test fixtures for manual approval logic. Requests, prices and payments stay disabled pending agreement on duration and billing.
-
-The merged G1 page matched the deployed file byte for byte. G2 passed 50 app checks, the media and sharing database tests, and the [two-connection PostgreSQL test](shared-g2-race.test.mjs). The app passed at five Chrome widths and the Garden prototype at ten. Real account staging, security advisors, physical device and microphone checks remain open.
-
-## G1 · Shared task lists
-
-Live invitations remain disabled.
+Open **Today → Shared with me**. Free invitees can use the same link after signing in with their verified address. Choose **Create shared list** for a collaborative task list or **Share one item** to review a separate copy. A shared item contains a title and date, plus converted amount and currency for an expense. A memory shares no images. The original stays private.
 
 - **Shared with me** is separate from personal tasks. Monthly and lifetime hosts have equal permissions. The platform owner can host but needs an invitation to see anyone else’s list.
 - Create an empty list, add tasks and preview access before inviting someone. Choose Viewer, Commenter or Editor. Invitees sign in with the intended verified address and accept within seven days. Joining is free and never starts a trial or unlocks a personal journal.
 - Editors can add, assign, edit, complete and reopen tasks. Commenters can add comments. Hosts control invitations, roles and revocation. Stale edits cannot overwrite a newer task version.
-- No add-on payments or outbound invitation emails are enabled.
-
-[Client](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/e72a624209d40aed2f495c9a0987fbbe0f9f98c4) · [SQL draft](shared-g1.sql) · [PostgreSQL tests](shared-g1.test.mjs) · [Sharing and release checks](COLLABORATION.md)
-
-All 49 app regression groups and three isolated PostgreSQL groups passed. Chrome checks with simulated service responses passed at 320, 390, 820, 1080 and 1440 pixels. Both Supabase connections denied schema inspection. The draft denies access until the live membership mapping is verified. It has not been applied. Live account and cross-device checks remain open.
+- Invitations appear inside the app and expire in seven days. No invitation email is sent. Hosts manage access and can review [sharing rules](COLLABORATION.md).
 
 ## F4 · Getting started, privacy and membership
 
@@ -301,9 +288,9 @@ Open **Memories → Yearly scrapbook**, **Vision board → Vision canvas** or **
 
 All 37 regression groups passed, including backup round trips and year and collection boundaries. Chrome checks at 320, 390, 820, 1080 and 1440 px used fictional images, simulated drag events, keyboard movement and simulated saves. Physical touch and live cross-device checks remain open. E1 private photo storage still requires Supabase integration.
 
-## E1 · Private entry albums (isolated testing only)
+## E1 · Private entry albums
 
-**Capacity estimate.** One compressed JPEG uses up to 700,000 bytes as a data URL. Twenty can occupy 14 MB. Repeating that payload across 64 recovery points plus the current journal could require 910 MB of logical data per member. The review design stores a photo once per owner and ID in a separate private Postgres table. At the proposed limit of 16 MB or 200 uploads per owner, 100 owners could need 1.6 GB of image data before database overhead, backups and traffic. These are proposed technical limits. Actual project capacity and pricing need checking before rollout.
+**Capacity estimate.** One compressed JPEG uses up to 700,000 bytes as a data URL. Twenty can occupy 14 MB. Repeating that payload across 64 recovery points plus the current journal could require 910 MB of logical data per member. The review design stores a photo once per owner and ID in a separate private Postgres table. At the proposed limit of 16 MB or 200 uploads per owner, 100 owners could need 1.6 GB of image data before database overhead, backups and traffic. Phase 13 enforces limits on new uploads. Actual project capacity and pricing need checking before rollout.
 
 - Add up to ten JPEG, PNG or WebP files per entry, up to 5 MB each before compression. Add descriptions, move images earlier or later and choose a cover. The entry title and notes apply to the album. Keep originals separately.
 - Save uploads images one at a time. Retry skips confirmed uploads in the same session. A failed journal save can leave private uploads pending cleanup. Current photos download on journal open, so a full account can require up to 200 requests. Old embedded photos and profile covers retain their existing format.
@@ -311,7 +298,6 @@ All 37 regression groups passed, including backup round trips and year and colle
 
 **Verification.** All 36 regression groups passed. Chrome tests at 320, 390, 820, 1080 and 1440 px used fictional images, interrupted uploads, retries, reordering, cover changes, backup decoding and removal. The [isolated PostgreSQL test](media-e1.test.mjs) uses @electric-sql/pglite 0.6.4 with simulated membership and history. Run `node media-e1.test.mjs` with that dependency installed. It checks denied direct and cross-owner reads, mismatched owners, revoked access, item and byte limits, history retention and deletion.
 
-**Album release hold.** [SQL draft](media-e1.sql) has not been applied. Both Supabase connections denied schema inspection and security advisors were unavailable. Verify the actual journal and history types, grants, owner and membership policies, deletion job, recovery points and live multi-account round trip in staging before deploying the client. Check upload latency, device memory and physical iPhone behaviour. Keep separate album storage disabled until those checks pass.
 
 [Implementation](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/dc9f01e1f7c05ba38c2e9fd4cfe4cd4fd39748c5) · [Regression tests](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/ae448a1a77c4bfd7a6b5fdd030c9a2bd3312510f)
 
@@ -510,9 +496,6 @@ Each tap requests one short English utterance (en-IN). Switching away or cancell
 
 The prototype is isolated from the account system. Open the HTML preview in a browser and switch between Before and Preview. Try Everyday, Creative and the light and dark palettes. The sample is a fictional Saturday. Taps, notes and Quick add reset when reloaded. Navigation outside Today is illustrative. The prototype does not replace the signed-in dashboard.
 
-## Collaboration · G1 through G3 in isolated review
-
-[Sharing permissions and implementation plan](COLLABORATION.md) covers shared spaces, individual trackers and projects. Monthly and lifetime hosts can invite people for free to selected content. Proposed defaults include five collaborators per host and optional packs of five for ₹200 each. Only the host pays. Billing frequency and pack duration remain open. Test isolation with a shared task list before extending access to money or photos. Include subscription and revocation checks in 11G. No live sharing is enabled.
 
 ## Membership and payment
 
@@ -563,7 +546,7 @@ Each phase ends with a README update recording the shipped changes, checks, limi
 | 11D · Dashboard and appearance | D1–D3 in review | Annual mosaic, savings jars, tablet and desktop layouts, section art and themes |
 | 11E · Media and flexible trackers | E1–E4 in review · E1 live checks open | Private albums, scrapbook, travel import and calculated fields |
 | 11F · Connected workflows | F1–F4 in review | Guided tour, compatible imports, daily closure, suggestions, privacy and reminders |
-| 11G · Collaboration | G1 through G3 in review | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
+| 11G · Collaboration | Online in Phase 13 | Shared lists, verified invitations, permissions, capacity and revocation across both paid plans |
 | 11H · Release checks | [H3 prepared](RELEASE.md), H1 hardware and H2 staging pending | Physical devices, accessibility, storage, recovery, security review, rollback, release notes and approval |
 
 The online edition is the priority. Existing journal versions remain separate. Desktop and commercial editions are outside this release.
@@ -702,7 +685,7 @@ Open Explore to find the five updated areas.
 - **Creator studio** tracks drafts through publication, including scripts, captions, shot lists, recording dates and performance. Import ideas as a JSON array such as `[{"title":"Morning walk","platform":"Video"}]`. Review the preview before confirming. Duplicate title and platform pairs are skipped.
 - **Custom trackers** supports text, number, date, status and checkbox fields. Rename, reorder, duplicate a structure, archive, export or delete trackers. Import a saved tracker under a unique name or preview a definition such as `{"title":"Sketches","fields":[{"label":"Minutes","type":"number"}]}`.
 
-The prompt builder creates text you can copy. The app does not send drafts to an AI service. Natural-language dashboard creation and custom formulas remain open. Create freeform collages in Notebooks.
+The prompt builder creates text you can copy. The app does not send drafts to an AI service. Arrange Today accepts English card preferences. Custom trackers support arithmetic formulas. Create freeform collages in Notebooks.
 
 All automated tests passed, including older reading records, multiple sessions, learning completion, duplicate ideas, invalid imports and backup round trips. [Pages deployment](https://github.com/MadhurimaDeb/my-journal-2027-web/actions/runs/52453397315) succeeded. All five forms and both import previews fit a 390 px browser viewport. The live checks stopped before saving or confirming imports. Physical iPhone testing of these new controls remains open.
 
@@ -759,3 +742,4 @@ All 20 automated test groups passed. Tests covered the five-update example, part
 **Results.** All 21 groups in `node test.cjs` passed, including legacy fixtures, V2 conversion, custom fields, photos, repeated migration, duplicate IDs, invalid references, task links, undo, access changes, failed writes and rollback. An isolated browser fixture used in-memory save and backup adapters. A three-entry upgrade resolved two same-named projects. Deleting and undoing the memory restored exactly one project link. Browser layouts were reviewed at 360, 390, 820 and 1280 CSS pixels.
 
 **Open checks.** The original download attempt timed out. File download and restore on the new branch, real-device and multi-device validation, hosted test-account persistence, and a deployed rollback remain unverified. The approved direction is being applied section by section. No production merge.
+
