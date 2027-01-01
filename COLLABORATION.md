@@ -1,10 +1,8 @@
 # Collaboration · shared access on every paid plan
 
-**G1 through G3 are implemented for isolated review.** The agreed model gives every active paid host an included allowance of free collaborators. Only the host pays for additional capacity. Sharing and add-on checkout are not live. Existing personal journal prices and manual approval remain unchanged.
+## Hosting and joining
 
-## G1 review and release hold
-
-In the developer preview, **Shared lists · Preview** is a fictional sample for signed-in accounts. No invitation or shared task is sent to the server. The [web client](index.html) calls `shared_tasks_g1` only in builds with the sharing service enabled. [The SQL draft](shared-g1.sql) creates a separate schema and a fixed set of operations. It does not read journal rows, write personal plans or use the personal backup pipeline. New lists start empty. G2 supports multiple lists per eligible host. No sharing is deployed.
+Open **Shared with me** after signing in. The deployed version uses real shared records. Personal entries, private photos and notebooks are separate. Invitations are delivered in the app.
 
 - A host enters a verified sign-in address, a display name and a role. The preview shows the scope before creation. Invitations last seven days. Recipients sign in and open **Shared with me**. No email is sent. The list title and host email are visible before acceptance. Participants see one another’s display names and roles. Only the host receives the invitee email directory.
 - Accepted access follows the verified account ID. A host can cancel a pending invitation, change a member’s role or revoke access. Leaving or revocation unassigns the person’s tasks. Existing comments and attribution remain. The activity panel shows the last 30 task events. The host is not an assignment option in this slice.
@@ -30,13 +28,11 @@ The pending recipient sees the category, host email, role, nickname and expiry. 
 
 The next server request after removal denies access. An already open tab uses the existing 20-second access check. Verify this on real devices. Private attachments, custom tracker fields, health records, notes, account balances, and parent or sibling items are excluded. A title or comment can still contain personal details, so review what you type. Do not enable photo sharing until storage authorization and revocation are verified.
 
-### Required before release
+### Account changes and testing
 
-Both Supabase connections denied schema inspection. The migration’s empty `journal_g1.entitlements` view deliberately grants nobody access. Replace it in a staging migration only after verifying the authoritative membership and account status sources. Use one row per user, including verified free accounts. Project **uid** as the authenticated UUID, **blocked** for account restrictions, **paused** for suspended hosting, **plan** as the trusted owner, monthly, lifetime or non-host plan, and **ends** as the paid monthly cutoff with time zone. Personal expiry alone does not block joining. Never derive owner access from client-supplied values. Keep the private schema outside exposed API schemas.
+Hosting reads current membership, pause status and expiry on the server. A paused account or scheduled account deletion blocks shared access. Deleting the host account removes its boards and packs. Recipient deletion releases their assignments and places. Attributed shared comments and history remain on other hosts’ lists.
 
-Review deletion and retention for shared content before release. The draft retains attribution and suspends lists whose host no longer exists. Confirm host transfer, final capacity and export policy. Rehearse real authentication, grants, concurrent edits, role changes and revocation across devices. Check security advisors, permissions and deployment rollback before any public rollout.
-
-Run `node test.cjs` for the app. For the isolated database test install `@electric-sql/pglite@0.6.4` in a disposable development workspace and run `node shared-g1.test.mjs` beside the SQL file. The test creates fictional identities and a test-only membership projection. It needs no Supabase credentials.
+Use the Phase 13 migration only on an unprovisioned target. Test in a disposable environment with `node release13.test.mjs` and `node race13.test.mjs`. See [release notes](RELEASE.md).
 
 ## Who can collaborate
 
@@ -53,9 +49,9 @@ Show invited users a Shared with me view. Joining never starts a trial, consumes
 
 ## Included allowance and optional expansion
 
-Proposed configurable defaults from the brief are five people included and ₹200 per additional group of five. The billing interval and duration of purchased capacity are undecided. Keep purchases disabled until those terms are approved and visible.
+Five included places per paid host. Each additional group of five costs ₹200 once. An approved pack stays with the account across plan changes, pauses and renewals. Hosting requires current paid access. A trial alone cannot host. The owner can also host. The owner reviews payment references in a separate queue. No automatic debit.
 
-| Distinct invited people per host | Extra packs required in total | Total add-on price at example rates |
+| Distinct invited people per host | Extra packs required in total | Total one-time add-on price |
 | --- | --- | --- |
 | 0–5 | 0 | ₹0 |
 | 6–10 | 1 | ₹200 |
@@ -75,10 +71,4 @@ Proposed configurable defaults from the brief are five people included and ₹20
 - Invitations must be accepted by the intended verified account. Use expiring, single-use invitations with cancellation. No public access links. The platform administrator manages eligibility and limits without gaining access to journal content.
 - Suspend shared reads and writes for everyone if the host loses eligibility. A collaborator’s personal subscription expiry alone never removes an invitation. Losing a grant or having an account blocked still stops the affected access. Preserve entries and attribution. Renewal must never restore explicitly revoked grants. On downgrade, ask the host which spaces and members to retain before resuming over-limit sharing. Keep personal export and recovery available under the existing policy.
 
-## Implementation sequence
-
-1. **Before shared features** confirm allowance, pack price, billing frequency, pack duration after host expiry, host deletion, ownership transfer and shared export rules. Add owner-configurable entitlements and a preview of the consequences of a plan change.
-2. **Data isolation** keep shared records separate from private journal snapshots. Use stable IDs, membership grants, scoped invitations, versioned edits and an activity history. Enforce host eligibility, verified participant identity, account restrictions, accepted grant, scope and role on the server for every read, write, attachment and subscription. Check capacity atomically at invitation and acceptance. Keep private backups free of other members’ content. Restoring a backup must never recreate permissions.
-3. **First working slice** use a fictional paid host and a verified free invitee for a shared task list with assignment, comments, completion, conflicts and revocation. Show Personal and Shared separately in Today. Keep the host’s private journal invisible to the other account.
-4. **Extend after isolation passes** add groceries, calendar, projects, wishes, travel and albums. Add shared budgets and expense settlement after testing private ledger boundaries. Include shared content in search, reminders, analytics and Companion only within the current viewer’s authorised scope.
-5. **Release gate** test guest, trial, monthly, lifetime and owner combinations, wrong recipient, forwarded or expired invitation, concurrent last-seat acceptance, role downgrade, host expiry, participant plan expiry with continued shared access, renewal, revocation in an open tab, photo access and backup restore. Verify a removed participant cannot receive later updates. Explain that previously downloaded copies cannot be recalled. Require release approval before production rollout.
+For release evidence and limitations see [the release notes](RELEASE.md).
