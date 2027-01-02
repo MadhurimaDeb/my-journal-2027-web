@@ -1,3 +1,11 @@
+# My Journal 2027 · Phase 20
+
+[Application revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/190b13f999313721c471355fbffc6ec0bf7b5928)
+
+- Seven-day menu with four meal slots and daily dish check-offs. Shopping lists combine matching names and units across weekly and monthly views.
+- Tested leap-day boundaries, pantry deduction, manual counts, monthly-only staples, multi-item meals and backup restore. All 61 test groups passed along with bidirectional backup and corruption checks.
+- Six Chrome layouts and the iPhone 17 and iPad A16 Safari simulators each passed with 58 fictional saves. Checked 24 screenshots across four widths. Physical devices were outside this run.
+
 # My Journal 2027 · Phase 19
 
 [Application revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/295672d3ae0fae196ebbfd468061fe58c028c252)
