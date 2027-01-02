@@ -791,6 +791,11 @@ body[data-home-b1=yes] #atlasD1 .gardenD1 h3{color:var(--a)}
 #studio .base18{font-size:14px;margin-block:4px}
 #studio .controls16 :is(input,select,button){scroll-margin-top:370px}
 @media(min-width:781px),(max-height:640px){#studio .controls16 :is(input,select,button){scroll-margin-top:12px}}
+#studio [data-step="1"] :is(select,input){min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+#studio [data-step="1"] input[type=time]{appearance:none;-webkit-appearance:none;min-height:44px}
+#studio [data-step="1"] input::-webkit-date-and-time-value{text-align:left}
+#studio [data-step="1"] :is(.pair,label,.family18,.chips17,button){min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:520px){#studio [data-step="1"] .pair{grid-template-columns:minmax(0,1fr)}}
 </style>
 <a class="skipH1" href="#app" onclick="event.preventDefault();document.getElementById('app').focus();window.scrollTo(0,0)">Skip to journal content</a><header id="head"></header><main id="app" tabindex="-1"></main><section hidden id="portalF4"></section><dialog id="box" aria-labelledby="titleH1"></dialog><dialog id="shieldF4" aria-labelledby="lockTitleH1"></dialog>
 <script>
