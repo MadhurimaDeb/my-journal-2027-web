@@ -4,6 +4,16 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## 18 · Life at home and Appearance
+
+**Make it yours → Daily life → Life at home** offers optional suggestions for Individual, Couple, Family and Shared households. Choose who handles meals and shopping, how you handle finances and chores, and which care responsibilities apply. Work and study choices also shape the suggestions.
+
+Select only the shortcuts you want on Today. Tags with a frequency also create a ritual when first saved. Weekly suggestions start on Saturday. Adjust dates and repeat settings in Rituals. The rotation option reminds you to review chores. It does not assign people or share a calendar. Changing the household type clears the draft selections. Removing saved shortcuts keeps existing entries and rituals. Household settings never invite people, grant access or change subscription limits.
+
+**Today or My year → Appearance** now styles both dashboards, including navigation, cards and daily logs. Night has a distinct aurora. Compact layout keeps a short header. Choose Hide to remove it, or Use illustrated landscape to replace a cover photo. Save preferences to apply changes.
+
+Choose **Use base colours all year** to pause calendar and setup colour overrides without deleting them. Untick it to restore their priority. Seasonal still follows the seasons. Pick a named palette for one consistent look.
+
 ## 17 · Personalised onboarding
 
 Open **Make it yours → Details**. Select several suggestions or use **+ Add Custom** in any of the five groups. Use short labels only. Never add bank details, passwords or account numbers. Older notes stay private in Details until removed.
