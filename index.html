@@ -843,6 +843,25 @@ body[data-home-b1=yes] #atlasD1 .gardenD1 h3{color:var(--a)}
 .board20 .line20 button{padding:4px}
 .board20 .line20 span{font-size:13px}
 }
+.shopPage21{max-width:890px;margin:auto}
+#shopping19 .name21{flex:1 1 120px;min-width:0;overflow-wrap:anywhere}
+.name21 b,.name21 small,.stats21 strong{display:block}
+#shopping19 .shoppingLine20{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:13px 0}
+#shopping19 .shoppingLine20>.row:first-child{flex:1 1 210px}
+#shopping19 .shoppingLine20>.row:nth-child(3){flex-basis:100%}
+#shopping19 .filters21{padding-top:10px}
+#shopping19 .filters21 button,#shopping19 .shoppingLine20 button{padding:9px 12px}
+#shopping19 .shoppingLine20 .primary{background:var(--b);color:var(--a);border:1px solid var(--edge18)}
+.stats21{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:9px;margin:14px 0}
+.stats21>div{background:var(--b);color:var(--a);padding:14px;border-radius:16px;overflow-wrap:anywhere}
+.stats21 strong{font-size:1.22em}
+.summary21{border:1px solid var(--edge18);background:var(--paper);overflow-wrap:anywhere}
+.forecast21{padding:12px;background:var(--b);border-radius:14px;margin:10px 0}
+#shopping19 .shoppingLine20>.row:nth-child(3){flex-basis:auto}
+#shopping19 .shoppingLine20>.row:nth-child(3) button{padding:5px;color:var(--a)}
+#shopping19 .shoppingLine20 .primary{background:var(--a);color:var(--paper)}
+#shopping19 .shoppingLine20 .row{gap:5px}
+@media(max-width:500px){#shopping19 .shoppingLine20>.row:first-child{flex-basis:100%}#shopping19 .shoppingLine20 button{font-size:13px;padding:8px 10px}}
 </style>
 <a class="skipH1" href="#app" onclick="event.preventDefault();document.getElementById('app').focus();window.scrollTo(0,0)">Skip to journal content</a><header id="head"></header><main id="app" tabindex="-1"></main><section hidden id="portalF4"></section><dialog id="box" aria-labelledby="titleH1"></dialog><dialog id="shieldF4" aria-labelledby="lockTitleH1"></dialog>
 <script>
@@ -2317,7 +2336,7 @@ function validF1(r){
  const f=r._f1
  if(!f||Array.isArray(f)||typeof f!=='object')return false
  if(r.type==='Tasks'&&f.reset===true)return r.Repeat==='Weekly'&&Object.keys(f).length===1
- if(r.type==='Kitchen'&&'shopping' in f)return r.Type==='Groceries'&&Object.keys(f).length===1&&['list','monthly','extra'].includes(f.shopping)
+ if(r.type==='Kitchen'&&'shopping' in f)return r.Type==='Groceries'&&['list','monthly','extra'].includes(f.shopping)&&(Object.keys(f).length===1||f.shopping!=='extra'&&Object.keys(f).length===3&&['Kitchen','Household'].includes(f.area)&&typeof f.estimate==='string'&&Number.isFinite(+f.estimate)&&+f.estimate>=0)
  if(r.type==='Kitchen'&&'logged' in f)return foodsB2.includes(r.Type)&&f.logged===true&&Object.keys(f).length===2&&['Home','Out','Ordered','Leftovers'].includes(f.source)
  const keys={Tasks:['job','anchor','name','unit'],Garden:['sync','season','growth'],'Personal care':['sync','refills'],Wardrobe:['worn'],Kitchen:['source','recipe']}[r.type]
  if(!keys||Object.keys(f).some(k=>!keys.includes(k)))return false
@@ -2432,12 +2451,12 @@ function groceryTasks(){
  if(before!==js(rows('Tasks')))save()
  alert(n?n+' grocery tasks added.':'No new tasks needed.')
 }
-function buyF1(x,anchor){
+function buyF1(x,anchor,defer=false){
  const r=makeRow('Kitchen',x.name,anchor)
  Object.assign(r,{Type:'Pantry',Quantity:String(x.count),Unit:x.unit})
  D.rows.unshift(r)
  for(const t of rows('Tasks'))if(t._f1?.job==='Buy'&&!t.done.length&&weekOf(t._f1.anchor)===weekOf(anchor)&&sameFoodF1(t._f1,x))t.done=[t.Date]
- refreshFoodF1();save()
+ refreshFoodF1();if(!defer)save()
 }
 function stockUp(i){
  const x=shoppingList()[i]
@@ -2598,9 +2617,11 @@ function slot20(d,t){
  pickDish12(t,d)
 }
 function shopMonth20(){
+ if(isShop21())return period21
  return live12()&&subB2==='food12'&&(desk12.shopMonth??!desk12.week)
 }
 function switchShop20(monthly){
+ if(isShop21()){period21=monthly;render();return}
  if(!live12()||subB2!=='food12')launch12('food12',day,{week:true})
  if(!live12()||subB2!=='food12')return
  desk12.shopMonth=monthly
@@ -2608,45 +2629,149 @@ function switchShop20(monthly){
  $('shopping19').scrollIntoView({block:'start'})
 }
 function manual20(monthly,anchor){
- return rows('Kitchen').filter(r=>monthly?['monthly','list'].includes(r._f1?.shopping)&&r.Date.slice(0,7)===anchor.slice(0,7):r._f1?.shopping==='list'&&weekOf(r.Date)===weekOf(anchor))
+ return [...(visible('Kitchen')?rows('Kitchen').filter(r=>r._f1?.area!=='Household'||visible('Home')):[]),...(D.shop21||[]).filter(r=>areas21().includes(r.area))].filter(r=>monthly?['monthly','list'].includes(r._f1?.shopping)&&r.Date.slice(0,7)===anchor.slice(0,7):r._f1?.shopping==='list'&&weekOf(r.Date)===weekOf(anchor))
 }
 function totals20(monthly,anchor=day){
  const groups=new Map()
- function group(name,unit){
- const key=js([moneyKey(name),moneyKey(unit)])
- if(!groups.has(key))groups.set(key,{name,unit,auto:0,extra:[],count:0})
+ function group(name,unit,area='Kitchen'){
+ const key=js([area,moneyKey(name),moneyKey(unit)])
+ if(!groups.has(key))groups.set(key,{area,name,unit,auto:0,extra:[],count:0})
  return groups.get(key)
  }
- for(const x of shoppingList(anchor,monthly)){
+ if(visible('Kitchen'))for(const x of shoppingList(anchor,monthly)){
  const g=group(x.name,x.unit)
  g.auto=x.count;g.count+=x.count
  }
  for(const r of manual20(monthly,anchor)){
- const g=group(r.Title,r.Unit)
+ const g=group(r.Title,r.Unit,r.area||r._f1.area)
  g.extra.push(r)
  if(!r.done.length)g.count+=Number(r.Quantity)||0
  }
- return [...groups.values()].sort((a,b)=>Number(!a.count)-Number(!b.count)||a.name.localeCompare(b.name))
+ return [...groups.values()].filter(g=>!isShop21()||filter21==='All'||g.area===filter21).sort((a,b)=>Number(!a.count)-Number(!b.count)||a.name.localeCompare(b.name))
 }
-function buy20(i){
- if(!admitted()||!visible('Kitchen'))return
- const group=totals20(shopMonth20())[i]
- if(!group)return
- for(const r of group.extra)if(!r.done.length)r.done=[day]
- if(group.auto)buyF1({name:group.name,unit:group.unit,count:group.auto},day)
- else save()
+// Shopping uses its own list. Meals still calculate pantry shortages from Kitchen.
+const areas21=()=>[...(visible('Kitchen')?['Kitchen']:[]),...(visible('Home')?['Household']:[])]
+const isShop21=()=>page==='Today'&&subB2==='shopping21'
+const shopEntry21=(title='Shopping list')=>areas21().length?btn(title,'open21()','on'):''
+let period21=false,filter21='All'
+function open21(area='All',date=page==='Money'?now():day){
+ if(!admitted()||lockedF4||!areas21().length||!discardA3()||!dayA2(date))return
+ box.close();desk12=null;page='Today';subB2='shopping21';day=date
+ filter21=areas21().includes(area)?area:'All';period21=false
+ render();scrollTo(0,0)
 }
+function shift21(n){
+ if(!isShop21())return
+ day=n?(period21?first12(step12(month(),n)):shift(day,7)):now()
+ render()
+}
+function validShop21(a){
+ return Array.isArray(a)&&a.every(r=>r&&Object.keys(r).length===9&&['Kitchen','Household'].includes(r.area)&&
+ ['Title','Notes','Quantity','Unit','estimate'].every(k=>typeof r[k]==='string')&&!!r.Title.trim()&&
+ Number.isFinite(+r.Quantity)&&+r.Quantity>0&&Number.isFinite(+r.estimate)&&+r.estimate>=0&&dayA2(r.Date)&&
+ ['list','monthly'].includes(r._f1?.shopping)&&Object.keys(r._f1).length===1&&Array.isArray(r.done)&&r.done.length<=1&&r.done.every(dayA2))
+}
+function item21(i=-1,legacy=false){
+ const old=legacy?D.rows[i]:D.shop21?.[i],areas=areas21(),monthly=shopMonth20()
+ if(!admitted()||!areas.length||legacy&&!manual20(monthly,day).includes(old)||i!==-1&&(!old||!areas.includes(old.area||old._f1.area||'Kitchen')))return
+ const area=old?.area||old?._f1.area||(isShop21()&&filter21!=='All'?filter21:areas[0])
+ form(old?'Edit shopping item':'Add shopping item',field('Title',old?.Title||'','text',true).replace('>Title<','>Item<')+
+ field('Area',area,areas).replace('>Area<','>For<')+
+ '<div class=pair>'+field('Quantity',old?.Quantity||'1','number',true).replace('>Quantity<','>Amount or count<')+field('Unit',old?.Unit||'').replace('>Unit<','>Unit (blank for count)<')+'</div>'+
+ field('Estimate',old?.estimate||old?._f1.estimate||'','number').replace('>Estimate<','>Estimated total · '+esc(D.currency)+' (optional)<')+
+ field('Date',old?.Date||day,'date',true)+field('List',(old?old._f1.shopping==='monthly':monthly)?'Monthly only':'Weekly & monthly',['Weekly & monthly','Monthly only'])+
+ '<label>Notes<textarea name=Notes>'+esc(old?.Notes||'')+'</textarea></label><small>Planning an item never creates a transaction.</small>'+
+ (legacy?btn('Full Kitchen entry','edit("Kitchen",'+i+')'):old?btn('Remove item','remove21('+i+')'):''),
+ x=>{
+ if(!admitted()||!areas21().includes(x.Area)||old&&(legacy?D.rows[i]:D.shop21?.[i])!==old)return false
+ let estimate
+ try{estimate=amountC1(x.Estimate,true)}catch(e){alert(e.message);return false}
+ const r={area:x.Area,Title:x.Title.trim(),Quantity:x.Quantity,Unit:x.Unit.trim(),estimate,Date:x.Date,Notes:x.Notes.trim(),done:old?.done||[],_f1:{shopping:x.List==='Monthly only'?'monthly':'list'}}
+ if(!validShop21([r]))return alert('Enter an item, a positive quantity and a valid date.'),false
+ if(legacy){
+ const {area,estimate,...data}=r
+ Object.assign(old,data,{_f1:{...r._f1,area,estimate}})
+ }else{
+ D.shop21??=[]
+ if(old)D.shop21[i]=r;else D.shop21.push(r)
+ }
+ if(isShop21()&&filter21!=='All')filter21=r.area
+ if(isShop21()&&r._f1.shopping==='monthly')period21=true
+ if(isShop21())day=r.Date
+ if(live12()&&subB2==='food12'){day=r.Date;if(r._f1.shopping==='monthly')desk12.shopMonth=true}
+ })
+}
+function remove21(i){
+ const r=D.shop21?.[i]
+ if(!admitted()||!r||!areas21().includes(r.area)||!confirm('Remove this shopping item? Any Money entries will stay.'))return
+ D.shop21.splice(i,1);box.close();save()
+}
+function undo21(i){
+ const r=D.shop21?.[i]
+ if(!admitted()||!r?.done.length||!areas21().includes(r.area))return
+ r.done=[];save()
+}
+function spending21(d){
+ const {from,to}=cycle(cycleName(d))
+ const actual=rows('Money').filter(r=>r.Date>=from&&r.Date<=to&&r.Date<=now())
+ const expense=actual.filter(r=>r.Kind==='Expense'),income=totalMoney(actual.filter(r=>r.Kind==='Income')),spent=totalMoney(expense)
+ const group=keys=>totalMoney(expense.filter(r=>keys.includes(moneyKey(r.Category))))
+ return {from,to,income,spent,kitchen:group(['groceries','grocery','kitchen']),house:group(['household','household essentials'])}
+}
+function essentials21(){
+ if(!allowC1())return ''
+ const a=spending21(day),cost=a.kitchen+a.house
+ const planned=[...(D.shop21||[]).filter(r=>areas21().includes(r.area)),...(visible('Kitchen')?rows('Kitchen').filter(r=>r._f1?.estimate&&areas21().includes(r._f1.area)):[])].filter(r=>!r.done.length&&r.Date>=a.from&&r.Date<=a.to&&price21(r)).reduce((n,r)=>n+cents(price21(r)),0)
+ return '<article class=summary21><div class=row><h2>Household money</h2>'+btn('Open Money','go("Money")','push on')+'</div>'+
+ '<small>'+esc(fmt(a.from)+' – '+fmt(a.to))+' · Recorded transactions</small>'+
+ '<div class=stats21>'+[['Income',a.income],['All expenses',a.spent],['Income less expenses',a.income-a.spent]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+valueOfMoney(v)+'</strong></div>').join('')+'</div>'+
+ '<p>Included in expenses · Groceries '+valueOfMoney(a.kitchen)+' + Household '+valueOfMoney(a.house)+' = '+valueOfMoney(cost)+'</p>'+
+ (planned?'<div class=forecast21>'+moneyLine('Unbought essentials with estimates',planned)+moneyLine('Income less expenses and estimates',a.income-a.spent-planned)+'<small>For this cycle across both lists. Excludes unpriced items and future income. See Cash flow for bills and balances.</small></div>':'')+
+ '<div class=row>'+btn('Add income','edit("Money",-1,{Kind:"Income",Date:now()})','on')+btn('Add expense','edit("Money",-1,{Kind:"Expense",Category:"Household",Date:now()})','on')+btn('Cash flow','openC2()')+'</div></article>'
+}
+function shopPage21(){
+ return '<div class=shopPage21><div class=row>'+btn('‹ Today','openB1("today")','on')+btn('Previous','shift21(-1)','push')+btn('Current','shift21(0)')+btn('Next','shift21(1)')+'</div>'+shopping19()+essentials21()+'</div>'
+}
+function buy20(i,record=false){
+ if(!admitted()||!areas21().length)return
+ const g=totals20(shopMonth20())[i],source=D
+ if(!g?.count)return
+ const commit=(date,saveNow)=>{
+ for(const r of g.extra)if(!r.done.length)r.done=[date]
+ if(g.auto)buyF1({name:g.name,unit:g.unit,count:g.auto},date,!saveNow)
+ else if(saveNow)save()
+ }
+ if(!record)return commit(day,true)
+ if(!allowC1())return
+ const category=g.area==='Kitchen'?'Groceries':'Household'
+ const estimate=estimate21(g)
+ const signature=js(g)
+ edit('Money',-1,{Title:g.name,Kind:'Expense',Category:category,Date:now(),Amount:estimate&&!g.auto&&g.extra.every(r=>r.done.length||price21(r))?String(estimate/minor()):''},{
+ valid:r=>source===D&&allowC1()&&r.Kind==='Expense'&&r.Date<=now()&&+r.Amount>0&&js(totals20(shopMonth20())[i])===signature,
+ commit:r=>commit(r.Date,false)
+ })
+}
+function price21(r){return r.estimate||r._f1?.estimate||''}
+function estimate21(g){return g.extra.reduce((n,r)=>n+(r.done.length?0:cents(price21(r))),0)}
 function shopping19(){
  const monthly=shopMonth20(),list=totals20(monthly),qty=(n,u)=>esc(u?+n.toFixed(3)+' '+u:'× '+ +n.toFixed(3))
- return '<article id=shopping19><div class=row><h2>Shopping list</h2>'+btn('+ Add item','kitchenLog19("list")','primary push')+'</div>'+
+ const filter=isShop21()?filter21:'All',pending=list.filter(g=>g.count),estimate=pending.reduce((n,g)=>n+estimate21(g),0)
+ const missing=pending.some(g=>g.auto||g.extra.some(r=>!r.done.length&&!price21(r)))
+ return '<article id=shopping19><div class=row><h2>Shopping list</h2>'+btn('+ Add item','item21()','primary push')+'</div>'+
  '<div class=row>'+btn('Weekly','switchShop20(false)',monthly?'':'on')+btn('Monthly','switchShop20(true)',monthly?'on':'')+'<b class=push>'+esc(monthly?label12(month()):weekLabel19())+'</b></div>'+
+ (isShop21()?'<div class="row filters21">'+['All',...areas21()].map(k=>btn(k,'filter21='+js(k)+';render()',filter===k?'primary':'on')).join('')+'</div>':btn('All essentials & income','open21()','on'))+
+ '<p>'+pending.length+' left · '+(estimate?'Estimated '+valueOfMoney(estimate)+(missing?' plus unpriced items':''):missing?'No estimates yet':'Up to date')+'</p>'+
  (list.map((g,i)=>{
  const done=g.extra.filter(r=>r.done.length)
- return '<div class=shoppingLine20><div class=row><b>'+esc(g.name)+'</b><span class=push>'+qty(g.count||done.reduce((n,r)=>n+(+r.Quantity||0),0),g.unit)+'</span>'+
- (g.count?btn('Mark bought','buy20('+i+')','on'):done.length===1?btn('✓ Bought · Undo','bought19('+D.rows.indexOf(done[0])+')','on'):'✓ Bought')+'</div>'+
- (g.extra.length?'<div class=row>'+g.extra.map(r=>btn((r.done.length&&g.extra.length>1?'Undo · ':'Edit · ')+qty(+r.Quantity||0,r.Unit)+(g.extra.length>1?' · '+esc(fmt(r.Date,{month:'short',day:'numeric'})):''),r.done.length&&g.extra.length>1?'bought19('+D.rows.indexOf(r)+')':'edit("Kitchen",'+D.rows.indexOf(r)+')')).join('')+'</div>':'')+'</div>'
- }).join('')||'<p>Add an item or include ingredients when you plan a dish.</p>')+
- '<details><summary>How totals work</summary><small>Matching names and units are combined. Meal ingredients use pantry stock first. Mark bought adds missing ingredients to stock and checks off any manual extras on the same line.</small></details>'+
+ return '<div class=shoppingLine20><div class=row><div class=name21><small>'+g.area+'</small><b>'+esc(g.name)+'</b></div><span>'+qty(g.count||done.reduce((n,r)=>n+(+r.Quantity||0),0),g.unit)+'</span>'+
+ (estimate21(g)?'<small>Est. '+valueOfMoney(estimate21(g))+'</small>':'')+'</div>'+
+ '<div class=row>'+(g.count?btn('Mark bought','buy20('+i+')','on')+(allowC1()?btn('Buy & record expense','buy20('+i+',true)','primary'):''):'✓ Bought')+'</div>'+
+ (g.extra.length?'<div class=row>'+g.extra.map(r=>{
+ const j=D.shop21?.indexOf(r)??-1,n=D.rows.indexOf(r)
+ return (r.done.length?btn('✓ Bought · Undo',j>=0?'undo21('+j+')':'bought19('+n+')','on'):'')+btn(g.extra.length===1?'Edit':('Edit · '+qty(+r.Quantity||0,r.Unit)+(g.extra.length>1?' · '+esc(fmt(r.Date,{month:'short',day:'numeric'})):'')),j>=0?'item21('+j+')':'item21('+n+',true)')
+ }).join('')+'</div>':'')+'</div>'
+ }).join('')||'<p>Add an essential to this list.</p>')+
+ '<details><summary>How totals work</summary><small>Same category, name and unit combine. Mark bought only updates shopping and pantry stock. Buy &amp; record expense opens Money for review. Saving records one expense for the whole line. Undo on a list never changes Money. Estimates are separate from actual spending.</small></details>'+
  (!monthly&&list.some(g=>g.auto)&&visible('Tasks')?btn('Add missing items to Tasks','groceryTasks()','on'):'')+'</article>'
 }
 function planDish19(r){return !r._f1?.logged&&!(r.Title===r.Type&&r.done.length&&!r.Ingredients&&!r._f1)}
@@ -2687,8 +2812,7 @@ function quickFood19(){
  return day>now()?'':btn('Eating out','kitchenLog19("out")','on')+btn('Unplanned buy','kitchenLog19("extra")','on')
 }
 function week19(){
- launch12('food12',day,{week:true})
- if(live12()&&subB2==='food12')$('shopping19')?.scrollIntoView({block:'start'})
+ open21()
 }
 function quickWeek19(){
  return '<article><h2>Eating out &amp; unplanned buys</h2><div class=row>'+esc(fmt(day))+quickFood19()+'</div>'+(kitchenNotes19(weekDates())||'<small>No extra logs this week.</small>')+'</article>'
@@ -4651,7 +4775,7 @@ function menu(adding=false){
  const links=ts.filter(visible).filter(t=>!adding||schema(t)).map(t=>adding?btn(esc(t),'edit('+js(t)+')'):link(t)).join('')
  return links?'<section><p class=label>'+esc(g)+'</p>'+links+'</section>':''
  }).join('')
- modal(adding?'Add to your journal':'Explore','<label>Find a page<input type=search placeholder="Try Travel or Money" oninput="find14(this.value)"></label><div id=pages14>'+(adding?'':'<section>'+btn('Help me start','welcome14()','on')+btn('Work day','openWorkB3()','on')+start12()+'</section>')+sections+'</div><small role=status id=matches14></small>')
+ modal(adding?'Add to your journal':'Explore','<label>Find a page<input type=search placeholder="Try Travel or Money" oninput="find14(this.value)"></label><div id=pages14>'+(adding?'':'<section>'+btn('Help me start','welcome14()','on')+btn('Work day','openWorkB3()','on')+shopEntry21()+start12()+'</section>')+sections+'</div><small role=status id=matches14></small>')
 }
 function field(k,v='',type='text',req=false){return '<label>'+esc(k)+(Array.isArray(type)?'<select name="'+esc(k)+'">'+type.map(x=>'<option '+(v===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':'<input '+(req?'required ':'')+'name="'+esc(k)+'" type="'+type+'" '+(type==='number'?'min=0 step=any':'')+' value="'+esc(v)+'">')+'</label>'}
 function form(title,fields,cb){modal(title,'<form id=details>'+fields+'<button class=primary>Save</button></form>');$('details').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);if(cb(Object.fromEntries(f),f)===false)return;box.close();save()}}
@@ -5280,7 +5404,7 @@ function settings(initial=0){
  box.close();save()
  }
 }
-function edit(t,i=-1,seed={}){
+function edit(t,i=-1,seed={},purchase21=null){
  if(D.rows[i]?._sleepB2)return sleepEditB2(i)
  if(!admitted())return
  if(D.rows[i]?._f1&&t==='Tasks'){
@@ -5340,6 +5464,7 @@ function edit(t,i=-1,seed={}){
  if(Object.keys(meta).length)record._c3=meta
  }
  if(record._c3&&!validC3(record))return alert('Keep the original record type and an opening date before its history.'),false
+ if(purchase21&&t==='Money'&&!purchase21.valid(record))return alert('Review this list again. Use a positive expense dated today or earlier.'),false
  const adjustClosing=t==='Money'&&!old&&!!record.afterCloseC2
  if(t==='Money')delete record.afterCloseC2
  if(t==='Accounts'&&record.Updated&&record.Updated<record.Date)return alert('Updated cannot precede creation.'),false
@@ -5385,6 +5510,7 @@ function edit(t,i=-1,seed={}){
  if(t==='Journal'&&live12()&&subB2==='diary12'){
  day=record.Date;desk12.query='';desk12.offset=Math.max(0,diaryPages12(month()).indexOf(record))
  }
+ if(purchase21&&t==='Money')purchase21.commit(record)
  if(seed.parent)seed.parent._uid=seed.source})
  if(services11.albums)getPhoto=editorE1(r)
  else{
@@ -5396,6 +5522,10 @@ function edit(t,i=-1,seed={}){
  financeInputs(t);lifeForm(t)
  if(noDate(r))undate($('details').elements.namedItem('undated'))
  if(!old&&!userTracker)shortForm14(t,seed)
+ if(purchase21&&t==='Money'){
+ $('titleH1').textContent='Buy & record expense'
+ $('details').insertAdjacentHTML('afterbegin','<small>Confirm the actual total. Already in Money? Close and use Mark bought.</small>')
+ }
 }
 function removeRow(i){if(confirm('Delete this entry and its history? Undo is available until the next edit or reload.')&&takeOut11(i)){box.close();save(true)}}
 const scheduled=r=>['Tasks','Rituals'].includes(r.type)
@@ -6200,7 +6330,7 @@ function openB1(mode){
 }
 function quickB1(){
  if(!admitted())return
- modal('Quick add','<p>'+fmt(day)+'</p><div class=row>'+['Tasks','Rituals','Journal','Wellness','Money','Kitchen'].filter(visible).map(t=>btn(esc(t),'edit('+js(t)+')','on')).join('')+btn('Other sections','menu(true)')+'</div>')
+ modal('Quick add','<p>'+fmt(day)+'</p><div class=row>'+['Tasks','Rituals','Journal','Wellness','Money','Kitchen'].filter(visible).map(t=>btn(esc(t),'edit('+js(t)+')','on')).join('')+shopEntry21()+btn('Other sections','menu(true)')+'</div>')
 }
 function planB1(d){
  const entries=[],today=now()
@@ -6771,7 +6901,7 @@ function dashboard(){
  const layout=year?(garden?'<div class=row>'+btn('Progress garden','document.getElementById("progressD2").scrollIntoView()','on')+'</div>':'')+yearB1()+garden+open:custom?'<div class=grid>'+order.map(t=>t===planner?open:['Tasks','Rituals'].includes(t)?'':section(t)).join('')+'</div>':
  '<div class="splitB1 '+(!open||!year&&!visible('Journal')?'singleB1':'')+'">'+(open+(visible('Journal')?section('Journal'):''))+'</div>'
  const details=custom?'':order.filter(t=>!['Tasks','Rituals'].includes(t)&&(year||t!=='Journal')).map(section).join('')
- return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Appearance','settings(3)')+btn('Layout','preferencesB1()')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
+ return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Appearance','settings(3)')+btn('Layout','preferencesB1()')+shopEntry21('Shopping')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
  (visible('Companion')?'<small class=voiceB1>Speak in English. Your browser may send audio to its speech provider.</small>':'')+
  heroB1(h,p)+(year?layout+start12():focus14(p)+week+focus17()+shortcutsB2())+
  '<details class=tools14><summary>Planning, sharing &amp; reviews</summary>'+(year?'':start12())+'<div class=row>'+btn('Arrange Today','settings(4)','on')+btn(services11.sharing?'Shared with me':'Shared lists · Preview','openG1()','push on')+'</div>'+(day<=now()?'<div class=row>'+btn('Evening review','closeF3(day)','on')+btn('Review reminders','setupF3()')+'</div>':'')+'</details>'+
@@ -7093,7 +7223,7 @@ function headerB1(){
  const explore=btn('Explore ▾','menu()')
  const state='<small role=status>'+esc(status)+'</small>'
  const account=access==='owner'?btn('Admin · Payment reviews','reviews()','on'):btn('My membership · Inbox','membership()','on')
- return '<b class=logo>❀ '+esc(D.title)+'</b><nav>'+year+railLinks+explore+'</nav><div class=phoneB1>'+state+btn('Account','accountMenuB1()','on')+'</div>'+
+ return '<b class=logo>❀ '+esc(D.title)+'</b><nav>'+year+railLinks+shopEntry21()+explore+'</nav><div class=phoneB1>'+state+btn('Account','accountMenuB1()','on')+'</div>'+
  '<div class=railEndB1>'+state+btn('Personalise','settings()')+account+btn('Guide & privacy','accountMenuB1()')+(lockDataF4()?btn('Lock now','lockF4()'):'')+btn('Sign out','account()')+btn('＋ Add','menu(true)','primary')+'</div>'+
  '<div class=dockB1>'+daily+year+btn('＋','quickB1()','primary').replace('<button ','<button aria-label="Quick add" ')+(visible('Tasks')?link('Tasks'):'')+explore+'</div>'
 }
@@ -7760,7 +7890,8 @@ async function verifyPictures(j){
 
 function checkJournal(j){
  const check=x=>{if(!x)throw Error('Incomplete or incompatible journal. Choose a full web journal backup.')},str=x=>typeof x==='string',date=x=>str(x)&&/^\d{4}-\d\d-\d\d$/.test(x)&&iso(dt(x))===x
- check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='studio12'&&k!=='periods12'&&k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion'&&k!=='dailyB2'&&k!=='tapUndoB2'&&k!=='workB3'&&k!=='householdC1'&&k!=='reviewF3'&&k!=='alertsF4').sort())===canonical(Object.keys(fresh).sort()))
+ check(j&&(!Object.hasOwn(j,'legacy')||typeof j.legacy==='string')&&canonical(Object.keys(j).filter(k=>k!=='shop21'&&k!=='studio12'&&k!=='periods12'&&k!=='legacy'&&k!=='profile'&&k!=='shifts'&&k!=='financePrefs'&&k!=='linkVersion'&&k!=='dailyB2'&&k!=='tapUndoB2'&&k!=='workB3'&&k!=='householdC1'&&k!=='reviewF3'&&k!=='alertsF4').sort())===canonical(Object.keys(fresh).sort()))
+ if(Object.hasOwn(j,'shop21'))check(validShop21(j.shop21))
  if(Object.hasOwn(j,'studio12'))check(j.linkVersion===1&&validStudio12(j.studio12))
  if(Object.hasOwn(j,'periods12'))check(validPlans12(j.periods12))
  if(Object.hasOwn(j,'alertsF4'))check(validAlertsF4(j.alertsF4))
@@ -9281,6 +9412,7 @@ function view(){
 
  if(live12())return subB2==='food12'?cooking12():subB2==='diary12'?diary12():period12()
  if(!admitted())return ""
+ if(isShop21()&&areas21().length)return shopPage21()
  if(page==='Today'&&subB2==='closeF3'&&day<=now())return eveningF3()
  if(subB2==='projectF2'&&projectF2?.type===page&&visible(page)&&D.rows.includes(projectF2))return pageF2(projectF2)
  if(tripE3())return travelPageE3(tripE3())
@@ -9305,7 +9437,8 @@ function view(){
  if(page==='Calendar')return out+(visible('Tasks')?btn('Birthday or anniversary','occasionF1()','on'):'')+calendar()+workStrip()+agenda()+upcoming()
  if(Object.hasOwn(travelBase,page))return out+(page==='Bucket list'?progressD2(page):'')+journeyPanel(page,rs)
  if(page==='Tasks')return out+taskList()
- if(page==='Money')return out+(allowC1()?'<div class="row stripC1">'+btn('Household setup','openC1()','on')+btn('Cash flow','openC2()','on')+btn('Financial history','openC3()','on')+btn('Evening check-in','openC1(-1)','primary')+'</div>':'')+moneyView()
+ if(page==='Home')out+=shopEntry21()
+ if(page==='Money')return out+shopEntry21()+(allowC1()?'<div class="row stripC1">'+btn('Household setup','openC1()','on')+btn('Cash flow','openC2()','on')+btn('Financial history','openC3()','on')+btn('Evening check-in','openC1(-1)','primary')+'</div>':'')+moneyView()
  if(lifeTypes.includes(page))return out+(page==='Movement'?progressD2(page):'')+lifePanel(page)+'<div class=grid id=lifeCards>'+(rs.map(r=>item(r,true)).join('')||'')+'</div>'
  if(['Shared','Settlements'].includes(page))out+=sharedView()
  if(page==='Portfolio')out+=portfolioView()
