@@ -4,6 +4,14 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## 19 · Weekly kitchen
+
+**Kitchen → Plan a dish** opens a Monday–Sunday menu. Choose a meal, a recipe or new dish and one or more days. Ingredients are per occurrence. For example, enter Rice: 80 g, Carrot: 2. Repeat previous week copies plans to empty slots. Use Month for the wider calendar or Kitchen records for the full archive.
+
+**Weekly shopping list** combines home-cooked ingredients, minimum stock and pantry quantities as of the selected date. Names and units must match. Bought adds pantry stock. Check the selected date before stocking up. Add item is a separate weekly checklist for extras like kitchen towels. You can undo those checks. Extras do not change pantry quantities.
+
+**Today → Daily log → Kitchen** offers Eating out and Unplanned buy on the selected date up to today. Both accept an optional cost and notes. Eating out marks the meal as eaten. Neither quick log adds ingredient demand or carries over when repeating a menu. Unplanned buys are purchase records only. Costs stay in Kitchen and never create Money transactions. For regular meal check-offs, expand Mark a meal eaten.
+
 ## 18 · Life at home and Appearance
 
 **Make it yours → Daily life → Life at home** offers optional suggestions for Individual, Couple, Family and Shared households. Choose who handles meals and shopping, how you handle finances and chores, and which care responsibilities apply. Work and study choices also shape the suggestions.
