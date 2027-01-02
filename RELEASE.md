@@ -1,3 +1,12 @@
+# My Journal 2027 · Phase 18
+
+[Application revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/4614cbce028965da20eb7ed97f9bafb9115f40bf)
+
+- Household suggestions respond to living arrangements, care, schedule and responsibilities. Selected shortcuts enable relevant sections. Suggested rituals keep their schedules across backup restore. No invites or database migration.
+- Appearance reaches both dashboards and navigation. The optional base colour preference preserves existing calendar overrides. Night has its own aurora.
+- 61 test groups and backup checks passed. Browser tests covered all household types, saved schedules, deduplication, dashboard styles, year view and palette precedence. The first iPhone run found horizontal overflow. After adjusting the form, all six Chrome widths and both Safari simulators passed with 49 fictional saves each. Physical devices were outside this run.
+- Reviewed 32 screenshot captures across four widths using fictional profiles.
+
 # My Journal 2027 · Phase 17
 
 [Onboarding revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/bf1b957a68330cff17795b13fcfb1a6bf7af352a)
