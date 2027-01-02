@@ -306,6 +306,37 @@ async function journey(){
  click('Cancel deletion');await settle()
  check(!scheduled&&box.innerText.includes('Deletion cancelled'),'cancelled')
  box.close();leaveF4();pulse15=null;cancelled15=false
+ const familyBefore=structuredClone(D)
+ D.profile=profileDefaults();D.profile.months[dt(day).getMonth()]='Rose'
+ D.hidden=['Kitchen','Calendar','Home'];go('Today')
+ const style18=()=>[getComputedStyle($('head')).backgroundImage,getComputedStyle(document.querySelector('.dailyB2')).backgroundImage,getComputedStyle(document.querySelector('.logCard')).backgroundImage]
+ const beforeStyle=style18()
+ settings(1)
+ const pick18=(k,v)=>{setting(k).value=v;setting(k).dispatchEvent(new Event('change',{bubbles:true}))}
+ const choice18=k=>document.querySelector('[data-pick18="'+k+'"]')
+ pick18('household','Shared');check(!!choice18('rent'),'shared rent')
+ pick18('household','Couple');check(!!choice18('date')&&!choice18('rent'),'couple date')
+ pick18('household','Individual');check(!!choice18('care')&&setting('h18_people').parentElement.hidden,'solo options')
+ pick18('household','Family');pick18('life','Working');pick18('h18_people','4');pick18('h18_money','Mixed')
+ document.querySelector('.family18 .pair + .chips17 button').click()
+ check(!!choice18('kids')&&!!choice18('work')&&!!choice18('split'),'combined suggestions')
+ for(const n of ['kids','work','reset','dates','meals'])choice18(n).click()
+ check(!visible('Home')&&!D.profile.house18,'household draft');layout('household')
+ studioStep(3);document.querySelector('[data-swatch=Sage]').click()
+ setting('base18').click();pane16('Scenes');document.querySelector('[data-value=Lake]').click()
+ const accent18=$('look').style.getPropertyValue('--a').trim()
+ check(accent18===themes.Sage[0],'base colour preview')
+ $('studio').requestSubmit();await settle()
+ D=await unpackJournal(JSON.stringify(await packJournal(saved.journal)))
+ check(D.profile.house18.people==='4'&&D.profile.house18.care.includes('Children')&&visible('Kitchen')&&visible('Calendar'),'family restore')
+ check(D.rows.filter(r=>r.Title==='Check school plans'&&r.Repeat==='Weekdays').length===1&&D.rows.some(r=>r.Title==='Weekend home reset'&&dt(r.Date).getDay()===6),'family ritual schedule')
+ openB1('year');layout('styled year')
+ check($('lakeB1')?.clientWidth>0&&lookD3().scene==='Lake'&&getComputedStyle(document.body).getPropertyValue('--a').trim()===accent18,'year landscape and colour')
+ openB1('today');check(style18().every((x,i)=>x!==beforeStyle[i]),'palette visible on rail, dashboard and log')
+ go('Journal');check(getComputedStyle(document.body).getPropertyValue('--a').trim()===accent18,'journal palette')
+ settings(3);setting('base18').click();$('studio').requestSubmit();await settle()
+ check(D.rows.filter(r=>r.Title==='Check school plans').length===1&&D.profile.months[dt(day).getMonth()]==='Rose'&&!D.profile.base18,'no duplicate and overrides restored')
+ D=familyBefore
  const before17=structuredClone(D)
  go('Today')
  D.hidden=['Movement','Reading','Money']
