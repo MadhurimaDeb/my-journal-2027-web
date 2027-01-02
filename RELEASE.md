@@ -1,3 +1,11 @@
+# My Journal 2027 · Phase 21
+
+[Application revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/bcb56e6d5042746ff88fcdf6abb7ee3988321256)
+
+- A universal shopping list separates Kitchen and Household items. Select the review action to create a single Money expense or mark purchased without posting. The cycle summary separates actual spending from planned estimates.
+- Tested older item reassignment, category filters, cancellation, actual expense versus estimate, income, no duplicate expense on checklist undo, hidden sections and wishlist and bucket-list isolation across restore.
+- 61 test groups and backup checks passed. Six Chrome widths and two Safari simulators each passed with 65 fictional saves. Checked 20 screenshots at four widths. Physical devices and live financial records were outside this run.
+
 # My Journal 2027 · Phase 20
 
 [Application revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/190b13f999313721c471355fbffc6ec0bf7b5928)
