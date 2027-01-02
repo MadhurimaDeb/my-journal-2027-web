@@ -4,6 +4,10 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## 22 · Today dashboard
+
+The greeting expands to fit your name in both compact and standard layouts. The week is centred and the sidebar highlights only the current destination. When you have more than six shortcuts, select **My shortcuts** to see them all, edit tags or open household settings. The list stays open as you update your daily log. Your saved tags, layout and entries stay unchanged.
+
 ## 21 · Shopping and household money
 
 Open **Today → Shopping** or **Explore → Shopping list**. Kitchen, Home and Money also link to the list. Filter by Kitchen or Household and switch between weekly and monthly views. Categories follow section visibility. This personal list does not change collaboration permissions.
