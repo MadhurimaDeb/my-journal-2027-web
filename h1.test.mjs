@@ -483,6 +483,21 @@ async function journey(){
  D.hidden=['Money','Kitchen'];open21()
  check(!app.innerText.includes('Buy & record expense')&&totals20(false).every(r=>r.area==='Household'),'shopping visibility')
  D=baseline21;go('Today')
+ {
+ const original=D,compact=prefsB1.compact
+ D=structuredClone(D);D.name='A fictional name that wraps on a narrow screen'
+ D.profile=profileDefaults();D.profile.size='Large';D.hidden=[]
+ for(const [k,a] of Object.entries(choices17))D.profile[k]='\n'+a.slice(0,5).join('\n')
+ prefsB1.compact=true;openB1('today');layout('compact greeting')
+ const title=app.querySelector('.helloB1 h1'),banner=app.querySelector('.skyB1')
+ check(title.scrollHeight<=title.clientHeight+1&&title.getBoundingClientRect().bottom<=banner.getBoundingClientRect().bottom,'full greeting')
+ const active=()=>[...document.querySelectorAll('#head nav [aria-current=page]')].map(x=>x.textContent).join()
+ check(active()==='Today'&&!app.querySelector('details.links17').open,'compact shortcuts and Today')
+ app.querySelector('details.links17 summary').click();render()
+ check(app.querySelector('details.links17').open,'shortcut expansion survives redraw')
+ open21();check(active()==='Shopping list','single shopping highlight')
+ prefsB1.compact=compact;D=original;go('Today')
+ }
  go('Journal');click('Diary');layout('diary')
  click('Book view');layout('book')
  const query=app.querySelector('.finder12')
