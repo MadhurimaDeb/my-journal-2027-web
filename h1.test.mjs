@@ -306,6 +306,30 @@ async function journey(){
  click('Cancel deletion');await settle()
  check(!scheduled&&box.innerText.includes('Deletion cancelled'),'cancelled')
  box.close();leaveF4();pulse15=null;cancelled15=false
+ const before17=structuredClone(D)
+ go('Today')
+ D.hidden=['Movement','Reading','Money']
+ D.dailyB2={...defaultB2(),off:['move','sleep']}
+ D.profile={...profileDefaults(),accounts:'My existing note'}
+ settings(2);layout('tag setup')
+ const tag17=(k,n)=>[...$(k+'Tags').children].find(b=>b.textContent===n).click()
+ tag17('income','Salaried');tag17('income','Freelance')
+ tag17('wellness','Yoga');tag17('interests','Reading')
+ $('accountsPlus').click();$('accountsText').value='Wallet & cash <1>';$('accountsBox').querySelector('button').click()
+ $('habits17').querySelector('input').click()
+ check(!visible('Movement')&&!showB2('move'),'tags draft')
+ $('studio').requestSubmit();await settle()
+ D=await unpackJournal(JSON.stringify(await packJournal(saved.journal)))
+ check(tags17(D.profile.accounts)[0]==='Wallet & cash <1>'&&D.profile.accounts.includes('My existing note'),'preserve notes and custom tag')
+ check(visible('Reading')&&showB2('move')&&!showB2('sleep'),'selective tracker activation')
+ check(planB1(now()).entries.some(e=>e.r.Title==='Yoga')&&!D.rows.some(r=>r.type==='Rituals'&&r.Title==='Reading'),'optional daily ritual')
+ go('Today');layout('tag shortcuts')
+ document.querySelector('.links17 .chips17 button').click()
+ check($('details').elements.Kind.value==='Income'&&$('details').elements.Category.value==='Salaried','income shortcut')
+ box.close();settings(2);tag17('wellness','Yoga');tag17('wellness','Yoga')
+ $('studio').requestSubmit();await settle()
+ check(D.rows.filter(r=>r.type==='Rituals'&&r.Title==='Yoga').length===1,'no duplicate ritual')
+ D=before17
  const original=now()
  go('Today');click('Year setup');layout('year setup')
  const writePlan=async values=>{

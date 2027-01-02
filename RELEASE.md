@@ -1,3 +1,11 @@
+# My Journal 2027 · Phase 17
+
+[Onboarding revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/bf1b957a68330cff17795b13fcfb1a6bf7af352a)
+
+- Details supports multi-select suggestions, custom labels, a setup preview and optional rituals. Existing single-line notes remain separate. No database migration.
+- Passed 61 test groups, backup and corruption checks, six Chrome widths and Safari on iPhone 17 and iPad A16 simulators. Each layout completed 47 fictional writes. Physical devices were outside this run.
+- Checked the new setup and Today screens across four widths. Browser tests cover custom labels, existing notes, draft isolation, selective Daily log activation, a prefilled income form, optional daily rituals, duplicate prevention and backup restore.
+
 # My Journal 2027 · Phase 16
 
 [Appearance revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/698c1635c03532e4ce6be0f1dbba18d9cdadfa93)
