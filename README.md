@@ -4,11 +4,19 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## 20 · Weekly menu and shopping lists
+
+**Kitchen** opens a Monday–Sunday menu with Breakfast, Lunch, Dinner and Snack. Tap an empty cell or choose **Plan a dish**. Enter one dish per line and select cooking days. Tap a filled cell to view that day’s meal details, edit dishes or add another one.
+
+**Today → Daily log → Kitchen** shows the selected day’s dishes. Tap a dish to mark it eaten or undo. Eating out and unplanned purchases are still available.
+
+**Shopping list → Weekly or Monthly** shows what remains to buy. Use **+ Add item** for an amount with a unit such as kg or L. Leave the unit blank for a count. Weekly items also appear in their assigned calendar month. Add monthly staples on Monthly to keep them off individual weekly lists.
+
+For automatic shopping totals, enter optional shopping items per cooking day, such as Rice: 80 g, Eggs: 2. When adding several dishes together, the first dish holds the shared ingredients and prep. They count once per selected day. Matching names and units combine. Different units stay separate. The monthly calculation uses actual calendar dates and deducts pantry stock once. Mark bought adds any missing ingredient quantity to the pantry and checks off matching manual items.
+
 ## 19 · Weekly kitchen
 
-**Kitchen → Plan a dish** opens a Monday–Sunday menu. Choose a meal, a recipe or new dish and one or more days. Ingredients are per occurrence. For example, enter Rice: 80 g, Carrot: 2. Repeat previous week copies plans to empty slots. Use Month for the wider calendar or Kitchen records for the full archive.
-
-**Weekly shopping list** combines home-cooked ingredients, minimum stock and pantry quantities as of the selected date. Names and units must match. Bought adds pantry stock. Check the selected date before stocking up. Add item is a separate weekly checklist for extras like kitchen towels. You can undo those checks. Extras do not change pantry quantities.
+Use **Recipes, pantry & more** for saved recipes, weekly repeats and pantry tools. Repeat previous week copies plans into empty slots. Use Month for the wider calendar or Kitchen records for the full archive.
 
 **Today → Daily log → Kitchen** offers Eating out and Unplanned buy on the selected date up to today. Both accept an optional cost and notes. Eating out marks the meal as eaten. Neither quick log adds ingredient demand or carries over when repeating a menu. Unplanned buys are purchase records only. Costs stay in Kitchen and never create Money transactions. For regular meal check-offs, expand Mark a meal eaten.
 
