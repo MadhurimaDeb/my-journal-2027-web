@@ -4,6 +4,15 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## 21 · Shopping and household money
+
+Open **Today → Shopping** or **Explore → Shopping list**. Kitchen, Home and Money also link to the list. Filter by Kitchen or Household and switch between weekly and monthly views. Categories follow section visibility. This personal list does not change collaboration permissions.
+
+- Use **+ Add item** to choose the category, quantity, unit, date and optional estimated total. Use **Edit** to reassign manual items. Automatic meal shortages stay in Kitchen. Household purchases stay separate from projects, wishlists and bucket lists.
+- **Mark bought** checks off the line without recording spending. Meal shortages update pantry stock. Use this option if you already entered the expense.
+- **Buy & record expense** opens a Money form. Verify the actual amount, date and account before saving. Kitchen defaults to Groceries and Household to Household. One save checks the line and records one expense. Closing without saving leaves the line open. Changing, removing or undoing a shopping item leaves transactions intact. Correct those in Money.
+- **Household money** uses the Money cycle containing the selected date. It totals recorded income and expenses and breaks out grocery and household categories. Transfers are excluded. Outstanding estimates for that cycle are shown separately across visible categories, regardless of the list filter. They exclude unpriced items. The difference is not an account balance. Use Cash flow to review commitments and balances.
+
 ## 20 · Weekly menu and shopping lists
 
 **Kitchen** opens a Monday–Sunday menu with Breakfast, Lunch, Dinner and Snack. Tap an empty cell or choose **Plan a dish**. Enter one dish per line and select cooking days. Tap a filled cell to view that day’s meal details, edit dishes or add another one.
