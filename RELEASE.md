@@ -1,3 +1,10 @@
+# My Journal 2027 · Phase 22
+
+[Application revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/8beaa1feef3f756ab90d54e77e38ab37eb90d3c6)
+
+- The Today greeting grows with text in compact and standard layouts. Navigation marks the current page, the week is centred and longer shortcut lists fold above Daily log.
+- Verified 20 fictional previews at four widths, including 1470 × 885. All 61 test groups and backup checks passed. Six Chrome widths and Safari on iPhone and iPad simulators passed with 65 fictional saves each.
+
 # My Journal 2027 · Phase 21
 
 [Application revision](https://github.com/MadhurimaDeb/my-journal-2027-web/commit/bcb56e6d5042746ff88fcdf6abb7ee3988321256)
