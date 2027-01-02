@@ -757,6 +757,40 @@ body:not([data-motion=Reduce]) .airD3.Glint:not(.Still) i,#look[data-reduce=fals
 .summary17 small{display:block;margin-top:10px}
 .links17 .chips17{margin-top:8px}
 @media(max-width:500px){.groups17 fieldset{padding:10px}.groups17 legend{font-size:16px}}
+.family18{border-radius:20px;padding:16px;background:color-mix(in srgb,var(--b) 50%,var(--paper))}
+.family18 .chips17{margin:14px 0}
+.family18 small{display:block}
+#studio .family18 .pair{grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+#studio .family18 button:not([aria-pressed=true]){background:var(--paper)}
+#studio .base18{display:flex;align-items:center;gap:8px;margin:10px 0}
+#studio .base18 input{width:20px;height:20px;accent-color:var(--a)}
+body[data-home-b1=yes]{--wash18:color-mix(in srgb,var(--a) 12%,var(--paper));--edge18:color-mix(in srgb,var(--a) 34%,var(--paper));background:linear-gradient(150deg,var(--b),var(--paper) 48%,var(--detailD3)) fixed}
+body[data-home-b1=yes] #head,body[data-home-b1=yes] .dockB1{background:linear-gradient(145deg,var(--wash18),var(--detailD3),var(--paper));border-color:var(--edge18)}
+body[data-home-b1=yes] #head .logo,body[data-home-b1=yes] main .homeB1 :is(.barB1,.dailyB2,.links17) :is(h2,b),body[data-home-b1=yes] main>h1{color:var(--a)}
+body[data-home-b1=yes] #head button.on,body[data-home-b1=yes] .dockB1 button.on,body[data-home-b1=yes] .homeB1 .week button.on{background:var(--a);color:var(--paper)}
+body[data-home-b1=yes] main>article:not([class]),body[data-home-b1=yes] .homeB1 :is(.links17,article.dailyB2,.splitB1>article,.grid>article){background:linear-gradient(130deg,var(--paper),var(--detailD3));border:1px solid var(--edge18)}
+body[data-home-b1=yes] .homeB1 .dailyB2 .logCard{border-color:var(--edge18);background:linear-gradient(120deg,color-mix(in srgb,var(--tint) 13%,var(--wash18)),var(--paper))}
+body[data-home-b1=yes] .homeB1 .tileB1{background:linear-gradient(120deg,var(--b),var(--detailD3));color:var(--a);border:1px solid var(--edge18)}
+body[data-home-b1=yes] .homeB1 .week button:not(.on){background:var(--paper);border:1px solid var(--edge18)}
+body[data-home-b1=yes] .homeB1 .skyB1{box-shadow:0 5px 16px color-mix(in srgb,var(--a) 15%,transparent);margin-bottom:10px}
+body[data-home-b1=yes] .homeB1 .skyB1:not(.moonB1):before,#studio #look .skyB1:not(.moonB1):before{background:linear-gradient(95deg,color-mix(in srgb,var(--a) 13%,white),#ffffffe6 19%,transparent 68%)}
+body[data-home-b1=yes] .homeB1.compactB1 .skyB1{display:block;height:80px}
+.compactB1 .helloB1 div{display:none}
+body[data-home-b1=yes][data-mode=Creative] .homeB1 .dailyB2{background:radial-gradient(var(--edge18) .8px,transparent 1px) 0 0/14px 14px,var(--paper)}
+body[data-home-b1=yes][data-mode=Creative] .homeB1 .logCard{border-radius:20px 8px 22px 10px;border-style:dashed;box-shadow:2px 3px 0 var(--edge18)}
+body[data-font=Rounded] main :is(h1,h2,h3){font-weight:750;letter-spacing:.01em}
+body[data-size=Large] .homeB1 :is(.logHeading strong,.focusTitle14,.links17 button){font-size:18px}
+body[data-size=Large] .homeB1 .barB1 h2{font-size:26px}
+body[data-size=Large] .homeB1 .helloB1 h1{font-size:clamp(28px,3vw,44px)}
+@media print{body[data-home-b1=yes]{background:white}}
+body[data-home-b1=yes] #atlasD1{background:linear-gradient(140deg,var(--paper),var(--detailD3));border:1px solid var(--edge18);color:inherit}
+body[data-home-b1=yes] #atlasD1 .gardenD1 section{background:var(--paper);color:inherit;border-color:var(--edge18)}
+body[data-home-b1=yes] #atlasD1 .gardenD1 h3{color:var(--a)}
+#studio #note16{font-weight:600}
+#studio #look .page16{background:linear-gradient(120deg,transparent,var(--sheet));border-radius:12px}
+#studio .base18{font-size:14px;margin-block:4px}
+#studio .controls16 :is(input,select,button){scroll-margin-top:370px}
+@media(min-width:781px),(max-height:640px){#studio .controls16 :is(input,select,button){scroll-margin-top:12px}}
 </style>
 <a class="skipH1" href="#app" onclick="event.preventDefault();document.getElementById('app').focus();window.scrollTo(0,0)">Skip to journal content</a><header id="head"></header><main id="app" tabindex="-1"></main><section hidden id="portalF4"></section><dialog id="box" aria-labelledby="titleH1"></dialog><dialog id="shieldF4" aria-labelledby="lockTitleH1"></dialog>
 <script>
@@ -4451,8 +4485,103 @@ const prompts={country:'Country',language:'Greeting and date language',zone:'Tim
 function profileDefaults(){
  return {...Object.fromEntries(Object.keys(prompts).map(k=>[k,options[k]?.[0]||''])),order:[...cards],months:seasons.map(()=>''),cover:''}
 }
+const questions18={
+ people:['Household size','2','3','4','5','6+'],
+ money:['Finances','Separate','Joint','Mixed'],
+ cooking:['Meal planning','I cook','We share','Someone else'],
+ groceries:['Grocery shopping','I shop','We share','Someone else'],
+ chores:['Chores','Daily','Weekly','Rotate weekly'],
+ calendar:['Calendar','Personal','Coordinate together']
+}
+const care18=['Children','Older relatives','Pets']
+function suggestions18(p,h){
+ const family=p.household==='Family',shared=p.household==='Shared',solo=p.household==='Individual',couple=p.household==='Couple'
+ const out=[],add=(id,label,type,repeat='',period='Anytime')=>out.push({id,label,type,repeat,period})
+ add('budget',solo||h.money==='Separate'?'Personal budget':family?'Family budget':shared?'Rent & utilities':'Joint budget','Money')
+ if(solo||couple)add('save',solo?'Savings':'Goals together','Savings')
+ if(!solo&&(shared||h.money==='Mixed'||h.money==='Joint'))add('split','Split expenses','Shared')
+ if(!solo&&(family||h.calendar==='Coordinate together'))add('dates',family?'Family appointments':'Household calendar','Calendar')
+ if(h.cooking!=='Someone else')add('meals',solo?'Meal planner':family?'Family meals':'Meals together','Kitchen')
+ if(h.groceries!=='Someone else')add('shop','Check groceries','Kitchen','Weekly')
+ if(couple)add('date','Plan a date night','Tasks','Weekly')
+ if(solo)add('care','Personal care','Personal care')
+ if(shared)add('rent','Review rent & utilities','Money','Monthly')
+ if(h.care.includes('Children'))add('kids','Check school plans','Tasks','Weekdays','Evening')
+ if(h.care.includes('Older relatives'))add('family','Family care check-in','Tasks','Daily')
+ if(h.care.includes('Pets'))add('pets','Pet care','Tasks','Daily','Morning')
+ if(p.life==='Working'||p.life==='Self-employed'||['Office','WFH','Hybrid','Shifts'].includes(p.work))add('work','Plan work priorities','Tasks',p.work==='Shifts'?'Daily':'Weekdays','Morning')
+ if(p.life==='Studying'||p.work==='Study')add('study','Review study plan','Learning','Weekdays')
+ add('reset',h.chores==='Rotate weekly'||shared&&!h.chores?'Review chore rotation':h.chores==='Daily'?'Home tidy-up':'Weekend home reset','Home',h.chores==='Daily'?'Daily':'Weekly')
+ return out
+}
+function validHouse18(p){
+ const h=p.house18
+ if(!h||typeof h!=='object'||Object.keys(h).length!==8||!Object.entries(questions18).every(([k,a])=>h[k]===''||a.slice(1).includes(h[k])))return false
+ const subset=(x,a)=>Array.isArray(x)&&new Set(x).size===x.length&&x.every(n=>a.includes(n))
+ return subset(h.care,care18)&&subset(h.picks,suggestions18(p,h).map(o=>o.id))
+}
+function house18(){
+ return '<section class=family18><h3>Life at home</h3><p>Optional. These choices only personalise your journal. Nobody is invited or given access.</p><div class=pair>'+Object.entries(questions18).map(([k,[title,...choices]])=>'<label>'+title+'<select name="h18_'+k+'"><option value="">Choose…</option>'+choices.map(x=>'<option>'+x+'</option>').join('')+'</select></label>').join('')+'</div><div class=chips17>'+care18.map(x=>'<button type=button aria-pressed=false>'+x+'</button>').join('')+'</div><h3 id=heading18></h3><p>Select shortcuts for Today. Tags with a frequency also add a ritual. Weekly routines start on Saturday. Others start on the next matching day. You can edit them in Rituals.</p><div class=chips17 id=picks18></div><div class=row><button type=button class=on id=all18>Choose all</button><button type=button id=clear18>Clear choices</button></div><small id=summary18 role=status></small><small>Removing a choice keeps previously saved routines and entries.</small></section>'
+}
+function bind18(f,p){
+ const root=f.querySelector('.family18'),field=k=>f.elements.namedItem(k)
+ const prior={household:p.household,life:p.life,work:p.work},old=p.house18,picks=new Set(old?.picks),care=new Set(old?.care)
+ let h,items,notify=()=>{}
+ const read=k=>field(k).value
+ for(const k in questions18)field('h18_'+k).value=old?.[k]||''
+ function draw(){
+ const profile={household:read('household'),life:read('life'),work:read('work')},solo=profile.household==='Individual'
+ h={care:[...care]}
+ for(const k in questions18){
+ const input=field('h18_'+k)
+ input.parentElement.hidden=solo&&['people','money','calendar'].includes(k)
+ h[k]=input.parentElement.hidden?'':input.value
+ }
+ items=suggestions18(profile,h)
+ $('heading18').textContent=profile.household+' suggestions'+(h.people?' · '+h.people+' people':'')
+ $('picks18').replaceChildren()
+ for(const item of items){
+ const b=document.createElement('button')
+ b.type='button';b.textContent=item.label+(item.repeat?' · '+item.repeat:'')
+ b.onclick=()=>{if(!picks.delete(item.id))picks.add(item.id);markDraftA3();update()}
+ b.dataset.pick18=item.id
+ $('picks18').append(b)
+ }
+ update()
+ }
+ function selected(){return items.filter(o=>picks.has(o.id))}
+ function fresh(){return selected().filter(o=>!old?.picks.includes(o.id)||!suggestions18(prior,old).some(x=>x.id===o.id&&x.label===o.label&&x.repeat===o.repeat))}
+ function update(){
+ for(const b of $('picks18').children)b.setAttribute('aria-pressed',String(picks.has(b.dataset.pick18)))
+ h.picks=selected().map(o=>o.id)
+ $('summary18').textContent=selected().length+' selected · '+[...new Set(selected().map(o=>o.type))].join(' · ')
+ notify()
+ }
+ for(const b of root.querySelectorAll('.pair + .chips17 button')){
+ const n=b.textContent
+ b.setAttribute('aria-pressed',String(care.has(n)))
+ b.onclick=()=>{if(!care.delete(n))care.add(n);b.setAttribute('aria-pressed',String(care.has(n)));markDraftA3();draw()}
+ }
+ $('all18').onclick=()=>{items.forEach(o=>picks.add(o.id));markDraftA3();update()}
+ $('clear18').onclick=()=>{picks.clear();markDraftA3();update()}
+ for(const key of ['life','work','household',...Object.keys(questions18).map(k=>'h18_'+k)])field(key).addEventListener('change',()=>{
+ if(key==='household')picks.clear()
+ draw()
+ })
+ draw()
+ return {listen:fn=>notify=fn,fresh,read:()=>h,apply(show){
+ if(!show.includes('Rituals'))return
+ const today=localClock(p).date
+ for(const o of fresh()){
+ if(!o.repeat||!show.includes(o.type)||D.rows.some(r=>r.type==='Rituals'&&key17(r.Title)===key17(o.label)))continue
+ const start=o.repeat==='Weekly'?shift(today,(6-dt(today).getDay()+7)%7):today
+ D.rows.push({...makeRow('Rituals',o.label,start),Repeat:o.repeat,Period:o.period})
+ }
+ }}
+}
+
 function validProfile(p){
- if(!p||typeof p!=='object'||canonical(Object.keys(p).filter(k=>k!=='lookD3').sort())!==canonical(Object.keys(profileDefaults()).sort())||Object.hasOwn(p,'lookD3')&&!validD3(p.lookD3))return false
+ if(!p||typeof p!=='object'||Object.hasOwn(p,'house18')&&!validHouse18(p)||Object.hasOwn(p,'base18')&&p.base18!==true||canonical(Object.keys(p).filter(k=>!['lookD3','house18','base18'].includes(k)).sort())!==canonical(Object.keys(profileDefaults()).sort())||Object.hasOwn(p,'lookD3')&&!validD3(p.lookD3))return false
  return Object.keys(prompts).every(k=>typeof p[k]==='string'&&p[k].length<501&&(!options[k]||options[k].includes(p[k])))&&Array.isArray(p.order)&&p.order.length===6&&cards.every(k=>p.order.includes(k))&&Array.isArray(p.months)&&p.months.length===12&&p.months.every(t=>t===''||paintKeyD3(t,p.lookD3))&&(p.cover===''||validPhoto(p.cover))
 }
 function localClock(p=D.profile,date=new Date()){
@@ -4536,7 +4665,7 @@ function lookD3(){
  return v
 }
 function fontD3(v){
- return {Book:'Georgia,serif',Rounded:'ui-rounded,"Arial Rounded MT Bold",system-ui',Modern:'system-ui,sans-serif',Custom:'"'+(familyD3(v.family)?v.family.trim():'')+'",system-ui'}[v.font]||''
+ return {Book:'Georgia,serif',Rounded:'ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui',Modern:'system-ui,sans-serif',Custom:'"'+(familyD3(v.family)?v.family.trim():'')+'",system-ui'}[v.font]||''
 }
 function blendD3(a,b,k){
  return '#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-k)+parseInt(b.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('')
@@ -4552,6 +4681,7 @@ function contrastD3(a,dark){
  }
 }
 function paletteD3(theme,p,m,v,device=false){
+ if(p?.base18){p=null;v={...v,months:[]}}
  const base=paletteFor(theme,p,m),dark=v.tone==='Dark'||v.tone==='Device'&&device
  const custom=v.months[m]||(p?.months[m]?'':v.accent)
  const paint=[...linenD3,...(v.palettes||[])].find(x=>x.id===(p?.months[m]||theme))
@@ -4596,7 +4726,7 @@ function applyD3(v,theme,p,m){
  colors.forEach((c,i)=>body.style.setProperty(['--a','--b','--paper'][i],c))
 }
 function paintEditorD3(){
- return '<section class=paintD3><h3>Palette studio</h3><p>Choose a favourite or mix your own. Monthly overrides stay in place.</p><div id=linenGrid class=linenGrid></div><div id=mixesGrid class=linenGrid></div>'+
+ return '<section class=paintD3><h3>Palette studio</h3><p>Choose a favourite or mix your own. If a planned colour takes priority, tick “Use base colours all year” above.</p><div id=linenGrid class=linenGrid></div><div id=mixesGrid class=linenGrid></div>'+
  '<div class=row><button type=button class=on id=newMix>+ Create palette</button><button type=button id=editMix>Edit selected</button><button type=button id=deleteMix>Delete selected</button></div>'+
  '<div id=mixForm hidden><label>Palette name<input name=mixName maxlength=32 placeholder="e.g. Monsoon mist"></label><div class=paintInputs>'+
  ['Accent','Paper','Secondary'].map((n,i)=>'<div><label>'+n+'<input type=color name=pick'+i+'></label><input aria-label="'+n+' hex" name=hex'+i+' maxlength=7 spellcheck=false></div>').join('')+
@@ -4676,12 +4806,12 @@ function editorD3(p,fields){
  const v=lookD3(),ask=k=>field('style_'+k,v[k],choicesD3[k]||'text').replace('>style_'+k+'<','>'+labelsD3[k]+'<')
  const month=i=>new Date(2027,i,1).toLocaleString('en',{month:'long'})
  const cards=k=>'<div class="cards16 '+k+'">'+choicesD3[k].map(n=>'<button type=button data-choice16="'+k+'" data-value="'+n+'">'+(k==='scene'?'<canvas aria-hidden=true></canvas>':'<b aria-hidden=true>Aa</b>')+n+'</button>').join('')+'</div>'
- return '<div class=atelier16><div class=pin16><div class=bar16><strong>Preview</strong><select aria-label="Preview month" name=previewMonth>'+seasons.map((_,i)=>'<option '+(i===dt(day).getMonth()?'selected':'')+'>'+month(i)+'</option>').join('')+'</select><select aria-label="Preview light" name=light16><option>Now</option><option>Day</option><option>Night</option></select></div><div id=look></div><small id=note16></small>'+
+ return '<div class=atelier16><div class=pin16><div class=bar16><strong>Preview</strong><select aria-label="Preview month" name=previewMonth>'+seasons.map((_,i)=>'<option '+(i===dt(day).getMonth()?'selected':'')+'>'+month(i)+'</option>').join('')+'</select><select aria-label="Preview light" name=light16><option>Now</option><option>Day</option><option>Night</option></select></div><div id=look></div><small id=note16></small><label class=base18><input type=checkbox name=base18 '+(p.base18?'checked':'')+'> Use base colours all year</label>'+
  '<div class=tabs16>'+['Colours','Type','Scenes','Calendar'].map(n=>'<button type=button data-tab16="'+n+'">'+n+'</button>').join('')+'</div></div>'+
  '<div class=controls16><div data-pane16=Colours>'+paintEditorD3()+'<div class=pair>'+field('theme',D.theme,['Seasonal',...Object.keys(themes)]).replace('>theme<','>Base palette<')+ask('tone')+'</div>'+swatchesD3()+ask('accent')+'<small>Use six digits, like #785469. Colours adjust for readability.</small></div>'+
  '<div data-pane16=Type hidden><h3>Lettering &amp; paper</h3>'+cards('font')+fields('mode size motion')+'<div class=pair>'+ask('font')+ask('family')+'</div><p>Creative adds dotted paper and scrapbook details. Custom uses an installed font on this device, with a system fallback.</p></div>'+
- '<div data-pane16=Scenes hidden><h3>Today’s landscape</h3>'+cards('scene')+'<div class=pair>'+['scene','header','strength','weather'].map(ask).join('')+'</div><p>Auto follows the seasons. Day and Night in the preview only change the light here. Weather uses a forecast you request on Today. Reduced motion takes priority.</p><label>Optional cover photo<input type=file id=entryPhoto accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Use illustrated landscape</button></div>'+
- '<div data-pane16=Calendar hidden><h3>A year in colour</h3><p>Default follows your base palette. A monthly accent overrides its palette. Month and year setup accents take priority.</p><div class=pair>'+seasons.map((t,i)=>'<div>'+field('m'+i,p.months[i]||'Default',['Default',...Object.keys(themes)]).replace('>m'+i+'<','>'+month(i)+'<')+field('color'+i,v.months[i]).replace('>color'+i+'<','>Accent · #RRGGBB<')+'</div>').join('')+'</div></div>'+
+ '<div data-pane16=Scenes hidden><h3>Today &amp; My year</h3>'+cards('scene')+'<div class=pair>'+['scene','header','strength','weather'].map(ask).join('')+'</div><p>Auto follows the seasons. Day and Night in the preview only change the light here. Weather uses a forecast you request on Today. Reduced motion takes priority.</p><label>Optional cover photo<input type=file id=entryPhoto accept="image/jpeg,image/png,image/webp"></label><div id=photoView></div><button type=button id=dropPhoto>Use illustrated landscape</button></div>'+
+ '<div data-pane16=Calendar hidden><h3>A year in colour</h3><p>Turn off “Use base colours all year” to see calendar colours. Default follows your base palette. A monthly accent overrides its palette. Month and year setup accents take priority.</p><div class=pair>'+seasons.map((t,i)=>'<div>'+field('m'+i,p.months[i]||'Default',['Default',...Object.keys(themes)]).replace('>m'+i+'<','>'+month(i)+'<')+field('color'+i,v.months[i]).replace('>color'+i+'<','>Accent · #RRGGBB<')+'</div>').join('')+'</div></div>'+
  '<hr>'+btn('Reset appearance','resetD3()','on')+'</div></div>'
 }
 
@@ -4695,12 +4825,12 @@ function wireD3(f,el,getCover){
  if(match)el('previewMonth').selectedIndex=+match[1]
  const m=el('previewMonth').selectedIndex,h=[localClock({zone:val('zone')}).hour,13,21][el('light16').selectedIndex]
  const date=m===dt(day).getMonth()?day:day.slice(0,4)+'-'+String(m+1).padStart(2,'0')+'-01'
- const raw=read(),v=look12(date,raw),p={months:seasons.map((_,i)=>val('m'+i)==='Default'?'':val('m'+i))}
+ const raw=read(),base18=el('base18').checked,v=base18?raw:look12(date,raw),p={base18,months:seasons.map((_,i)=>val('m'+i)==='Default'?'':val('m'+i))}
  const {dark,detail,colors:[a,b,paper]}=paletteD3(val('theme'),p,m,v,window.matchMedia?.('(prefers-color-scheme: dark)').matches)
  f.querySelectorAll('[data-swatch]').forEach(b=>b.setAttribute('aria-pressed',String(!v.accent&&b.dataset.swatch===val('theme'))))
  paints.refresh()
  const cover=getCover(),sky=sceneryD3(v,m,h),font=fontD3(v),look=$('look'),creative=val('mode')==='Creative'
- const hidden=v.header==='Hide'||prefsB1.compact
+ const hidden=v.header==='Hide'
  look.style.cssText='--a:'+a+';--b:'+b+';--sheet:'+(detail||b)+';background-color:'+paper+';color:'+(dark?'#fffaf4':'#352f35')+';font-size:'+(val('size')==='Large'?18:16)+'px'
  look.style.fontFamily=font||'system-ui'
  look.style.setProperty('--title16',font||'Georgia,serif')
@@ -4709,8 +4839,8 @@ function wireD3(f,el,getCover){
  look.innerHTML=(hidden?'':'<div class="skyB1 '+(sky.night?'moonB1':'')+'">'+(cover?'<img alt="" src="'+esc(cover)+'">':'<canvas id=sampleD3 aria-hidden=true></canvas>'+skyD3(v,date,h))+'<div class=helloB1><small>'+esc(fmt(date,{month:"long",day:"numeric"}))+'</small><strong>'+esc(greeting(h,{language:val('language')}))+'</strong></div></div>')+
  '<div class=page16><strong>'+(creative?'✧ ':'')+'Today</strong><span>✓ Morning walk</span></div>'
  if($('sampleD3'))paintB1($('sampleD3'),sky,h)
- const note=v!==raw?'Accent from '+(D.periods12[date.slice(0,7)]?.accent?'month':'year')+' setup':v.months[m]?'Monthly accent':p.months[m]?'Monthly palette':v.accent?'Custom accent':el('theme').selectedOptions[0]?.textContent
- $('note16').textContent=[note,prefsB1.compact?'Compact layout hides the header':hidden?'Header hidden':cover?'Photo replaces landscape':sky.kind].join(' · ')
+ const note=base18?'Base colours · overrides paused':v!==raw?'Accent from '+(D.periods12[date.slice(0,7)]?.accent?'month':'year')+' setup':v.months[m]?'Monthly accent':p.months[m]?'Monthly palette':v.accent?'Custom accent':el('theme').selectedOptions[0]?.textContent
+ $('note16').textContent=[note,hidden?'Header hidden':cover?'Photo replaces landscape':sky.kind].join(' · ')
  for(const card of f.querySelectorAll('[data-choice16]')){
  const k=card.dataset.choice16,n=card.dataset.value
  card.setAttribute('aria-pressed',String(v[k]===n))
@@ -4737,6 +4867,7 @@ function wireD3(f,el,getCover){
  markDraftA3();el('theme').value=k;el('style_accent').value='';preview()
  }
  window.resetD3=()=>{
+ el('base18').checked=false
  paints.close()
  markDraftA3()
  const v=defaultsD3()
@@ -4785,7 +4916,7 @@ function details17(){
  '</div><div class=summary17><h3>Your Today setup</h3><div id=plan17 aria-live=polite></div><div id=habits17></div><small>Save preferences to apply. You can hide sections under Today. Removing tags removes shortcuts and keeps existing entries and rituals.</small></div>'
 }
 const key17=s=>s.trim().toLowerCase()
-function bind17(f,p){
+function bind17(f,p,home){
  const keys=Object.keys(choices17),chosen={},original={},sections=[...f.querySelectorAll('[name=show]')],auto=new Set(),manual=new Set(),skip=new Set()
  const field=k=>f.elements.namedItem(k)
  for(const b of sections)b.addEventListener('change',()=>manual.add(b))
@@ -4793,13 +4924,19 @@ function bind17(f,p){
  function plan(){
  const next=added(),types=new Set(next.map(r=>r.type)),logs=new Set(next.map(r=>r.log).filter(Boolean))
  const routines=[...new Set(next.filter(r=>r.daily).map(r=>r.name))].filter(n=>!D.rows.some(r=>r.type==='Rituals'&&key17(r.Title)===key17(n)))
+ for(const item of home.fresh()){
+ types.add(item.type)
+ if(item.repeat)types.add('Rituals')
+ if(item.type==='Kitchen')logs.add('food')
+ if(item.type==='Personal care')logs.add('care')
+ }
  if(routines.some(n=>!skip.has(n)))types.add('Rituals')
  for(const b of sections){
  if(manual.has(b))continue
  if(types.has(b.value)&&!b.checked){auto.add(b);b.checked=true}
  if(!types.has(b.value)&&auto.delete(b))b.checked=false
  }
- $('plan17').textContent=next.length?'New shortcuts · '+[...types].join(' · ')+(logs.size?' — Daily log · '+[...logs].map(k=>spacesB2[k][0]).join(' · '):''):'Choose a new tag to see what it adds. Your other settings stay in place.'
+ $('plan17').textContent=types.size?'New shortcuts · '+[...types].join(' · ')+(logs.size?' — Daily log · '+[...logs].map(k=>spacesB2[k][0]).join(' · '):''):'Choose a new tag to see what it adds. Your other settings stay in place.'
  const h=$('habits17')
  h.innerHTML=routines.length?'<p>Add to the daily checklist starting today</p>':''
  for(const n of routines){
@@ -4857,7 +4994,7 @@ function bind17(f,p){
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add.click()}}
  draw()
  }
- plan()
+ home.listen(plan);plan()
  return show=>{
  const {routines,logs}=plan()
  if(logs.size){const v=prefsB2();D.dailyB2={...v,off:v.off.filter(k=>!logs.has(k)||!show.includes(spacesB2[k][1]))}}
@@ -4866,11 +5003,13 @@ function bind17(f,p){
 }
 function focus17(){
  const links=Object.keys(choices17).flatMap(k=>tags17(D.profile?.[k]).map(n=>route17(k,n))).filter(r=>visible(r.type))
- if(!links.length)return ''
- return '<div class=links17><div class=row><b>My shortcuts</b>'+btn('Edit tags','settings(2)','push')+'</div><div class=chips17>'+links.map(({k,name,type})=>{
+ const h=D.profile?.house18
+ const family=h?suggestions18(D.profile,h).filter(o=>h.picks.includes(o.id)&&visible(o.type)):[]
+ if(!links.length&&!family.length)return ''
+ return '<div class=links17><div class=row><b>My shortcuts</b>'+(family.length?btn('Life at home','settings(1)'):'')+btn('Edit tags','settings(2)','push')+'</div><div class=chips17>'+links.map(({k,name,type})=>{
  const seed=k==='income'?{Kind:'Income',Category:name,Title:name}:k==='accounts'?{Account:name}:null
  return btn(esc(name),seed?'edit("Money",-1,'+js(seed)+')':'go('+js(type)+')','on')
- }).join('')+'</div>'
+ }).join('')+family.map(o=>btn(o.label,'go('+js(o.type)+')','on')).join('')+'</div></div>'
 }
 function settings(initial=0){
  const p=structuredClone(D.profile||profileDefaults()),names=['Welcome','Daily life','Details','Appearance','Today']
@@ -4881,7 +5020,7 @@ function settings(initial=0){
  const modules=all().filter(t=>!['Today','Settings','Backup'].includes(t))
  modal('Make it yours','<form id=studio><div class=row>'+names.map((n,i)=>btn(n,'studioStep('+i+')')).join('')+'</div>'+
  section(0,'<h3>Your journal</h3><p>Start with the essentials. Skip any optional step. Changes apply only when saved.</p>'+field('name',D.name).replace('>name<','>Your name<')+field('title',D.title,'text',true).replace('>title<','>Journal title<')+fields('country language zone')+field('currency',D.currency,['INR','USD','GBP','EUR','AUD','CAD','JPY','SGD','BDT','AED']).replace('>currency<','>Currency (display only)<'))+
- section(1,'<h3>Your rhythm</h3>'+fields('life household work commute start end morning evening weekend prompt')+'<p>Enter usual weekday hours or leave both times blank for a flexible schedule. Work hours &amp; holidays can override these times. Routine prompts appear on Today in your time zone.</p>')+
+ section(1,'<h3>Your rhythm</h3>'+fields('life household work commute start end morning evening weekend prompt')+'<p>Enter usual weekday hours or leave both times blank for a flexible schedule. Work hours &amp; holidays can override these times. Routine prompts appear on Today in your time zone.</p>'+house18())+
  section(2,details17())+
  section(3,editorD3(p,fields))+
  section(4,arrangeTools13()+'<h3>Arrange Today</h3><p>Apply your lifestyle template or move cards individually.</p>'+btn('Use lifestyle order','applyOrder()','on')+btn('Reset order','applyOrder(true)')+'<div id=orderList></div><h3>Visible sections</h3><p>Hiding a section keeps its entries.</p><div class=pair>'+modules.map(t=>'<label><input type=checkbox name=show value="'+esc(t)+'" '+(visible(t)?'checked':'')+'> '+esc(t)+'</label>').join('')+'</div>')+
@@ -4892,7 +5031,7 @@ function settings(initial=0){
  f.noValidate=true
  let step=0
  const getCover=entryPhoto(p.cover,f)
- const apply17=bind17(f,p)
+ const home18=bind18(f,p),apply17=bind17(f,p,home18)
  const {preview,read}=wireD3(f,el,getCover)
  f.onchange=preview
  window.studioStep=n=>{
@@ -4945,11 +5084,14 @@ function settings(initial=0){
  p.cover=cover||''
  for(const k of Object.keys(prompts))p[k]=el(k).value
  p.months=seasons.map((_,i)=>el('m'+i).value==='Default'?'':el('m'+i).value)
+ p.house18=home18.read()
+ if(el('base18').checked)p.base18=true
+ else delete p.base18
  if(!validProfile(p))return alert('Please keep each preference under 501 characters.')
  const show=new FormData(f).getAll('show')
  if(cover&&new Blob([js({...D,profile:p})]).size>30*1024*1024)return alert('Choose a smaller cover or free up space first.')
  const follow=day===now()
- apply17(show)
+ apply17(show);home18.apply(show)
  Object.assign(D,{name:el('name').value,title:el('title').value,currency:el('currency').value,theme:el('theme').value,profile:p,hidden:modules.filter(t=>!show.includes(t))})
  if(D.workB3)D.workB3.commute=Math.round(+p.commute||0)
  if(follow)day=now()
@@ -6443,7 +6585,7 @@ function dashboard(){
  const details=custom?'':order.filter(t=>!['Tasks','Rituals'].includes(t)&&(year||t!=='Journal')).map(section).join('')
  return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Appearance','settings(3)')+btn('Layout','preferencesB1()')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
  (visible('Companion')?'<small class=voiceB1>Speak in English. Your browser may send audio to its speech provider.</small>':'')+
- (year?layout+start12():heroB1(h,p)+focus14(p)+week+focus17()+shortcutsB2())+
+ heroB1(h,p)+(year?layout+start12():focus14(p)+week+focus17()+shortcutsB2())+
  '<details class=tools14><summary>Planning, sharing &amp; reviews</summary>'+(year?'':start12())+'<div class=row>'+btn('Arrange Today','settings(4)','on')+btn(services11.sharing?'Shared with me':'Shared lists · Preview','openG1()','push on')+'</div>'+(day<=now()?'<div class=row>'+btn('Evening review','closeF3(day)','on')+btn('Review reminders','setupF3()')+'</div>':'')+'</details>'+
  (day<=now()?'<div id=remindersF3>'+promptsF3()+'</div>':'')+cardsB1(p,today)+
  (year?'':(day===now()?milestonesC3():'')+dailyMoneyC1(day)+layout)+suggestionsF3(day)+
@@ -6828,6 +6970,20 @@ function paintB1(canvas=$('lakeB1'),sky=sceneryD3(lookD3(),dt(day).getMonth(),la
  function gradient(y,end,...colors){const g=c.createLinearGradient(0,y,0,end);colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));c.fillStyle=g;c.fillRect(0,y,w,end-y)}
  const mobile=w<680,s=h*(mobile?.76:.65),sunX=w*(mobile?.822:.612),sunY=h*(mobile?.422:.265),R=h*(mobile?.064:.099)
  gradient(0,s,...pick(winter?['#83afc9','#ccdfee','#ffe8dc']:sky.twilight?(hour<12?['#98bfc8','#efdad0','#ffc699','#fff1c8']:['#9986b2','#f29b89','#ffdc95']):['#75b7d2','#cce6e8','#fff6c9'],['#15233d','#39466c','#805d78','#f1ad8b']))
+ if(sky.kind==='Night'){
+ gradient(0,s,'#0c122c','#272251','#595697','#4faea8')
+ for(let band=0;band<2;band++){
+ for(let x=0;x<w;x+=2){
+ const u=x/w,fold=.16*Math.sin(11*u+band)+.06*Math.cos(23*u+band)
+ const y=s*(.42+fold+band*.17),height=s*(.29+.12*Math.cos(13*u)+.04*Math.sin(x))
+ const g=c.createLinearGradient(x,y-height,x,y+s*.1)
+ g.addColorStop(0,'#87eef400')
+ g.addColorStop(.78,band?'#c996fc80':'#4ffedba8')
+ g.addColorStop(1,'#65fbd700')
+ c.fillStyle=g;c.fillRect(x,y-height,2,height+s*.1)
+ }
+ }
+ }
  if(N)for(let i=0;i<110;i++){const x=w*rand(),y=s*rand();oval(x,y,rand()+.3,.7,'#fff6cfb0')}
  for(let i=0;i<24;i++){
  const x=w*rand(),y=s*rand()*.75,sz=rand()*35+16
@@ -6835,7 +6991,7 @@ function paintB1(canvas=$('lakeB1'),sky=sceneryD3(lookD3(),dt(day).getMonth(),la
  }
  for(let i=6;i>=1;i--)oval(sunX,sunY,R*(1+i*.18),R*(1+i*.18),'#fff5c616')
  oval(sunX,sunY,R,R,pick('#fffae5','#fff8cd'))
- if(N)oval(sunX-R*.38,sunY-R*.27,R*.89,R*.89,'#505477')
+ if(N&&sky.kind!=='Night')oval(sunX-R*.38,sunY-R*.27,R*.89,R*.89,'#505477')
  function ridge(level,amp,color,phase){
  let points=[[0,s]],noise=0
  for(let x=0;x<=w+2;x+=2){
