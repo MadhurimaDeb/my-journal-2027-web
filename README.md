@@ -146,7 +146,7 @@ Choose intentions, a word for the year, income, spending and deposit targets, da
 
 ### 12D · Meal planner
 
-Choose **Kitchen → Meal planner**. Select a day, then **＋ Plan** beside breakfast, lunch, dinner or snack. Pick a recipe or type a dish. Only Home dishes contribute to pantry demand. Enter ingredients with matching names and units, for example Rice: 2 kg. Weekly shopping compares those ingredients with stock. Add missing items to Tasks when ready. Log grocery costs separately to avoid double counting.
+Open **Kitchen** for the weekly meal plan. Select a day, then **＋ Plan** beside breakfast, lunch, dinner or snack. Pick a recipe or type a dish. Only Home dishes contribute to pantry demand. Enter ingredients with matching names and units, for example Rice: 2 kg. Weekly shopping compares those ingredients with stock. Add missing items to Tasks when ready. Log grocery costs separately to avoid double counting.
 
 Use **Move** on a phone or drag an uneaten dish to another date. **Prep reminder** opens a task for the day before. Save it to confirm. Separate tasks keep their own dates if a meal moves. Mark meals eaten or undo from the planner. The weekly and monthly repeat controls copy dishes into empty meal slots by weekday or day number. They skip unavailable dates and leave photos, costs, completion marks and separate reminders behind.
 
