@@ -4,6 +4,14 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## 19 · Weekly kitchen
+
+**Kitchen → Plan a dish** opens a Monday–Sunday menu. Choose a meal, a recipe or new dish and one or more days. Ingredients are per occurrence. For example, enter Rice: 80 g, Carrot: 2. Repeat previous week copies plans to empty slots. Use Month for the wider calendar or Kitchen records for the full archive.
+
+**Weekly shopping list** combines home-cooked ingredients, minimum stock and pantry quantities as of the selected date. Names and units must match. Bought adds pantry stock. Check the selected date before stocking up. Add item is a separate weekly checklist for extras like kitchen towels. You can undo those checks. Extras do not change pantry quantities.
+
+**Today → Daily log → Kitchen** offers Eating out and Unplanned buy on the selected date up to today. Both accept an optional cost and notes. Eating out marks the meal as eaten. Neither quick log adds ingredient demand or carries over when repeating a menu. Unplanned buys are purchase records only. Costs stay in Kitchen and never create Money transactions. For regular meal check-offs, expand Mark a meal eaten.
+
 ## 18 · Life at home and Appearance
 
 **Make it yours → Daily life → Life at home** offers optional suggestions for Individual, Couple, Family and Shared households. Choose who handles meals and shopping, how you handle finances and chores, and which care responsibilities apply. Work and study choices also shape the suggestions.
@@ -138,7 +146,7 @@ Choose intentions, a word for the year, income, spending and deposit targets, da
 
 ### 12D · Meal planner
 
-Choose **Kitchen → Meal planner**. Select a day, then **＋ Plan** beside breakfast, lunch, dinner or snack. Pick a recipe or type a dish. Only Home dishes contribute to pantry demand. Enter ingredients with matching names and units, for example Rice: 2 kg. Weekly shopping compares those ingredients with stock. Add missing items to Tasks when ready. Log grocery costs separately to avoid double counting.
+Open **Kitchen** for the weekly meal plan. Select a day, then **＋ Plan** beside breakfast, lunch, dinner or snack. Pick a recipe or type a dish. Only Home dishes contribute to pantry demand. Enter ingredients with matching names and units, for example Rice: 2 kg. Weekly shopping compares those ingredients with stock. Add missing items to Tasks when ready. Log grocery costs separately to avoid double counting.
 
 Use **Move** on a phone or drag an uneaten dish to another date. **Prep reminder** opens a task for the day before. Save it to confirm. Separate tasks keep their own dates if a meal moves. Mark meals eaten or undo from the planner. The weekly and monthly repeat controls copy dishes into empty meal slots by weekday or day number. They skip unavailable dates and leave photos, costs, completion marks and separate reminders behind.
 

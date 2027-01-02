@@ -130,6 +130,7 @@ async function journey(){
  }
  for(const [k,label] of Object.entries({water:'+1 glass',mood:'Calm',food:'Lunch',sleep:'Start sleep',move:'Walk 15 min',care:'Mark done',meds:'Mark done',counts:'+1'})){
  const prior=structuredClone(D)
+ if(k==='food')card(k).querySelector('details').open=true
  await quick(k,label)
  check(saved.journal.tapUndoB2?.k===k&&canUndoB2()&&!app.querySelector('.undoB2'),'saved '+k)
  check(card(k).scrollWidth<=card(k).clientWidth+1,'fit '+k)
@@ -394,6 +395,33 @@ async function journey(){
  click('Prep reminder')
  check($('details').elements.namedItem('Date').value===shift(original,-1),'prep day')
  box.close();click('Mark eaten');await settle();check(dish.done.includes(original),'eaten')
+ go('Kitchen');check(live12()&&desk12.week&&document.querySelectorAll('.week12 .date12').length===7,'Kitchen opens on week')
+ click('Plan a dish');layout('batch planning')
+ const batch19=$('details'),days19=[...batch19.querySelectorAll('[name=cook19]')]
+ days19.find(n=>!n.checked).checked=true
+ batch19.elements.Dish.value='Test dal';batch19.elements.Ingredients.value='Lentils: 80 g';batch19.requestSubmit();await settle()
+ check(shoppingList().some(x=>x.name==='Lentils'&&x.count===160),'multiple day quantities')
+ click('+ Add item');$('details').elements.Title.value='Tea towels';$('details').requestSubmit();await settle()
+ click('Mark bought');await settle()
+ check($('shopping19').innerText.includes('Undo'),'manual bought')
+ click('Next ›');check(!$('shopping19').innerText.includes('Tea towels'),'list week boundary')
+ click('‹ Previous');click('✓ Bought · Undo');await settle()
+ click('Month');check(!desk12.week,'month view');click('Week')
+ go('Today')
+ const oldMoney=rows('Money').length
+ for(const [label,title] of [['Eating out','Cafe lunch'],['Unplanned buy','Limes']]){
+ card('food').querySelectorAll('button').forEach(b=>{if(b.textContent===label)b.click()})
+ const f=$('details')
+ check(box.open&&f,'daily '+label)
+ f.elements.Title.value=title;f.elements.Cost.value='72.50';f.requestSubmit();await settle()
+ check(!box.open&&card('food').innerText.includes(title),'daily saved '+label)
+ }
+ check(rows('Money').length===oldMoney&&!shoppingList().some(x=>x.name==='Limes'),'no duplicate expenses or demand')
+ check(!menuDraft12(month(),true,shift(day,7)).some(r=>r.Title==='Cafe lunch'),'skip dining logs on repeat')
+ D=await unpackJournal(JSON.stringify(await packJournal(saved.journal)))
+ check(rows('Kitchen').some(r=>r.Title==='Limes'&&r.Cost==='72.50')&&kitchenNotes19([day]).includes('Cafe lunch'),'kitchen backup')
+ go('Today');day=shift(now(),1);render();check(!card('food').innerText.includes('Eating out'),'future log blocked')
+ day=now()
  go('Journal');click('Diary');layout('diary')
  click('Book view');layout('book')
  const query=app.querySelector('.finder12')
