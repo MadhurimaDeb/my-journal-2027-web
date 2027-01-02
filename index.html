@@ -742,6 +742,21 @@ body:not([data-motion=Reduce]) .airD3.Glint:not(.Still) i,#look[data-reduce=fals
 #studio .linenGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 #studio .linenGrid button{font-size:14px}
 }
+.groups17{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:14px}
+.groups17 fieldset,.summary17,.links17{margin:0;min-width:0;border:1px solid color-mix(in srgb,var(--a) 25%,transparent);border-radius:20px;padding:16px;background:color-mix(in srgb,var(--b) 22%,var(--paper));overflow-wrap:anywhere}
+.groups17 legend{padding:0 6px;font-weight:600}
+.chips17{display:flex;flex-wrap:wrap;gap:7px}
+#studio .chips17 button,.links17 button{max-width:100%;border-radius:22px;padding:9px 13px;overflow-wrap:anywhere;min-height:42px}
+#studio .chips17 button{border:1px solid #8885;background:var(--paper);color:inherit}
+#studio .chips17 button[aria-pressed=true]{background:var(--b);color:var(--a);border-color:currentColor;font-weight:600}
+.chips17 [aria-pressed=true]:before{content:'✓ ';font-weight:bold}
+#studio .custom17{color:var(--a);margin-top:7px;font-weight:600}
+.summary17,.links17{margin:14px 0}
+#habits17 label{display:inline-flex;align-items:center;gap:6px;margin:4px 15px 6px 0}
+#habits17 input{width:20px;height:20px;accent-color:var(--a)}
+.summary17 small{display:block;margin-top:10px}
+.links17 .chips17{margin-top:8px}
+@media(max-width:500px){.groups17 fieldset{padding:10px}.groups17 legend{font-size:16px}}
 </style>
 <a class="skipH1" href="#app" onclick="event.preventDefault();document.getElementById('app').focus();window.scrollTo(0,0)">Skip to journal content</a><header id="head"></header><main id="app" tabindex="-1"></main><section hidden id="portalF4"></section><dialog id="box" aria-labelledby="titleH1"></dialog><dialog id="shieldF4" aria-labelledby="lockTitleH1"></dialog>
 <script>
@@ -4745,6 +4760,118 @@ function swatchesD3(){
  return '<div class=swatchesD3 role=group aria-label="Choose base palette">'+Object.entries(themes).map(([k,[a,b]])=>'<button type=button data-swatch="'+k+'" style="background:'+b+';color:'+a+'" onclick="chooseD3(this.dataset.swatch)"><i style="background:'+a+'"></i>'+k+'</button>').join('')+'</div>'
 }
 
+// A leading newline distinguishes multi-select values from legacy single-line notes.
+const choices17={
+ income:['Salaried','Freelance','Business','Rental income','Pension','Investments'],
+ accounts:['Cash','Savings account','Current account','Credit card','Wallet','UPI'],
+ goals:['Save money','Pay off debt','Plan a trip','Study daily','Build a routine','Home projects'],
+ interests:['Reading','Journaling','Cooking','Gardening','Photography','Painting','Travel'],
+ wellness:['Walking','Yoga','Strength training','Skincare','Meditation','Hydration','Sleep','Mood']
+}
+function tags17(s){return s?.startsWith('\n')?s.split('\n\n')[0].split('\n').slice(1).filter(Boolean):[]}
+function route17(k,name){
+ const [type,log,daily]=({
+ income:()=>['Money'],accounts:()=>['Money'],
+ goals:()=>new Map([['Save money',['Savings']],['Pay off debt',['Loans']],['Plan a trip',['Travel']],['Study daily',['Learning','',true]],['Build a routine',['Rituals','',true]],['Home projects',['Home']]]).get(name)||['Tasks'],
+ interests:()=>new Map([['Reading',['Reading','',true]],['Journaling',['Journal','mood',true]],['Cooking',['Kitchen','food']],['Gardening',['Garden']],['Travel',['Travel']]]).get(name)||['Hobbies'],
+ wellness:()=>new Map([['Hydration',['Wellness','water']],['Sleep',['Wellness','sleep']],['Mood',['Journal','mood']],['Skincare',['Personal care','care',true]],['Meditation',['Wellness','',true]]]).get(name)||['Movement','move',true]
+ })[k]()
+ return {k,name,type,log,daily}
+}
+function details17(){
+ return '<h3>What matters to you</h3><p>Pick as many as you like. Use labels only. Leave out account numbers and passwords.</p><div class=groups17>'+Object.keys(choices17).map(k=>
+ '<fieldset><legend>'+prompts[k]+'</legend><input type=hidden name="'+k+'"><div id="'+k+'Tags" class=chips17></div><button type=button class=custom17 id="'+k+'Plus" aria-expanded=false>+ Add Custom</button>'+
+ '<div id="'+k+'Box" hidden><input id="'+k+'Text" aria-label="Custom tag for '+prompts[k]+'" maxlength=50 placeholder="Your own label"><button type=button class=on>Add</button><button type=button>Cancel</button><small role=status></small></div></fieldset>').join('')+
+ '</div><div class=summary17><h3>Your Today setup</h3><div id=plan17 aria-live=polite></div><div id=habits17></div><small>Save preferences to apply. You can hide sections under Today. Removing tags removes shortcuts and keeps existing entries and rituals.</small></div>'
+}
+const key17=s=>s.trim().toLowerCase()
+function bind17(f,p){
+ const keys=Object.keys(choices17),chosen={},original={},sections=[...f.querySelectorAll('[name=show]')],auto=new Set(),manual=new Set(),skip=new Set()
+ const field=k=>f.elements.namedItem(k)
+ for(const b of sections)b.addEventListener('change',()=>manual.add(b))
+ const added=()=>keys.flatMap(k=>chosen[k].filter(n=>!original[k].includes(n)).map(n=>route17(k,n)))
+ function plan(){
+ const next=added(),types=new Set(next.map(r=>r.type)),logs=new Set(next.map(r=>r.log).filter(Boolean))
+ const routines=[...new Set(next.filter(r=>r.daily).map(r=>r.name))].filter(n=>!D.rows.some(r=>r.type==='Rituals'&&key17(r.Title)===key17(n)))
+ if(routines.some(n=>!skip.has(n)))types.add('Rituals')
+ for(const b of sections){
+ if(manual.has(b))continue
+ if(types.has(b.value)&&!b.checked){auto.add(b);b.checked=true}
+ if(!types.has(b.value)&&auto.delete(b))b.checked=false
+ }
+ $('plan17').textContent=next.length?'New shortcuts · '+[...types].join(' · ')+(logs.size?' — Daily log · '+[...logs].map(k=>spacesB2[k][0]).join(' · '):''):'Choose a new tag to see what it adds. Your other settings stay in place.'
+ const h=$('habits17')
+ h.innerHTML=routines.length?'<p>Add to the daily checklist starting today</p>':''
+ for(const n of routines){
+ const label=document.createElement('label'),c=document.createElement('input')
+ c.type='checkbox';c.checked=!skip.has(n)
+ c.onchange=()=>{c.checked?skip.delete(n):skip.add(n);const i=[...h.querySelectorAll('input')].indexOf(c);plan();h.querySelectorAll('input')[i]?.focus()}
+ label.append(c,' '+n);h.append(label)
+ }
+ return {routines,logs}
+ }
+ for(const k of keys){
+ const group=$(k+'Tags'),plus=$(k+'Plus'),box17=$(k+'Box'),input=$(k+'Text'),error=box17.querySelector('small')
+ let legacy=p[k].startsWith('\n')?p[k].split('\n\n')[1]||'':p[k]
+ const items=chosen[k]=tags17(p[k])
+ original[k]=items.slice()
+ field(k).value=p[k]
+ const names=[...new Set([...choices17[k],...items])]
+ function draw(){
+ group.replaceChildren()
+ for(const n of names){
+ const b=document.createElement('button'),on=items.includes(n)
+ b.type='button';b.textContent=n;b.setAttribute('aria-pressed',String(on))
+ b.onclick=()=>toggle(n)
+ group.append(b)
+ }
+ }
+ function toggle(n){
+ const on=items.includes(n),next=on?items.filter(x=>x!==n):[...items,n]
+ const value=next.length?'\n'+next.join('\n')+(legacy?'\n\n'+legacy:''):legacy
+ if(value.length>500){alert('Remove a tag to make room for another.');return false}
+ if(!names.includes(n))names.push(n)
+ items.splice(0,items.length,...next);field(k).value=value
+ markDraftA3();draw();plan();group.children[names.indexOf(n)].focus();return true
+ }
+ if(legacy){
+ const note=document.createElement('p')
+ note.textContent='Saved note · '+legacy
+ const clear=document.createElement('button')
+ clear.type='button';clear.textContent='Remove note';clear.className='on'
+ clear.onclick=()=>{legacy='';field(k).value=items.length?'\n'+items.join('\n'):'';note.remove();markDraftA3()}
+ note.append(' ',clear);group.before(note)
+ }
+ function open(show){
+ box17.hidden=!show;plus.setAttribute('aria-expanded',String(show));error.textContent='';input.value=''
+ if(show)input.focus()
+ }
+ plus.onclick=()=>open(box17.hidden)
+ const [add,cancel]=box17.querySelectorAll('button')
+ cancel.onclick=()=>{open(false);plus.focus()}
+ add.onclick=()=>{
+ const text=input.value.trim(),n=names.find(n=>key17(n)===key17(text))||text
+ if(!n||items.includes(n)){error.textContent=n?'Already selected.':'Enter a label.';input.focus();return}
+ if(toggle(n))open(false)
+ }
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add.click()}}
+ draw()
+ }
+ plan()
+ return show=>{
+ const {routines,logs}=plan()
+ if(logs.size){const v=prefsB2();D.dailyB2={...v,off:v.off.filter(k=>!logs.has(k)||!show.includes(spacesB2[k][1]))}}
+ if(show.includes('Rituals'))for(const n of routines)if(!skip.has(n))D.rows.push({...makeRow('Rituals',n,localClock(p).date),Period:'Anytime'})
+ }
+}
+function focus17(){
+ const links=Object.keys(choices17).flatMap(k=>tags17(D.profile?.[k]).map(n=>route17(k,n))).filter(r=>visible(r.type))
+ if(!links.length)return ''
+ return '<div class=links17><div class=row><b>My shortcuts</b>'+btn('Edit tags','settings(2)','push')+'</div><div class=chips17>'+links.map(({k,name,type})=>{
+ const seed=k==='income'?{Kind:'Income',Category:name,Title:name}:k==='accounts'?{Account:name}:null
+ return btn(esc(name),seed?'edit("Money",-1,'+js(seed)+')':'go('+js(type)+')','on')
+ }).join('')+'</div>'
+}
 function settings(initial=0){
  const p=structuredClone(D.profile||profileDefaults()),names=['Welcome','Daily life','Details','Appearance','Today']
  if(D.workB3)p.commute=String(workB3().commute)
@@ -4755,7 +4882,7 @@ function settings(initial=0){
  modal('Make it yours','<form id=studio><div class=row>'+names.map((n,i)=>btn(n,'studioStep('+i+')')).join('')+'</div>'+
  section(0,'<h3>Your journal</h3><p>Start with the essentials. Skip any optional step. Changes apply only when saved.</p>'+field('name',D.name).replace('>name<','>Your name<')+field('title',D.title,'text',true).replace('>title<','>Journal title<')+fields('country language zone')+field('currency',D.currency,['INR','USD','GBP','EUR','AUD','CAD','JPY','SGD','BDT','AED']).replace('>currency<','>Currency (display only)<'))+
  section(1,'<h3>Your rhythm</h3>'+fields('life household work commute start end morning evening weekend prompt')+'<p>Enter usual weekday hours or leave both times blank for a flexible schedule. Work hours &amp; holidays can override these times. Routine prompts appear on Today in your time zone.</p>')+
- section(2,'<h3>What matters to you</h3><p>Optional planning notes. Leave out bank numbers and passwords.</p>'+fields('income accounts goals interests wellness'))+
+ section(2,details17())+
  section(3,editorD3(p,fields))+
  section(4,arrangeTools13()+'<h3>Arrange Today</h3><p>Apply your lifestyle template or move cards individually.</p>'+btn('Use lifestyle order','applyOrder()','on')+btn('Reset order','applyOrder(true)')+'<div id=orderList></div><h3>Visible sections</h3><p>Hiding a section keeps its entries.</p><div class=pair>'+modules.map(t=>'<label><input type=checkbox name=show value="'+esc(t)+'" '+(visible(t)?'checked':'')+'> '+esc(t)+'</label>').join('')+'</div>')+
  '<div class=row>'+btn('Back','studioStep(-1)')+btn('Next','studioStep(-2)','on')+'<button type=submit class="primary push">Save preferences</button></div></form>')
@@ -4765,6 +4892,7 @@ function settings(initial=0){
  f.noValidate=true
  let step=0
  const getCover=entryPhoto(p.cover,f)
+ const apply17=bind17(f,p)
  const {preview,read}=wireD3(f,el,getCover)
  f.onchange=preview
  window.studioStep=n=>{
@@ -4789,6 +4917,7 @@ function settings(initial=0){
  for(const el of f.querySelectorAll('[name=show]')){
  if(v.hidden.includes(el.value))el.checked=false
  if(v.shown.includes(el.value))el.checked=true
+ if(v.shown.includes(el.value)||v.hidden.includes(el.value))el.dispatchEvent(new Event('change'))
  }
  markDraftA3();list();out.textContent='Review the cards below, then Save preferences.'
  }
@@ -4801,6 +4930,8 @@ function settings(initial=0){
  e.preventDefault()
  if(!el('title').value.trim()){window.studioStep(0);el('title').focus();return}
  if(!el('commute').validity.valid){window.studioStep(1);el('commute').reportValidity();return}
+ const pending17=Object.keys(choices17).map(k=>$(k+'Text')).find(input=>input.value.trim())
+ if(pending17){window.studioStep(2);pending17.focus();return alert('Choose Add or Cancel for your custom tag before saving.')}
  const cover=getCover();if(cover===false)return
  if(!$('mixForm').hidden){window.studioStep(3);window.tab16('Colours');$('keepMix').focus();return alert('Choose Use palette or Cancel before saving preferences.')}
  p.lookD3=read()
@@ -4818,6 +4949,7 @@ function settings(initial=0){
  const show=new FormData(f).getAll('show')
  if(cover&&new Blob([js({...D,profile:p})]).size>30*1024*1024)return alert('Choose a smaller cover or free up space first.')
  const follow=day===now()
+ apply17(show)
  Object.assign(D,{name:el('name').value,title:el('title').value,currency:el('currency').value,theme:el('theme').value,profile:p,hidden:modules.filter(t=>!show.includes(t))})
  if(D.workB3)D.workB3.commute=Math.round(+p.commute||0)
  if(follow)day=now()
@@ -6311,7 +6443,7 @@ function dashboard(){
  const details=custom?'':order.filter(t=>!['Tasks','Rituals'].includes(t)&&(year||t!=='Journal')).map(section).join('')
  return '<div class="homeB1 '+(prefsB1.compact?'compactB1':'')+'"><div class="row barB1"><h2>'+(year?'My year':'Today')+'</h2><span class=push></span>'+btn('Appearance','settings(3)')+btn('Layout','preferencesB1()')+(visible('Companion')?btn('Speak','listen10()','on'):'')+btn('＋ Quick add','quickB1()','primary deskAddB1')+'</div>'+
  (visible('Companion')?'<small class=voiceB1>Speak in English. Your browser may send audio to its speech provider.</small>':'')+
- (year?layout+start12():heroB1(h,p)+focus14(p)+week+shortcutsB2())+
+ (year?layout+start12():heroB1(h,p)+focus14(p)+week+focus17()+shortcutsB2())+
  '<details class=tools14><summary>Planning, sharing &amp; reviews</summary>'+(year?'':start12())+'<div class=row>'+btn('Arrange Today','settings(4)','on')+btn(services11.sharing?'Shared with me':'Shared lists · Preview','openG1()','push on')+'</div>'+(day<=now()?'<div class=row>'+btn('Evening review','closeF3(day)','on')+btn('Review reminders','setupF3()')+'</div>':'')+'</details>'+
  (day<=now()?'<div id=remindersF3>'+promptsF3()+'</div>':'')+cardsB1(p,today)+
  (year?'':(day===now()?milestonesC3():'')+dailyMoneyC1(day)+layout)+suggestionsF3(day)+
