@@ -4,6 +4,17 @@
 
 **Members only.** Guests can view a fictional day. Keep private data, journal exports and credentials out of this public repository. Do not enter a PIN, OTP or card details.
 
+## 17 · Personalised onboarding
+
+Open **Make it yours → Details**. Select several suggestions or use **+ Add Custom** in any of the five groups. Use short labels only. Never add bank details, passwords or account numbers. Older notes stay private in Details until removed.
+
+**Your Today setup** previews the newly enabled sections and Daily log controls. Uncheck any suggested daily rituals you do not want. You can adjust visible sections on the Today step. Save preferences to apply.
+
+- Income and account shortcuts open a prefilled Money form. No transaction is recorded until you save the form.
+- Goals and interests open their relevant sections. Custom goals open Tasks and custom interests open Hobbies.
+- Movement and care choices can restore Daily log controls. Custom wellness labels use Movement. Suggested rituals start on the current date in your journal time zone.
+- Return through **Today → My shortcuts → Edit tags**. Removing a tag removes its shortcut. Existing entries, rituals and enabled sections remain available. Manage saved routines in Rituals and log controls in Daily log → Customize.
+
 ## 16 · Appearance studio
 
 Open **Today → Appearance**. In **Colours**, choose a palette or mix your own. **Type** previews Creative paper, lettering, size and motion. **Scenes** shows the illustrated landscapes. A cover photo takes precedence and Compact layout hides the landscape. **Calendar** lets you set monthly colours. An accent from month setup takes priority, followed by year setup.
