@@ -813,6 +813,36 @@ body[data-home-b1=yes] #atlasD1 .gardenD1 h3{color:var(--a)}
 .week12 .date12{align-items:center;min-height:44px}
 .week12 .date12:not(:has(.dish12)):after{content:'No dishes planned';opacity:.7;padding:6px}
 }
+.board20{margin:14px 0 18px;display:grid;gap:5px}
+.board20 .line20,.board20 .head20{display:grid;grid-template-columns:minmax(78px,.65fr) repeat(4,minmax(0,1fr));gap:5px;padding:4px;margin:0;align-items:stretch}
+.board20 .head20{text-align:center;color:var(--a)}
+.board20 .line20 button{border-radius:10px;font-weight:500;min-height:44px;width:100%;overflow-wrap:anywhere;padding:8px;min-width:0}
+.board20 .line20 .date20{font-weight:700;color:var(--a)}
+.board20 .line20 .filled20{background:var(--paper)}
+.board20 .line20 .empty20{border:1px dashed var(--edge18);color:var(--a)}
+.board20 .line20 button:hover{background:var(--b)}
+.board20 .selected20{outline:2px solid var(--a)}
+.board20 .line20 small{display:none}
+.board20 .line20 span{display:block;font-size:14px;font-weight:500}
+.shoppingLine20{padding:10px 0;border-bottom:1px solid var(--edge18);overflow-wrap:anywhere}
+.shoppingLine20 button{min-height:40px}
+.shoppingLine20 b{min-width:0;flex:1 1 95px}
+.shoppingLine20 span{font-weight:600;color:var(--a)}
+#shopping19>small{display:block;margin-top:10px}
+.cook20{margin:8px 0;padding:10px;border-radius:14px;background:var(--paper)}
+.cook20>div{display:flex;gap:4px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--b)}
+.cook20>div small{min-width:70px}
+.cook20 button,.cook20 span{max-width:100%;min-width:0;overflow-wrap:anywhere}
+.cook20>small{display:block;margin-top:6px}
+.desk12 details>summary,#details details>summary{cursor:pointer;padding:12px 0;color:var(--a);font-weight:600}
+@media(max-width:760px){
+.board20 .head20,.board20 .line20:not(:has(.dish12)):after{display:none}
+.board20 .line20{grid-template-columns:55px repeat(2,minmax(0,1fr))}
+.board20 .line20 .date20{grid-row:span 2;padding:4px}
+.board20 .line20 small{display:block;font-size:11px;color:var(--a);font-weight:600}
+.board20 .line20 button{padding:4px}
+.board20 .line20 span{font-size:13px}
+}
 </style>
 <a class="skipH1" href="#app" onclick="event.preventDefault();document.getElementById('app').focus();window.scrollTo(0,0)">Skip to journal content</a><header id="head"></header><main id="app" tabindex="-1"></main><section hidden id="portalF4"></section><dialog id="box" aria-labelledby="titleH1"></dialog><dialog id="shieldF4" aria-labelledby="lockTitleH1"></dialog>
 <script>
@@ -2287,7 +2317,7 @@ function validF1(r){
  const f=r._f1
  if(!f||Array.isArray(f)||typeof f!=='object')return false
  if(r.type==='Tasks'&&f.reset===true)return r.Repeat==='Weekly'&&Object.keys(f).length===1
- if(r.type==='Kitchen'&&'shopping' in f)return r.Type==='Groceries'&&Object.keys(f).length===1&&['list','extra'].includes(f.shopping)
+ if(r.type==='Kitchen'&&'shopping' in f)return r.Type==='Groceries'&&Object.keys(f).length===1&&['list','monthly','extra'].includes(f.shopping)
  if(r.type==='Kitchen'&&'logged' in f)return foodsB2.includes(r.Type)&&f.logged===true&&Object.keys(f).length===2&&['Home','Out','Ordered','Leftovers'].includes(f.source)
  const keys={Tasks:['job','anchor','name','unit'],Garden:['sync','season','growth'],'Personal care':['sync','refills'],Wardrobe:['worn'],Kitchen:['source','recipe']}[r.type]
  if(!keys||Object.keys(f).some(k=>!keys.includes(k)))return false
@@ -2512,10 +2542,10 @@ function bannerF1(t){
  if(!title)return ''
  return '<article class=row style="background:linear-gradient(120deg,var(--paper),color-mix(in srgb,var(--a) 14%,var(--paper)));flex-wrap:nowrap"><div class=grow><small>'+esc(fmt(day))+'</small><h2>'+title+'</h2>'+(t==='Kitchen'?'Plan a recipe for several days. Only home cooking uses pantry ingredients.':'Set seasonal intervals and link care dates to your tasks.')+'</div><div style="width:26%;max-width:132px">'+(t==='Garden'?vase(7):svg('<ellipse cx="60" cy="99" rx="46" ry="6" fill="#61463926"/><path d="M60 62Q50 20 25 19Q21 53 60 62M62 72Q58 10 100 20Q97 50 62 72" fill="#839771"/><circle cx="64" cy="47" r="20" fill="#e5ad4d"/><circle cx="36" cy="59" r="17" fill="#c96650"/><circle cx="86" cy="60" r="15" fill="#d98566"/><path d="M12 61H108Q101 102 60 101Q19 101 12 61" fill="#859fa9"/><path d="M16 68H104M24 81H96" stroke="#fff4da" stroke-width="4"/>'))+'</div></article>'
 }
-function shoppingList(anchor=day){
- const dates=range(7).map(n=>shift(weekOf(anchor),n)),needs=new Map()
+function shoppingList(anchor=day,monthly=false){
+ const dates=monthly?monthDays12(anchor.slice(0,7)):range(7).map(n=>shift(weekOf(anchor),n)),needs=new Map()
  const add=(name,unit,count,stock=false,reserve=0)=>{
- const key=moneyKey(name)+'|'+moneyKey(unit)
+ const key=js([moneyKey(name),moneyKey(unit)])
  if(!moneyKey(name))return
  const item=needs.get(key)||{name:name.trim(),unit:unit.trim(),demand:0,stock:0,reserve:0}
  item[stock?'stock':'demand']+=count
@@ -2539,40 +2569,114 @@ function weekLabel19(){
  const short=d=>fmt(d,{day:'numeric',month:'short'})
  return short(weekOf(day))+' – '+short(shift(weekOf(day),6))
 }
+function cookingList20(d){
+ const dishes=meals12().filter(r=>r.Date===d&&planDish19(r))
+ if(!dishes.length)return ''
+ return '<div class=cook20><b>'+esc(d===now()?'Today’s menu':fmt(d,{weekday:'long',day:'numeric'}))+'</b>'+foodsB2.map(t=>{
+ const items=dishes.filter(r=>r.Type===t)
+ return items.length?'<div><small>'+t+'</small>'+items.map(r=>{
+ const done=r.done.includes(d)
+ return d<=now()?btn((done?'✓ ':'○ ')+esc(r.Title),'toggle('+D.rows.indexOf(r)+','+js(d)+')',done?'on':'').replace('<button ','<button aria-pressed="'+done+'" '):'<span>'+esc(r.Title)+'</span>'
+ }).join('')+'</div>':''
+ }).join('')+(d<=now()?'<small>Tap a dish to mark it eaten or undo.</small>':'')+'</div>'
+}
 function weekCard19(){
- const dates=weekDates(),rs=meals12().filter(r=>dates.includes(r.Date)&&planDish19(r))
- return '<article><div class=row><h2>Weekly menu</h2>'+btn('Plan meals','launch12("food12")','on push')+'</div><small>'+esc(weekLabel19())+'</small>'+
- dates.map(d=>'<div class="row note19"><b>'+esc(fmt(d,{weekday:'short'}))+'</b><span>'+esc(rs.filter(r=>r.Date===d).map(r=>r.Title).join(' · ')||'—')+'</span></div>').join('')+
- btn('Weekly shopping list','week19()','on')+'</article>'
+ return '<article><h2>Kitchen</h2>'+(!showB2('food')?cookingList20(day):'')+'<div class=row>'+btn('Weekly menu','launch12("food12")','on')+btn('Shopping list','week19()','on')+'</div></article>'
+}
+function board20(days,all){
+ return '<div class="week12 board20"><div class=head20><span>Day</span>'+foodsB2.map(t=>'<b>'+t+'</b>').join('')+'</div>'+days.map(d=>{
+ const label=fmt(d,{weekday:'short',day:'numeric'})
+ return '<div class="date12 line20 '+(day===d?'selected20':'')+'" data-date="'+d+'">'+btn(esc(label),'chooseDate12('+js(d)+')','date20')+foodsB2.map(t=>{
+ const items=all.filter(r=>r.Date===d&&r.Type===t)
+ const title=items.map(r=>(r.done.includes(d)?'✓ ':'')+r.Title).join(' · ')
+ return btn('<small>'+t+'</small><span>'+esc(title||'＋')+'</span>',items.length?'chooseDate12('+js(d)+')':'slot20('+js(d)+','+js(t)+')',items.length?'filled20':'empty20').replace('<button ','<button aria-label="'+esc(label+' '+t+' '+(title||'Add'))+'" ')
+ }).join('')+'</div>'
+ }).join('')+'</div>'
+}
+function slot20(d,t){
+ if(!live12()||subB2!=='food12'||!weekDates().includes(d))return
+ pickDish12(t,d)
+}
+function shopMonth20(){
+ return live12()&&subB2==='food12'&&(desk12.shopMonth??!desk12.week)
+}
+function switchShop20(monthly){
+ if(!live12()||subB2!=='food12')launch12('food12',day,{week:true})
+ if(!live12()||subB2!=='food12')return
+ desk12.shopMonth=monthly
+ $('shopping19').outerHTML=shopping19()
+ $('shopping19').scrollIntoView({block:'start'})
+}
+function manual20(monthly,anchor){
+ return rows('Kitchen').filter(r=>monthly?['monthly','list'].includes(r._f1?.shopping)&&r.Date.slice(0,7)===anchor.slice(0,7):r._f1?.shopping==='list'&&weekOf(r.Date)===weekOf(anchor))
+}
+function totals20(monthly,anchor=day){
+ const groups=new Map()
+ function group(name,unit){
+ const key=js([moneyKey(name),moneyKey(unit)])
+ if(!groups.has(key))groups.set(key,{name,unit,auto:0,extra:[],count:0})
+ return groups.get(key)
+ }
+ for(const x of shoppingList(anchor,monthly)){
+ const g=group(x.name,x.unit)
+ g.auto=x.count;g.count+=x.count
+ }
+ for(const r of manual20(monthly,anchor)){
+ const g=group(r.Title,r.Unit)
+ g.extra.push(r)
+ if(!r.done.length)g.count+=Number(r.Quantity)||0
+ }
+ return [...groups.values()].sort((a,b)=>Number(!a.count)-Number(!b.count)||a.name.localeCompare(b.name))
+}
+function buy20(i){
+ if(!admitted()||!visible('Kitchen'))return
+ const group=totals20(shopMonth20())[i]
+ if(!group)return
+ for(const r of group.extra)if(!r.done.length)r.done=[day]
+ if(group.auto)buyF1({name:group.name,unit:group.unit,count:group.auto},day)
+ else save()
+}
+function shopping19(){
+ const monthly=shopMonth20(),list=totals20(monthly),qty=(n,u)=>esc(u?+n.toFixed(3)+' '+u:'× '+ +n.toFixed(3))
+ return '<article id=shopping19><div class=row><h2>Shopping list</h2>'+btn('+ Add item','kitchenLog19("list")','primary push')+'</div>'+
+ '<div class=row>'+btn('Weekly','switchShop20(false)',monthly?'':'on')+btn('Monthly','switchShop20(true)',monthly?'on':'')+'<b class=push>'+esc(monthly?label12(month()):weekLabel19())+'</b></div>'+
+ (list.map((g,i)=>{
+ const done=g.extra.filter(r=>r.done.length)
+ return '<div class=shoppingLine20><div class=row><b>'+esc(g.name)+'</b><span class=push>'+qty(g.count||done.reduce((n,r)=>n+(+r.Quantity||0),0),g.unit)+'</span>'+
+ (g.count?btn('Mark bought','buy20('+i+')','on'):done.length===1?btn('✓ Bought · Undo','bought19('+D.rows.indexOf(done[0])+')','on'):'✓ Bought')+'</div>'+
+ (g.extra.length?'<div class=row>'+g.extra.map(r=>btn((r.done.length&&g.extra.length>1?'Undo · ':'Edit · ')+qty(+r.Quantity||0,r.Unit)+(g.extra.length>1?' · '+esc(fmt(r.Date,{month:'short',day:'numeric'})):''),r.done.length&&g.extra.length>1?'bought19('+D.rows.indexOf(r)+')':'edit("Kitchen",'+D.rows.indexOf(r)+')')).join('')+'</div>':'')+'</div>'
+ }).join('')||'<p>Add an item or include ingredients when you plan a dish.</p>')+
+ '<details><summary>How totals work</summary><small>Matching names and units are combined. Meal ingredients use pantry stock first. Mark bought adds missing ingredients to stock and checks off any manual extras on the same line.</small></details>'+
+ (!monthly&&list.some(g=>g.auto)&&visible('Tasks')?btn('Add missing items to Tasks','groceryTasks()','on'):'')+'</article>'
 }
 function planDish19(r){return !r._f1?.logged&&!(r.Title===r.Type&&r.done.length&&!r.Ingredients&&!r._f1)}
 function kitchenLog19(kind){
  if(!admitted()||!visible('Kitchen')||!['out','extra','list'].includes(kind))return
- const date=day,list=kind==='list',out=kind==='out'
+ const date=day,list=kind==='list',out=kind==='out',monthly=list&&shopMonth20()
  if(!list&&date>now())return
- form(list?'Add to this week’s list':out?'Eating out':'Unplanned kitchen buy',
- '<p>'+esc(list?'Week of '+fmt(weekOf(date)):fmt(date))+'</p>'+
+ form(list?'Add shopping item':out?'Eating out':'Unplanned kitchen buy',
+ '<p>'+esc(list?(monthly?label12(month()):weekLabel19()):fmt(date))+'</p>'+
  (out?field('Meal','Lunch',foodsB2):'')+field('Title','','text',true).replace('>Title<',out?'>Dish or restaurant<':'>Item<')+
- (out?'':('<div class=pair>'+field('Quantity','1','number',true)+field('Unit')+'</div>'))+
- (list?'<small>Extra items are checked separately from pantry stock.</small>':field('Cost','','number').replace('>Cost<','>Cost in '+esc(D.currency)+' (optional)<')+'<small>Saved in Kitchen only. No Money transaction is created.</small>')+
+ (out?'':('<div class=pair>'+field('Quantity','1','number',true).replace('>Quantity<','>Amount or count<')+field('Unit').replace('>Unit<','>Unit (blank for count)<').replace('type="text"','type="text" placeholder="kg, g, L, packs"')+'</div>'))+
+ (list?(monthly?'<small>Monthly only. Weekly items are already included.</small>':'<small>Also included in the monthly list for '+esc(label12(month()))+'.</small>'):field('Cost','','number').replace('>Cost<','>Cost in '+esc(D.currency)+' (optional)<')+'<small>Saved in Kitchen only. No Money transaction is created.</small>')+
  '<label>Notes<textarea name=Notes></textarea></label>',x=>{
  if(!admitted()||!visible('Kitchen')||(!list&&date>now()))return false
  const title=x.Title.trim()
  if(!title||(!out&&(!Number.isFinite(+x.Quantity)||+x.Quantity<=0))||(!list&&(!Number.isFinite(+x.Cost)||+x.Cost<0)))return alert('Enter a name, positive quantity and nonnegative cost where applicable.'),false
- if(list&&rows('Kitchen').some(r=>r._f1?.shopping==='list'&&!r.done.length&&weekOf(r.Date)===weekOf(date)&&moneyKey(r.Title)===moneyKey(title)&&moneyKey(r.Unit)===moneyKey(x.Unit)))return alert('That item is already on this week’s list. Edit its quantity there.'),false
+ if(list&&rows('Kitchen').some(r=>r._f1?.shopping===(monthly?'monthly':'list')&&!r.done.length&&(monthly?r.Date.slice(0,7)===month():weekOf(r.Date)===weekOf(date))&&moneyKey(r.Title)===moneyKey(title)&&moneyKey(r.Unit)===moneyKey(x.Unit)))return alert('That item is already on this list. Edit its quantity there.'),false
  const r=makeRow('Kitchen',title,date,x.Notes.trim())
  r.Cost=x.Cost||''
  if(out){
  r.Type=x.Meal;r._f1={source:'Out',logged:true};r.done=[date]
  }else{
- r.Type='Groceries';r.Quantity=x.Quantity;r.Unit=x.Unit.trim();r._f1={shopping:kind}
+ r.Type='Groceries';r.Quantity=x.Quantity;r.Unit=x.Unit.trim();r._f1={shopping:monthly?'monthly':kind}
  }
  D.rows.push(r)
  })
 }
 function bought19(i){
  const r=D.rows[i]
- if(!admitted()||!visible('Kitchen')||r?.type!=='Kitchen'||r._f1?.shopping!=='list'||weekOf(r.Date)!==weekOf(day))return
+ if(!admitted()||!visible('Kitchen')||r?.type!=='Kitchen'||!manual20(shopMonth20(),day).includes(r))return
  r.done=r.done.length?[]:[day];save()
 }
 function kitchenNotes19(dates){
@@ -2581,19 +2685,6 @@ function kitchenNotes19(dates){
 }
 function quickFood19(){
  return day>now()?'':btn('Eating out','kitchenLog19("out")','on')+btn('Unplanned buy','kitchenLog19("extra")','on')
-}
-function shopping19(){
- const list=shoppingList(),manual=rows('Kitchen').filter(r=>r._f1?.shopping==='list'&&weekOf(r.Date)===weekOf(day))
- const n=list.length+manual.filter(r=>!r.done.length).length
- return '<article id=shopping19><div class=row><h2>Weekly shopping list</h2>'+btn('+ Add item','kitchenLog19("list")','primary push')+'</div>'+
- '<p>'+esc(weekLabel19())+' · '+n+' left</p><h3>From meals &amp; pantry</h3>'+
- '<small>Home cooking and minimum stock, less pantry quantities on '+esc(fmt(day))+'. Bought adds stock. Match ingredient names and units.</small>'+
- (list.map((v,i)=>'<div class="row note19"><b>'+esc(v.name)+'</b>'+esc(v.count+' '+v.unit)+btn('Bought','stockUp('+i+')','push on')+'</div>').join('')||'<p>No ingredients missing.</p>')+
- (list.length&&visible('Tasks')?btn('Add missing items to Tasks','groceryTasks()','on'):'')+
- (manual.length?'<h3>Extra items</h3><small>Checked separately from pantry stock.</small>'+manual.map(r=>{
- const i=D.rows.indexOf(r),done=r.done.length
- return '<div class="row note19">'+btn(done?'✓ Bought · Undo':'Mark bought','bought19('+i+')',done?'on':'primary')+'<span>'+(done?'<s>':'')+esc([r.Title,r.Quantity,r.Unit].join(' '))+(done?'</s>':'')+'</span>'+btn('Edit','edit("Kitchen",'+i+')','push')+'</div>'
- }).join(''):'')+'</article>'
 }
 function week19(){
  launch12('food12',day,{week:true})
@@ -6958,7 +7049,7 @@ function dailyCard(k){
  (undo?btn('Undo','undoB2()','undoDaily').replace('<button ','<button aria-label="Undo last '+name+' log" '):'')+
  btn('History','spaceB2('+js(k)+')','logHistory').replace('<button ','<button aria-label="'+name+' history" ')+'</div>'+
  (k==='water'?'<div class=waterTrack aria-hidden=true><i style="width:'+Math.min(100,100*(water||0)/waterGoal12(day))+'%"></i></div>':'')+
- (k==='food'?'<div class=food19><div class=row>'+btn('Weekly menu','launch12("food12")','on')+btn('Shopping list','week19()','on')+'</div><div class=row>'+quickFood19()+'</div>'+kitchenNotes19([day])+(day<=now()?'<details><summary>Mark a meal eaten</summary><div class=logActions>'+actions+'</div></details>':'')+'</div>':'<div class=logActions>'+actions+'</div>')+'</section>'
+ (k==='food'?'<div class=food19>'+cookingList20(day)+'<div class=row>'+btn('Weekly menu','launch12("food12")','on')+btn('Shopping list','week19()','on')+'</div><div class=row>'+quickFood19()+'</div>'+kitchenNotes19([day])+(day<=now()?'<details><summary>Mark a meal eaten</summary><div class=logActions>'+actions+'</div></details>':'')+'</div>':'<div class=logActions>'+actions+'</div>')+'</section>'
 }
 function inlineUndoB2(){
  return page==='Today'&&homeB1==='today'&&!subB2&&canUndoB2()&&D.tapUndoB2.d===day&&showB2(D.tapUndoB2.k)
@@ -8833,53 +8924,66 @@ const meals12=()=>rows('Kitchen').filter(r=>foodsB2.includes(r.Type))
 const monthDays12=k=>range(dt(shift(first12(step12(k,1)),-1)).getDate()).map(i=>shift(first12(k),i))
 function chooseDate12(d){
  if(!live12()||!dayA2(d))return
- day=d;render();$('dayMenu12')?.scrollIntoView({block:'start'})
+ day=d;render();$('dayMenu12').open=true;$('dayMenu12')?.scrollIntoView({block:'start'})
 }
 function cooking12(){
  const week=desk12.week,k=month(),p=plan12(k),days=week?weekDates():monthDays12(k)
  const all=meals12().filter(planDish19),forDay=d=>all.filter(r=>r.Date===d)
- const planned=all.filter(r=>days.includes(r.Date)),logged=planned.filter(r=>r.done.includes(r.Date))
+ const planned=all.filter(r=>days.includes(r.Date))
  const recipe=rows('Kitchen').filter(r=>r.Type==='Recipe').sort((a,b)=>Number(b.Favourite==='Yes')-Number(a.Favourite==='Yes'))
  const pantry=rows('Kitchen').filter(r=>r.Type==='Pantry'&&r.Expiry&&r.Expiry<=shift(day,7)&&r.Date<=day)
  const drop=' ondragover="event.preventDefault()" ondrop="event.preventDefault();drop12(this.dataset.date)"'
  return '<div class=desk12>'+banner12(week?'Weekly meal plan':'Meal calendar',k,week?'Menu & groceries':'Month view')+
- '<div class=row>'+(week?btn('Plan a dish','pickDish12("Lunch")','primary'):'')+btn('Shopping list','week19()','on')+btn('Month','launch12("food12",day,{week:false})',week?'':'primary')+btn('Week','launch12("food12",day,{week:true})',week?'primary':'')+btn(week?'Repeat previous week':'Repeat previous month','repeatMenu12()','on')+
- btn('Month setup','launch12("month12")')+'</div>'+
- '<p>'+planned.length+' planned · '+logged.length+' eaten. '+(week?'Choose Plan a dish for multiple days.':'Select a day to plan.')+'</p>'+
- (p.food||p.menu?'<blockquote>'+esc([p.food,p.menu].filter(Boolean).join(' · '))+'</blockquote>':'')+
+ '<div class=row>'+(week?btn('Plan a dish','pickDish12("Lunch")','primary'):'')+btn('Shopping list','switchShop20(shopMonth20())','on')+btn('Week','launch12("food12",day,{week:true})',week?'on':'')+btn('Month','launch12("food12",day,{week:false})',week?'':'on')+'</div>'+
+ (week?board20(days,planned):
  '<div class="menuGrid12 '+(week?'week12':'')+'">'+weekdaysF1.map(x=>'<b>'+x.slice(0,3)+'</b>').join('')+
  (week?'':'<i></i>'.repeat((dt(days[0]).getDay()+6)%7))+
  days.map(d=>'<div class="date12 '+(d===day?'active12':'')+'" data-date="'+d+'"'+drop+'><button type=button aria-label="'+esc(fmt(d)+' · '+forDay(d).length+' meals')+'"  aria-pressed="'+(d===day)+'" onclick="chooseDate12(\''+d+'\')">'+(week?fmt(d,{weekday:'short',day:'numeric'}):dt(d).getDate())+'<span>'+forDay(d).length+' meals</span></button>'+
  forDay(d).map(r=>'<button class=dish12 type=button draggable="'+!r.done.length+'" ondragstart="desk12.drag='+D.rows.indexOf(r)+'" ondragend="desk12.drag=null" onclick="chooseDate12(\''+d+'\')">'+(r.done.includes(d)?'✓ ':'')+r.Type[0]+' · '+esc(r.Title)+'</button>').join('')+'</div>').join('')+'</div>'+
- (week?shopping19():'')+
- '<article id=dayMenu12><h2>'+esc(fmt(day))+'</h2><div class=inputs12>'+foodsB2.map(t=>'<section><div class=row><b>'+t+'</b>'+btn('＋ Plan','pickDish12('+js(t)+')','on push')+'</div>'+
+ '')+
+ shopping19()+
+ '<details id=dayMenu12><summary>Meal details · '+esc(fmt(day))+'</summary><div class=inputs12>'+foodsB2.map(t=>'<section><div class=row><b>'+t+'</b>'+btn('＋ Plan','pickDish12('+js(t)+')','on push')+'</div>'+
  forDay(day).filter(r=>r.Type===t).map(r=>{
  const i=D.rows.indexOf(r),ate=r.done.includes(day)
  return '<div class=meal12>'+moneyJump(r)+'<p>'+esc([r._f1?.source||'Home',r.Prep,r['Dietary notes']].filter(Boolean).join(' · '))+'</p><label>Meal source<select onchange="sourceF1('+i+',this.value)">'+['Home','Ordered','Out','Leftovers'].map(x=>'<option '+(x===(r._f1?.source||'Home')?'selected':'')+'>'+x+'</option>').join('')+'</select></label><div class=row>'+
  (day<=now()?btn(ate?'✓ Eaten · Undo':'Mark eaten','toggle('+i+',day)',ate?'primary':'on'):'')+
  (!ate?btn('Move','moveDish12('+i+')')+(visible('Tasks')?btn('Prep reminder','prep12('+i+')'):''):'')+'</div></div>'
- }).join('')+'</section>').join('')+'</div></article>'+
+ }).join('')+'</section>').join('')+'</div></details>'+
+ '<details><summary>Recipes, pantry &amp; more</summary><div class=row>'+btn(week?'Repeat previous week':'Repeat previous month','repeatMenu12()','on')+btn('Month setup','launch12("month12")')+'</div>'+
+ (p.food||p.menu?'<blockquote>'+esc([p.food,p.menu].filter(Boolean).join(' · '))+'</blockquote>':'')+
  (visible('Money')?'<article><h2>Groceries · '+esc(label12(k))+'</h2><p>'+valueOfMoney(grocery12(k))+(p.grocery?' of '+cash(+p.grocery):'')+' · Expenses in the Groceries category</p>'+btn('Log grocery cost','edit("Money",-1,{Category:"Groceries",Title:"Groceries",Kind:"Expense",Date:day})','on')+'</article>':'')+
  (pantry.length?'<article><h2>Check the pantry</h2>'+pantry.map(r=>'<div class=row>'+moneyJump(r)+'<small>'+(r.Expiry<day?'Expired':'Use by')+' · '+r.Expiry+'</small></div>').join('')+'</article>':'')+
- (week?'':shopping19())+quickWeek19()+'<article><div class=row>'+btn('Add pantry item','edit("Kitchen",-1,{Type:"Pantry"})','on')+btn('Save recipe','edit("Kitchen",-1,{Type:"Recipe"})')+(visible('Tasks')?btn('Weekly reset','resetMealF1()'):'')+'</div><h2>Recipe book</h2><p>Use Prep for timing and Notes for instructions. Add ingredients as Rice: 2 kg, Eggs: 6.</p><div class=inputs12>'+recipe.map(r=>'<section>'+albumE1(r)+'<h3>'+(r.Favourite==='Yes'?'★ ':'')+esc(r.Title)+'</h3><p>'+esc([r.Ingredients,r.Prep,r.Notes,r['Dietary notes']].filter(Boolean).join(' · '))+'</p>'+btn('Plan cooking days','recipeF1('+D.rows.indexOf(r)+')','on')+btn('Edit recipe','edit("Kitchen",'+D.rows.indexOf(r)+')')+'</section>').join('')+'</div></article></div>'
+ quickWeek19()+'<article><div class=row>'+btn('Add pantry item','edit("Kitchen",-1,{Type:"Pantry"})','on')+btn('Save recipe','edit("Kitchen",-1,{Type:"Recipe"})')+(visible('Tasks')?btn('Weekly reset','resetMealF1()'):'')+'</div><h2>Recipe book</h2><p>Use Prep for timing and Notes for instructions. Add ingredients as Rice: 2 kg, Eggs: 6.</p><div class=inputs12>'+recipe.map(r=>'<section>'+albumE1(r)+'<h3>'+(r.Favourite==='Yes'?'★ ':'')+esc(r.Title)+'</h3><p>'+esc([r.Ingredients,r.Prep,r.Notes,r['Dietary notes']].filter(Boolean).join(' · '))+'</p>'+btn('Plan cooking days','recipeF1('+D.rows.indexOf(r)+')','on')+btn('Edit recipe','edit("Kitchen",'+D.rows.indexOf(r)+')')+'</section>').join('')+'</div></article></details></div>'
 }
-function pickDish12(type){
+function pickDish12(type,target=day){
  if(!live12()||!foodsB2.includes(type))return
  const recipes=rows('Kitchen').filter(r=>r.Type==='Recipe')
- form(desk12.week?'Plan a dish':type+' · '+fmt(day),(desk12.week?field('Meal',type,foodsB2):'')+'<label>Choose recipe<select name=recipe><option value="">New dish</option>'+recipes.map((r,i)=>'<option value="'+i+'">'+esc(r.Title)+'</option>').join('')+'</select></label>'+
- (desk12.week?'<p>Cook on</p><div class=days19>'+weekDates().map(d=>'<label><input type=checkbox name=cook19 value="'+d+'" '+(d===day?'checked':'')+'>'+esc(fmt(d,{weekday:'short',day:'numeric'}))+'</label>').join('')+'</div>':'')+
- field('Dish')+field('Source','Home',['Home','Ordered','Out','Leftovers'])+field('Ingredients')+field('Prep')+field('Dietary notes',plan12(month()).food||'')+
- '<p>A selected recipe supplies the name and any blank ingredients or prep. Only home cooking adds ingredient demand.</p>',(x,formData)=>{
- const recipe=x.recipe===''?null:recipes[+x.recipe],title=x.Dish.trim()||recipe?.Title
+ form(desk12.week?'Plan a dish':type+' · '+fmt(day),(desk12.week?field('Meal',type,foodsB2):'')+
+ '<label>Items · one per line<textarea name=Dish rows=3 placeholder="Rice&#10;Dal"></textarea></label>'+
+ (desk12.week?'<p>Cook on</p><div class=days19>'+weekDates().map(d=>'<label><input type=checkbox name=cook19 value="'+d+'" '+(d===target?'checked':'')+'>'+esc(fmt(d,{weekday:'short',day:'numeric'}))+'</label>').join('')+'</div>':'')+
+ field('Ingredients').replace('>Ingredients<','>Shopping items per day (optional)<').replace('type="text"','type="text" placeholder="Rice: 100 g, Eggs: 2"')+
+ '<small id=group20 hidden>Shopping items and prep are counted once per day and saved with the first dish.</small><details><summary>Recipe, source &amp; prep</summary><label>Choose recipe<select name=recipe><option value="">New dish</option>'+recipes.map((r,i)=>'<option value="'+i+'">'+esc(r.Title)+'</option>').join('')+'</select></label>'+field('Source','Home',['Home','Ordered','Out','Leftovers'])+field('Prep')+field('Dietary notes',plan12(month()).food||'')+
+ '<p>A selected recipe supplies the name and any blank ingredients or prep. Only home cooking adds ingredient demand.</p></details>',(x,formData)=>{
+ const recipe=x.recipe===''?null:recipes[+x.recipe],titles=[...new Set(x.Dish.split(/\r?\n/).map(n=>n.trim()).filter(Boolean))]
+ if(!titles.length&&recipe)titles.push(recipe.Title)
+ const title=titles[0]
+ if(titles.length>1&&recipe)return alert('Choose New dish for a list of items, or use the recipe on its own.'),false
  if(!live12()||!title||!['Home','Ordered','Out','Leftovers'].includes(x.Source))return alert('Choose a recipe or name your dish.'),false
  if(desk12.week)type=x.Meal
  const dates=desk12.week?formData.getAll('cook19'):[day]
  if(!dates.length||dates.some(d=>!weekDates().includes(d)))return alert('Choose at least one day this week.'),false
- if(meals12().some(r=>dates.includes(r.Date)&&r.Type===type&&moneyKey(r.Title)===moneyKey(title)))return alert('Already planned on a selected date. Uncheck that date and try again.'),false
+ if(meals12().some(r=>dates.includes(r.Date)&&r.Type===type&&titles.some(n=>moneyKey(r.Title)===moneyKey(n))))return alert('Already planned on a selected date. Uncheck that date and try again.'),false
  const r=Object.assign(makeRow('Kitchen',title,day),{Type:type,Ingredients:x.Ingredients||recipe?.Ingredients||'',Prep:x.Prep||recipe?.Prep||'','Dietary notes':[...new Set([recipe?.['Dietary notes'],x['Dietary notes']].filter(Boolean))].join(' · '),_f1:{source:x.Source}})
  if(recipe){recipe._uid??=crypto.randomUUID();r._f1.recipe=recipe._uid}
- D.rows.push(...dates.map(Date=>({...structuredClone(r),Date})));refreshFoodF1()
+ for(const Date of dates)for(const [i,Title] of titles.entries()){
+ const row={...structuredClone(r),Date,Title}
+ if(i){row.Ingredients='';row.Prep=''}
+ D.rows.push(row)
+ }
+ refreshFoodF1()
  })
+ const names=$('details').elements.Dish
+ names.oninput=()=>$('group20').hidden=names.value.split(/\r?\n/).filter(n=>n.trim()).length<2
 }
 function prep12(i){
  const r=D.rows[i]
